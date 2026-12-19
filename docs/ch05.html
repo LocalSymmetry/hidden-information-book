@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-font="sans">
+<html lang="en" data-theme="light" data-font="serif">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chapter 5: Can You Trust Your Measurements? — Hidden Information</title>
   <meta name="description" content="Can You Trust Your Measurements? — Shadows, Fault-Tolerant Probe Banks, Joint Agreement, and Factorial-Free Derivatives">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -15,14 +18,14 @@
   <header class="topbar">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
-      <a class="brand" href="index.html"><strong>Hidden Information</strong> <span class="brand-ed">2nd Ed.</span></a>
+      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="#7BEE98" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
     </div>
     <div class="topbar-right">
       <div class="search-box">
-        <input type="search" id="search-input" placeholder="Search chapters… (press /)" aria-label="Search book">
+        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
         <div id="search-results" class="search-results" hidden></div>
       </div>
-      <button type="button" class="icon-btn" id="font-toggle" title="Toggle serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
       <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
     </div>
   </header>
@@ -31,12 +34,12 @@
     <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
       <div class="sidebar-inner">
         <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
-<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link active" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link active" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li><li><a class="nav-link nav-prob" href="part3-problems.html"><span class="prob-tag">EX</span> Part III Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
       </div>
     </aside>
@@ -44,56 +47,56 @@
     <main class="content">
       <article class="prose">
         <div class="page-kicker">Part II · Enough Information Is Not the Same as Reliable Information</div>
-        <div class="read-meta">Estimated reading time: ~8 min · Second Edition (Public Release)</div>
-        <h1>Chapter 5 — Can You Trust Your Measurements?</h1><h3>Shadows, Fault-Tolerant Probe Banks, Joint Agreement, and Factorial-Free Derivatives</h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-formal">FORMALIZED</span><span class="badge badge-num">NUMERICALLY CHECKED</span><span class="badge badge-ce">COUNTEREXAMPLE</span></div>
-<aside class="tldr-card"><div class="card-kicker">TL;DR · Diagnostic Card</div><ul><li><strong>Symptom:</strong> A measurement bank with just enough sensors to identify every state silently outputs the wrong answer when a single sensor glitches — OR two models each look &quot;90% consistent&quot; individually yet disagree jointly.</li><li><strong>Hidden Cause:</strong> Minimal measurements have Hamming distance <span class="math-inline">$d_G = 1$</span> (overlapping error balls), and individual agreement does not guarantee <em>common-coordinate</em> agreement.</li><li><strong>Core Law (<code>CODE.U1</code> &amp; <code>CODE.U2-A</code>):</strong> Exact recovery under <span class="math-inline">$s$</span> known erasures and <span class="math-inline">$t$</span> arbitrary corruptions is possible <strong>if and only if</strong> target-distinct codewords satisfy <span class="math-inline">$d_G \ge 2t + s + 1$</span>; individual agreements <span class="math-inline">$S_1, \dots, S_m$</span> guarantee only <span class="math-inline">$|\bigcap_i S_i| \ge n - \sum_i (n - |S_i|)$</span>.</li><li><strong>5-Minute Check:</strong> Compute the minimum distance between target-distinct measurement signatures (need <span class="math-inline">$\ge 3$</span> for 1 error, <span class="math-inline">$\ge 5$</span> for 2 errors), and always measure <strong>joint</strong> agreement rather than marginal pass rates.</li></ul></aside>
+        <div class="read-meta">Estimated reading time: ~8 min · Second Edition · Gnomon Series</div>
+        <h1>Chapter 5 — Can You Trust Your Measurements?</h1><h3>Shadows, Fault-Tolerant Probe Banks, Joint Agreement, and Factorial-Free Derivatives</h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-formal">FORMALIZED</span><span class="badge badge-checked">NUMERICALLY CHECKED</span><span class="badge badge-refuted">✕ COUNTEREXAMPLE</span></div>
+<aside class="tldr-card"><div class="card-kicker">TL;DR · Diagnostic Card</div><ul><li><strong>Symptom:</strong> A measurement bank with just enough sensors to identify every state silently outputs the wrong answer when a single sensor glitches — OR two models each look &quot;90% consistent&quot; individually yet disagree jointly.</li><li><strong>Hidden Cause:</strong> Minimal measurements have Hamming distance <span class="math-inline">$d_T = 1$</span> (overlapping error balls), and individual agreement does not guarantee <em>common-coordinate</em> agreement.</li><li><strong>Core Law (<code>CODE.U1</code> &amp; <code>CODE.U2-A</code>):</strong> Exact recovery under <span class="math-inline">$s$</span> known erasures and <span class="math-inline">$t$</span> arbitrary corruptions is possible <strong>if and only if</strong> target-distinct codewords satisfy <span class="math-inline">$d_T \ge 2t + s + 1$</span>; individual agreements <span class="math-inline">$S_1, \dots, S_m$</span> guarantee only <span class="math-inline">$|\bigcap_i S_i| \ge n - \sum_i (n - |S_i|)$</span>.</li><li><strong>5-Minute Check:</strong> Compute the minimum distance between target-distinct measurement signatures (need <span class="math-inline">$\ge 3$</span> for 1 error, <span class="math-inline">$\ge 5$</span> for 2 errors), and always measure <strong>joint</strong> agreement rather than marginal pass rates.</li></ul></aside>
 <h4 id="opening-failure-intuition">Opening Failure &amp; Intuition</h4>
 <p>Walk through <strong>four simple pictures</strong> — no advanced algebra required:</p>
 <ol><li><strong>Picture 1 — A measurement is a shadow:</strong> Two different states <span class="math-inline">$x = (1, 0)$</span> and <span class="math-inline">$y = (0, 1)$</span> produce the exact same sum <span class="math-inline">$(1, 1)^\top x = (1, 1)^\top y = 1$</span>. A single scalar projection collapses them into one fiber (Chapter 1 again, now seen as <em>measurement design</em>).</li><li><strong>Picture 2 — A second independent measurement separates them:</strong> Add <span class="math-inline">$(1, -1)^\top x$</span>. The matrix <span class="math-inline">$\begin{pmatrix} 1 &amp; 1 \\ 1 &amp; -1 \end{pmatrix}$</span> has full rank over <span class="math-inline">$\mathbb{R}$</span>, so noiseless recovery is exact.</li><li><strong>Picture 3 — Exact recovery is NOT fault tolerance:</strong> With exactly two measurements for two unknowns, a <em>single corrupted reading</em> makes the linear inverse silently return a completely wrong state! To detect or correct faults, you must add <strong>deliberately structured redundancy</strong> so that valid measurement vectors sit far apart in Hamming distance.</li><li><strong>Picture 4 — Individual agreement is NOT joint agreement:</strong> Suppose Sensor A matches your reference model on positions <span class="math-inline">$\{1, \dots, 9\}$</span> (90% agreement) and Sensor B matches on positions <span class="math-inline">$\{2, \dots, 10\}$</span> (90% agreement). Do they agree <em>together</em> on 90% of records? <strong>No</strong> — their joint agreement is only <span class="math-inline">$\{2, \dots, 9\}$</span> (80%)! With 10 sensors each failing on a different 10% slice, every individual sensor passes a 90% audit while <strong>0% of records are jointly valid!</strong></li></ol>
-<figure class="book-figure" id="fig-fig03_codes_svd"><div class="svg-wrap"><svg viewBox="0 0 760 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hamming balls and SVD surplus cliff">
-  <rect x="0" y="0" width="760" height="240" rx="10" fill="var(--fig-bg, #f7f5ef)" stroke="var(--border, #e2ddd3)"/>
-  <!-- Left panel: Disjoint Hamming Balls -->
-  <text x="24" y="26" font-size="12.5" font-weight="700" fill="var(--ink, #1b2028)">1. Discrete Fault Tolerance (CODE.U1)</text>
-  <circle cx="115" cy="122" r="56" fill="#e8f3fa" stroke="#0072B2" stroke-width="2" stroke-dasharray="5 3"/>
-  <circle cx="115" cy="122" r="5" fill="#0072B2"/>
-  <text x="115" y="109" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0072B2">F(x)</text>
-  <text x="115" y="143" text-anchor="middle" font-size="9.5" fill="#374151">radius t</text>
+<figure class="book-figure" id="fig-fig03_codes_svd"><div class="svg-wrap"><svg viewBox="0 0 760 244" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hamming balls and SVD surplus cliff">
+  <rect x="0" y="0" width="760" height="244" rx="2" fill="#F1F7F7" stroke="#D1DBDD"/>
+  <line x1="0" y1="0" x2="760" y2="0" stroke="#001A20" stroke-width="2"/>
 
-  <circle cx="260" cy="122" r="56" fill="#fff7ed" stroke="#D55E00" stroke-width="2" stroke-dasharray="5 3"/>
-  <circle cx="260" cy="122" r="5" fill="#D55E00"/>
-  <text x="260" y="109" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D55E00">F(x')</text>
-  <text x="260" y="143" text-anchor="middle" font-size="9.5" fill="#374151">radius t</text>
+  <text x="22" y="26" font-family="Atkinson Hyperlegible Mono, monospace" font-size="11" font-weight="600" fill="#001A20">1. DISCRETE FAULT TOLERANCE (CODE.U1)</text>
+  <circle cx="114" cy="122" r="56" fill="#FFFFFF" stroke="#046C94" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <circle cx="114" cy="122" r="4.5" fill="#046C94"/>
+  <text x="114" y="109" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="11" font-weight="600" fill="#001A20">F(x)</text>
+  <text x="114" y="143" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="11" fill="#4C5B5F">radius t</text>
 
-  <line x1="122" y1="122" x2="253" y2="122" stroke="#1f2937" stroke-width="1.5"/>
-  <text x="188" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#1f2937">d_T ≥ 2t + s + 1</text>
-  <text x="188" y="202" text-anchor="middle" font-size="10" fill="#0072B2">[18,13,3]₂: 1-error (19 patterns)</text>
-  <text x="188" y="218" text-anchor="middle" font-size="10" fill="#D55E00">d_T ≥ 5 needed for 2-error (667 patterns)</text>
+  <circle cx="262" cy="122" r="56" fill="#FFFFFF" stroke="#906D12" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <circle cx="262" cy="122" r="4.5" fill="#906D12"/>
+  <text x="262" y="109" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="11" font-weight="600" fill="#001A20">F(x')</text>
+  <text x="262" y="143" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="11" fill="#4C5B5F">radius t</text>
 
-  <!-- Divider -->
-  <line x1="378" y1="18" x2="378" y2="222" stroke="var(--border, #d8d2c7)" stroke-width="1"/>
+  <line x1="120" y1="122" x2="256" y2="122" stroke="#001A20" stroke-width="1.4"/>
+  <rect x="132" y="108" width="112" height="18" fill="#F1F7F7"/>
+  <text x="188" y="121" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#001A20">d_T ≥ 2t + s + 1</text>
+  <text x="188" y="202" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" fill="#0B6963">[18,13,3]₂ · 1-err (19 patterns)</text>
+  <text x="188" y="220" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" fill="#906D12">d_T ≥ 5 for 2-err (667 patterns)</text>
 
-  <!-- Right panel: 30 -> 35 -> 40 cliff -->
-  <text x="400" y="26" font-size="12.5" font-weight="700" fill="var(--ink, #1b2028)">2. Continuous Surplus Cliff (even30, s = 4)</text>
-  <line x1="435" y1="184" x2="730" y2="184" stroke="#5B6472" stroke-width="1.5"/>
-  <line x1="435" y1="48" x2="435" y2="184" stroke="#5B6472" stroke-width="1.5"/>
-  <text x="428" y="56" text-anchor="end" font-size="9" fill="#5B6472">16,000×</text>
-  <text x="428" y="120" text-anchor="end" font-size="9" fill="#5B6472">~1,000×</text>
-  <text x="428" y="186" text-anchor="end" font-size="9" fill="#5B6472">100×</text>
+  <line x1="378" y1="18" x2="378" y2="226" stroke="#D1DBDD"/>
 
-  <rect x="466" y="54" width="58" height="130" fill="#D55E00" rx="4"/>
-  <text x="495" y="47" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D55E00">15,930×</text>
-  <text x="495" y="201" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f2937">30 rows</text>
-  <text x="495" y="216" text-anchor="middle" font-size="9" fill="#D55E00">r=0 (E[κ]=∞)</text>
+  <text x="398" y="26" font-family="Atkinson Hyperlegible Mono, monospace" font-size="11" font-weight="600" fill="#001A20">2. CONTINUOUS SURPLUS CLIFF (s = 4)</text>
+  <line x1="436" y1="186" x2="732" y2="186" stroke="#001A20" stroke-width="1.4"/>
+  <line x1="436" y1="50" x2="436" y2="186" stroke="#001A20" stroke-width="1.4"/>
+  <text x="428" y="56" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">16,000×</text>
+  <text x="428" y="122" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">~1,000×</text>
+  <text x="428" y="188" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">100×</text>
 
-  <rect x="558" y="124" width="58" height="60" fill="#E69F00" rx="4"/>
-  <text x="587" y="117" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">E[κ²]=∞</text>
-  <text x="587" y="201" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f2937">35 rows</text>
-  <text x="587" y="216" text-anchor="middle" font-size="9" fill="#b45309">r=1 (mean only)</text>
+  <rect x="466" y="56" width="58" height="130" fill="#906D12" rx="1"/>
+  <text x="495" y="48" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#906D12">✕ 15,930×</text>
+  <text x="495" y="203" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="600" fill="#001A20">30 rows</text>
+  <text x="495" y="218" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#906D12">r=0 (E[κ]=∞)</text>
 
-  <rect x="650" y="168" width="58" height="16" fill="#009E73" rx="4"/>
-  <text x="679" y="161" text-anchor="middle" font-size="10.5" font-weight="700" fill="#007755">91–172×</text>
-  <text x="679" y="201" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f2937">40 rows</text>
-  <text x="679" y="216" text-anchor="middle" font-size="9" fill="#007755">r=2 (~100× calmer!)</text>
+  <rect x="558" y="126" width="58" height="60" fill="#83A7A3" rx="1"/>
+  <text x="587" y="118" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#4C5B5F">E[κ²]=∞</text>
+  <text x="587" y="203" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="600" fill="#001A20">35 rows</text>
+  <text x="587" y="218" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">r=1 (mean only)</text>
+
+  <rect x="650" y="170" width="58" height="16" fill="#00403C" rx="1"/>
+  <text x="679" y="162" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#00403C">91–172×</text>
+  <text x="679" y="203" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="600" fill="#001A20">40 rows</text>
+  <text x="679" y="218" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#00403C">r=2 (~100× calmer)</text>
 </svg></div><figcaption>Figure 5.1 — Two Sides of Measurement Reliability: Disjoint Hamming Balls (CODE.U1, discrete faults) vs. SVD Noise Conditioning &amp; the 30 → 35 → 40 Surplus Cliff (U.2-L, continuous noise).</figcaption></figure>
 <h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
 <h5 id="1-exact-fault-tolerant-probe-classification-code-u1">1. Exact Fault-Tolerant Probe Classification (<code>CODE.U1</code>)</h5>

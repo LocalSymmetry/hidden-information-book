@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-font="sans">
+<html lang="en" data-theme="light" data-font="serif">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Empirical Evidence Ledger — Hidden Information</title>
   <meta name="description" content="Empirical Evidence Ledger">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -15,14 +18,14 @@
   <header class="topbar">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
-      <a class="brand" href="index.html"><strong>Hidden Information</strong> <span class="brand-ed">2nd Ed.</span></a>
+      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="#7BEE98" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
     </div>
     <div class="topbar-right">
       <div class="search-box">
-        <input type="search" id="search-input" placeholder="Search chapters… (press /)" aria-label="Search book">
+        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
         <div id="search-results" class="search-results" hidden></div>
       </div>
-      <button type="button" class="icon-btn" id="font-toggle" title="Toggle serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
       <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
     </div>
   </header>
@@ -31,12 +34,12 @@
     <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
       <div class="sidebar-inner">
         <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
-<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li><li><a class="nav-link nav-prob" href="part3-problems.html"><span class="prob-tag">EX</span> Part III Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link active" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
       </div>
     </aside>
@@ -47,7 +50,7 @@
         
         <h1 id="preregistered-empirical-evidence-ledger">Preregistered Empirical Evidence Ledger</h1>
 <h3 id="exact-byte-budgets-splits-paired-statistical-tests-and-guard"><em>Exact Byte Budgets, Splits, Paired Statistical Tests, and Guardrail Verdicts</em></h3>
-<div class="badge-bar" aria-label="Evidence status"><span class="badge badge-prereg">PREREGISTERED</span><span class="badge badge-emp">EMPIRICAL</span><span class="badge badge-fail">FAILED GATE</span></div>
+<div class="badge-bar" aria-label="Evidence status"><span class="badge badge-checked">PREREGISTERED</span><span class="badge badge-checked">EMPIRICAL</span><span class="badge badge-refuted">✕ FAILED GATE</span></div>
 <p>Every major empirical claim in <em>Hidden Information</em> maps directly to the structured manifest below (also downloadable as machine-readable <a href="evidence.json"><code>evidence.json</code></a>).</p>
 <hr>
 <h2 id="1-native-gguf-quantization-qwen-qwen3-4b-untouched-100k-5-do">1. Native GGUF Quantization (<code>Qwen/Qwen3-4B</code>, Untouched 100K 5-Domain <code>T</code> + <code>MMLU-Pro-500</code>)</h2>

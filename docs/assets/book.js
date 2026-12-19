@@ -1,4 +1,4 @@
-// Hidden Information — Static Book UX (KaTeX, Theme/Font, Sidebar, Client Search, Copy Code)
+// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font, Sidebar, Client Search, Copy Code)
 (function () {
   const htmlEl = document.documentElement;
   const savedTheme = localStorage.getItem("hi-theme");
@@ -31,21 +31,27 @@
     const fontBtn = document.getElementById("font-toggle");
     if (fontBtn) {
       fontBtn.addEventListener("click", function () {
-        const nxt = htmlEl.getAttribute("data-font") === "serif" ? "sans" : "serif";
+        const nxt = htmlEl.getAttribute("data-font") === "sans" ? "serif" : "sans";
         htmlEl.setAttribute("data-font", nxt);
         localStorage.setItem("hi-font", nxt);
       });
     }
 
-    // 3. Sidebar toggle
+    // 3. Sidebar toggle (and auto-close on outside click on mobile)
     const menuBtn = document.getElementById("menu-toggle");
     const sidebar = document.getElementById("sidebar");
     if (menuBtn && sidebar) {
-      menuBtn.addEventListener("click", function () {
+      menuBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
         if (window.innerWidth <= 920) {
           sidebar.classList.toggle("open");
         } else {
           sidebar.classList.toggle("collapsed");
+        }
+      });
+      document.addEventListener("click", function (ev) {
+        if (window.innerWidth <= 920 && sidebar.classList.contains("open") && !sidebar.contains(ev.target)) {
+          sidebar.classList.remove("open");
         }
       });
     }

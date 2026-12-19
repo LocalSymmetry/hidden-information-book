@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-font="sans">
+<html lang="en" data-theme="light" data-font="serif">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chapter 18: When a Transformer Thinks Twice — Hidden Information</title>
   <meta name="description" content="When a Transformer Thinks Twice — Looped Spherical Geometry, Coherent Perturbation Resonance, Equal-Storage Paired Codebooks, Finite Optimal Depth, and Channel vs. Reasoning">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -15,14 +18,14 @@
   <header class="topbar">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
-      <a class="brand" href="index.html"><strong>Hidden Information</strong> <span class="brand-ed">2nd Ed.</span></a>
+      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="#7BEE98" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
     </div>
     <div class="topbar-right">
       <div class="search-box">
-        <input type="search" id="search-input" placeholder="Search chapters… (press /)" aria-label="Search book">
+        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
         <div id="search-results" class="search-results" hidden></div>
       </div>
-      <button type="button" class="icon-btn" id="font-toggle" title="Toggle serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
       <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
     </div>
   </header>
@@ -31,12 +34,12 @@
     <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
       <div class="sidebar-inner">
         <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
-<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link active" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li><li><a class="nav-link nav-prob" href="part3-problems.html"><span class="prob-tag">EX</span> Part III Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link active" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
       </div>
     </aside>
@@ -44,59 +47,58 @@
     <main class="content">
       <article class="prose">
         <div class="page-kicker">Part V · How to Change a Neural Network Without Losing What Matters</div>
-        <div class="read-meta">Estimated reading time: ~9 min · Second Edition (Public Release)</div>
-        <h1>Chapter 18 — When a Transformer Thinks Twice</h1><h3>Looped Spherical Geometry, Coherent Perturbation Resonance, Equal-Storage Paired Codebooks, Finite Optimal Depth, and Channel vs. Reasoning</h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-formal">FORMALIZED</span><span class="badge badge-num">NUMERICALLY CHECKED</span><span class="badge badge-prereg">PREREGISTERED</span><span class="badge badge-emp">EMPIRICAL</span><span class="badge badge-fail">FAILED GATE</span><span class="badge badge-open">OPEN</span></div>
+        <div class="read-meta">Estimated reading time: ~9 min · Second Edition · Gnomon Series</div>
+        <h1>Chapter 18 — When a Transformer Thinks Twice</h1><h3>Looped Spherical Geometry, Coherent Perturbation Resonance, Equal-Storage Paired Codebooks, Finite Optimal Depth, and Channel vs. Reasoning</h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-formal">FORMALIZED</span><span class="badge badge-checked">NUMERICALLY CHECKED</span><span class="badge badge-checked">PREREGISTERED</span><span class="badge badge-checked">EMPIRICAL</span><span class="badge badge-refuted">✕ FAILED GATE</span><span class="badge badge-open">OPEN</span></div>
 <aside class="tldr-card"><div class="card-kicker">TL;DR · Diagnostic Card</div><ul><li><strong>Symptom:</strong> Repeating a shared Transformer block <span class="math-inline">$T$</span> times improves observability on paper, yet (a) tied weight quantization errors accumulate <strong>coherently</strong> (<span class="math-inline">$\mathcal{R}_4 = 2.55\times$</span> worse than independent noise!), (b) deeper looping peaks early and then degrades, and (c) opening a cross-token sidecar channel does not automatically teach multi-hop reasoning.</li><li><strong>Hidden Cause:</strong> Shared perturbations obey <code>Q.JOINT</code> / <code>L.4</code> (<span class="math-inline">$\|\sum J_s e\|^2 \in [0, T\sum\|J_s e\|^2]$</span>), compulsory recurrent drift imposes a finite optimal depth <span class="math-inline">$T^\star(\sigma)$</span> (<code>U.L4-B</code>), and a communication channel is distinct from a learned reasoning circuit.</li><li><strong>Core Law (<code>U.L3</code> &amp; <code>U.L4</code>):</strong> Decoding ONE 4-bit index stream through alternating paired tables <span class="math-inline">$(c^A_{q_i}, c^B_{q_i})$</span> strictly reduces error iff <span class="math-inline">$D_\perp^\top r \neq 0$</span> (verified at exact equal bytes on <code>Qwen3.8-27B</code> <code>M_9</code>); meanwhile linear observability can grow monotonically while total risk turns upward past <span class="math-inline">$T^\star(\sigma)$</span>.</li><li><strong>5-Minute Check:</strong> Test equal-storage baselines (<code>TIED_RTN4</code>, <code>TIED_FIT16</code>), verify <code>T=1</code> containment bit-for-bit, and ablate any new recurrent channel to verify the model actually <em>uses</em> it!</li></ul></aside>
 <h4 id="opening-failure-intuition">Opening Failure &amp; Intuition</h4>
 <p>Why might we loop a pretrained middle block of a Transformer <span class="math-inline">$T = 2, 4, 8$</span> times instead of storing <span class="math-inline">$T\times$</span> more layers? On live <code>Qwen/Qwen3.8-27B</code> (<code>64</code> layers = <code>16</code> 4-layer macro-blocks <code>M_0..M_15</code>), our geometry scan (<code>EXT-5</code>) revealed a crisp 3-phase structure: middle blocks <code>M04–M11</code> perform <strong><code>88.8%–98.2%</code> pure angular spherical rotation</strong> (<code>M_9 = 98.20%</code>, turning <code>24.18°</code> per block), whereas early/late boundary blocks reshape norms and vocabularies (and <code>L.2</code> proves you cannot fold adjacent blocks storing disjoint high-rank memories).</p>
 <p>Yet the moment you actually loop a quantized middle block <span class="math-inline">$T$</span> times, <strong>three surprises hit at once</strong>:</p>
 <ol><li><strong>Tied quantization errors resonate constructively!</strong> On <code>M_9</code>, repeating the <em>same</em> 3-bit quantized weights 4 times amplified error by <strong><code>R_4 = 2.548</code></strong> vs. <code>1.023</code> for independent passes (<code>2.49×</code> worse!).</li><li><strong>Naive stochastic cancellation fails iso-bit honesty!</strong> Using two stochastic 3-bit codebooks <code>(A, Ā, A, Ā)</code> cut NLL excess by <code>-81.2%</code> (<code>15.3×</code> at <span class="math-inline">$\alpha = 1.00$</span>), <strong>yet cost <code>4.58 bpw</code> and lost <code>4.5×</code> on KL to ordinary <code>4.00 bpw</code> deterministic RTN!</strong></li><li><strong>More loop passes eventually make predictions worse — and passing information across a causal cut does NOT prove the network learned to reason with it!</strong></li></ol>
-<figure class="book-figure" id="fig-fig07_loops_horizon"><div class="svg-wrap"><svg viewBox="0 0 760 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Paired codebooks and finite optimal horizon">
-  <rect x="0" y="0" width="760" height="245" rx="10" fill="var(--fig-bg, #f7f5ef)" stroke="var(--border, #e2ddd3)"/>
-  <!-- Left: Paired vs Tied Resonance -->
-  <text x="22" y="26" font-size="12.5" font-weight="700" fill="var(--ink, #1b2028)">1. Equal-Index Paired Codebooks (U.L3)</text>
-  <text x="22" y="42" font-size="9.5" fill="#5B6472">One 4-bit index stream q_i decoded via cᴬ = μ+v, cᴮ = μ−v</text>
+<figure class="book-figure" id="fig-fig07_loops_horizon"><div class="svg-wrap"><svg viewBox="0 0 760 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Paired codebooks and finite optimal horizon">
+  <rect x="0" y="0" width="760" height="248" rx="2" fill="#F1F7F7" stroke="#D1DBDD"/>
+  <line x1="0" y1="0" x2="760" y2="0" stroke="#001A20" stroke-width="2"/>
 
-  <rect x="26" y="58" width="322" height="72" rx="8" fill="#fff7ed" stroke="#D55E00" stroke-width="1.6"/>
-  <text x="38" y="77" font-size="10.5" font-weight="700" fill="#D55E00">Tied (A, A, A, A): Coherent Resonance</text>
-  <text x="38" y="96" font-size="10" fill="#1f2937">Errors add in phase: +e → +e → +e → +e</text>
-  <text x="38" y="114" font-size="10" font-weight="700" fill="#9a3412">Lab 2: R₄ = 3.2, Loss = 0.5 · Live 27B: R₄ = 2.55</text>
+  <text x="22" y="26" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#001A20">1. EQUAL-INDEX PAIRED CODEBOOKS (U.L3)</text>
+  <text x="22" y="43" font-family="STIX Two Text, Georgia, serif" font-size="11" font-style="italic" fill="#4C5B5F">One 4-bit stream q_i decoded via cᴬ = μ+v, cᴮ = μ−v</text>
 
-  <rect x="26" y="144" width="322" height="76" rx="8" fill="#e6f6f0" stroke="#009E73" stroke-width="1.8"/>
-  <text x="38" y="163" font-size="10.5" font-weight="700" fill="#007755">Paired ALT (A, B, A, B): Destructive Cancellation</text>
-  <text x="38" y="182" font-size="10" fill="#1f2937">Differential ±v cancels across passes at exact same bytes</text>
-  <text x="38" y="200" font-size="10" font-weight="700" fill="#007755">Lab 2: R₄ = 0.0, Loss = 0.0 · 27B KL = 0.921× RTN4</text>
+  <rect x="24" y="58" width="326" height="74" rx="2" fill="#FFFFFF" stroke="#906D12" stroke-width="1.6"/>
+  <rect x="24" y="58" width="326" height="20" fill="#906D12"/>
+  <text x="34" y="72" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">✕ TIED (A, A, A, A): COHERENT RESONANCE</text>
+  <text x="34" y="96" font-family="STIX Two Text, Georgia, serif" font-size="11.5" fill="#001A20">Errors add in phase: +e → +e → +e → +e</text>
+  <text x="34" y="117" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#906D12">Lab 2: R₄ = 3.2, L = 0.5 · Live 27B: R₄ = 2.55</text>
 
-  <line x1="372" y1="18" x2="372" y2="228" stroke="var(--border, #d8d2c7)"/>
+  <rect x="24" y="146" width="326" height="76" rx="2" fill="#FFFFFF" stroke="#00403C" stroke-width="1.6"/>
+  <rect x="24" y="146" width="326" height="20" fill="#00403C"/>
+  <text x="34" y="160" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">PAIRED ALT (A, B, A, B): CANCELLATION</text>
+  <text x="34" y="185" font-family="STIX Two Text, Georgia, serif" font-size="11.5" fill="#001A20">Differential ±v cancels at exact matched bytes</text>
+  <text x="34" y="206" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#00403C">Lab 2: R₄ = 0.0, L = 0.0 · 27B KL = 0.921× RTN4</text>
 
-  <!-- Right: Finite Optimal Depth U-curve -->
-  <text x="394" y="26" font-size="12.5" font-weight="700" fill="var(--ink, #1b2028)">2. Finite Optimal Horizon T*(σ) (Lab 4)</text>
-  <text x="394" y="42" font-size="9.5" fill="#5B6472">Even as σ_min(O_T) = √T grows strictly, drift σ bends risk upward</text>
-  <line x1="426" y1="194" x2="732" y2="194" stroke="#5B6472" stroke-width="1.5"/>
-  <line x1="426" y1="58" x2="426" y2="194" stroke="#5B6472" stroke-width="1.5"/>
-  <text x="418" y="198" text-anchor="end" font-size="9" fill="#5B6472">0</text>
-  <text x="418" y="64" text-anchor="end" font-size="9" fill="#5B6472">Risk</text>
-  <text x="430" y="210" font-size="9" fill="#5B6472">T=1</text>
-  <text x="500" y="210" font-size="9" fill="#5B6472">T=4</text>
-  <text x="570" y="210" font-size="9" fill="#5B6472">T=7</text>
-  <text x="646" y="210" font-size="9" fill="#5B6472">T=12</text>
-  <text x="718" y="210" font-size="9" fill="#5B6472">T=20</text>
+  <line x1="372" y1="18" x2="372" y2="230" stroke="#D1DBDD"/>
 
-  <!-- sigma = 0 (monotone down) -->
-  <polyline points="434,76 470,132 520,162 600,178 724,188" fill="none" stroke="#0072B2" stroke-width="2.2"/>
-  <text x="688" y="182" font-size="9.5" font-weight="700" fill="#0072B2">σ=0</text>
+  <text x="394" y="26" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#001A20">2. FINITE OPTIMAL HORIZON T*(σ)</text>
+  <text x="394" y="43" font-family="STIX Two Text, Georgia, serif" font-size="11" font-style="italic" fill="#4C5B5F">Observability σ_min(O_T)=√T rises while drift bends risk up</text>
+  <line x1="426" y1="194" x2="732" y2="194" stroke="#001A20" stroke-width="1.4"/>
+  <line x1="426" y1="58" x2="426" y2="194" stroke="#001A20" stroke-width="1.4"/>
+  <text x="418" y="198" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">0</text>
+  <text x="418" y="64" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">Risk</text>
+  <text x="430" y="210" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">T=1</text>
+  <text x="500" y="210" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">T=4</text>
+  <text x="570" y="210" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">T=7</text>
+  <text x="646" y="210" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">T=12</text>
+  <text x="718" y="210" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">T=20</text>
 
-  <!-- sigma = 0.01 (min at T=7) -->
-  <polyline points="434,76 470,130 520,156 570,166 615,152 652,112 676,66" fill="none" stroke="#009E73" stroke-width="2.4"/>
-  <circle cx="570" cy="166" r="4.5" fill="#009E73"/>
-  <text x="570" y="155" text-anchor="middle" font-size="9.5" font-weight="700" fill="#007755">σ=0.01 (T*=7)</text>
+  <polyline points="434,76 470,132 520,162 600,178 724,188" fill="none" stroke="#046C94" stroke-width="2.2"/>
+  <text x="688" y="180" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#046C94">σ=0</text>
 
-  <!-- sigma = 0.1 (min at T=4) -->
-  <polyline points="434,74 468,118 500,136 530,118 556,64" fill="none" stroke="#D55E00" stroke-width="2.4"/>
-  <circle cx="500" cy="136" r="4.5" fill="#D55E00"/>
-  <text x="518" y="138" font-size="9.5" font-weight="700" fill="#D55E00">σ=0.1 (T*=4)</text>
+  <polyline points="434,76 470,130 520,156 570,166 615,152 652,112 676,66" fill="none" stroke="#0B6963" stroke-width="2.4"/>
+  <circle cx="570" cy="166" r="4.5" fill="#0B6963"/>
+  <text x="572" y="153" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#0B6963">σ=0.01 (T*=7)</text>
 
-  <text x="580" y="232" text-anchor="middle" font-size="9.5" fill="#5B6472">Additional depth is an opportunity, never a guarantee.</text>
+  <polyline points="434,74 468,118 500,136 530,118 556,64" fill="none" stroke="#906D12" stroke-width="2.4"/>
+  <circle cx="500" cy="136" r="4.5" fill="#906D12"/>
+  <text x="520" y="138" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#906D12">σ=0.1 (T*=4)</text>
+
+  <text x="580" y="233" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="11" font-style="italic" fill="#4C5B5F">Additional depth is an opportunity, never a guarantee.</text>
 </svg></div><figcaption>Figure 18.1 — Looped Computation: Equal-Index Paired Codebook Cancellation (U.L3) and Finite Optimal Depth T*(σ) Under Compulsory Drift (U.L4-B).</figcaption></figure>
 <h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
 <h5 id="1-coherent-perturbation-resonance-l-4-q-10-same-algebra-as-c">1. Coherent Perturbation Resonance (<code>L.4 / Q.10</code>) — Same Algebra as Chapter 17!</h5>
@@ -157,13 +159,13 @@ print(&quot;Lab 4 | Optimal depths T*(sigma):&quot;, dict(zip(sigma.tolist(), be
 assert np.array_equal(best, [20, 12, 7, 4])</code></pre></div>
 <p><em>Verified outputs:</em> <code>Lab 2 | Tied: L=0.5, R4=3.2 | Paired: L=0.0, R4=0.0 | bytes=9</code> <code>Lab 4 | Optimal depths T*(sigma): {0.0: 20, 0.001: 12, 0.01: 7, 0.1: 4}</code></p>
 <h4 id="when-this-works-and-where-it-breaks">When This Works — and Where It Breaks</h4>
-<ul><li><strong>Strengths:</strong> Proves equal-storage paired quantization can beat tied quantization when cross-pass Jacobians are non-collinear and residual error aligns with differential directions (<code>D_\perp^\top r \neq 0</code>); establishes exact frozen-KV isolation (<code>U.L2-A</code>) and finite depth ceilings (<code>U.L4-B</code>).</li><li><strong>Limitations &amp; Failure Boundaries:</strong> (1) Stage 3 <code>PQ4</code> tested <code>M_9 down_proj</code> (not full 64-layer deployment); coupled Schur <code>PQ4</code> won NLL (<code>-0.01153</code>) yet trailed on KL (<code>1.0019×</code>) due to 16-block calibration variance. (2) Stage 2 has NOT yet demonstrated multi-hop algorithmic reasoning surpassing conventional fine-tuning — that remains an open preregistered test (<code>ADCL</code>). (3) Distinguish index width (<code>4-bit</code>) from packed page payload (<code>4.000 bpw</code> Kraft) and total artifact bytes (<code>4.125 bpw</code> Track A).</li></ul>
+<ul><li><strong>Strengths:</strong> Proves equal-storage paired quantization can beat tied quantization when cross-pass Jacobians are non-collinear and residual error aligns with differential directions (<span class="math-inline">$D_\perp^\top r \neq 0$</span>); establishes exact frozen-KV isolation (<code>U.L2-A</code>) and finite depth ceilings (<code>U.L4-B</code>).</li><li><strong>Limitations &amp; Failure Boundaries:</strong> (1) Stage 3 <code>PQ4</code> tested <code>M_9 down_proj</code> (not full 64-layer deployment); coupled Schur <code>PQ4</code> won NLL (<code>-0.01153</code>) yet trailed on KL (<code>1.0019×</code>) due to 16-block calibration variance. (2) Stage 2 has NOT yet demonstrated multi-hop algorithmic reasoning surpassing conventional fine-tuning — that remains an open preregistered test (<code>ADCL</code>). (3) Distinguish index width (<code>4-bit</code>) from packed page payload (<code>4.000 bpw</code> Kraft) and total artifact bytes (<code>4.125 bpw</code> Track A).</li></ul>
 <h4 id="practitioner-checklist-next-bridge">Practitioner Checklist &amp; Next Bridge</h4>
 <ul><li><strong>Audit coherent error (<span class="math-inline">$\mathcal{R}_T$</span>) before deploying quantized weight-tied loops</strong>, and compare any multi-table scheme strictly at equal total serialized bytes against fitted tied codebooks (<code>TIED_FIT16</code>).</li><li><strong>Always run an ablation gate (disabling the channel at test time) before claiming a recurrent sidecar drives task reasoning.</strong></li><li><em>Closing question leading into Part VI:</em> If repeated computation can reuse a frozen KV cache across depth passes (<code>+0.25%</code> PPL on <code>Qwen3.8-27B</code>!), <strong>how much of the original KV cache actually needs to be stored in the first place?</strong> Part VI delivers the complete answer — and the exact irreducible floor.</li></ul>
       </article>
       <nav class="pager" aria-label="Chapter navigation">
         <a class="pager-card prev" href="ch17.html"><span class="pager-dir">← Previous</span><span class="pager-title">Chapter 17 — The Token That Was Almost Invisible</span></a>
-        <a class="pager-card next" href="ch19.html"><span class="pager-dir">Next →</span><span class="pager-title">Chapter 19 — Attention Is a Reverse Measurement System</span></a>
+        <a class="pager-card next" href="part5-problems.html"><span class="pager-dir">Next →</span><span class="pager-title">Part V Practice Problems &amp; Worked Solutions</span></a>
       </nav>
       <footer class="site-footer">
         <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>

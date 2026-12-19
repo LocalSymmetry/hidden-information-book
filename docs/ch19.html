@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-font="sans">
+<html lang="en" data-theme="light" data-font="serif">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chapter 19: Attention Is a Reverse Measurement System — Hidden Information</title>
   <meta name="description" content="Attention Is a Reverse Measurement System — Exponential-Ratio Equality (`KV.U1-E`), Smooth Moment Collapse, Tropical Needles, and the Shift-Invariant Span $R_g$">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -15,14 +18,14 @@
   <header class="topbar">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
-      <a class="brand" href="index.html"><strong>Hidden Information</strong> <span class="brand-ed">2nd Ed.</span></a>
+      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="#7BEE98" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
     </div>
     <div class="topbar-right">
       <div class="search-box">
-        <input type="search" id="search-input" placeholder="Search chapters… (press /)" aria-label="Search book">
+        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
         <div id="search-results" class="search-results" hidden></div>
       </div>
-      <button type="button" class="icon-btn" id="font-toggle" title="Toggle serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
       <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
     </div>
   </header>
@@ -31,12 +34,12 @@
     <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
       <div class="sidebar-inner">
         <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
-<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link active" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li><li><a class="nav-link nav-prob" href="part3-problems.html"><span class="prob-tag">EX</span> Part III Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link active" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
       </div>
     </aside>
@@ -44,8 +47,8 @@
     <main class="content">
       <article class="prose">
         <div class="page-kicker">Part VI · Why Transformer KV Caches Can Be Much Smaller</div>
-        <div class="read-meta">Estimated reading time: ~6 min · Second Edition (Public Release)</div>
-        <div class="callout"><strong>Part VI — Why Transformer KV Caches Can Be Much Smaller:</strong> <p>Everything we built across Parts I through V — observation fibers, fault-tolerant measurements, linear minimax recovery, activation quotients, experimental hygiene, operator gauges, attention-sink curvature, and looped causal cuts — now converges on the defining memory bottleneck of modern Large Language Models: <strong>the Transformer key–value (KV) cache.</strong></p></div><h1>Chapter 19 — Attention Is a Reverse Measurement System</h1><h3>Exponential-Ratio Equality (<code>KV.U1-E</code>), Smooth Moment Collapse, Tropical Needles, and the Shift-Invariant Span <span class="math-inline">$R_g$</span></h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-formal">FORMALIZED</span><span class="badge badge-num">NUMERICALLY CHECKED</span><span class="badge badge-prereg">PREREGISTERED</span><span class="badge badge-emp">EMPIRICAL</span></div>
+        <div class="read-meta">Estimated reading time: ~6 min · Second Edition · Gnomon Series</div>
+        <div class="callout"><strong>Part VI — Why Transformer KV Caches Can Be Much Smaller:</strong> <p>Everything we built across Parts I through V — observation fibers, fault-tolerant measurements, linear minimax recovery, activation quotients, experimental hygiene, operator gauges, attention-sink curvature, and looped causal cuts — now converges on the defining memory bottleneck of modern Large Language Models: <strong>the Transformer key–value (KV) cache.</strong></p></div><h1>Chapter 19 — Attention Is a Reverse Measurement System</h1><h3>Exponential-Ratio Equality (<code>KV.U1-E</code>), Smooth Moment Collapse, Tropical Needles, and the Shift-Invariant Span <span class="math-inline">$R_g$</span></h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-formal">FORMALIZED</span><span class="badge badge-checked">NUMERICALLY CHECKED</span><span class="badge badge-checked">PREREGISTERED</span><span class="badge badge-checked">EMPIRICAL</span></div>
 <aside class="tldr-card"><div class="card-kicker">TL;DR · Diagnostic Card</div><ul><li><strong>Symptom:</strong> A 32-layer Transformer serving one 32K-token conversation eats <code>4.00 GiB</code> of GPU VRAM in KV cache alone — and fixed-key Softmax has zero algebraic kernel, making the cache <em>look</em> incompressible!</li><li><strong>Hidden Cause:</strong> Softmax is an exponential activation probe running in reverse (stored keys/values = dataset; future queries = probes). Real attention heads split cleanly by their shift-invariant logit span <span class="math-inline">$R_g(\delta)$</span> into <strong>smooth averaging heads</strong> (low-rank moment collapse) and <strong>tropical needle heads</strong> (sparse extreme-point retrieval).</li><li><strong>Core Law (<code>KV.U1-E</code>, <code>MMA.2/2c</code>, <code>KV.U1b+</code>):</strong> Exact output equality depends on preserving the <em>ratio</em> <span class="math-inline">$N(q)/D(q)$</span> on query subspace <span class="math-inline">$S$</span>; smooth heads collapse into <span class="math-inline">$b = 1 + \operatorname{rank}(C_g)$</span> curvature-calibrated virtual slots with sharp cubic log-mass error <span class="math-inline">$\frac{R_g^3 + \widehat R_g^3}{36\sqrt{3}}$</span>, while tropical heads obey exact support deletion <span class="math-inline">$\|F - F_S\|_2 \le D_V\tau(q)$</span>.</li><li><strong>5-Minute Check:</strong> Compute median prefix logit span <span class="math-inline">$R_g(\delta_{\mathrm{pref}})$</span> per head (zero extra forward passes!) to route smooth heads (<span class="math-inline">$R_g \le 8$</span>) vs. tropical needle heads (<span class="math-inline">$R_g &gt; 8$</span>).</li></ul></aside>
 <h4 id="opening-failure-intuition">Opening Failure &amp; Intuition</h4>
 <p>A 32-layer Transformer with <span class="math-inline">$H_{\mathrm{KV}} = 8$</span> KV heads, <span class="math-inline">$d_k = d_v = 128$</span>, and FP16 storage serving one user at context length <span class="math-inline">$L = 32{,}768$</span> consumes:</p>
@@ -54,47 +57,56 @@
 <div class="math-block">$$N(q) = \sum_{i=1}^L a_i e^{q^\top k_i} v_i, \qquad D(q) = \sum_{i=1}^L a_i e^{q^\top k_i}, \qquad F_C(q) = \frac{N(q)}{D(q)} = \sum_{i=1}^L p_i(q) v_i.$$</div>
 <p>Through Part III&#x27;s lens, <strong>the KV cache IS the dataset and every future query <span class="math-inline">$q$</span> IS an exponential activation probe!</strong> By Chapter 8 (<code>ACT.MASTER</code>), <span class="math-inline">$\exp$</span> is DIP in both channels, so if keys are fixed and queries range over all of <span class="math-inline">$\mathbb{R}^{d_k}$</span>, <span class="math-inline">$F_v(q) = F_{\widehat v}(q)\ \forall q \iff v_i = \widehat v_i\ \forall i$</span>.</p>
 <p>Yet remember <strong>Chapter 1</strong>: we do not need to preserve raw rows — we only need to preserve the <strong>future-query response function</strong> <span class="math-inline">$q \mapsto F_C(q)$</span> on the actual future-query support <span class="math-inline">$Q$</span> within error tolerance <span class="math-inline">$\epsilon$</span>, and we are allowed to form <strong>virtual slots</strong> <span class="math-inline">$(\widehat a_j, \widehat k_j, \widehat v_j)$</span>!</p>
-<figure class="book-figure" id="fig-fig08_kv_axes"><div class="svg-wrap"><svg viewBox="0 0 760 255" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four-axis KV reduction and needle floor">
-  <rect x="0" y="0" width="760" height="255" rx="10" fill="var(--fig-bg, #f7f5ef)" stroke="var(--border, #e2ddd3)"/>
-  <text x="22" y="26" font-size="12.5" font-weight="700" fill="var(--ink, #1b2028)">Four Orthogonal Reduction Axes (Ch. 19–20) vs. Irreducible Floor (Ch. 21)</text>
+<figure class="book-figure" id="fig-fig08_kv_axes"><div class="svg-wrap"><svg viewBox="0 0 760 258" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four-axis KV reduction and needle floor">
+  <rect x="0" y="0" width="760" height="258" rx="2" fill="#F1F7F7" stroke="#D1DBDD"/>
+  <line x1="0" y1="0" x2="760" y2="0" stroke="#001A20" stroke-width="2"/>
+  <text x="22" y="26" font-family="Atkinson Hyperlegible Mono, monospace" font-size="11" font-weight="600" fill="#001A20">FOUR ORTHOGONAL REDUCTION AXES (CH. 19–20) VS. IRREDUCIBLE FLOOR (CH. 21)</text>
 
-  <!-- Axis I -->
-  <rect x="22" y="42" width="168" height="106" rx="8" fill="#fff" stroke="#0072B2" stroke-width="1.8"/>
-  <text x="106" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0072B2">AXIS I · Smooth (R_g ≤ 8)</text>
-  <text x="106" y="80" text-anchor="middle" font-size="10" fill="#1f2937">Moment-Matched Slots</text>
-  <text x="106" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#0072B2">b = 1 + rank(C_g)</text>
-  <text x="106" y="114" text-anchor="middle" font-size="9.5" fill="#4b5563">Lab: 120 → 4 (err 0.0015)</text>
-  <text x="106" y="132" text-anchor="middle" font-size="9" fill="#5B6472">Cubic err ≤ R³/(36√3)</text>
+  <g transform="translate(22,42)">
+    <rect width="168" height="108" rx="2" fill="#FFFFFF" stroke="#001A20" stroke-width="1.3"/>
+    <rect width="168" height="22" fill="#046C94"/>
+    <text x="84" y="15" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">AXIS I · SMOOTH (R≤8)</text>
+    <text x="84" y="42" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="600" fill="#001A20">Moment-Matched Slots</text>
+    <text x="84" y="61" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#046C94">b = 1 + rank(C_g)</text>
+    <text x="84" y="80" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="11" fill="#4C5B5F">Lab: 120 → 4 (0.0015)</text>
+    <text x="84" y="97" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">Err ≤ R³/(36√3)</text>
+  </g>
 
-  <!-- Axis II -->
-  <rect x="204" y="42" width="168" height="106" rx="8" fill="#fff" stroke="#009E73" stroke-width="1.8"/>
-  <text x="288" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="#007755">AXIS II · Tropical (R_g &gt; 8)</text>
-  <text x="288" y="80" text-anchor="middle" font-size="10" fill="#1f2937">PA-AM + GQA Coupled EB</text>
-  <text x="288" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#007755">Frozen V + 1.56% β⁽ᵍ⁾</text>
-  <text x="288" y="114" text-anchor="middle" font-size="9.5" fill="#4b5563">Qwen3-4B 8×: 11.52 PPL</text>
-  <text x="288" y="132" text-anchor="middle" font-size="9" fill="#5B6472">QuALITY 10×: 59.22%</text>
+  <g transform="translate(204,42)">
+    <rect width="168" height="108" rx="2" fill="#FFFFFF" stroke="#001A20" stroke-width="1.3"/>
+    <rect width="168" height="22" fill="#0B6963"/>
+    <text x="84" y="15" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">AXIS II · TROPICAL</text>
+    <text x="84" y="42" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="600" fill="#001A20">PA-AM + Coupled EB</text>
+    <text x="84" y="61" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#0B6963">Frozen V + 1.56% β</text>
+    <text x="84" y="80" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="11" fill="#4C5B5F">Qwen3 8×: 11.52 PPL</text>
+    <text x="84" y="97" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">QuALITY 10×: 59.22%</text>
+  </g>
 
-  <!-- Axis III -->
-  <rect x="386" y="42" width="168" height="106" rx="8" fill="#fff" stroke="#E69F00" stroke-width="1.8"/>
-  <text x="470" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">AXIS III · Channels</text>
-  <text x="470" y="80" text-anchor="middle" font-size="10" fill="#1f2937">V–O Gauge Truncation</text>
-  <text x="470" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">Protect K (8b) &gt; V (4b)</text>
-  <text x="470" y="114" text-anchor="middle" font-size="9.5" fill="#4b5563">K/V sens: 3.25× → 9.26×</text>
-  <text x="470" y="132" text-anchor="middle" font-size="9" fill="#5B6472">Exact MSE ∑ σ_j²</text>
+  <g transform="translate(386,42)">
+    <rect width="168" height="108" rx="2" fill="#FFFFFF" stroke="#001A20" stroke-width="1.3"/>
+    <rect width="168" height="22" fill="#085550"/>
+    <text x="84" y="15" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">AXIS III · CHANNELS</text>
+    <text x="84" y="42" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="600" fill="#001A20">V–O Gauge Truncation</text>
+    <text x="84" y="61" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#085550">Protect K(8b) &gt; V(4b)</text>
+    <text x="84" y="80" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="11" fill="#4C5B5F">K/V sens: 3.3→9.3×</text>
+    <text x="84" y="97" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">Exact MSE ∑ σ_j²</text>
+  </g>
 
-  <!-- Axis IV -->
-  <rect x="568" y="42" width="170" height="106" rx="8" fill="#fff" stroke="#CC79A7" stroke-width="1.8"/>
-  <text x="653" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9d174d">AXIS IV · Hybrid O(1)</text>
-  <text x="653" y="80" text-anchor="middle" font-size="10" fill="#1f2937">3:1 DeltaNet : FullAttn</text>
-  <text x="653" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#9d174d">84% → 99.99% D Cut</text>
-  <text x="653" y="114" text-anchor="middle" font-size="9.5" fill="#4b5563">Frozen-KV cost +0.25%</text>
-  <text x="653" y="132" text-anchor="middle" font-size="9" fill="#5B6472">75% layers length-indep.</text>
+  <g transform="translate(568,42)">
+    <rect width="170" height="108" rx="2" fill="#FFFFFF" stroke="#001A20" stroke-width="1.3"/>
+    <rect width="170" height="22" fill="#00403C"/>
+    <text x="85" y="15" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">AXIS IV · HYBRID O(1)</text>
+    <text x="85" y="42" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="600" fill="#001A20">3:1 DeltaNet : Full</text>
+    <text x="85" y="61" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#00403C">84% → 99.99% D Cut</text>
+    <text x="85" y="80" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="11" fill="#4C5B5F">Frozen KV: +0.25%</text>
+    <text x="85" y="97" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">75% layers O(1) state</text>
+  </g>
 
-  <!-- Bottom Hard Floor Bar -->
-  <rect x="22" y="166" width="716" height="72" rx="8" fill="#fff7ed" stroke="#D55E00" stroke-width="2"/>
-  <text x="380" y="188" text-anchor="middle" font-size="11.5" font-weight="700" fill="#D55E00">THE UNBREAKABLE IRREDUCIBILITY FLOOR (KV.U2 / KV.U2-R)</text>
-  <text x="380" y="207" text-anchor="middle" font-size="10.5" fill="#1f2937">K independent passkeys require ≥ K log₂ A bits &amp; b ≥ K slots (32 → 8 hits RMS ≥ 0.8648 exact!)</text>
-  <text x="380" y="225" text-anchor="middle" font-size="10" font-style="italic" fill="#9a3412">Compounding all 4 axes: 4,096 MiB → 48 MiB (85.3× incl. metadata) when K_needle + r_smooth ≪ L.</text>
+  <rect x="22" y="168" width="716" height="74" rx="2" fill="#FFFFFF" stroke="#906D12" stroke-width="1.8"/>
+  <rect x="22" y="168" width="716" height="22" fill="#906D12"/>
+  <text x="380" y="183" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#FFFFFF">✕ THE UNBREAKABLE IRREDUCIBILITY FLOOR (KV.U2 / KV.U2-R)</text>
+  <text x="380" y="209" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12.5" font-weight="600" fill="#001A20">K independent passkeys require ≥ K log₂ A bits &amp; b ≥ K slots (32 → 8 hits RMS ≥ 0.8648 exact)</text>
+  <text x="380" y="229" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" fill="#4C5B5F">Compounding all 4 axes: 4,096 MiB → 48 MiB (85.3× incl. metadata) when K_needle + r_smooth ≪ L</text>
 </svg></div><figcaption>Figure 19.1 — Four-Axis KV-Cache Reduction vs. The Irreducible Needle Floor: intrinsic memory is O(K_needle + r_smooth), not sequence length L.</figcaption></figure>
 <h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
 <h5 id="1-exact-exponential-ratio-equality-kv-u1-e">1. Exact Exponential-Ratio Equality (<code>KV.U1-E</code>)</h5>
@@ -113,7 +125,7 @@
 <ul><li><strong>Measure prefix logit span <span class="math-inline">$R_g(\delta_{\mathrm{pref}})$</span> per head before choosing a compression mechanism.</strong></li><li><em>Next:</em> When you retain a sparse subset of tokens and fit recalibration biases/values on calibration queries, how do you avoid silently destroying unseen future questions — and how do channel truncation and hybrid recurrent layers stack on top?</li></ul>
       </article>
       <nav class="pager" aria-label="Chapter navigation">
-        <a class="pager-card prev" href="ch18.html"><span class="pager-dir">← Previous</span><span class="pager-title">Chapter 18 — When a Transformer Thinks Twice</span></a>
+        <a class="pager-card prev" href="part5-problems.html"><span class="pager-dir">← Previous</span><span class="pager-title">Part V Practice Problems &amp; Worked Solutions</span></a>
         <a class="pager-card next" href="ch20.html"><span class="pager-dir">Next →</span><span class="pager-title">Chapter 20 — What a Transformer Actually Needs to Remember</span></a>
       </nav>
       <footer class="site-footer">

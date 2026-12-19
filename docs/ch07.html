@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-font="sans">
+<html lang="en" data-theme="light" data-font="serif">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chapter 7: ReLU, Sigmoid, and the Shapes They Can Detect — Hidden Information</title>
   <meta name="description" content="ReLU, Sigmoid, and the Shapes They Can Detect — Parity Channels, Unoriented Lines, and Antipodal Pairs">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -15,14 +18,14 @@
   <header class="topbar">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
-      <a class="brand" href="index.html"><strong>Hidden Information</strong> <span class="brand-ed">2nd Ed.</span></a>
+      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="#7BEE98" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
     </div>
     <div class="topbar-right">
       <div class="search-box">
-        <input type="search" id="search-input" placeholder="Search chapters… (press /)" aria-label="Search book">
+        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
         <div id="search-results" class="search-results" hidden></div>
       </div>
-      <button type="button" class="icon-btn" id="font-toggle" title="Toggle serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
       <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
     </div>
   </header>
@@ -31,12 +34,12 @@
     <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
       <div class="sidebar-inner">
         <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
-<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link active" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link active" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li><li><a class="nav-link nav-prob" href="part3-problems.html"><span class="prob-tag">EX</span> Part III Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
       </div>
     </aside>
@@ -44,10 +47,10 @@
     <main class="content">
       <article class="prose">
         <div class="page-kicker">Part III · Why Neural Activations See Different Shapes</div>
-        <div class="read-meta">Estimated reading time: ~4 min · Second Edition (Public Release)</div>
+        <div class="read-meta">Estimated reading time: ~4 min · Second Edition · Gnomon Series</div>
         <div class="callout"><strong>Part III — Why Neural Activations See Different Shapes:</strong> <p>This is the geometric centerpiece of the book. Every practitioner learns early to plug <code>ReLU</code>, <code>GELU</code>, <code>SiLU</code>, <code>Sigmoid</code>, <code>tanh</code>, or <code>SwiGLU</code> into a neural network — and hears folklore like <em>&quot;ReLU avoids vanishing gradients&quot;</em> or <em>&quot;SwiGLU works better in LLMs.&quot;</em> Rarely is anyone shown the exact structural truth:</p>
 <p><strong>Different activation functions literally observe different quotients of your data — and weight thresholds, outliers, and frequencies through completely different geometric filters.</strong></p>
-<p>In Part III, we build the <strong>General Activation Structure Theorem</strong> from nothing more than dot products, even/odd decomposition, finite differences, integration by parts, and first-year calculus — always stating exact regularity hypotheses and counterexamples alongside every classification.</p></div><h1>Chapter 7 — ReLU, Sigmoid, and the Shapes They Can Detect</h1><h3>Parity Channels, Unoriented Lines, and Antipodal Pairs</h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-formal">FORMALIZED</span><span class="badge badge-num">NUMERICALLY CHECKED</span><span class="badge badge-ce">COUNTEREXAMPLE</span></div>
+<p>In Part III, we build the <strong>General Activation Structure Theorem</strong> from nothing more than dot products, even/odd decomposition, finite differences, integration by parts, and first-year calculus — always stating exact regularity hypotheses and counterexamples alongside every classification.</p></div><h1>Chapter 7 — ReLU, Sigmoid, and the Shapes They Can Detect</h1><h3>Parity Channels, Unoriented Lines, and Antipodal Pairs</h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-formal">FORMALIZED</span><span class="badge badge-checked">NUMERICALLY CHECKED</span><span class="badge badge-refuted">✕ COUNTEREXAMPLE</span></div>
 <aside class="tldr-card"><div class="card-kicker">TL;DR · Diagnostic Card</div><ul><li><strong>Symptom:</strong> A wide single-layer network with Sigmoid/<span class="math-inline">$\tanh$</span> completely misses a symmetric ring pattern, while an equally wide bias-free ReLU network completely misses a radial shift along a ray.</li><li><strong>Hidden Cause:</strong> Subtracting <span class="math-inline">$\phi(0)$</span> splits every activation into a constant mode, an even channel <span class="math-inline">$f_+$</span>, and an odd channel <span class="math-inline">$f_-$</span>. Sigmoid/<span class="math-inline">$\tanh$</span> have <span class="math-inline">$f_+ \equiv 0$</span> (blind to even shells); ReLU has homogeneous <span class="math-inline">$f_+(s) = \frac{1}{2}|s|$</span> and linear <span class="math-inline">$f_-(s) = \frac{1}{2}s$</span> (collapsing radii along lines and blind to higher odd moments).</li><li><strong>Core Law:</strong> Zero-bias ReLU probes <strong>unoriented lines</strong> (<span class="math-inline">$R_L = \sum_{v \in L}\|v\|t_v$</span>) + global mean <span class="math-inline">$M_1$</span>; Sigmoid/<span class="math-inline">$\tanh$</span> probes <strong>antipodal differences</strong> (<span class="math-inline">$D_v = t_v - t_{-v}$</span>); SiLU/GELU probes <strong>antipodal sums</strong> (<span class="math-inline">$P_v = t_v + t_{-v}$</span>) + <span class="math-inline">$M_1$</span>.</li><li><strong>5-Minute Check:</strong> Check whether your residual discrepancy is symmetric (<span class="math-inline">$t_v = t_{-v}$</span>), antipodal (<span class="math-inline">$t_v = -t_{-v}$</span>), or one-sided before choosing an activation.</li></ul></aside>
 <h4 id="opening-failure-intuition">Opening Failure &amp; Intuition</h4>
 <p>Imagine two datasets in <span class="math-inline">$\mathbb{R}^d$</span> — Population A and Population B — encoded by signed masses <span class="math-inline">$t_v = P_A(v) - P_B(v)$</span> at points <span class="math-inline">$v \in V$</span> (equivalently <span class="math-inline">$P_X(v) \cdot g(v)$</span> for a target residual <span class="math-inline">$g$</span>). A bias-free neuron with activation <span class="math-inline">$\phi : \mathbb{R} \to \mathbb{R}$</span> and weight vector <span class="math-inline">$w$</span> measures</p>
@@ -55,51 +58,56 @@
 <p>If <span class="math-inline">$\mathcal{O}_\phi(t)(w) = 0$</span> for every <span class="math-inline">$w \in \mathbb{R}^d$</span>, then <strong>no single-layer network of arbitrary width using <span class="math-inline">$\phi$</span> can distinguish A from B</strong> — the discrepancy lies in the activation kernel <span class="math-inline">$K_\phi(V)$</span>.</p>
 <p>Test two concrete 1D discrepancies on <span class="math-inline">$V = \{-2, -1, 0, +1, +2\}$</span> (and <span class="math-inline">$\{1, 2, 3\}$</span>):</p>
 <ol><li><strong>Symmetric Radial Ring:</strong> <span class="math-inline">$t = (+1, -2, +2, -2, +1)$</span> on <span class="math-inline">$\{-2, -1, 0, 1, 2\}$</span> (<span class="math-inline">$t_v = t_{-v}$</span>). - <strong><span class="math-inline">$\tanh(wx)$</span> and Sigmoid <span class="math-inline">$\sigma(wx)$</span></strong> return <strong>exact <code>0</code></strong> for every <span class="math-inline">$w \in \mathbb{R}$</span> because antipodal pairs cancel identically! - <strong>SiLU</strong> returns <span class="math-inline">$\approx 0.562 \neq 0$</span> at <span class="math-inline">$w = 1$</span> — seeing the ring immediately.</li><li><strong>One-Line Radial Balance:</strong> <span class="math-inline">$t = (+1, -2, +1)$</span> on <span class="math-inline">$\{+1, +2, +3\}$</span>. - <strong>ReLU <span class="math-inline">$\max(wx, 0)$</span></strong> gives <span class="math-inline">$w(1 - 4 + 3) = 0$</span> for <span class="math-inline">$w &gt; 0$</span> and <span class="math-inline">$0$</span> for <span class="math-inline">$w \le 0$</span> — <strong>exact <code>0</code></strong> for every <span class="math-inline">$w \in \mathbb{R}$</span>! - <strong>Sigmoid, <span class="math-inline">$\tanh$</span>, and SiLU</strong> all detect it immediately (e.g., <span class="math-inline">$\operatorname{SiLU}(w) - 2\operatorname{SiLU}(2w) + \operatorname{SiLU}(3w) = \frac{1}{2}w^2 + O(w^4)$</span>).</li></ol>
-<figure class="book-figure" id="fig-fig04_activations"><div class="svg-wrap"><svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Activation geometric quotients">
-  <rect x="0" y="0" width="760" height="230" rx="10" fill="var(--fig-bg, #f7f5ef)" stroke="var(--border, #e2ddd3)"/>
-  <!-- Panel 1: ReLU -->
+<figure class="book-figure" id="fig-fig04_activations"><div class="svg-wrap"><svg viewBox="0 0 760 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Activation geometric quotients">
+  <rect x="0" y="0" width="760" height="232" rx="2" fill="#F1F7F7" stroke="#D1DBDD"/>
+  <line x1="0" y1="0" x2="760" y2="0" stroke="#001A20" stroke-width="2"/>
+
   <g transform="translate(18,18)">
-    <rect width="170" height="194" rx="8" fill="#fff" stroke="#E69F00" stroke-width="1.8"/>
-    <text x="85" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">ReLU (1-Layer)</text>
-    <line x1="25" y1="100" x2="145" y2="100" stroke="#cbd5e1" stroke-width="1"/>
-    <line x1="85" y1="44" x2="85" y2="144" stroke="#cbd5e1" stroke-width="1"/>
-    <line x1="35" y1="132" x2="135" y2="62" stroke="#E69F00" stroke-width="3"/>
-    <circle cx="60" cy="114.5" r="4" fill="#E69F00"/><circle cx="110" cy="79.5" r="4" fill="#E69F00"/><circle cx="128" cy="67" r="4" fill="#E69F00"/>
-    <text x="85" y="164" text-anchor="middle" font-size="10" font-weight="700" fill="#1f2937">Unoriented Line L</text>
-    <text x="85" y="180" text-anchor="middle" font-size="9.5" fill="#5B6472">R_L = 0, M₁ = 0</text>
+    <rect width="170" height="196" rx="2" fill="#FFFFFF" stroke="#001A20" stroke-width="1.3"/>
+    <rect width="170" height="24" fill="#9ABAB7"/>
+    <text x="85" y="16" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#001A20">RELU (1-LAYER)</text>
+    <line x1="25" y1="100" x2="145" y2="100" stroke="#D1DBDD" stroke-width="1"/>
+    <line x1="85" y1="44" x2="85" y2="144" stroke="#D1DBDD" stroke-width="1"/>
+    <line x1="35" y1="132" x2="135" y2="62" stroke="#046C94" stroke-width="2.8"/>
+    <circle cx="60" cy="114.5" r="4" fill="#001A20"/><circle cx="110" cy="79.5" r="4" fill="#001A20"/><circle cx="128" cy="67" r="4" fill="#001A20"/>
+    <text x="85" y="166" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12.5" font-weight="600" fill="#001A20">Unoriented Line L</text>
+    <text x="85" y="183" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" fill="#4C5B5F">R_L = 0, M₁ = 0</text>
   </g>
-  <!-- Panel 2: Deep bias-free ReLU -->
+
   <g transform="translate(202,18)">
-    <rect width="170" height="194" rx="8" fill="#fff" stroke="#D55E00" stroke-width="1.8"/>
-    <text x="85" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="#D55E00">Deep Bias-Free ReLU</text>
-    <line x1="25" y1="100" x2="145" y2="100" stroke="#cbd5e1" stroke-width="1"/>
-    <line x1="85" y1="44" x2="85" y2="144" stroke="#cbd5e1" stroke-width="1"/>
-    <line x1="85" y1="100" x2="138" y2="62" stroke="#D55E00" stroke-width="3"/>
-    <line x1="85" y1="100" x2="35" y2="134" stroke="#56B4E9" stroke-width="3"/>
-    <circle cx="110" cy="82" r="4" fill="#D55E00"/><circle cx="128" cy="69" r="4" fill="#D55E00"/>
-    <text x="85" y="164" text-anchor="middle" font-size="10" font-weight="700" fill="#1f2937">Oriented Rays ±θ</text>
-    <text x="85" y="180" text-anchor="middle" font-size="9.5" fill="#5B6472">(+2@v, −1@2v) blind ∀depth</text>
+    <rect width="170" height="196" rx="2" fill="#FFFFFF" stroke="#001A20" stroke-width="1.3"/>
+    <rect width="170" height="24" fill="#906D12"/>
+    <text x="85" y="16" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">DEEP BIAS-FREE RELU</text>
+    <line x1="25" y1="100" x2="145" y2="100" stroke="#D1DBDD" stroke-width="1"/>
+    <line x1="85" y1="44" x2="85" y2="144" stroke="#D1DBDD" stroke-width="1"/>
+    <line x1="85" y1="100" x2="138" y2="62" stroke="#906D12" stroke-width="2.8"/>
+    <line x1="85" y1="100" x2="35" y2="134" stroke="#046C94" stroke-width="2.8"/>
+    <circle cx="110" cy="82" r="4" fill="#906D12"/><circle cx="128" cy="69" r="4" fill="#906D12"/>
+    <text x="85" y="166" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12.5" font-weight="600" fill="#001A20">Oriented Rays ±θ</text>
+    <text x="85" y="183" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#906D12">(+2@v, −1@2v) blind ∀L</text>
   </g>
-  <!-- Panel 3: Sigmoid / tanh -->
+
   <g transform="translate(386,18)">
-    <rect width="170" height="194" rx="8" fill="#fff" stroke="#0072B2" stroke-width="1.8"/>
-    <text x="85" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0072B2">Sigmoid / tanh</text>
-    <circle cx="85" cy="96" r="24" fill="none" stroke="#93c5fd" stroke-dasharray="3 2"/>
-    <circle cx="85" cy="96" r="42" fill="none" stroke="#0072B2" stroke-dasharray="3 2"/>
-    <circle cx="105" cy="82" r="5" fill="#0072B2"/><text x="114" y="80" font-size="9.5" font-weight="700" fill="#0072B2">+</text>
-    <circle cx="65" cy="110" r="5" fill="#D55E00"/><text x="53" y="118" font-size="9.5" font-weight="700" fill="#D55E00">−</text>
-    <text x="85" y="164" text-anchor="middle" font-size="10" font-weight="700" fill="#1f2937">Antipodal Diff D_v</text>
-    <text x="85" y="180" text-anchor="middle" font-size="9.5" fill="#5B6472">Every radius; blind to P_v</text>
+    <rect width="170" height="196" rx="2" fill="#FFFFFF" stroke="#001A20" stroke-width="1.3"/>
+    <rect width="170" height="24" fill="#0B6963"/>
+    <text x="85" y="16" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#FFFFFF">SIGMOID / TANH</text>
+    <circle cx="85" cy="96" r="24" fill="none" stroke="#83A7A3" stroke-dasharray="3 2"/>
+    <circle cx="85" cy="96" r="42" fill="none" stroke="#046C94" stroke-dasharray="3 2"/>
+    <circle cx="105" cy="82" r="4.8" fill="#0B6963"/><text x="114" y="80" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#0B6963">+</text>
+    <circle cx="65" cy="110" r="4.8" fill="#906D12"/><text x="51" y="118" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#906D12">−</text>
+    <text x="85" y="166" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12.5" font-weight="600" fill="#001A20">Antipodal Diff D_v</text>
+    <text x="85" y="183" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" fill="#4C5B5F">Every radius; blind P_v</text>
   </g>
-  <!-- Panel 4: SiLU / GELU / SwiGLU -->
+
   <g transform="translate(570,18)">
-    <rect width="172" height="194" rx="8" fill="#fff" stroke="#009E73" stroke-width="1.8"/>
-    <text x="86" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="#007755">SiLU / GELU (→ SwiGLU)</text>
-    <circle cx="86" cy="96" r="24" fill="none" stroke="#009E73" stroke-width="2"/>
-    <circle cx="86" cy="96" r="42" fill="none" stroke="#CC79A7" stroke-width="2"/>
-    <circle cx="106" cy="82" r="4.5" fill="#009E73"/><circle cx="66" cy="110" r="4.5" fill="#009E73"/>
-    <text x="86" y="164" text-anchor="middle" font-size="10" font-weight="700" fill="#1f2937">Antipodal Sum P_v</text>
-    <text x="86" y="180" text-anchor="middle" font-size="9.5" fill="#5B6472">Gating swaps P ↔ D!</text>
+    <rect width="172" height="196" rx="2" fill="#FFFFFF" stroke="#001A20" stroke-width="1.3"/>
+    <rect width="172" height="24" fill="#00403C"/>
+    <text x="86" y="16" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">SILU / GELU → SWIGLU</text>
+    <circle cx="86" cy="96" r="24" fill="none" stroke="#0B6963" stroke-width="2"/>
+    <circle cx="86" cy="96" r="42" fill="none" stroke="#046C94" stroke-width="2"/>
+    <circle cx="106" cy="82" r="4.5" fill="#00403C"/><circle cx="66" cy="110" r="4.5" fill="#00403C"/>
+    <text x="86" y="166" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12.5" font-weight="600" fill="#001A20">Antipodal Sum P_v</text>
+    <text x="86" y="183" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" fill="#00403C">Gating swaps P ↔ D</text>
   </g>
 </svg></div><figcaption>Figure 7.1 — Exact Geometric Quotients of Zero-Bias Activations (ACT.MASTER): what each activation collapses vs. separates.</figcaption></figure>
 <h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
@@ -113,7 +121,7 @@
 <ul><li><strong>Remember the three geometric quotients:</strong> unoriented lines (ReLU even), oriented rays (deep bias-free ReLU), and radius-resolved antipodal pairs <span class="math-inline">$\{v, -v\}$</span> (Sigmoid/<span class="math-inline">$\tanh$</span> odd, SiLU/GELU even).</li><li><em>Next:</em> Can we classify <strong>every</strong> continuous activation <span class="math-inline">$\phi \in C(\mathbb{R})$</span> — including <span class="math-inline">$\mathrm{ReLU}^k$</span>, ELU, HardSwish, <span class="math-inline">$\sin$</span>, compact bumps, and exotic curves — with one single structure theorem? Chapter 8 proves it.</li></ul>
       </article>
       <nav class="pager" aria-label="Chapter navigation">
-        <a class="pager-card prev" href="ch06.html"><span class="pager-dir">← Previous</span><span class="pager-title">Chapter 6 — Why Some Recoverable Answers Are Practically Unrecoverable</span></a>
+        <a class="pager-card prev" href="part2-problems.html"><span class="pager-dir">← Previous</span><span class="pager-title">Part II Practice Problems &amp; Worked Solutions</span></a>
         <a class="pager-card next" href="ch08.html"><span class="pager-dir">Next →</span><span class="pager-title">Chapter 8 — A General Theory of What an Activation Can See</span></a>
       </nav>
       <footer class="site-footer">

@@ -2,8 +2,9 @@
 
 ### *What Data, Neural Networks, and Transformers Can See — and What They Cannot*
 
-> **Second Edition · Pre-Publish Review Copy** — *LocalSymmetry / Gnomon Research Series (December 2026)*  
-> *Feedback, issue reports, and mathematical critiques are warmly welcomed before GitHub Pages publication.*
+> **Second Edition · Open-Web Release (`Gnomon · Greenfield & Ink`)** — *LocalSymmetry / Gnomon Research Series (December 2026)*  
+> **Live Web Book:** **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)**  
+> *Feedback, issue reports, and mathematical critiques are warmly welcomed.*
 
 A practitioner-first mathematical guide assuming strictly **linear algebra, calculus, probability theory, and statistics** — taking you from SQL `GROUP BY` collisions and fault-tolerant measurement banks to the **General Activation Structure Theorem**, **attention-sink quantization**, **looped Transformers & equal-storage paired codebooks**, and **Transformer KV-cache compression (plus its exact irreducibility floors)**.
 
@@ -13,22 +14,20 @@ A practitioner-first mathematical guide assuming strictly **linear algebra, calc
 
 ## How to Read & Review This Repository
 
-1. **Read Directly on GitHub (Markdown):**
-   - Full single-file manuscript: **[`book/BOOK_HIDDEN_INFORMATION_COMPLETE.md`](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md)** (`21` chapters, `~26,400` words).
+1. **Read Online (Live GitHub Pages Web Book — Gnomon *Greenfield & Ink* Theme):**
+   - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — `32` static HTML pages (`21` chapters + `6` Part Practice Problem sets with `24` graded exercises & collapsible worked solutions + `4` reference hubs), `STIX Two Text` + `Atkinson Hyperlegible Mono` typography, KaTeX math, `10` colorblind-safe Gnomon vector SVGs, instant client-side full-text search (`/`), and mobile-safe math scrolling.
+2. **Read Directly on GitHub (Markdown):**
+   - Full single-file manuscript: **[`book/BOOK_HIDDEN_INFORMATION_COMPLETE.md`](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md)** (`21` chapters + `24` practice problems with worked solutions, `~37,800` words).
    - Or jump directly to any Part in [`book/`](book/) using the Reading Tracks or Table of Contents below.
-2. **Browse the Full Interactive Web Book Locally (KaTeX + 9 Custom Vector SVGs + Search):**
-   The complete zero-build-step GitHub Pages web book lives in [`docs/`](docs/) (structured for one-click publishing via **Settings → Pages → `main` / `/docs`** at `https://localsymmetry.github.io/hidden-information-book/`):
+3. **Preview Locally or Run Every Verification Lab (< 5 seconds, pure Python/NumPy/SciPy, zero downloads):**
    ```bash
-   python -m http.server 8000 --directory docs
-   # Open http://localhost:8000/
-   ```
-   Includes persistent sidebar TOC, instant client-side full-text search (`/`), Light/Dark & Serif/Sans reader toggles, collapsible proof drawers, 9 colorblind-safe Okabe–Ito vector SVG figures, and dedicated **Theorem Index**, **Negative Results**, and **Empirical Evidence Ledger** hubs.
-3. **Run Every Verification Lab Locally (< 5 seconds, pure Python/NumPy/SciPy, zero downloads):**
-   ```bash
+   python -m http.server 8000 --directory docs   # Open http://localhost:8000/
+
    pip install -r labs/requirements.txt
-   python labs/run_all_book_labs.py            # Live-executes all 8 embedded book lab blocks (9 labs)
-   python labs/verify_unified_theory_lab.py    # 5 FP64 core theory experiments (ACT.1–4, KV.U1–U2)
-   python labs/verify_edition2_labs.py         # 4 Edition-2 labs (0.0004% sink, PQ4, coded probes, T*)
+   python labs/run_all_book_labs.py              # Live-executes all 8 embedded book lab blocks (9 labs)
+   python labs/verify_unified_theory_lab.py      # 5 FP64 core theory experiments (ACT.1–4, KV.U1–U2)
+   python labs/verify_edition2_labs.py           # 4 Edition-2 labs (0.0004% sink, PQ4, coded probes, T*)
+   python labs/verify_practice_problems.py       # Mechanically verifies all 24 Practice Problem answers!
    ```
 
 ---
@@ -95,8 +94,8 @@ See the structured evidence manifest in [`docs/evidence.json`](docs/evidence.jso
 ```text
 hidden-information-book/
 ├── book/        # Complete Markdown manuscript (8 modular parts + assembled single file)
-├── docs/        # Ready-to-publish static GitHub Pages web book (26 HTML pages, 9 SVGs, search)
-├── labs/        # Deterministic pure-Python/NumPy verification scripts (< 5s total)
+├── docs/        # Ready-to-publish static GitHub Pages web book (32 HTML pages, 10 Gnomon SVGs, 24 problems)
+├── labs/        # Deterministic pure-Python/NumPy verification scripts + 24-problem answer checker (< 5s)
 ├── formal/      # Machine-checked Lean 4.33 core + build/axiom log
 ├── scripts/     # Reproducible static-site generator (rebuilds docs/ from book/)
 ├── CITATION.cff # Machine-readable citation metadata

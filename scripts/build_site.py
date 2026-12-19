@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build_github_io_site.py — Generate the publication-ready GitHub Pages (github.io) static web book."""
+"""build_github_io_site.py — Generate the Gnomon 'Greenfield and Ink' (COL-01) GitHub Pages static web book."""
 from __future__ import annotations
 
 import html
@@ -15,25 +15,35 @@ SITE_DIR = ROOT / "docs"
 ASSETS_DIR = SITE_DIR / "assets"
 
 PART_FILES = [
-    ("Part I", "When Your Data Contains an Answer Your Model Cannot See", "PART_1_DATA_MODELS.md"),
-    ("Part II", "Enough Information Is Not the Same as Reliable Information", "PART_2_RELIABLE_INFORMATION.md"),
-    ("Part III", "Why Neural Activations See Different Shapes", "PART_3_ACTIVATION_GEOMETRY.md"),
-    ("Part IV", "How Neural Networks Learn Hidden Information", "PART_4_NEURAL_LEARNING.md"),
-    ("Part V", "How to Change a Neural Network Without Losing What Matters", "PART_5_HIDDEN_SYMMETRIES.md"),
-    ("Part VI", "Why Transformer KV Caches Can Be Much Smaller", "PART_6_KV_CACHE_REDUCTION.md"),
+    (1, "Part I", "When Your Data Contains an Answer Your Model Cannot See", "PART_1_DATA_MODELS.md"),
+    (2, "Part II", "Enough Information Is Not the Same as Reliable Information", "PART_2_RELIABLE_INFORMATION.md"),
+    (3, "Part III", "Why Neural Activations See Different Shapes", "PART_3_ACTIVATION_GEOMETRY.md"),
+    (4, "Part IV", "How Neural Networks Learn Hidden Information", "PART_4_NEURAL_LEARNING.md"),
+    (5, "Part V", "How to Change a Neural Network Without Losing What Matters", "PART_5_HIDDEN_SYMMETRIES.md"),
+    (6, "Part VI", "Why Transformer KV Caches Can Be Much Smaller", "PART_6_KV_CACHE_REDUCTION.md"),
 ]
 
-BADGE_CLASSES = {
-    "PROVED": "badge-proved",
-    "FORMALIZED": "badge-formal",
-    "NUMERICALLY CHECKED": "badge-num",
-    "PREREGISTERED": "badge-prereg",
-    "EMPIRICAL": "badge-emp",
-    "COUNTEREXAMPLE": "badge-ce",
-    "FAILED GATE": "badge-fail",
-    "OPEN": "badge-open",
-    "OPEN / EMPIRICAL": "badge-open",
+# Gnomon Certainty Ladder badge mapping (Rules R1–R4: tier word always travels with fill;
+# Brownfield off-ladder always carries cross ✕; Greenfield is fill under ink ONLY)
+BADGE_META = {
+    "FORMALIZED": ("badge-formal", "FORMALIZED"),
+    "PROVED": ("badge-proved", "PROVED"),
+    "NUMERICALLY CHECKED": ("badge-checked", "NUMERICALLY CHECKED"),
+    "PREREGISTERED": ("badge-checked", "PREREGISTERED"),
+    "EMPIRICAL": ("badge-checked", "EMPIRICAL"),
+    "OPEN": ("badge-open", "OPEN"),
+    "OPEN / EMPIRICAL": ("badge-open", "OPEN / EMPIRICAL"),
+    "COUNTEREXAMPLE": ("badge-refuted", "✕ COUNTEREXAMPLE"),
+    "FAILED GATE": ("badge-refuted", "✕ FAILED GATE"),
 }
+
+MINI_GNOMON_ICON = (
+    '<svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">'
+    '<rect x="1.5" y="1.5" width="21" height="21" fill="#7BEE98" stroke="currentColor" stroke-width="1.6"/>'
+    '<rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/>'
+    '<rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/>'
+    '</svg>'
+)
 
 
 # ---------------------------------------------------------------------------
@@ -41,7 +51,11 @@ BADGE_CLASSES = {
 # ---------------------------------------------------------------------------
 
 def _inline_md(text: str) -> str:
-    """Convert inline Markdown while keeping KaTeX math ($...$, $$...$$) 100% untouched."""
+    """Convert inline Markdown while keeping KaTeX math ($...$, $$...$$) 100% untouched.
+
+    Fixes nested bold+italic (**... *italic* ...**) cleanly by matching non-greedy bold
+    spans before single-asterisk italics after code and math tokens are stashed.
+    """
     tokens: list[str] = []
 
     def stash(raw_html: str) -> str:
@@ -49,7 +63,7 @@ def _inline_md(text: str) -> str:
         tokens.append(raw_html)
         return f"\x00TOK{idx}\x00"
 
-    # 1. Escape literal currency \$ BEFORE math detection so KaTeX never triggers on prose prices!
+    # 1. Escape literal currency \$ BEFORE math detection so KaTeX never triggers on prose prices
     text = text.replace(r"\$", "\x01DOLLAR\x01")
 
     # 2. Stash inline code `...`
@@ -58,7 +72,7 @@ def _inline_md(text: str) -> str:
         return stash(f"<code>{html.escape(inner)}</code>")
     text = re.sub(r"`([^`]+)`", repl_code, text)
 
-    # 3. Stash display math $$...$$ and inline math $...$ (restore \$ inside math for KaTeX!)
+    # 3. Stash display math $$...$$ and inline math $...$ (restore \$ inside math for KaTeX)
     def repl_dmath(m: re.Match) -> str:
         inner = m.group(1).replace("\x01DOLLAR\x01", r"\$")
         return stash(f'<span class="math-display">$${html.escape(inner)}$$</span>')
@@ -80,10 +94,10 @@ def _inline_md(text: str) -> str:
         return f'<a href="{url}"{ext}>{lbl}</a>'
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", repl_link, text)
 
-    # 6. Bold & italic
-    text = re.sub(r"\*\*\*([^*]+)\*\*\*", r"<strong><em>\1</em></strong>", text)
-    text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
-    text = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", text)
+    # 6. Bold & italic (non-greedy outer bold first so **... *italic* ...** parses cleanly!)
+    text = re.sub(r"\*\*\*(.+?)\*\*\*", r"<strong><em>\1</em></strong>", text)
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"(?<!\*)\*([^*\n]+?)\*(?!\*)", r"<em>\1</em>", text)
 
     # 7. Restore stashed tokens
     for i, val in enumerate(tokens):
@@ -97,13 +111,13 @@ def _render_badges_from_line(line: str) -> str:
         return ""
     pills = []
     for b in found:
-        cls = BADGE_CLASSES.get(b.upper(), "badge-open")
-        pills.append(f'<span class="badge {cls}">{html.escape(b)}</span>')
+        cls, lbl = BADGE_META.get(b.upper(), ("badge-open", b.upper()))
+        pills.append(f'<span class="badge {cls}">{html.escape(lbl)}</span>')
     return '<div class="badge-bar" aria-label="Evidence status">' + "".join(pills) + "</div>"
 
 
 def md_to_html(md: str) -> str:
-    """Convert structured chapter/appendix Markdown to publication HTML."""
+    """Convert structured chapter, practice-problem, or appendix Markdown to Gnomon HTML."""
     lines = md.splitlines()
     out: list[str] = []
     i = 0
@@ -136,6 +150,52 @@ def md_to_html(md: str) -> str:
                     f'<figcaption>{html.escape(cap)}</figcaption></figure>'
                 )
             i += 1
+            continue
+
+        # Practice Problem Card <!-- PROBLEM_START: ID | DIFF | TITLE -->
+        m_prob = re.match(r"^<!--\s*PROBLEM_START:\s*(.*?)\s*-->$", stripped)
+        if m_prob:
+            meta_parts = [p.strip() for p in m_prob.group(1).split("|")]
+            pid = meta_parts[0] if len(meta_parts) >= 1 else ""
+            pdiff = meta_parts[1] if len(meta_parts) >= 2 else ""
+            ptitle = meta_parts[2] if len(meta_parts) >= 3 else m_prob.group(1)
+            slug = re.sub(r"[^a-z0-9]+", "-", f"problem-{pid}".lower()).strip("-")
+            i += 1
+            buf = []
+            while i < n and not re.match(r"^<!--\s*PROBLEM_END\s*-->$", lines[i].strip()):
+                buf.append(lines[i])
+                i += 1
+            i += 1  # consume PROBLEM_END
+            inner_html = md_to_html("\n".join(buf))
+            out.append(
+                f'<section class="problem-card" id="{slug}">'
+                f'<div class="problem-head">'
+                f'<div class="problem-meta">'
+                f'<span class="problem-id">PROBLEM {html.escape(pid)}</span>'
+                f'<span class="problem-diff">{html.escape(pdiff)}</span>'
+                f'</div>'
+                f'<h3 class="problem-title">{_inline_md(ptitle)}</h3>'
+                f'</div>'
+                f'<div class="problem-body">{inner_html}</div>'
+                f'</section>'
+            )
+            continue
+
+        # Collapsible worked solution drawer <!-- SOLUTION_START: title -->
+        m_sol = re.match(r"^<!--\s*SOLUTION_START:\s*(.*?)\s*-->$", stripped)
+        if m_sol:
+            title = m_sol.group(1)
+            i += 1
+            buf = []
+            while i < n and not re.match(r"^<!--\s*SOLUTION_END\s*-->$", lines[i].strip()):
+                buf.append(lines[i])
+                i += 1
+            i += 1  # consume SOLUTION_END
+            inner_html = md_to_html("\n".join(buf))
+            out.append(
+                f'<details class="solution-drawer"><summary>{_inline_md(title)}</summary>'
+                f'<div class="solution-body">{inner_html}</div></details>'
+            )
             continue
 
         # Collapsible proof / research drawer <!-- PROOF_START: title -->
@@ -283,11 +343,12 @@ def md_to_html(md: str) -> str:
             out.append(f"<ol>{lis}</ol>")
             continue
 
-        # Paragraph (collect consecutive non-special lines)
-        p_lines = [stripped]
+        # Paragraph (collect consecutive non-special lines; honor Markdown trailing 2-space hard line breaks!)
+        p_raw = [ln]
         i += 1
         while i < n:
-            nxt = lines[i].strip()
+            nxt_raw = lines[i]
+            nxt = nxt_raw.strip()
             if (
                 not nxt
                 or nxt == "---"
@@ -301,9 +362,13 @@ def md_to_html(md: str) -> str:
                 or re.match(r"^\d+\.\s+", nxt)
             ):
                 break
-            p_lines.append(nxt)
+            p_raw.append(nxt_raw)
             i += 1
-        out.append(f"<p>{_inline_md(' '.join(p_lines))}</p>")
+        rendered_chunks = []
+        for idx_p, raw_ln in enumerate(p_raw):
+            hard_br = raw_ln.endswith("  ") and idx_p < len(p_raw) - 1
+            rendered_chunks.append(_inline_md(raw_ln.strip()) + ("<br>" if hard_br else (" " if idx_p < len(p_raw) - 1 else "")))
+        out.append(f"<p>{''.join(rendered_chunks)}</p>")
 
     return "\n".join(out)
 
@@ -317,15 +382,46 @@ def strip_plain_text(md: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Parse Chapters from PART_*.md
+# Parse Chapters & Part Practice Problem Sets from PART_*.md
 # ---------------------------------------------------------------------------
 
-def parse_all_chapters() -> list[dict]:
+def parse_all_parts() -> tuple[list[dict], list[dict]]:
     chapters: list[dict] = []
-    for part_num, part_title, fname in PART_FILES:
+    problem_sets: list[dict] = []
+
+    for part_idx, part_num, part_title, fname in PART_FILES:
         raw = (BOOK_DIR / fname).read_text(encoding="utf-8")
-        # Split on "## Chapter N — ..."
-        splits = re.split(r"(?=^## Chapter \d+\s+—)", raw, flags=re.MULTILINE)
+
+        # Separate trailing "## Part X Practice Problems & Worked Solutions" cleanly
+        prob_match = re.search(r"(?=^## Part [IVX]+ Practice Problems\b)", raw, flags=re.MULTILINE)
+        if prob_match:
+            ch_section = raw[:prob_match.start()].strip()
+            prob_section = raw[prob_match.start():].strip()
+            p_lines = prob_section.splitlines()
+            p_title = re.sub(r"^##\s+", "", p_lines[0].strip())
+            p_sub = ""
+            p_start = 1
+            if len(p_lines) > 1 and p_lines[1].strip().startswith("### "):
+                p_sub = p_lines[1].strip()[4:].strip().strip("*")
+                p_start = 2
+            p_body = "\n".join(p_lines[p_start:]).strip()
+            p_words = len(p_body.split())
+            problem_sets.append({
+                "part_idx": part_idx,
+                "part_num": part_num,
+                "part_title": part_title,
+                "slug": f"part{part_idx}-problems.html",
+                "title": p_title,
+                "subtitle": p_sub,
+                "body_md": p_body,
+                "words": p_words,
+                "read_min": max(4, math.ceil(p_words / 180)),
+            })
+        else:
+            ch_section = raw.strip()
+
+        # Split chapters on "## Chapter N — ..."
+        splits = re.split(r"(?=^## Chapter \d+\s+—)", ch_section, flags=re.MULTILINE)
         part_intro = splits[0].strip()
         for idx_s, chunk in enumerate(splits[1:]):
             lines = chunk.strip().splitlines()
@@ -340,13 +436,13 @@ def parse_all_chapters() -> list[dict]:
                 ch_sub = lines[1].strip()[4:].strip().strip("*")
                 body_start = 2
             body_md = "\n".join(lines[body_start:]).strip()
-            # Drop trailing --- separator if present
             body_md = re.sub(r"\n---\s*$", "", body_md).strip()
             words = len(body_md.split())
             read_min = max(3, math.ceil(words / 210))
             chapters.append({
                 "num": ch_num,
                 "slug": f"ch{ch_num:02d}.html",
+                "part_idx": part_idx,
                 "part_num": part_num,
                 "part_title": part_title,
                 "part_intro": part_intro if idx_s == 0 else "",
@@ -356,9 +452,12 @@ def parse_all_chapters() -> list[dict]:
                 "words": words,
                 "read_min": read_min,
             })
+
     chapters.sort(key=lambda c: c["num"])
+    problem_sets.sort(key=lambda p: p["part_idx"])
     assert len(chapters) == 21, f"Expected 21 chapters, found {len(chapters)}"
-    return chapters
+    assert len(problem_sets) == 6, f"Expected 6 practice problem sets, found {len(problem_sets)}"
+    return chapters, problem_sets
 
 
 # ---------------------------------------------------------------------------
@@ -396,7 +495,7 @@ Every headline result in *Hidden Information* is listed below with its exact mat
 | **`Q.2 / Q.2b / Q.8`** | 2D Kronecker-GPTQ Schur Exactness, Compensation-Shadow Inversion, Balanced-GMD | Ch. 16 | `[PROVED]` `[FORMALIZED]` `[NUMERICALLY CHECKED]` | `OperatorQuotientV2.lean` (`1.26e-14` FP64) | Exact for local quadratic surrogate, not end-to-end model KL |
 | **`Q.DISC-A`** | Gauge-Equivariant Discrete Projection (`iff C' = G C`) | Ch. 16 | `[PROVED]` `[COUNTEREXAMPLE]` | Exact 4-line proof + 1D counterexample $Q(0.8)/2 \neq Q(0.4)$ | Explains stock native GGML gauge failures vs. PyTorch |
 | **`Q.2-PULLBACK / SINK`** | Downstream KL Pullback, Attention-Key Derivative, Trace-Normalized Stratum Weights ($\omega_g^* = L_g / \sum L_j$) | Ch. 17 | `[PROVED]` `[EMPIRICAL]` | Lab F + `Qwen3-4B` v2.1 `100K` `T` certification | `(0.65, 0.25, 0.10)` is an empirical surrogate, not universal optimum |
-| **`Q.MARGIN / Q.KL-FLIP / Q.RD`** | Option-Margin Bound, Exact Argmax-Flip KL Threshold, Uniform Surrogate Regret (`+2ε`) | Ch. 17 | `[PROVED]` `[NUMERICALLY CHECKED]` | `audit_round3.py` (`0.00253` nats flip example) | Explains `IQ3_XXS` `-3.6 pp` failure & MILP `+9.16%` regression |
+| **`Q.MARGIN / Q.KL-FLIP / Q.RD`** | Option-Margin Bound, Exact Argmax-Flip KL Threshold, Uniform Surrogate Regret (`+2ε`) | Ch. 17 | `[PROVED]` `[NUMERICALLY CHECKED]` | `verify_edition2_labs.py` (`0.00253` nats flip example) | Explains `IQ3_XXS` `-3.6 pp` failure & MILP `+9.16%` regression |
 | **`L.1–L.5 / Q.10`** | Spherical Step, Disjoint-Memory Obstruction, $\chi_{\mathrm{key}}$, Coherent Perturbation $\mathcal{R}_T \in [0, T]$, 2D Stability | Ch. 18 | `[PROVED]` `[FORMALIZED]` `[EMPIRICAL]` | `RecurrentDepthTheorems.lean` (24 Lean 4.33 decls) | $\mathcal{R}_T > 1$ is the positive-resonance regime, not universal |
 | **`S.1–S.6 / U.L1–U.L4`** | Observability Filtration, Frozen-KV Cut (`U.L2`), Paired Codebook 17-Wt Witness (`U.L3`), Finite Horizon $T^\star(\sigma)$ (`U.L4`) | Ch. 18, 20 | `[PROVED]` `[FORMALIZED]` `[EMPIRICAL]` | `RunStructure.lean` (18) + `UniversalLooper` (49 decls), Labs G–H | Stage 3 tested `M_9 down_proj`; Stage 2 reasoning remains `[OPEN]` |
 | **`KV.U1-E / KV.U1`** | Exponential-Ratio Equality, Sharp TV Chord (`KV.U1a+`), Cubic `MOM.3` ($1/(36\sqrt{3})$), `PA-AM`, Coupled EB, 4-Axis Composition | Ch. 19–21 | `[PROVED]` `[FORMALIZED]` `[EMPIRICAL]` | `ActivationStructure.lean` + `MomentMatchedAttention.lean`, Lab I | Architectural seams apply for RoPE, GQA, QK-Norm, causal masks |
@@ -676,25 +775,33 @@ Every major empirical claim in *Hidden Information* maps directly to the structu
 
 
 # ---------------------------------------------------------------------------
-# Page Shell (Molnar + Tufte + Nielsen GitBook UX)
+# Page Shell — Gnomon Greenfield & Ink (COL-01)
 # ---------------------------------------------------------------------------
 
-def build_sidebar_html(chapters: list[dict], active_slug: str) -> str:
-    by_part: dict[str, list[dict]] = {}
+def build_sidebar_html(chapters: list[dict], problem_sets: list[dict], active_slug: str) -> str:
+    by_part: dict[int, list[dict]] = {}
     for ch in chapters:
-        by_part.setdefault(ch["part_num"], []).append(ch)
+        by_part.setdefault(ch["part_idx"], []).append(ch)
+    prob_by_part = {ps["part_idx"]: ps for ps in problem_sets}
 
     parts_html = []
     home_cls = "nav-link active" if active_slug == "index.html" else "nav-link"
     parts_html.append(f'<a class="{home_cls}" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>')
 
-    for pnum, ptitle, _ in PART_FILES:
+    for pidx, pnum, ptitle, _ in PART_FILES:
         items = []
-        for ch in by_part[pnum]:
+        for ch in by_part[pidx]:
             cls = "nav-link active" if ch["slug"] == active_slug else "nav-link"
             items.append(
                 f'<li><a class="{cls}" href="{ch["slug"]}">'
                 f'<span class="ch-num">{ch["num"]}.</span> {html.escape(ch["title"])}</a></li>'
+            )
+        ps = prob_by_part.get(pidx)
+        if ps:
+            pcls = "nav-link nav-prob active" if ps["slug"] == active_slug else "nav-link nav-prob"
+            items.append(
+                f'<li><a class="{pcls}" href="{ps["slug"]}">'
+                f'<span class="prob-tag">EX</span> {html.escape(pnum)} Practice Problems</a></li>'
             )
         parts_html.append(
             f'<div class="nav-part">'
@@ -722,13 +829,14 @@ def render_page(
     meta_desc: str,
     active_slug: str,
     chapters: list[dict],
+    problem_sets: list[dict],
     body_html: str,
     prev_link: tuple[str, str] | None = None,
     next_link: tuple[str, str] | None = None,
     kicker: str = "",
     read_min: int | None = None,
 ) -> str:
-    sidebar = build_sidebar_html(chapters, active_slug)
+    sidebar = build_sidebar_html(chapters, problem_sets, active_slug)
     prev_html = (
         f'<a class="pager-card prev" href="{prev_link[0]}"><span class="pager-dir">← Previous</span>'
         f'<span class="pager-title">{html.escape(prev_link[1])}</span></a>'
@@ -740,15 +848,18 @@ def render_page(
         if next_link else "<div></div>"
     )
     kicker_html = f'<div class="page-kicker">{html.escape(kicker)}</div>' if kicker else ""
-    read_html = f'<div class="read-meta">Estimated reading time: ~{read_min} min · Second Edition (Public Release)</div>' if read_min else ""
+    read_html = f'<div class="read-meta">Estimated reading time: ~{read_min} min · Second Edition · Gnomon Series</div>' if read_min else ""
 
     return f"""<!DOCTYPE html>
-<html lang="en" data-theme="light" data-font="sans">
+<html lang="en" data-theme="light" data-font="serif">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(title)} — Hidden Information</title>
   <meta name="description" content="{html.escape(meta_desc)}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -759,14 +870,14 @@ def render_page(
   <header class="topbar">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
-      <a class="brand" href="index.html"><strong>Hidden Information</strong> <span class="brand-ed">2nd Ed.</span></a>
+      <a class="brand" href="index.html">{MINI_GNOMON_ICON}<span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
     </div>
     <div class="topbar-right">
       <div class="search-box">
-        <input type="search" id="search-input" placeholder="Search chapters… (press /)" aria-label="Search book">
+        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
         <div id="search-results" class="search-results" hidden></div>
       </div>
-      <button type="button" class="icon-btn" id="font-toggle" title="Toggle serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
       <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
     </div>
   </header>
@@ -800,273 +911,422 @@ def render_page(
 
 
 # ---------------------------------------------------------------------------
-# CSS & JS Assets (Tufte editorial calm + Molnar GitBook ergonomics)
+# CSS & JS Assets — Official Gnomon 'Greenfield and Ink' (COL-01)
 # ---------------------------------------------------------------------------
 
-STYLE_CSS = """/* Hidden Information — Editorial Open-Web Textbook Stylesheet (Tufte + Molnar aesthetic) */
+STYLE_CSS = """/* Hidden Information — Gnomon 'Greenfield and Ink' (COL-01) Open-Web Textbook Stylesheet */
 :root {
-  --bg: #fcfbf8;
-  --surface: #ffffff;
-  --fig-bg: #f6f4ee;
-  --sidebar-bg: #f5f3ec;
-  --ink: #1b2028;
-  --muted: #5b6472;
-  --border: #e3dfd6;
-  --accent: #24487a;
-  --accent-soft: #eef4fb;
-  --code-bg: #f3f1eb;
-  --warn-bg: #fff7ed;
-  --warn-border: #d55e00;
-  --ok-bg: #edf8f3;
-  --ok-border: #009e73;
-  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Approved Gnomon COL-01 Tokens */
+  --paper: #FFFFFF;
+  --mist: #F1F7F7;
+  --ink: #001A20;
+  --slate: #4C5B5F;
+  --rule: #D1DBDD;
+
+  /* Certainty Ladder (R1: tier word always travels with fill) */
+  --pencil-1: #9ABAB7;
+  --pencil-2: #83A7A3;
+  --pencil-3: #6B9490;
+  --petrol-1: #0B6963;
+  --petrol-2: #085550;
+  --petrol-3: #00403C;
+
+  /* Identity Roles (R2: Greenfield is fill under ink ONLY; R4: Brownfield off-ladder + cross) */
+  --greenfield: #7BEE98;
+  --brownfield: #906D12;
+  --citation: #1487FD;
+  --petrol-line: #046C94;
+
+  /* Semantic Surface Mapping (R3: NO chrome wears a tier colour — Ink & Paper do the work) */
+  --bg: var(--paper);
+  --surface: var(--paper);
+  --raised: var(--mist);
+  --code-bg: var(--mist);
+  --border: var(--rule);
+
+  --font-serif: "STIX Two Text", "STIX Two", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 [data-theme="dark"] {
-  --bg: #11151b;
-  --surface: #171c24;
-  --fig-bg: #1c222c;
-  --sidebar-bg: #141920;
-  --ink: #e7ebf2;
-  --muted: #98a3b3;
-  --border: #2a3240;
-  --accent: #6ea8fe;
-  --accent-soft: #1b2738;
-  --code-bg: #1b212b;
-  --warn-bg: #2a1d14;
-  --warn-border: #f08a4b;
-  --ok-bg: #122821;
-  --ok-border: #34c399;
+  --paper: #001318;
+  --mist: #062128;
+  --ink: #E9F2F3;
+  --slate: #9ABAB7;
+  --rule: #173840;
+  --bg: var(--paper);
+  --surface: var(--paper);
+  --raised: var(--mist);
+  --code-bg: #07262E;
+  --border: var(--rule);
 }
 
-[data-font="serif"] body { font-family: var(--font-serif); }
+[data-font="sans"] body { font-family: var(--font-sans); font-size: 16.5px; }
+[data-font="serif"] body { font-family: var(--font-serif); font-size: 18px; }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100%;
+}
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 16.5px;
-  line-height: 1.72;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.62;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
-/* Top bar */
+/* Top bar — crisp single-line Gnomon chrome (never wraps or clips on mobile!) */
 .topbar {
   position: sticky; top: 0; z-index: 50;
-  height: 56px; padding: 0 18px;
-  display: flex; align-items: center; justify-content: space-between;
-  background: var(--surface); border-bottom: 1px solid var(--border);
+  height: 56px; padding: 0 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--paper); border-bottom: 1px solid var(--ink);
 }
-.topbar-left, .topbar-right { display: flex; align-items: center; gap: 10px; }
-.brand { text-decoration: none; color: var(--ink); font-size: 16px; letter-spacing: -0.01em; }
-.brand-ed { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 999px; margin-left: 4px; }
+.topbar-left, .topbar-right {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+}
+.topbar-left { flex: 1 1 auto; overflow: hidden; }
+.topbar-right { flex: 0 0 auto; }
+
+.brand {
+  display: inline-flex; align-items: center; gap: 8px;
+  text-decoration: none; color: var(--ink);
+  font-weight: 600; font-size: 17px; letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  min-width: 0;
+}
+.brand-mark { flex-shrink: 0; display: block; }
+.brand-text { overflow: hidden; text-overflow: ellipsis; }
+.brand-ed {
+  flex-shrink: 0;
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.06em; color: var(--ink);
+  border: 1px solid var(--ink); padding: 1px 6px; border-radius: 2px;
+}
+
 .icon-btn {
-  background: transparent; color: var(--ink); border: 1px solid var(--border);
-  border-radius: 6px; padding: 5px 10px; font-size: 14px; cursor: pointer;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--ink);
+  border-radius: 2px; padding: 4px 9px; height: 32px;
+  font-family: var(--font-mono); font-size: 13px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
-.icon-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+.icon-btn:hover { background: var(--ink); color: var(--paper); }
 
 /* Search */
 .search-box { position: relative; }
 #search-input {
-  width: 230px; padding: 6px 11px; border-radius: 6px;
-  border: 1px solid var(--border); background: var(--bg); color: var(--ink);
-  font-size: 13.5px;
+  width: 210px; height: 32px; padding: 4px 10px; border-radius: 2px;
+  border: 1px solid var(--rule); background: var(--mist); color: var(--ink);
+  font-family: var(--font-mono); font-size: 12.5px;
+  transition: width 0.15s ease, border-color 0.15s ease;
 }
-#search-input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+#search-input:focus { outline: none; border-color: var(--ink); background: var(--paper); }
 .search-results {
   position: absolute; right: 0; top: 38px; width: 380px; max-height: 420px; overflow-y: auto;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-  box-shadow: 0 10px 28px rgba(0,0,0,0.14); padding: 6px; z-index: 100;
+  background: var(--paper); border: 1px solid var(--ink); border-radius: 2px;
+  box-shadow: 0 8px 24px rgba(0, 26, 32, 0.14); padding: 4px; z-index: 100;
 }
 .search-item {
-  display: block; padding: 8px 10px; border-radius: 6px; text-decoration: none; color: var(--ink);
-  border-bottom: 1px solid var(--border);
+  display: block; padding: 8px 10px; text-decoration: none; color: var(--ink);
+  border-bottom: 1px solid var(--rule);
 }
 .search-item:last-child { border-bottom: none; }
-.search-item:hover { background: var(--accent-soft); }
-.search-item-title { font-weight: 700; font-size: 13.5px; color: var(--accent); }
-.search-item-snip { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.search-item:hover { background: var(--mist); }
+.search-item-title { font-weight: 600; font-size: 14px; color: var(--ink); }
+.search-item-snip { font-size: 12.5px; color: var(--slate); margin-top: 2px; font-family: var(--font-sans); }
 
 /* Layout */
-.layout { display: flex; min-height: calc(100vh - 56px); }
+.layout { display: flex; min-height: calc(100vh - 56px); max-width: 100%; }
 .sidebar {
-  width: 300px; flex-shrink: 0; background: var(--sidebar-bg);
-  border-right: 1px solid var(--border);
+  width: 304px; flex-shrink: 0; background: var(--mist);
+  border-right: 1px solid var(--rule);
   position: sticky; top: 56px; height: calc(100vh - 56px); overflow-y: auto;
   transition: margin-left 0.2s ease;
 }
-.sidebar.collapsed { margin-left: -300px; }
-.sidebar-inner { padding: 16px 14px 40px; }
-.nav-part { margin-top: 16px; }
+.sidebar.collapsed { margin-left: -304px; }
+.sidebar-inner { padding: 16px 14px 44px; }
+.nav-part { margin-top: 18px; }
 .nav-part-title {
-  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
-  color: var(--muted); padding: 0 8px 6px;
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--slate); padding: 0 8px 6px;
+  border-bottom: 1px solid var(--rule); margin-bottom: 6px;
 }
 .sidebar ul { list-style: none; margin: 0; padding: 0; }
 .nav-link {
-  display: block; padding: 5px 8px; border-radius: 6px; text-decoration: none;
-  color: var(--ink); font-size: 13.5px; line-height: 1.4;
+  display: block; padding: 5px 8px; border-radius: 2px; text-decoration: none;
+  color: var(--ink); font-size: 14.5px; line-height: 1.38;
 }
-.nav-link:hover { background: var(--accent-soft); }
-.nav-link.active { background: var(--accent); color: #ffffff; font-weight: 600; }
-.nav-link.active .ch-num { color: #dbeafe; }
-.ch-num { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 3px; }
+.nav-link:hover { background: var(--paper); }
+.nav-link.active { background: var(--ink); color: var(--paper); font-weight: 600; }
+.nav-link.active .ch-num { color: var(--paper); opacity: 0.8; }
+.nav-link.nav-prob { font-size: 13.5px; color: var(--slate); }
+.nav-link.nav-prob.active { color: var(--paper); }
+.prob-tag {
+  display: inline-block; font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+  padding: 0 5px; border-radius: 2px; margin-right: 4px;
+  background: var(--greenfield); color: #001A20; letter-spacing: 0.05em;
+}
+.ch-num { font-family: var(--font-mono); font-size: 12px; color: var(--slate); margin-right: 3px; }
 
 /* Main Content */
-.content { flex: 1; min-width: 0; padding: 34px 28px 64px; }
-.prose { max-width: 72ch; margin: 0 auto; }
-.page-kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 4px; }
-.read-meta { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+.content { flex: 1; min-width: 0; max-width: 100%; padding: 36px 28px 64px; }
+.prose { max-width: 70ch; margin: 0 auto; min-width: 0; }
+.page-kicker {
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--slate); margin-bottom: 4px;
+}
+.read-meta { font-family: var(--font-mono); font-size: 12px; color: var(--slate); margin-bottom: 18px; }
 
-h1 { font-size: 2.05rem; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.02em; }
-h2 { font-size: 1.45rem; line-height: 1.28; margin: 2.1rem 0 0.7rem; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
-h3 { font-size: 1.15rem; line-height: 1.35; margin: 1.5rem 0 0.5rem; color: var(--muted); font-weight: 600; }
-h4 { font-size: 1.05rem; margin: 1.35rem 0 0.45rem; color: var(--ink); }
-h5 { font-size: 0.96rem; margin: 1.1rem 0 0.35rem; color: var(--accent); }
-a { color: var(--accent); }
-hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+/* Typography — Rule R3: Plain Ink Headings & Links */
+h1 { font-weight: 400; font-size: 2.25rem; line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.015em; color: var(--ink); }
+h2 { font-weight: 400; font-size: 1.55rem; line-height: 1.25; margin: 2.2rem 0 0.75rem; padding-bottom: 6px; border-bottom: 1px solid var(--ink); color: var(--ink); }
+h3 { font-weight: 600; font-size: 1.18rem; line-height: 1.35; margin: 1.5rem 0 0.5rem; color: var(--slate); }
+h4 { font-weight: 600; font-size: 1.05rem; margin: 1.35rem 0 0.45rem; color: var(--ink); }
+h5 { font-family: var(--font-mono); font-size: 0.9rem; letter-spacing: 0.04em; text-transform: uppercase; margin: 1.2rem 0 0.4rem; color: var(--ink); }
+a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+hr { border: none; border-top: 1px solid var(--rule); margin: 2rem 0; }
+p, li { overflow-wrap: break-word; }
 
-/* Evidence badges */
-.badge-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 18px; }
+/* Masthead on index.html */
+.mast { border-bottom: 1px solid var(--ink); padding: 4px 0 28px; margin-bottom: 24px; }
+.mast-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr); gap: 28px; align-items: center; }
+.mast h1 { font-size: clamp(2.4rem, 5vw, 3.35rem); line-height: 1.02; margin: 8px 0 8px; }
+.mast-lede { font-size: 1.18rem; line-height: 1.42; font-style: italic; color: var(--ink); margin: 0 0 12px; }
+.mast-desc { font-size: 16px; color: var(--slate); margin: 0 0 14px; }
+.mast-fig { margin: 0; }
+.mast-fig svg { width: 100%; max-width: 240px; height: auto; display: block; margin: 0 auto; }
+.mast-cap { font-family: var(--font-mono); font-size: 11px; color: var(--slate); margin-top: 8px; line-height: 1.45; text-align: center; }
+
+/* Gnomon Certainty Ladder Badges (Rules R1, R2, R4) */
+.badge-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 20px; }
 .badge {
-  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
-  padding: 3px 9px; border-radius: 999px; border: 1px solid transparent;
+  display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.06em; padding: 3px 9px; border-radius: 2px; white-space: nowrap;
 }
-.badge-proved { background: #e8f3fa; color: #005b8f; border-color: #b7daf0; }
-.badge-formal { background: #e6f6f0; color: #006b4e; border-color: #a9e2cd; }
-.badge-num    { background: #ecfeff; color: #0e7490; border-color: #a5f3fc; }
-.badge-prereg { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
-.badge-emp    { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
-.badge-ce     { background: #fffbeb; color: #b45309; border-color: #fde68a; }
-.badge-fail   { background: #fff1ed; color: #c2410c; border-color: #fdba74; }
-.badge-open   { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
-[data-theme="dark"] .badge { filter: brightness(0.92); }
+.badge-formal  { background: var(--petrol-3); color: #FFFFFF; }
+.badge-proved  { background: var(--petrol-1); color: #FFFFFF; }
+.badge-checked { background: var(--petrol-2); color: #FFFFFF; }
+.badge-open    { background: var(--greenfield); color: #001A20; }
+.badge-refuted { background: var(--brownfield); color: #FFFFFF; }
+.badge-theirs  { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--citation); }
 
-/* Callout cards */
+/* Gnomon Structural Cards */
 .tldr-card {
-  background: var(--accent-soft); border-left: 4px solid var(--accent);
-  border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 18px 0 24px;
+  background: var(--mist); border-left: 3px solid var(--ink);
+  border-radius: 2px; padding: 14px 18px; margin: 18px 0 24px;
+  min-width: 0; max-width: 100%;
 }
-.card-kicker { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; }
-.tldr-card ul { margin: 6px 0 0; padding-left: 18px; }
-.tldr-card li { margin-bottom: 4px; font-size: 15px; }
+.card-kicker {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink); margin-bottom: 8px;
+}
+.tldr-card ul { margin: 4px 0 0; padding-left: 18px; }
+.tldr-card li { margin-bottom: 5px; font-size: 16px; }
 
 .theorem-box {
-  background: var(--surface); border: 1px solid var(--border); border-left: 4px solid #009e73;
-  border-radius: 8px; padding: 14px 18px; margin: 18px 0;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  background: var(--paper); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule);
+  border-left: 1px solid var(--rule); border-right: 1px solid var(--rule);
+  border-radius: 2px; padding: 14px 18px; margin: 20px 0;
+  min-width: 0; max-width: 100%;
 }
 .sidebar-note {
-  background: var(--warn-bg); border-left: 4px solid var(--warn-border);
-  border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 18px 0; font-size: 15px;
+  background: var(--mist); border-left: 3px solid var(--brownfield);
+  border-radius: 2px; padding: 12px 16px; margin: 18px 0; font-size: 16px;
 }
 .callout {
-  margin: 18px 0; padding: 12px 16px; border-left: 3px solid var(--muted);
-  background: var(--fig-bg); border-radius: 0 6px 6px 0;
+  margin: 18px 0; padding: 12px 16px; border-left: 2px solid var(--ink);
+  background: var(--mist); border-radius: 2px;
 }
 
-/* Proof drawers */
-.proof-drawer {
-  margin: 18px 0; border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+/* Practice Problem Cards (Greenfield header fill strictly under #001A20 ink — Rule R2!) */
+.problem-card {
+  margin: 26px 0; border: 1px solid var(--ink); border-radius: 2px;
+  background: var(--paper); overflow: hidden; min-width: 0; max-width: 100%;
 }
-.proof-drawer summary {
-  padding: 11px 16px; cursor: pointer; font-weight: 700; font-size: 14.5px; color: var(--accent);
-  list-style: none;
+.problem-head {
+  background: var(--greenfield); color: #001A20;
+  padding: 12px 16px; border-bottom: 1px solid var(--ink);
 }
-.proof-drawer summary::before { content: "▸ "; display: inline-block; margin-right: 4px; }
-.proof-drawer[open] summary::before { content: "▾ "; }
-.proof-body { padding: 4px 18px 16px; border-top: 1px solid var(--border); font-size: 15px; }
+.problem-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px;
+}
+.problem-id {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.08em; background: #001A20; color: #FFFFFF;
+  padding: 2px 7px; border-radius: 2px;
+}
+.problem-diff {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.05em; color: #001A20;
+}
+.problem-title {
+  margin: 2px 0 0; font-size: 1.12rem; font-weight: 600; color: #001A20; line-height: 1.3;
+}
+.problem-head code { background: rgba(0, 26, 32, 0.12); color: #001A20; }
+.problem-body { padding: 14px 18px 16px; min-width: 0; max-width: 100%; }
+.problem-body > :first-child { margin-top: 0; }
+.problem-body > :last-child { margin-bottom: 0; }
+
+/* Proof & Worked Solution Drawers */
+.proof-drawer, .solution-drawer {
+  margin: 18px 0 4px; border: 1px solid var(--rule); border-radius: 2px; background: var(--paper);
+  min-width: 0; max-width: 100%;
+}
+.proof-drawer summary, .solution-drawer summary {
+  padding: 10px 14px; cursor: pointer;
+  font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em;
+  color: var(--ink); background: var(--mist); list-style: none;
+}
+.proof-drawer summary::-webkit-details-marker,
+.solution-drawer summary::-webkit-details-marker { display: none; }
+.proof-drawer summary::before, .solution-drawer summary::before { content: "▸ "; display: inline-block; margin-right: 4px; }
+.proof-drawer[open] summary::before, .solution-drawer[open] summary::before { content: "▾ "; }
+.proof-body, .solution-body {
+  padding: 12px 16px 14px; border-top: 1px solid var(--rule);
+  border-left: 2px solid var(--ink); font-size: 16.5px;
+  min-width: 0; max-width: 100%;
+}
+.solution-body > :first-child, .proof-body > :first-child { margin-top: 0; }
 
 /* Figures */
 .book-figure { margin: 24px 0; padding: 0; }
-.svg-wrap { overflow-x: auto; border-radius: 10px; }
+.svg-wrap { overflow-x: auto; border-radius: 2px; -webkit-overflow-scrolling: touch; }
 .svg-wrap svg { display: block; width: 100%; height: auto; max-width: 860px; margin: 0 auto; }
 .book-figure figcaption {
-  margin-top: 8px; font-size: 13.5px; color: var(--muted); line-height: 1.5; text-align: center;
+  margin-top: 8px; font-size: 14px; color: var(--slate); line-height: 1.48;
+  font-style: italic; text-align: center;
 }
 
 /* Tables */
-.table-wrap { overflow-x: auto; margin: 18px 0; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); }
-th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
-thead th { background: var(--fig-bg); font-weight: 700; border-bottom: 2px solid var(--border); }
-tbody tr:hover { background: var(--accent-soft); }
+.table-wrap { overflow-x: auto; margin: 18px 0; -webkit-overflow-scrolling: touch; max-width: 100%; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--paper); }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+thead th {
+  background: var(--mist); font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--slate);
+  border-bottom: 1.5px solid var(--ink);
+}
+tbody tr:hover { background: var(--mist); }
 
 /* Code blocks */
-.code-wrap { margin: 18px 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--code-bg); }
+.code-wrap { margin: 18px 0; border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; background: var(--code-bg); max-width: 100%; }
 .code-head {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 6px 12px; background: var(--fig-bg); border-bottom: 1px solid var(--border);
-  font-size: 12px; color: var(--muted); font-weight: 600;
+  padding: 6px 12px; background: var(--mist); border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--slate); font-weight: 600;
 }
 .copy-btn {
-  background: var(--surface); color: var(--ink); border: 1px solid var(--border);
-  border-radius: 5px; padding: 2px 9px; font-size: 11.5px; cursor: pointer;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--ink);
+  border-radius: 2px; padding: 2px 9px; font-family: var(--font-mono); font-size: 11px; cursor: pointer;
 }
-.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
-pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.5; }
-code { font-family: var(--font-mono); font-size: 0.89em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.copy-btn:hover { background: var(--ink); color: var(--paper); }
+pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.52; }
+code { font-family: var(--font-mono); font-size: 0.84em; background: var(--code-bg); padding: 1px 5px; border-radius: 2px; }
 pre code { background: transparent; padding: 0; font-size: inherit; }
 
-/* Math */
-.math-block { overflow-x: auto; padding: 8px 0; text-align: center; }
+/* Bulletproof Mobile-Safe Math Scrolling (ZERO viewport shift!) */
+.math-block, .math-display {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 2px;
+  text-align: center;
+}
+.katex-display {
+  display: block !important;
+  max-width: 100% !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  margin: 0.7em 0 !important;
+  padding: 4px 2px;
+}
+.katex-display > .katex { max-width: none; white-space: nowrap; }
+.math-inline { overflow-wrap: normal; }
 
 /* Track cards on index */
 .track-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 18px 0 26px; }
 .track-card {
   display: block; text-decoration: none; color: var(--ink);
-  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-  padding: 15px 16px; transition: border-color 0.15s, transform 0.15s;
+  background: var(--paper); border: 1px solid var(--rule); border-top: 2px solid var(--ink);
+  border-radius: 2px; padding: 14px 16px; transition: background 0.15s;
 }
-.track-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-.track-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--accent); letter-spacing: 0.05em; }
-.track-card h4 { margin: 5px 0 6px; font-size: 15.5px; }
-.track-card p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+.track-card:hover { background: var(--mist); border-color: var(--ink); }
+.track-tag { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; text-transform: uppercase; color: var(--slate); letter-spacing: 0.06em; }
+.track-card h4 { margin: 5px 0 6px; font-size: 16.5px; color: var(--ink); }
+.track-card p { margin: 0; font-size: 14.5px; color: var(--slate); line-height: 1.45; }
 
 /* Pager & Footer */
 .pager {
-  max-width: 72ch; margin: 44px auto 0; padding-top: 22px; border-top: 1px solid var(--border);
+  max-width: 70ch; margin: 44px auto 0; padding-top: 22px; border-top: 1px solid var(--ink);
   display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
 }
 .pager-card {
-  display: flex; flex-direction: column; padding: 12px 15px; border-radius: 8px;
-  border: 1px solid var(--border); background: var(--surface); text-decoration: none; color: var(--ink);
+  display: flex; flex-direction: column; padding: 12px 15px; border-radius: 2px;
+  border: 1px solid var(--rule); background: var(--paper); text-decoration: none; color: var(--ink);
 }
-.pager-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+.pager-card:hover { border-color: var(--ink); background: var(--mist); }
 .pager-card.next { text-align: right; }
-.pager-dir { font-size: 11.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-.pager-title { font-size: 14.5px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+.pager-dir { font-family: var(--font-mono); font-size: 11px; color: var(--slate); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.pager-title { font-size: 15.5px; font-weight: 600; color: var(--ink); margin-top: 3px; }
 
 .site-footer {
-  max-width: 72ch; margin: 36px auto 0; padding-top: 16px; border-top: 1px solid var(--border);
-  font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+  max-width: 70ch; margin: 36px auto 0; padding-top: 16px; border-top: 1px solid var(--rule);
+  font-family: var(--font-mono); font-size: 12px; color: var(--slate);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
 }
 
 @media (max-width: 920px) {
-  .sidebar { position: fixed; left: 0; top: 56px; z-index: 45; margin-left: -300px; box-shadow: 4px 0 20px rgba(0,0,0,0.18); }
+  .sidebar { position: fixed; left: 0; top: 56px; z-index: 45; margin-left: -304px; box-shadow: 4px 0 20px rgba(0, 26, 32, 0.18); }
   .sidebar.open { margin-left: 0; }
-  .sidebar.collapsed { margin-left: -300px; }
-  #search-input { width: 150px; }
-  .search-results { width: 300px; }
+  .sidebar.collapsed { margin-left: -304px; }
+  #search-input { width: 148px; }
   .content { padding: 22px 16px 48px; }
   .pager { grid-template-columns: 1fr; }
+  .mast-grid { grid-template-columns: 1fr; }
+  .mast-fig svg { max-width: 200px; }
+}
+
+@media (max-width: 600px) {
+  [data-font="serif"] body { font-size: 16.5px; }
+  .topbar { height: 52px; padding: 0 10px; gap: 6px; }
+  .sidebar { top: 52px; height: calc(100vh - 52px); }
+  .brand { font-size: 15px; gap: 6px; }
+  .brand-ed { display: none; }
+  .icon-btn { padding: 3px 7px; height: 30px; font-size: 12.5px; }
+  #search-input { width: 102px; height: 30px; font-size: 12px; padding: 3px 7px; }
+  #search-input:focus { width: 148px; }
+  .search-results { position: fixed; left: 10px; right: 10px; top: 56px; width: auto; }
+  .content { padding: 18px 13px 44px; }
+  h1 { font-size: 1.8rem; }
+  h2 { font-size: 1.38rem; }
+  .theorem-box, .tldr-card, .problem-body { padding: 12px 13px; }
+  .problem-head { padding: 10px 13px; }
+  .katex-display { font-size: 0.90em; }
+  .katex { font-size: 1.02em; }
 }
 
 @media print {
   .topbar, .sidebar, .pager, .copy-btn { display: none !important; }
   .content { padding: 0; }
   .prose { max-width: 100%; }
-  .proof-drawer { break-inside: avoid; }
+  .proof-drawer, .solution-drawer, .problem-card { break-inside: avoid; }
 }
 """
 
-BOOK_JS = """// Hidden Information — Static Book UX (KaTeX, Theme/Font, Sidebar, Client Search, Copy Code)
+BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font, Sidebar, Client Search, Copy Code)
 (function () {
   const htmlEl = document.documentElement;
   const savedTheme = localStorage.getItem("hi-theme");
@@ -1099,21 +1359,27 @@ BOOK_JS = """// Hidden Information — Static Book UX (KaTeX, Theme/Font, Sideba
     const fontBtn = document.getElementById("font-toggle");
     if (fontBtn) {
       fontBtn.addEventListener("click", function () {
-        const nxt = htmlEl.getAttribute("data-font") === "serif" ? "sans" : "serif";
+        const nxt = htmlEl.getAttribute("data-font") === "sans" ? "serif" : "sans";
         htmlEl.setAttribute("data-font", nxt);
         localStorage.setItem("hi-font", nxt);
       });
     }
 
-    // 3. Sidebar toggle
+    // 3. Sidebar toggle (and auto-close on outside click on mobile)
     const menuBtn = document.getElementById("menu-toggle");
     const sidebar = document.getElementById("sidebar");
     if (menuBtn && sidebar) {
-      menuBtn.addEventListener("click", function () {
+      menuBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
         if (window.innerWidth <= 920) {
           sidebar.classList.toggle("open");
         } else {
           sidebar.classList.toggle("collapsed");
+        }
+      });
+      document.addEventListener("click", function (ev) {
+        if (window.innerWidth <= 920 && sidebar.classList.contains("open") && !sidebar.contains(ev.target)) {
+          sidebar.classList.remove("open");
         }
       });
     }
@@ -1207,7 +1473,7 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can See — and What They Cannot"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.0.0"
+version: "2.1.0"
 date-released: "2026-12-19"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:
@@ -1222,32 +1488,7 @@ keywords:
 
 DEPLOY_README = """# Deploying *Hidden Information* to GitHub Pages (`github.io`)
 
-This `site/` directory is a **100% static, zero-build-step** GitHub Pages release (`.nojekyll`, HTML5, CSS3, vanilla JS, KaTeX, inline vector SVGs, client-side `search-index.json`, and machine-readable `evidence.json`).
-
-## Three-Command Publish to `https://localsymmetry.github.io/hidden-information-book/`
-
-```bash
-# 1. Create a public repo named `hidden-information-book` under your GitHub org/account, then:
-cd site
-git init -b main
-git add .
-git commit -m "Publish Hidden Information (2nd Edition, Public Open-Web Release)"
-git remote add origin https://github.com/LocalSymmetry/hidden-information-book.git
-git push -u origin main
-```
-
-Then in GitHub → **Settings → Pages → Build and deployment**:
-- **Source:** `Deploy from a branch`
-- **Branch:** `main` / `/ (root)` → click **Save**.
-
-Your live book will publish cleanly at `https://localsymmetry.github.io/hidden-information-book/` within ~60 seconds.
-
-## Local Preview
-
-```bash
-python -m http.server 8000 --directory site
-# Open http://localhost:8000/
-```
+This `site/` directory is a **100% static, zero-build-step** GitHub Pages release styled in Gnomon's *Greenfield and Ink* (`COL-01`) system (`.nojekyll`, HTML5, CSS3, vanilla JS, KaTeX, 10 inline vector SVGs, 24 Practice Problems with collapsible worked solutions, client-side `search-index.json`, and machine-readable `evidence.json`).
 """
 
 
@@ -1259,32 +1500,61 @@ def main() -> None:
     (ASSETS_DIR / "book.js").write_text(BOOK_JS, encoding="utf-8")
     (ROOT / "CITATION.cff").write_text(CITATION_CFF, encoding="utf-8")
 
-    chapters = parse_all_chapters()
+    chapters, problem_sets = parse_all_parts()
     search_docs: list[dict] = []
 
-    # 1. Build Index / Landing Page (Preface + SVG Roadmap + 4 Reading Tracks + BibTeX)
+    # Build linear reading sequence across all chapters + Part I–VI Practice Problems
+    prob_by_part = {ps["part_idx"]: ps for ps in problem_sets}
+    linear_seq: list[tuple[str, str]] = [("index.html", "Preface & Reading Tracks")]
+    for pidx, _, _, _ in PART_FILES:
+        for ch in [c for c in chapters if c["part_idx"] == pidx]:
+            linear_seq.append((ch["slug"], f"Chapter {ch['num']} — {ch['title']}"))
+        ps = prob_by_part[pidx]
+        linear_seq.append((ps["slug"], ps["title"]))
+    linear_seq.extend([
+        ("appendix.html", "Appendix — Toolkit & Glossary"),
+        ("theorems.html", "Formal Theorem & Lean Index"),
+        ("negative-results.html", "Negative Results & Failed Gates"),
+        ("evidence.html", "Empirical Evidence Ledger"),
+    ])
+    seq_pos = {slug: i for i, (slug, _) in enumerate(linear_seq)}
+
+    def prev_next(slug: str) -> tuple[tuple[str, str] | None, tuple[str, str] | None]:
+        idx = seq_pos[slug]
+        pv = linear_seq[idx - 1] if idx > 0 else None
+        nx = linear_seq[idx + 1] if idx + 1 < len(linear_seq) else ("index.html", "Back to Book Home")
+        return pv, nx
+
+    # 1. Build Index / Landing Page (Gnomon Masthead + 1+3+5+7+9 Mark + Roadmap + Tracks + Preface)
     preface_raw = (BOOK_DIR / "00_PREFACE_AND_TOC.md").read_text(encoding="utf-8")
-    # Extract Preface prose (before Table of Contents, since sidebar + roadmap provide TOC)
     preface_part = preface_raw.split("## Table of Contents")[0].strip()
-    # Drop top 3 header lines since hero replaces them cleanly
     preface_lines = preface_part.splitlines()
     pref_start = next((idx for idx, l in enumerate(preface_lines) if l.startswith("## Preface")), 0)
     preface_body_html = md_to_html("\n".join(preface_lines[pref_start:]))
 
+    gn_cap, gn_svg = FIGURES["gnomon_mark"]
     roadmap_cap, roadmap_svg = FIGURES["roadmap"]
     index_body = f"""
-    <div class="hero">
-      <div class="page-kicker">LocalSymmetry · Gnomon Research Series · Open-Web Edition</div>
-      <h1>Hidden Information</h1>
-      <h3 style="margin-top:4px; color:var(--ink); font-weight:500;">What Data, Neural Networks, and Transformers Can See — and What They Cannot</h3>
-      <p style="color:var(--muted); margin-top:10px;">A free, practitioner-first mathematical guide assuming strictly <strong>linear algebra, calculus, probability, and statistics</strong> — taking you from SQL fibers and fault-tolerant probes to the General Activation Structure Theorem, attention-sink quantization, looped computation, and KV-cache compression.</p>
-      <div class="badge-bar">
-        <span class="badge badge-proved">21 Chapters · 6 Parts</span>
-        <span class="badge badge-formal">Lean 4.33 Verified Cores</span>
-        <span class="badge badge-num">9 Executable NumPy Labs</span>
-        <span class="badge badge-fail">Dedicated Negative-Results Hub</span>
+    <header class="mast">
+      <div class="mast-grid">
+        <div>
+          <div class="page-kicker">LocalSymmetry · Gnomon Research Series · Second Edition</div>
+          <h1>Hidden Information</h1>
+          <p class="mast-lede">What Data, Neural Networks, and Transformers Can See — and What They Cannot.</p>
+          <p class="mast-desc">A free, practitioner-first mathematical guide assuming strictly <strong>linear algebra, calculus, probability, and statistics</strong> — from SQL fibers and fault-tolerant probes to the General Activation Structure Theorem, attention-sink quantization, looped computation, and Transformer KV-cache compression.</p>
+          <div class="badge-bar">
+            <span class="badge badge-proved">21 CHAPTERS · 6 PARTS</span>
+            <span class="badge badge-formal">LEAN 4.33 VERIFIED CORES</span>
+            <span class="badge badge-open">24 PRACTICE PROBLEMS</span>
+            <span class="badge badge-refuted">✕ NEGATIVE RESULTS FIRST</span>
+          </div>
+        </div>
+        <figure class="mast-fig">
+          {gn_svg}
+          <figcaption class="mast-cap">{html.escape(gn_cap)}</figcaption>
+        </figure>
       </div>
-    </div>
+    </header>
 
     <figure class="book-figure">
       <div class="svg-wrap">{roadmap_svg}</div>
@@ -1324,13 +1594,16 @@ def main() -> None:
     </div>
     """
 
+    pv, nx = prev_next("index.html")
     index_html = render_page(
         title="Home & Preface",
         meta_desc="A practitioner's mathematical guide to hidden information, activation geometry, quantization, looped transformers, and KV-cache compression.",
         active_slug="index.html",
         chapters=chapters,
+        problem_sets=problem_sets,
         body_html=index_body,
-        next_link=("ch01.html", "Chapter 1 — " + chapters[0]["title"]),
+        prev_link=pv,
+        next_link=nx,
     )
     (SITE_DIR / "index.html").write_text(index_html, encoding="utf-8")
     search_docs.append({
@@ -1341,16 +1614,10 @@ def main() -> None:
     })
 
     # 2. Build All 21 Chapter Pages
-    for idx, ch in enumerate(chapters):
-        prev_l = ("index.html", "Preface & Reading Tracks") if idx == 0 else (
-            chapters[idx - 1]["slug"], f"Chapter {chapters[idx - 1]['num']} — {chapters[idx - 1]['title']}"
-        )
-        next_l = ("appendix.html", "Appendix — Toolkit & Glossary") if idx == len(chapters) - 1 else (
-            chapters[idx + 1]["slug"], f"Chapter {chapters[idx + 1]['num']} — {chapters[idx + 1]['title']}"
-        )
+    for ch in chapters:
+        pv, nx = prev_next(ch["slug"])
         part_banner = ""
         if ch["part_intro"]:
-            # Render brief part opener cleanly without duplicating the H1
             intro_lines = [l for l in ch["part_intro"].splitlines() if not l.startswith("# ") and l.strip() != "---"]
             if intro_lines:
                 part_banner = f'<div class="callout"><strong>{html.escape(ch["part_num"])} — {html.escape(ch["part_title"])}:</strong> {md_to_html(chr(10).join(intro_lines))}</div>'
@@ -1366,9 +1633,10 @@ def main() -> None:
             meta_desc=f"{ch['title']} — {ch['subtitle']}",
             active_slug=ch["slug"],
             chapters=chapters,
+            problem_sets=problem_sets,
             body_html=ch_html_body,
-            prev_link=prev_l,
-            next_link=next_l,
+            prev_link=pv,
+            next_link=nx,
             kicker=f"{ch['part_num']} · {ch['part_title']}",
             read_min=ch["read_min"],
         )
@@ -1380,7 +1648,39 @@ def main() -> None:
             "text": strip_plain_text(ch["body_md"]),
         })
 
-    # 3. Build 4 Reference Hubs (Appendix, Theorems, Negative Results, Evidence)
+    # 3. Build All 6 Part Practice Problems & Worked Solutions Pages
+    for ps in problem_sets:
+        pv, nx = prev_next(ps["slug"])
+        ps_body = (
+            f"<h1>{html.escape(ps['title'])}</h1>"
+            f"<h3>{_inline_md(ps['subtitle'])}</h3>"
+            f'<div class="badge-bar">'
+            f'<span class="badge badge-open">4 GRADED PROBLEMS (★ → ★★★★)</span>'
+            f'<span class="badge badge-checked">NUMERICALLY VERIFIED SOLUTIONS</span>'
+            f'</div>'
+            f"{md_to_html(ps['body_md'])}"
+        )
+        page_html = render_page(
+            title=ps["title"],
+            meta_desc=f"{ps['title']} — {ps['subtitle']}",
+            active_slug=ps["slug"],
+            chapters=chapters,
+            problem_sets=problem_sets,
+            body_html=ps_body,
+            prev_link=pv,
+            next_link=nx,
+            kicker=f"{ps['part_num']} · Practice Problem Set",
+            read_min=ps["read_min"],
+        )
+        (SITE_DIR / ps["slug"]).write_text(page_html, encoding="utf-8")
+        search_docs.append({
+            "slug": ps["slug"],
+            "title": ps["title"],
+            "subtitle": ps["subtitle"],
+            "text": strip_plain_text(ps["body_md"]),
+        })
+
+    # 4. Build 4 Reference Hubs (Appendix, Theorems, Negative Results, Evidence)
     app_md = (BOOK_DIR / "APPENDIX_TOOLKIT_AND_GLOSSARY.md").read_text(encoding="utf-8")
     thm_md = build_theorems_md()
     neg_md = build_negative_results_md()
@@ -1388,17 +1688,19 @@ def main() -> None:
     (SITE_DIR / "evidence.json").write_text(json.dumps(ev_manifest, indent=2), encoding="utf-8")
 
     hubs = [
-        ("appendix.html", "Appendix — Toolkit & Glossary", app_md, ("ch21.html", "Chapter 21 — " + chapters[-1]["title"]), ("theorems.html", "Formal Theorem & Lean Index")),
-        ("theorems.html", "Formal Theorem & Lean Index", thm_md, ("appendix.html", "Appendix — Toolkit & Glossary"), ("negative-results.html", "Negative Results & Failed Gates")),
-        ("negative-results.html", "Negative Results & Failed Gates", neg_md, ("theorems.html", "Formal Theorem & Lean Index"), ("evidence.html", "Empirical Evidence Ledger")),
-        ("evidence.html", "Empirical Evidence Ledger", ev_md, ("negative-results.html", "Negative Results & Failed Gates"), ("index.html", "Back to Book Home")),
+        ("appendix.html", "Appendix — Toolkit & Glossary", app_md),
+        ("theorems.html", "Formal Theorem & Lean Index", thm_md),
+        ("negative-results.html", "Negative Results & Failed Gates", neg_md),
+        ("evidence.html", "Empirical Evidence Ledger", ev_md),
     ]
-    for slug, title, md_txt, pv, nx in hubs:
+    for slug, title, md_txt in hubs:
+        pv, nx = prev_next(slug)
         pg = render_page(
             title=title,
             meta_desc=title,
             active_slug=slug,
             chapters=chapters,
+            problem_sets=problem_sets,
             body_html=md_to_html(md_txt),
             prev_link=pv,
             next_link=nx,
@@ -1413,8 +1715,9 @@ def main() -> None:
         })
 
     (SITE_DIR / "search-index.json").write_text(json.dumps(search_docs, ensure_ascii=False), encoding="utf-8")
-    print(f"BUILT STATIC GITHUB.IO SITE: {SITE_DIR}")
-    print(f"Pages: {len(chapters) + 5} HTML files + search-index.json ({len(search_docs)} docs) + evidence.json + CSS/JS")
+    total_pages = len(chapters) + len(problem_sets) + 5
+    print(f"BUILT GNOMON STATIC GITHUB.IO SITE: {SITE_DIR}")
+    print(f"Pages: {total_pages} HTML files ({len(chapters)} ch + {len(problem_sets)} practice sets + 5 home/hubs) | search-index: {len(search_docs)} docs")
 
 
 if __name__ == "__main__":

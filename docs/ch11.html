@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="sans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 11: Curvature, Frequencies, and Hidden Interactions — Hidden Information</title>
+  <meta name="description" content="Curvature, Frequencies, and Hidden Interactions — Radon Curvature Transfer, Hermite Spectra, and Walsh Finite Differences">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><strong>Hidden Information</strong> <span class="brand-ed">2nd Ed.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search chapters… (press /)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link active" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <div class="page-kicker">Part III · Why Neural Activations See Different Shapes</div>
+        <div class="read-meta">Estimated reading time: ~4 min · Second Edition (Public Release)</div>
+        <h1>Chapter 11 — Curvature, Frequencies, and Hidden Interactions</h1><h3>Radon Curvature Transfer, Hermite Spectra, and Walsh Finite Differences</h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-num">NUMERICALLY CHECKED</span></div>
+<aside class="tldr-card"><div class="card-kicker">TL;DR · Diagnostic Card</div><ul><li><strong>Symptom:</strong> Folklore claims &quot;ReLU detects skewness,&quot; yet unbiased ReLU returns exact zero on symmetric odd third moments, while SwiGLU detects 3-way binary parity quadratically faster than <span class="math-inline">$\tanh$</span>.</li><li><strong>Hidden Cause:</strong> Integrating by parts twice reveals that any neuron&#x27;s nonlinear response is the average of ReLU threshold cuts weighted by its second derivative <span class="math-inline">$\phi&#x27;&#x27;$</span>; on Gaussian/binary inputs, Hermite and Walsh expansions separate degrees cleanly.</li><li><strong>Core Law (<code>ACT.3d–3f</code>):</strong> <span class="math-inline">$\int \phi(z)\,d\nu_w(z) = \int H_w(s)\,\phi&#x27;&#x27;(s)\,ds$</span>; Gaussian modes scale by <span class="math-inline">$c_k = \mathbb{E}[\phi^{(k)}(Z)]/\sqrt{k!}$</span>; binary cube correlations follow iterated finite differences <span class="math-inline">$\prod_{i\in S}\delta_{w_i}\phi$</span>.</li><li><strong>5-Minute Check:</strong> Inspect <span class="math-inline">$\phi&#x27;&#x27;(s)$</span> (even vs. odd, localized vs. global) to know immediately which thresholds and parity orders an activation sees.</li></ul></aside>
+<h4 id="opening-failure-intuition">Opening Failure &amp; Intuition</h4>
+<p>Why does ReLU excel at sharp piecewise boundaries, GELU smooth them cleanly, Sigmoid isolate opposite signs, and SwiGLU beat <span class="math-inline">$\tanh$</span> on 3-way binary interactions <span class="math-inline">$X_1 X_2 X_3$</span>? One elementary integration-by-parts identity answers all four questions at once.</p>
+<h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
+<ol><li><strong>Activation Curvature <span class="math-inline">$\phi&#x27;&#x27;$</span> as a Threshold Filter (<code>ACT.3d</code>):</strong> Project a zero-mean, zero-linear discrepancy onto direction <span class="math-inline">$w$</span> (<span class="math-inline">$z = w^\top x$</span>, signed measure <span class="math-inline">$\nu_w$</span>) and define the ReLU hinge sweep <span class="math-inline">$H_w(s) := \int (z - s)_+\,d\nu_w(z)$</span> (so <span class="math-inline">$H_w&#x27;&#x27; = \nu_w$</span>). Integrating by parts twice yields: <span class="math-display">$$\int \phi(z)\,d\nu_w(z) = \int H_w(s)\,\phi&#x27;&#x27;(s)\,ds.$$</span> - <strong>ReLU:</strong> <span class="math-inline">$\phi&#x27;&#x27; = \delta_0$</span> (unit spike at threshold <span class="math-inline">$0$</span>; shifted ReLU puts the spike at <span class="math-inline">$-b$</span>). <em>Precision fix:</em> Zero-bias ReLU is 100% blind to centered odd third moments; it detects <strong>one-sided directional spread and threshold imbalance</strong>, while <em>shifted</em> ReLU localizes asymmetric tails! - <strong>Softplus:</strong> <span class="math-inline">$\phi&#x27;&#x27; = \sigma&#x27;(s) &gt; 0$</span> (bell-shaped positive hinge average). - <strong>Sigmoid / <span class="math-inline">$\tanh$</span>:</strong> <span class="math-inline">$\phi&#x27;&#x27;$</span> is <strong>odd</strong> (subtracts negative-side hinges from positive-side hinges, isolating antipodes). - <strong>GELU:</strong> <span class="math-inline">$\phi&#x27;&#x27;(s) = (2 - s^2)\varphi(s)$</span> (even Gaussian-weighted curvature, FP64-verified to <code>3.43e-9</code>). - <strong>Exponential:</strong> <span class="math-inline">$\phi&#x27;&#x27;(s) = e^s$</span> (exponentially focuses on the largest positive projections — foreshadowing Chapter 19!).</li><li><strong>Gaussian Hermite &amp; Binary Walsh Spectra (<code>ACT.3e–3f</code>):</strong> - For <span class="math-inline">$X \sim \mathcal{N}(0, I_d)$</span> and <span class="math-inline">$\|w\| = 1$</span>, <span class="math-inline">$\mathbb{E}[g(X)\phi(w^\top X)] = \sum_{k=0}^\infty c_k \mathbb{E}[g(X)\operatorname{He}_k(w^\top X)]$</span> with <span class="math-inline">$c_k = \mathbb{E}[\phi^{(k)}(Z)]/\sqrt{k!}$</span>. ReLU has <span class="math-inline">$c_{2m+1} = 0$</span> (<span class="math-inline">$m \ge 1$</span>) and slow algebraic even decay <span class="math-inline">$|c_{2m}| \asymp m^{-5/4}$</span> (<code>&lt; 6e-17</code> FP64 error); Sigmoid/<span class="math-inline">$\tanh$</span> has every even <span class="math-inline">$c_{2m} = 0$</span> and every odd <span class="math-inline">$c_{2m+1} \neq 0$</span>. - On binary cubes <span class="math-inline">$X \in \{-1, +1\}^d$</span>, <span class="math-inline">$\mathbb{E}[\chi_S(X)\phi(b + w^\top X)] = \mathbb{E}_{X_{S^c}}[\prod_{i \in S}\delta_{w_i}\phi(b + \sum_{j \notin S} w_j X_j)]$</span> where <span class="math-inline">$\delta_a f(z) = \frac{1}{2}(f(z+a)-f(z-a))$</span>. On <span class="math-inline">$g = X_1 X_2 X_3$</span> at <span class="math-inline">$b = 0$</span>: unbiased ReLU/SiLU give <code>0.0</code>, <span class="math-inline">$\tanh(a(X_1+X_2+X_3)) = -2a^3 + O(a^5)$</span> (<strong>cubic</strong>, slope <code>2.998</code>), whereas parent-gated SwiGLU <span class="math-inline">$X_1\operatorname{SiLU}(a(X_2+X_3)) = \frac{a}{2}\tanh(a) = +\frac{1}{2}a^2 + O(a^4)$</span> (<strong>quadratic</strong>, slope <code>2.000</code>)!</li></ol>
+<h4 id="worked-example-executable-python-lab">Worked Example &amp; Executable Python Lab</h4>
+<div class="code-wrap"><div class="code-head"><span class="code-lang">Python · Executable NumPy Lab</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">import itertools, numpy as np
+from scipy.special import expit
+
+# 1. Exact three-point dominance on {-1, 0, 1}
+x = np.array([-1.0, 0.0, 1.0])
+for name, h in [(&quot;ReLU&quot;, np.maximum(x, 0)), (&quot;tanh&quot;, np.tanh(x)), (&quot;SiLU&quot;, x * expit(x))]:
+    A, B = (h[2] - h[0]) / 2.0, (h[2] + h[0]) / 2.0 - h[1]
+    den = 3 * A**2 + B**2
+    print(f&quot;{name:5s} | odd={3*A**2/den:.4f} | even={B**2/den:.4f} | right={(3*A+B)**2/(4*den):.4f}&quot;)
+
+# 2. Eight-row binary cube: zero vs cubic vs quadratic signal on g = X1*X2*X3
+X = np.array(list(itertools.product([-1.0, 1.0], repeat=3)))
+g, S, a = X.prod(axis=1), X.sum(axis=1), 0.01
+c_relu = float(np.mean(g * np.maximum(a * S, 0)))
+c_tanh = float(np.mean(g * np.tanh(a * S)))
+c_swig = float(np.mean(g * X[:, 0] * (a * (X[:, 1] + X[:, 2])) * expit(a * (X[:, 1] + X[:, 2]))))
+print(f&quot;X1*X2*X3 (a=0.01) | ReLU={c_relu:.1e} | tanh={c_tanh:.2e} (cubic) | SwiGLU={c_swig:.2e} (quadratic)&quot;)
+assert abs(c_relu) &lt; 1e-15 and abs(c_swig) &gt; 10 * abs(c_tanh)</code></pre></div>
+<p><em>Verified output:</em> <code>ReLU=-4.3e-19</code> (machine zero), <code>tanh=-2.00e-06</code> (cubic), <code>SwiGLU=5.00e-05</code> (quadratic — <code>25×</code> stronger already at <code>a = 0.01</code>!).</p>
+<h4 id="when-this-works-and-where-it-breaks">When This Works — and Where It Breaks</h4>
+<ul><li><strong>Strengths:</strong> Connects curvature, Hermite frequencies, and Walsh finite differences through one unifying elementary lens.</li><li><strong>Limitations &amp; Failure Boundaries:</strong> Exact Radon integration requires compact support (or sufficient tail decay) and locally finite <span class="math-inline">$\phi&#x27;&#x27;$</span>; Hermite orthogonality assumes isotropic Gaussian inputs (non-Gaussian or heavy-tailed inputs couple degrees, requiring empirical whitening as in Chapter 14).</li></ul>
+<h4 id="practitioner-checklist-next-bridge">Practitioner Checklist &amp; Next Bridge</h4>
+<ul><li><strong>Match <span class="math-inline">$\phi&#x27;&#x27;$</span> to your residual geometry</strong> (localized kink vs. odd contrast vs. smooth even bell vs. multiplicative gate).</li><li><em>Next:</em> Part III mapped what a static bank of neurons can see. <strong>Part IV</strong> turns on gradient descent and shows what networks actually <em>learn</em> first — and how to prove your discovery is real.</li></ul>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="ch10.html"><span class="pager-dir">← Previous</span><span class="pager-title">Chapter 10 — Why a Tiny Direction Can Dominate a Network</span></a>
+        <a class="pager-card next" href="ch12.html"><span class="pager-dir">Next →</span><span class="pager-title">Chapter 12 — What Neural Networks Learn First</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

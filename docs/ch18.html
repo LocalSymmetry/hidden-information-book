@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="sans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 18: When a Transformer Thinks Twice — Hidden Information</title>
+  <meta name="description" content="When a Transformer Thinks Twice — Looped Spherical Geometry, Coherent Perturbation Resonance, Equal-Storage Paired Codebooks, Finite Optimal Depth, and Channel vs. Reasoning">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><strong>Hidden Information</strong> <span class="brand-ed">2nd Ed.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search chapters… (press /)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link active" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <div class="page-kicker">Part V · How to Change a Neural Network Without Losing What Matters</div>
+        <div class="read-meta">Estimated reading time: ~9 min · Second Edition (Public Release)</div>
+        <h1>Chapter 18 — When a Transformer Thinks Twice</h1><h3>Looped Spherical Geometry, Coherent Perturbation Resonance, Equal-Storage Paired Codebooks, Finite Optimal Depth, and Channel vs. Reasoning</h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-formal">FORMALIZED</span><span class="badge badge-num">NUMERICALLY CHECKED</span><span class="badge badge-prereg">PREREGISTERED</span><span class="badge badge-emp">EMPIRICAL</span><span class="badge badge-fail">FAILED GATE</span><span class="badge badge-open">OPEN</span></div>
+<aside class="tldr-card"><div class="card-kicker">TL;DR · Diagnostic Card</div><ul><li><strong>Symptom:</strong> Repeating a shared Transformer block <span class="math-inline">$T$</span> times improves observability on paper, yet (a) tied weight quantization errors accumulate <strong>coherently</strong> (<span class="math-inline">$\mathcal{R}_4 = 2.55\times$</span> worse than independent noise!), (b) deeper looping peaks early and then degrades, and (c) opening a cross-token sidecar channel does not automatically teach multi-hop reasoning.</li><li><strong>Hidden Cause:</strong> Shared perturbations obey <code>Q.JOINT</code> / <code>L.4</code> (<span class="math-inline">$\|\sum J_s e\|^2 \in [0, T\sum\|J_s e\|^2]$</span>), compulsory recurrent drift imposes a finite optimal depth <span class="math-inline">$T^\star(\sigma)$</span> (<code>U.L4-B</code>), and a communication channel is distinct from a learned reasoning circuit.</li><li><strong>Core Law (<code>U.L3</code> &amp; <code>U.L4</code>):</strong> Decoding ONE 4-bit index stream through alternating paired tables <span class="math-inline">$(c^A_{q_i}, c^B_{q_i})$</span> strictly reduces error iff <span class="math-inline">$D_\perp^\top r \neq 0$</span> (verified at exact equal bytes on <code>Qwen3.8-27B</code> <code>M_9</code>); meanwhile linear observability can grow monotonically while total risk turns upward past <span class="math-inline">$T^\star(\sigma)$</span>.</li><li><strong>5-Minute Check:</strong> Test equal-storage baselines (<code>TIED_RTN4</code>, <code>TIED_FIT16</code>), verify <code>T=1</code> containment bit-for-bit, and ablate any new recurrent channel to verify the model actually <em>uses</em> it!</li></ul></aside>
+<h4 id="opening-failure-intuition">Opening Failure &amp; Intuition</h4>
+<p>Why might we loop a pretrained middle block of a Transformer <span class="math-inline">$T = 2, 4, 8$</span> times instead of storing <span class="math-inline">$T\times$</span> more layers? On live <code>Qwen/Qwen3.8-27B</code> (<code>64</code> layers = <code>16</code> 4-layer macro-blocks <code>M_0..M_15</code>), our geometry scan (<code>EXT-5</code>) revealed a crisp 3-phase structure: middle blocks <code>M04–M11</code> perform <strong><code>88.8%–98.2%</code> pure angular spherical rotation</strong> (<code>M_9 = 98.20%</code>, turning <code>24.18°</code> per block), whereas early/late boundary blocks reshape norms and vocabularies (and <code>L.2</code> proves you cannot fold adjacent blocks storing disjoint high-rank memories).</p>
+<p>Yet the moment you actually loop a quantized middle block <span class="math-inline">$T$</span> times, <strong>three surprises hit at once</strong>:</p>
+<ol><li><strong>Tied quantization errors resonate constructively!</strong> On <code>M_9</code>, repeating the <em>same</em> 3-bit quantized weights 4 times amplified error by <strong><code>R_4 = 2.548</code></strong> vs. <code>1.023</code> for independent passes (<code>2.49×</code> worse!).</li><li><strong>Naive stochastic cancellation fails iso-bit honesty!</strong> Using two stochastic 3-bit codebooks <code>(A, Ā, A, Ā)</code> cut NLL excess by <code>-81.2%</code> (<code>15.3×</code> at <span class="math-inline">$\alpha = 1.00$</span>), <strong>yet cost <code>4.58 bpw</code> and lost <code>4.5×</code> on KL to ordinary <code>4.00 bpw</code> deterministic RTN!</strong></li><li><strong>More loop passes eventually make predictions worse — and passing information across a causal cut does NOT prove the network learned to reason with it!</strong></li></ol>
+<figure class="book-figure" id="fig-fig07_loops_horizon"><div class="svg-wrap"><svg viewBox="0 0 760 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Paired codebooks and finite optimal horizon">
+  <rect x="0" y="0" width="760" height="245" rx="10" fill="var(--fig-bg, #f7f5ef)" stroke="var(--border, #e2ddd3)"/>
+  <!-- Left: Paired vs Tied Resonance -->
+  <text x="22" y="26" font-size="12.5" font-weight="700" fill="var(--ink, #1b2028)">1. Equal-Index Paired Codebooks (U.L3)</text>
+  <text x="22" y="42" font-size="9.5" fill="#5B6472">One 4-bit index stream q_i decoded via cᴬ = μ+v, cᴮ = μ−v</text>
+
+  <rect x="26" y="58" width="322" height="72" rx="8" fill="#fff7ed" stroke="#D55E00" stroke-width="1.6"/>
+  <text x="38" y="77" font-size="10.5" font-weight="700" fill="#D55E00">Tied (A, A, A, A): Coherent Resonance</text>
+  <text x="38" y="96" font-size="10" fill="#1f2937">Errors add in phase: +e → +e → +e → +e</text>
+  <text x="38" y="114" font-size="10" font-weight="700" fill="#9a3412">Lab 2: R₄ = 3.2, Loss = 0.5 · Live 27B: R₄ = 2.55</text>
+
+  <rect x="26" y="144" width="322" height="76" rx="8" fill="#e6f6f0" stroke="#009E73" stroke-width="1.8"/>
+  <text x="38" y="163" font-size="10.5" font-weight="700" fill="#007755">Paired ALT (A, B, A, B): Destructive Cancellation</text>
+  <text x="38" y="182" font-size="10" fill="#1f2937">Differential ±v cancels across passes at exact same bytes</text>
+  <text x="38" y="200" font-size="10" font-weight="700" fill="#007755">Lab 2: R₄ = 0.0, Loss = 0.0 · 27B KL = 0.921× RTN4</text>
+
+  <line x1="372" y1="18" x2="372" y2="228" stroke="var(--border, #d8d2c7)"/>
+
+  <!-- Right: Finite Optimal Depth U-curve -->
+  <text x="394" y="26" font-size="12.5" font-weight="700" fill="var(--ink, #1b2028)">2. Finite Optimal Horizon T*(σ) (Lab 4)</text>
+  <text x="394" y="42" font-size="9.5" fill="#5B6472">Even as σ_min(O_T) = √T grows strictly, drift σ bends risk upward</text>
+  <line x1="426" y1="194" x2="732" y2="194" stroke="#5B6472" stroke-width="1.5"/>
+  <line x1="426" y1="58" x2="426" y2="194" stroke="#5B6472" stroke-width="1.5"/>
+  <text x="418" y="198" text-anchor="end" font-size="9" fill="#5B6472">0</text>
+  <text x="418" y="64" text-anchor="end" font-size="9" fill="#5B6472">Risk</text>
+  <text x="430" y="210" font-size="9" fill="#5B6472">T=1</text>
+  <text x="500" y="210" font-size="9" fill="#5B6472">T=4</text>
+  <text x="570" y="210" font-size="9" fill="#5B6472">T=7</text>
+  <text x="646" y="210" font-size="9" fill="#5B6472">T=12</text>
+  <text x="718" y="210" font-size="9" fill="#5B6472">T=20</text>
+
+  <!-- sigma = 0 (monotone down) -->
+  <polyline points="434,76 470,132 520,162 600,178 724,188" fill="none" stroke="#0072B2" stroke-width="2.2"/>
+  <text x="688" y="182" font-size="9.5" font-weight="700" fill="#0072B2">σ=0</text>
+
+  <!-- sigma = 0.01 (min at T=7) -->
+  <polyline points="434,76 470,130 520,156 570,166 615,152 652,112 676,66" fill="none" stroke="#009E73" stroke-width="2.4"/>
+  <circle cx="570" cy="166" r="4.5" fill="#009E73"/>
+  <text x="570" y="155" text-anchor="middle" font-size="9.5" font-weight="700" fill="#007755">σ=0.01 (T*=7)</text>
+
+  <!-- sigma = 0.1 (min at T=4) -->
+  <polyline points="434,74 468,118 500,136 530,118 556,64" fill="none" stroke="#D55E00" stroke-width="2.4"/>
+  <circle cx="500" cy="136" r="4.5" fill="#D55E00"/>
+  <text x="518" y="138" font-size="9.5" font-weight="700" fill="#D55E00">σ=0.1 (T*=4)</text>
+
+  <text x="580" y="232" text-anchor="middle" font-size="9.5" fill="#5B6472">Additional depth is an opportunity, never a guarantee.</text>
+</svg></div><figcaption>Figure 18.1 — Looped Computation: Equal-Index Paired Codebook Cancellation (U.L3) and Finite Optimal Depth T*(σ) Under Compulsory Drift (U.L4-B).</figcaption></figure>
+<h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
+<h5 id="1-coherent-perturbation-resonance-l-4-q-10-same-algebra-as-c">1. Coherent Perturbation Resonance (<code>L.4 / Q.10</code>) — Same Algebra as Chapter 17!</h5>
+<p>When a shared weight perturbation <span class="math-inline">$e$</span> acts across <span class="math-inline">$T$</span> loop passes, the linearized output shift is <span class="math-inline">$\delta y_T = \sum_{s=1}^T J_s e =: \sum_{s=1}^T v_s$</span>. Define the <strong>coherence ratio</strong> <span class="math-inline">$\mathcal{R}_T := \|\sum_s v_s\|^2 / \sum_s \|v_s\|^2$</span>:</p>
+<div class="math-block">$$\mathcal{R}_T = 1 + \frac{2\sum_{s &lt; t}\langle v_s, v_t\rangle}{\sum_s \|v_s\|^2} \;\in\; [0, T].$$</div>
+<p><em>(Precision note: <span class="math-inline">$\mathcal{R}_T &gt; 1$</span> is the <strong>positive-resonance regime</strong>, not a universal law — <span class="math-inline">$\mathcal{R}_T = 0$</span> is exact destructive cancellation, <span class="math-inline">$0 &lt; \mathcal{R}_T &lt; 1$</span> is net cancellation, <span class="math-inline">$\mathcal{R}_T = T$</span> is perfect alignment!)</em> Notice this is <strong>literally <code>Q.JOINT</code></strong> from Chapter 17, with pass index <span class="math-inline">$s$</span> playing the role of token index <span class="math-inline">$t$</span>!</p>
+<h5 id="2-equal-index-paired-codebooks-u-l3-a-b">2. Equal-Index Paired Codebooks (<code>U.L3-A/B</code>)</h5>
+<p>Can we turn positive resonance (<span class="math-inline">$\mathcal{R}_T &gt; 1$</span>) into <strong>destructive cancellation (<span class="math-inline">$\mathcal{R}_T &lt; 1$</span>) at the EXACT SAME storage budget</strong>? Store ONE 4-bit index <span class="math-inline">$q_i \in \{0, \dots, 15\}$</span> per weight, decoded on odd passes via <span class="math-inline">$c^A_{q_i} = \mu_{q_i} + v_{q_i}$</span> and on even passes via <span class="math-inline">$c^B_{q_i} = \mu_{q_i} - v_{q_i}$</span>!</p>
+<div class="theorem-box"><p><strong>Theorem 18.1 (Paired Codebook Classification &amp; 17-Weight Witness — <code>U.L3-A/B</code>).</strong></p>
+<ol><li><em>Exact Classification:</em> For fixed index assignment <span class="math-inline">$q$</span> and linearized objective <span class="math-inline">$L_q(\mu, v) = \|Z_q\mu + D_q v - y\|^2$</span> (tied subclass <span class="math-inline">$v = 0$</span>), let <span class="math-inline">$r = (I - P_Z)y$</span> and <span class="math-inline">$D_\perp = (I - P_Z)D_q$</span>. Then <span class="math-inline">$L_{\mathrm{tied}}^\star(q) - L_{\mathrm{paired}}^\star(q) = \|P_{D_\perp} r\|^2$</span>, strictly positive <strong>iff</strong> <span class="math-inline">$D_\perp^\top r \neq 0$</span>. Swapping tables (<span class="math-inline">$v \mapsto -v$</span>) isolates the cross-term via <span class="math-inline">$L(1) - L(-1) = 4\langle r_0, Dv\rangle$</span>.</li><li><em>17-Weight 16-Level Witness (<code>[FORMALIZED]</code>):</em> Take targets <span class="math-inline">$w_i = i$</span> (<span class="math-inline">$i = 0, \dots, 16$</span>) with pass weights <span class="math-inline">$a_0 = \frac{3}{4}, a_1 = \frac{1}{4}, a_i = \frac{1}{2}$</span> (<span class="math-inline">$i \ge 2$</span>) and effective value <span class="math-inline">$\widehat w_i = a_i c^A_{q_i} + (1 - a_i)c^B_{q_i}$</span>. Any 16-level tied table must collide two integers, forcing <span class="math-inline">$R_{\mathrm{tied}}^\star = \frac{1}{2}$</span> (<span class="math-inline">$\mathcal{R}_4 = 3.2$</span>). Giving <span class="math-inline">$w_0, w_1$</span> the same index with <span class="math-inline">$c^A = -\frac{1}{2}, c^B = +\frac{3}{2}$</span> recovers <span class="math-inline">$\frac{3}{4}(-\frac{1}{2}) + \frac{1}{4}(\frac{3}{2}) = 0$</span> and <span class="math-inline">$\frac{1}{4}(-\frac{1}{2}) + \frac{3}{4}(\frac{3}{2}) = 1$</span> with <strong><span class="math-inline">$R_{\mathrm{paired}}^\star = 0$</span></strong>!</li></ol></div>
+<p><strong>Live <code>Qwen/Qwen3.8-27B</code> Equal-Storage Showdown (<code>M_9 down_proj</code>, <code>356.5M</code> weights, 24 completely unseen WT103 blocks <code>[100,124)</code>):</strong> Every single arm serialized to the <strong>exact same <code>183,828,768</code> bytes</strong> (<code>4.125 bpw</code> Track A, AND <code>64/64</code> audited pages passed literal <code>4.000 bpw</code> Kraft <code>{3,4,5}</code>-bit packing with <code>0.0</code> bitwise roundtrip error!):</p>
+<ul><li><strong><code>PQ4_Q10_ALT</code></strong> beat <code>TIED_RTN4</code> at both <span class="math-inline">$\alpha = 0.30$</span> (<strong><code>KL_ratio = 0.9249</code></strong>, <code>17/24</code>, <code>p = 0.00295</code>) and <span class="math-inline">$\alpha = 1.00$</span> (<strong><code>KL_ratio = 0.9211</code></strong>, <code>18/24</code>, <code>p = 0.00972</code>; <code>NLL -0.00690</code>, <code>p = 0.0212</code>), and beat <code>TIED_GPTQ4</code> (<code>0.8858</code> / <code>0.8900</code>).</li><li><strong>Pure <span class="math-inline">$v \neq 0$</span> isolation vs. fitted tied 16-level <code>TIED_FIT16</code> (<span class="math-inline">$\alpha = 1.00$</span>):</strong> <code>TIED_FIT16</code> gave zero NLL gain (<code>-0.000017</code>, <code>p = 0.417</code>), while adding the paired differential <span class="math-inline">$v \neq 0$</span> gave an extra <code>-3.67%</code> <span class="math-inline">$E_H$</span>, <code>-2.35%</code> KL, and <strong><code>-0.00688</code> held-out NLL</strong> (<code>19/24</code> blocks, Wilcoxon <code>p = 0.00175</code>; one-sided exact sign-test <code>p = 0.00331</code>). Meanwhile <code>PQ4_MARGINAL</code> (ignoring cross-pass <code>Q.10</code>) <strong>degraded KL (<code>1.0165×</code>)</strong>!</li></ul>
+<h5 id="3-why-deeper-loops-eventually-hurt-finite-optimal-horizon-u-">3. Why Deeper Loops Eventually Hurt: Finite Optimal Horizon (<code>U.L4-A/B</code>)</h5>
+<p>In a linear system <span class="math-inline">$x_{s+1} = Ax_s, y_s = Cx_s$</span>, stacking observations <span class="math-inline">$\mathcal{O}_T = [C; CA; \dots; CA^{T-1}]$</span> monotonically shrinks the unobservable kernel (<span class="math-inline">$\ker\mathcal{O}_{T+1} \subseteq \ker\mathcal{O}_T$</span>, stabilizing at the Krylov plateau). <strong>Yet adding passes can STILL hurt prediction!</strong></p>
+<div class="theorem-box"><p><strong>Theorem 18.2 (Finite Optimal Depth Under Compulsory Drift — <code>U.L4-B</code>).</strong> <em>Take <span class="math-inline">$A = \operatorname{diag}(\rho, 1)$</span> (<span class="math-inline">$\rho &gt; 1$</span>), <span class="math-inline">$C = I$</span>, <span class="math-inline">$S_T = \sum_{s=0}^{T-1}\rho^{2s}$</span>, unit-variance observation noise (OLS estimate), plus independent compulsory recurrent drift <span class="math-inline">$d_{s+1} = \rho d_s + \sigma\xi_s$</span> (<span class="math-inline">$d_0 = 0$</span>). Then:</em></p>
+<div class="math-block">$$R_T(\sigma) = \frac{1}{T} + \frac{1}{S_T} + \sigma^2 S_T, \qquad T^\star(\sigma) = \min\left\{T \ge 1 : \sigma^2 \ge \frac{1}{S_T S_{T+1}} + \frac{1}{T(T+1)\rho^{2T}}\right\}.$$</div>
+<p><em>For every <span class="math-inline">$\sigma &gt; 0$</span>, total risk has a <strong>finite minimum <span class="math-inline">$T^\star(\sigma)$</span></strong> even while <span class="math-inline">$\sigma_{\min}(\mathcal{O}_T) = \sqrt{T}$</span> strictly increases at every step!</em></p></div>
+<h5 id="4-communication-channel-neq-learned-reasoning-circuit-stage-">4. Communication Channel <span class="math-inline">$\neq$</span> Learned Reasoning Circuit (Stage 2 Honest Post-Mortem)</h5>
+<p>On pure full-attention <code>Qwen/Qwen3-4B</code> (<code>layers[15:17]</code>, clean zero-shortcut <span class="math-inline">$S_5$</span> register swaps after catching v1&#x27;s positional leak):</p>
+<ul><li><strong>Passed mechanistically:</strong> Exact <code>0.0</code> bitwise <code>T=1</code> containment; freezing KV at <code>t=2</code> zeroed cross-token transfer (<code>0.0</code>, <code>U.L2-A</code>), and adding an <span class="math-inline">$O(1)$</span> DeltaNet sidecar reopened suffix transfer to <strong><code>0.496</code></strong> (<code>27×</code> matched-KV ref <code>0.0183</code>).</li><li><strong>Passed comparatively:</strong> Looped <code>G3</code> beat equal-parameter nonrecurrent <code>B3</code> across all three splits (<code>21.1% vs 15.2%</code> ID <code>p=0.0314</code>, <code>23.4% vs 12.1%</code> ShiftDepth <code>p=7.69e-5</code>, <code>21.1% vs 9.8%</code> ShiftFmt <code>p=1.92e-5</code>).</li><li><strong>Failed the reasoning bar (<code>[FAILED GATE]</code>):</strong> NLL stalled near <span class="math-inline">$\ln(5) \approx 1.61$</span> (active-register filtering, NOT 5-hop <span class="math-inline">$S_5$</span> composition!); ablating the sidecar at test time did not drop accuracy (<code>23.4%</code> vs <code>21.1%</code>); and depth peaked at <code>T = 2</code> (<code>22.7%</code> vs <code>21.1%</code> at <code>T=4</code>).</li></ul>
+<p>Keep <strong>four claims strictly separate</strong>: <em>(1) A channel exists → (2) It carries information → (3) The predictor uses it (ablation drops accuracy!) → (4) It implements the intended algorithm.</em> Bridging steps (2)→(4) motivates the open <strong>Anchored Defect-Correction Loop (ADCL)</strong> design (<span class="math-inline">$h_{s+1} = h_s + \alpha_s(F_\theta(h_s) - F_{\theta_0}(h_s))$</span>).</p>
+<h4 id="worked-examples-executable-python-labs-labs-2-4">Worked Examples &amp; Executable Python Labs (Labs 2 &amp; 4)</h4>
+<div class="code-wrap"><div class="code-head"><span class="code-lang">Python · Executable NumPy Lab</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">import numpy as np
+
+# === LAB 2: 17 weights, 16 indices (same 9-byte stream) -&gt; exact coherent cancellation ===
+w = np.arange(17, dtype=float)
+q = np.r_[0, np.arange(16)]
+bits = ((q[:, None] &gt;&gt; np.arange(4)) &amp; 1).astype(np.uint8)
+blob = np.packbits(bits.ravel())
+idx = np.unpackbits(blob, count=68).reshape(-1, 4) @ (1 &lt;&lt; np.arange(4))
+assert np.array_equal(idx, q)
+
+c, d = np.r_[0.5, w[2:]], np.r_[-1.0, np.zeros(15)]
+a = np.r_[0.75, 0.25, np.full(15, 0.5)]
+def score(t):
+    x = a * ((c + t * d)[idx] - w) / 2.0
+    y = (1.0 - a) * ((c - t * d)[idx] - w) / 2.0
+    V = np.stack([x, y, x, y])
+    L = float(np.sum(V.sum(axis=0) ** 2))
+    return L, float(L / np.sum(V**2))
+
+T_loss, R_tied = score(0.0)
+P_loss, R_paired = score(1.0)
+print(f&quot;Lab 2 | Tied: L={T_loss:.1f}, R4={R_tied:.1f} | Paired: L={P_loss:.1f}, R4={R_paired:.1f} | bytes={len(blob)}&quot;)
+assert T_loss == 0.5 and P_loss == 0.0 and abs(R_tied - 3.2) &lt; 1e-12
+
+# === LAB 4: More observations (sigma_min grows), yet finite optimal horizon T*(sigma) ===
+rho = 1.5
+T_grid = np.arange(1, 21)
+S = (rho ** (2 * T_grid) - 1.0) / (rho**2 - 1.0)
+sv = np.array([np.linalg.svd(np.vstack([np.diag([rho**s, 1.0]) for s in range(int(t))]),
+                             compute_uv=False) for t in T_grid])
+assert np.all(np.diff(sv[:, 1]) &gt; 0)  # smallest singular value STRICTLY improves!
+sigma = np.array([0.0, 0.001, 0.01, 0.1])
+risk = 1.0 / T_grid + 1.0 / S + (sigma[:, None] ** 2) * S
+best = T_grid[np.argmin(risk, axis=1)]
+print(&quot;Lab 4 | Optimal depths T*(sigma):&quot;, dict(zip(sigma.tolist(), best.tolist())))
+assert np.array_equal(best, [20, 12, 7, 4])</code></pre></div>
+<p><em>Verified outputs:</em> <code>Lab 2 | Tied: L=0.5, R4=3.2 | Paired: L=0.0, R4=0.0 | bytes=9</code> <code>Lab 4 | Optimal depths T*(sigma): {0.0: 20, 0.001: 12, 0.01: 7, 0.1: 4}</code></p>
+<h4 id="when-this-works-and-where-it-breaks">When This Works — and Where It Breaks</h4>
+<ul><li><strong>Strengths:</strong> Proves equal-storage paired quantization can beat tied quantization when cross-pass Jacobians are non-collinear and residual error aligns with differential directions (<code>D_\perp^\top r \neq 0</code>); establishes exact frozen-KV isolation (<code>U.L2-A</code>) and finite depth ceilings (<code>U.L4-B</code>).</li><li><strong>Limitations &amp; Failure Boundaries:</strong> (1) Stage 3 <code>PQ4</code> tested <code>M_9 down_proj</code> (not full 64-layer deployment); coupled Schur <code>PQ4</code> won NLL (<code>-0.01153</code>) yet trailed on KL (<code>1.0019×</code>) due to 16-block calibration variance. (2) Stage 2 has NOT yet demonstrated multi-hop algorithmic reasoning surpassing conventional fine-tuning — that remains an open preregistered test (<code>ADCL</code>). (3) Distinguish index width (<code>4-bit</code>) from packed page payload (<code>4.000 bpw</code> Kraft) and total artifact bytes (<code>4.125 bpw</code> Track A).</li></ul>
+<h4 id="practitioner-checklist-next-bridge">Practitioner Checklist &amp; Next Bridge</h4>
+<ul><li><strong>Audit coherent error (<span class="math-inline">$\mathcal{R}_T$</span>) before deploying quantized weight-tied loops</strong>, and compare any multi-table scheme strictly at equal total serialized bytes against fitted tied codebooks (<code>TIED_FIT16</code>).</li><li><strong>Always run an ablation gate (disabling the channel at test time) before claiming a recurrent sidecar drives task reasoning.</strong></li><li><em>Closing question leading into Part VI:</em> If repeated computation can reuse a frozen KV cache across depth passes (<code>+0.25%</code> PPL on <code>Qwen3.8-27B</code>!), <strong>how much of the original KV cache actually needs to be stored in the first place?</strong> Part VI delivers the complete answer — and the exact irreducible floor.</li></ul>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="ch17.html"><span class="pager-dir">← Previous</span><span class="pager-title">Chapter 17 — The Token That Was Almost Invisible</span></a>
+        <a class="pager-card next" href="ch19.html"><span class="pager-dir">Next →</span><span class="pager-title">Chapter 19 — Attention Is a Reverse Measurement System</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

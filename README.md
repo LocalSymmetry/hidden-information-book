@@ -1,0 +1,133 @@
+# Hidden Information
+
+### *What Data, Neural Networks, and Transformers Can See — and What They Cannot*
+
+> **Second Edition · Pre-Publish Review Copy** — *LocalSymmetry / Gnomon Research Series (December 2026)*  
+> *Feedback, issue reports, and mathematical critiques are warmly welcomed before GitHub Pages publication.*
+
+A practitioner-first mathematical guide assuming strictly **linear algebra, calculus, probability theory, and statistics** — taking you from SQL `GROUP BY` collisions and fault-tolerant measurement banks to the **General Activation Structure Theorem**, **attention-sink quantization**, **looped Transformers & equal-storage paired codebooks**, and **Transformer KV-cache compression (plus its exact irreducibility floors)**.
+
+> **The Unifying Question:** *Which distinctions in the world survive a representation, under which measurements, at what precision, in the presence of which errors, and at what storage or computational cost?*
+
+---
+
+## How to Read & Review This Repository
+
+1. **Read Directly on GitHub (Markdown):**
+   - Full single-file manuscript: **[`book/BOOK_HIDDEN_INFORMATION_COMPLETE.md`](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md)** (`21` chapters, `~26,400` words).
+   - Or jump directly to any Part in [`book/`](book/) using the Reading Tracks or Table of Contents below.
+2. **Browse the Full Interactive Web Book Locally (KaTeX + 9 Custom Vector SVGs + Search):**
+   The complete zero-build-step GitHub Pages web book lives in [`docs/`](docs/) (structured for one-click publishing via **Settings → Pages → `main` / `/docs`** at `https://localsymmetry.github.io/hidden-information-book/`):
+   ```bash
+   python -m http.server 8000 --directory docs
+   # Open http://localhost:8000/
+   ```
+   Includes persistent sidebar TOC, instant client-side full-text search (`/`), Light/Dark & Serif/Sans reader toggles, collapsible proof drawers, 9 colorblind-safe Okabe–Ito vector SVG figures, and dedicated **Theorem Index**, **Negative Results**, and **Empirical Evidence Ledger** hubs.
+3. **Run Every Verification Lab Locally (< 5 seconds, pure Python/NumPy/SciPy, zero downloads):**
+   ```bash
+   pip install -r labs/requirements.txt
+   python labs/run_all_book_labs.py            # Live-executes all 8 embedded book lab blocks (9 labs)
+   python labs/verify_unified_theory_lab.py    # 5 FP64 core theory experiments (ACT.1–4, KV.U1–U2)
+   python labs/verify_edition2_labs.py         # 4 Edition-2 labs (0.0004% sink, PQ4, coded probes, T*)
+   ```
+
+---
+
+## Four Reading Tracks (Start Where Your Problem Lives)
+
+| Reading Track | Best For | Direct Links |
+|---|---|---|
+| **Track 1: Data & Feature Pipelines** | Data scientists, analytics engineers, applied statisticians | [Part I (Ch. 1–3)](book/PART_1_DATA_MODELS.md) → [Part II (Ch. 4–6)](book/PART_2_RELIABLE_INFORMATION.md) → [Ch. 13–14](book/PART_4_NEURAL_LEARNING.md) |
+| **Track 2: Neural Activations & Training** | ML engineers, deep learning practitioners | [Part I](book/PART_1_DATA_MODELS.md) → [Part III (Ch. 7–11)](book/PART_3_ACTIVATION_GEOMETRY.md) → [Part IV (Ch. 12–14)](book/PART_4_NEURAL_LEARNING.md) |
+| **Track 3: LLM Quantization & Loop Compute** | Inference engineers, compression researchers | [Ch. 6](book/PART_2_RELIABLE_INFORMATION.md) → [Ch. 10](book/PART_3_ACTIVATION_GEOMETRY.md) → [Ch. 14](book/PART_4_NEURAL_LEARNING.md) → [Part V (Ch. 15–18)](book/PART_5_HIDDEN_SYMMETRIES.md) |
+| **Track 4: Complete Path to KV Compression** | Full end-to-end theoretical & empirical arc | [Preface](book/00_PREFACE_AND_TOC.md) → Parts I–VI → [Part VI (Ch. 19–21)](book/PART_6_KV_CACHE_REDUCTION.md) → [Appendix](book/APPENDIX_TOOLKIT_AND_GLOSSARY.md) |
+
+---
+
+## Table of Contents (21 Chapters · 6 Parts)
+
+- **[Preface, Reading Tracks & Notation Guard](book/00_PREFACE_AND_TOC.md)**
+- **[Part I — When Your Data Contains an Answer Your Model Cannot See](book/PART_1_DATA_MODELS.md)**
+  - **Ch. 1:** Where Information First Disappears *(Fibers, Quotients, `U.1-R`, `U.2-R`, First-Loss Breakpoint)*
+  - **Ch. 2:** When Tables Lie Without Containing a Single Wrong Number *(Join Fanout, Typed `NULL`s, Transportation Cycles, `rank(P_I C P_J)`)*
+  - **Ch. 3:** Why Timing Is Information *(Temporal Binding $R_{\mathrm{ord}}$, Post-Pooling Impossibility, Two-Fiber Shift Paradox)*
+- **[Part II — Enough Information Is Not the Same as Reliable Information](book/PART_2_RELIABLE_INFORMATION.md)**
+  - **Ch. 4:** Bits, Surprise, and Invisible Interactions *(Hartley vs. Shannon Private Bits, XOR, Walsh Basis)*
+  - **Ch. 5:** Can You Trust Your Measurements? *(Shadows, Fault-Tolerant Probe Banks `CODE.U1`, `[18,13,3]_2`, Joint Agreement `CODE.U2-A`, Factorial-Free Mod-2 Hasse Derivatives `CODE.U3-A`)*
+  - **Ch. 6:** Why Some Recoverable Answers Are Practically Unrecoverable *(Linear Minimax `U.2-L` $\varepsilon\|BA^\dagger\|_2$, SVD Ellipses, Saturated-Core Stable Dilworth, `30 → 35 → 40` Cliff)*
+- **[Part III — Why Neural Activations See Different Shapes](book/PART_3_ACTIVATION_GEOMETRY.md)**
+  - **Ch. 7:** ReLU, Sigmoid, and the Shapes They Can Detect *(Parity Channels, Unoriented Lines, Antipodal Pairs)*
+  - **Ch. 8:** A General Theory of What an Activation Can See *(`ACT.MASTER` Part I, Four Radial Regimes, One-Sided Smooth Rigidity `ACT.1g+`, Log-Periodic Counterexamples)*
+  - **Ch. 9:** What Biases and Gates Change *(Affine Lifting, Gating Pullback $P \leftrightarrow D$, Deep Bias-Free ReLU Ray Wall)*
+  - **Ch. 10:** Why a Tiny Direction Can Dominate a Network *(Normalized Probe Gain, `199×` Outlier Dominance, Small-Bias Collapse, RMSNorm Jacobian $DN(k)$)*
+  - **Ch. 11:** Curvature, Frequencies, and Hidden Interactions *(Radon Curvature Transfer $\int H_w \phi''$, Hermite Spectra, Walsh Finite Differences)*
+- **[Part IV — How Neural Networks Learn Hidden Information](book/PART_4_NEURAL_LEARNING.md)**
+  - **Ch. 12:** What Neural Networks Learn First *(Spectral Learning Speed, SwiGLU Binding Leap, Fidelity Debt)*
+  - **Ch. 13:** When Learning One Pattern Prevents Learning Another *(Riccati Mode Starvation, Coverage vs. Weight Decay, Environment Agreement, `ShiftDepth` Shortcut Catch)*
+  - **Ch. 14:** How to Know Whether a Hidden Signal Is Real *(Empirical Whitening, Dense-Signal Floors, Four-Certificate Gate, Denominator Traps, `BF16` Precision Audits)*
+- **[Part V — How to Change a Neural Network Without Losing What Matters](book/PART_5_HIDDEN_SYMMETRIES.md)**
+  - **Ch. 15:** Different Parameters, the Same Computation *(Operator-Quotient Gauges, $\mathrm{GL}_d$ Hankel Balancing, Latent Truncation)*
+  - **Ch. 16:** Quantization Is a Discrete Decision Problem *(Schur Complements, 2D Kronecker-GPTQ, Compensation-Shadow Inversion, `Q.DISC-A` Gauge Falsification)*
+  - **Ch. 17:** The Token That Was Almost Invisible *(`0.0004%` Attention-Sink Collapse, Stratified Trace-Normalized Curvature, Matched-Byte Wins, MILP Regret `Q.RD`, KL vs. Decision Margins `Q.KL-FLIP`)*
+  - **Ch. 18:** When a Transformer Thinks Twice *(Looped Spherical Geometry, Coherent Perturbation Resonance `L.4/Q.10`, Equal-Storage Paired Codebooks `U.L3`, Finite Optimal Depth `U.L4`, Channel vs. Reasoning)*
+- **[Part VI — Why Transformer KV Caches Can Be Much Smaller](book/PART_6_KV_CACHE_REDUCTION.md)**
+  - **Ch. 19:** Attention Is a Reverse Measurement System *(Exponential-Ratio Equality `KV.U1-E`, Smooth Moment Collapse, Tropical Needles, Shift-Invariant Span $R_g$)*
+  - **Ch. 20:** What a Transformer Actually Needs to Remember *(Prior-Anchored Dual-Ridge `PA-AM`, GQA Coupled Empirical Bayes + Frozen Values, `V–O` Rank, `3:1` Hybrid Recurrent Causal Cuts)*
+  - **Ch. 21:** The Limit: What No Compression Method Can Remove *(Four-Axis Error Certificates, Exact Packed Memory Accounting, Orthogonal-Needle Floor `KV.U2-R`, Natural-Context Hypothesis)*
+- **[Appendix — Mathematical Toolkit, Graduate-Term Bridge, Lab Index & Formal Registry](book/APPENDIX_TOOLKIT_AND_GLOSSARY.md)**
+
+---
+
+## Epistemic Standards & Negative Results First
+
+Every claim carries explicit evidence tags (`[PROVED]`, `[FORMALIZED]`, `[NUMERICALLY CHECKED]`, `[PREREGISTERED]`, `[EMPIRICAL]`, `[COUNTEREXAMPLE]`, `[FAILED GATE]`, `[OPEN]`), and failed preregistered gates appear alongside wins — including:
+- `IQ3_XXS` reducing 5-domain KL by **`-25.10%`** while failing our `MMLU-Pro` guardrail (`-3.6 pp`, two-sided sign test `p = 0.0535`) — diagnosed via `Q.KL-FLIP`.
+- Probe-calibrated `Gnomon-RD` MILP reallocation increasing held-out KL **`+9.16%`** vs. a stronger uniform native encoder at exact matched bytes — diagnosed via `Q.RD`.
+- Stock native GGML pre-quantization gauges degrading perplexity (`+288%` to `+1,362%`) even where PyTorch compensated GPTQ improved (`-3.97%`) — classified via `Q.DISC-A`.
+- Looped Stage 2 `O(1)` sidecar reopening the causal cut (`0.0 → 0.496`) while test-time ablation did not reduce task accuracy (`23.4%` vs. `21.1%`) — proving *communication channel $\neq$ learned reasoning circuit*.
+
+See the structured evidence manifest in [`docs/evidence.json`](docs/evidence.json) and the formal Lean 4.33 algebraic backbone in [`formal/ActivationStructure.lean`](formal/ActivationStructure.lean) ([axiom-audit build log](formal/ActivationStructure_lean.log): `22` declarations, `0` warnings, `0` `sorry`, strictly `[propext, Classical.choice, Quot.sound]`).
+
+---
+
+## Repository Layout
+
+```text
+hidden-information-book/
+├── book/        # Complete Markdown manuscript (8 modular parts + assembled single file)
+├── docs/        # Ready-to-publish static GitHub Pages web book (26 HTML pages, 9 SVGs, search)
+├── labs/        # Deterministic pure-Python/NumPy verification scripts (< 5s total)
+├── formal/      # Machine-checked Lean 4.33 core + build/axiom log
+├── scripts/     # Reproducible static-site generator (rebuilds docs/ from book/)
+├── CITATION.cff # Machine-readable citation metadata
+└── LICENSE      # CC BY 4.0 (text & figures) / MIT (code & web generator)
+```
+
+---
+
+## Rebuilding the Web Book (`docs/`)
+
+If you edit any chapter in `book/`, rebuild the static HTML site cleanly with:
+
+```bash
+python scripts/build_site.py
+```
+
+When ready to publish publicly on GitHub Pages, enable **Settings → Pages → Source: `Deploy from a branch` → `main` / `/docs`**.
+
+---
+
+## How to Cite
+
+See [`CITATION.cff`](CITATION.cff) or use:
+
+```bibtex
+@book{localsymmetry2026hiddeninfo,
+  title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
+  author    = {{LocalSymmetry / Gnomon Research Series}},
+  edition   = {2nd (Public Open-Web Edition)},
+  year      = {2026},
+  month     = {December},
+  url       = {https://localsymmetry.github.io/hidden-information-book/}
+}
+```

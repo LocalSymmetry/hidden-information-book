@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="sans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 5: Can You Trust Your Measurements? — Hidden Information</title>
+  <meta name="description" content="Can You Trust Your Measurements? — Shadows, Fault-Tolerant Probe Banks, Joint Agreement, and Factorial-Free Derivatives">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><strong>Hidden Information</strong> <span class="brand-ed">2nd Ed.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search chapters… (press /)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link active" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <div class="page-kicker">Part II · Enough Information Is Not the Same as Reliable Information</div>
+        <div class="read-meta">Estimated reading time: ~8 min · Second Edition (Public Release)</div>
+        <h1>Chapter 5 — Can You Trust Your Measurements?</h1><h3>Shadows, Fault-Tolerant Probe Banks, Joint Agreement, and Factorial-Free Derivatives</h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-formal">FORMALIZED</span><span class="badge badge-num">NUMERICALLY CHECKED</span><span class="badge badge-ce">COUNTEREXAMPLE</span></div>
+<aside class="tldr-card"><div class="card-kicker">TL;DR · Diagnostic Card</div><ul><li><strong>Symptom:</strong> A measurement bank with just enough sensors to identify every state silently outputs the wrong answer when a single sensor glitches — OR two models each look &quot;90% consistent&quot; individually yet disagree jointly.</li><li><strong>Hidden Cause:</strong> Minimal measurements have Hamming distance <span class="math-inline">$d_G = 1$</span> (overlapping error balls), and individual agreement does not guarantee <em>common-coordinate</em> agreement.</li><li><strong>Core Law (<code>CODE.U1</code> &amp; <code>CODE.U2-A</code>):</strong> Exact recovery under <span class="math-inline">$s$</span> known erasures and <span class="math-inline">$t$</span> arbitrary corruptions is possible <strong>if and only if</strong> target-distinct codewords satisfy <span class="math-inline">$d_G \ge 2t + s + 1$</span>; individual agreements <span class="math-inline">$S_1, \dots, S_m$</span> guarantee only <span class="math-inline">$|\bigcap_i S_i| \ge n - \sum_i (n - |S_i|)$</span>.</li><li><strong>5-Minute Check:</strong> Compute the minimum distance between target-distinct measurement signatures (need <span class="math-inline">$\ge 3$</span> for 1 error, <span class="math-inline">$\ge 5$</span> for 2 errors), and always measure <strong>joint</strong> agreement rather than marginal pass rates.</li></ul></aside>
+<h4 id="opening-failure-intuition">Opening Failure &amp; Intuition</h4>
+<p>Walk through <strong>four simple pictures</strong> — no advanced algebra required:</p>
+<ol><li><strong>Picture 1 — A measurement is a shadow:</strong> Two different states <span class="math-inline">$x = (1, 0)$</span> and <span class="math-inline">$y = (0, 1)$</span> produce the exact same sum <span class="math-inline">$(1, 1)^\top x = (1, 1)^\top y = 1$</span>. A single scalar projection collapses them into one fiber (Chapter 1 again, now seen as <em>measurement design</em>).</li><li><strong>Picture 2 — A second independent measurement separates them:</strong> Add <span class="math-inline">$(1, -1)^\top x$</span>. The matrix <span class="math-inline">$\begin{pmatrix} 1 &amp; 1 \\ 1 &amp; -1 \end{pmatrix}$</span> has full rank over <span class="math-inline">$\mathbb{R}$</span>, so noiseless recovery is exact.</li><li><strong>Picture 3 — Exact recovery is NOT fault tolerance:</strong> With exactly two measurements for two unknowns, a <em>single corrupted reading</em> makes the linear inverse silently return a completely wrong state! To detect or correct faults, you must add <strong>deliberately structured redundancy</strong> so that valid measurement vectors sit far apart in Hamming distance.</li><li><strong>Picture 4 — Individual agreement is NOT joint agreement:</strong> Suppose Sensor A matches your reference model on positions <span class="math-inline">$\{1, \dots, 9\}$</span> (90% agreement) and Sensor B matches on positions <span class="math-inline">$\{2, \dots, 10\}$</span> (90% agreement). Do they agree <em>together</em> on 90% of records? <strong>No</strong> — their joint agreement is only <span class="math-inline">$\{2, \dots, 9\}$</span> (80%)! With 10 sensors each failing on a different 10% slice, every individual sensor passes a 90% audit while <strong>0% of records are jointly valid!</strong></li></ol>
+<figure class="book-figure" id="fig-fig03_codes_svd"><div class="svg-wrap"><svg viewBox="0 0 760 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hamming balls and SVD surplus cliff">
+  <rect x="0" y="0" width="760" height="240" rx="10" fill="var(--fig-bg, #f7f5ef)" stroke="var(--border, #e2ddd3)"/>
+  <!-- Left panel: Disjoint Hamming Balls -->
+  <text x="24" y="26" font-size="12.5" font-weight="700" fill="var(--ink, #1b2028)">1. Discrete Fault Tolerance (CODE.U1)</text>
+  <circle cx="115" cy="122" r="56" fill="#e8f3fa" stroke="#0072B2" stroke-width="2" stroke-dasharray="5 3"/>
+  <circle cx="115" cy="122" r="5" fill="#0072B2"/>
+  <text x="115" y="109" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0072B2">F(x)</text>
+  <text x="115" y="143" text-anchor="middle" font-size="9.5" fill="#374151">radius t</text>
+
+  <circle cx="260" cy="122" r="56" fill="#fff7ed" stroke="#D55E00" stroke-width="2" stroke-dasharray="5 3"/>
+  <circle cx="260" cy="122" r="5" fill="#D55E00"/>
+  <text x="260" y="109" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D55E00">F(x')</text>
+  <text x="260" y="143" text-anchor="middle" font-size="9.5" fill="#374151">radius t</text>
+
+  <line x1="122" y1="122" x2="253" y2="122" stroke="#1f2937" stroke-width="1.5"/>
+  <text x="188" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#1f2937">d_T ≥ 2t + s + 1</text>
+  <text x="188" y="202" text-anchor="middle" font-size="10" fill="#0072B2">[18,13,3]₂: 1-error (19 patterns)</text>
+  <text x="188" y="218" text-anchor="middle" font-size="10" fill="#D55E00">d_T ≥ 5 needed for 2-error (667 patterns)</text>
+
+  <!-- Divider -->
+  <line x1="378" y1="18" x2="378" y2="222" stroke="var(--border, #d8d2c7)" stroke-width="1"/>
+
+  <!-- Right panel: 30 -> 35 -> 40 cliff -->
+  <text x="400" y="26" font-size="12.5" font-weight="700" fill="var(--ink, #1b2028)">2. Continuous Surplus Cliff (even30, s = 4)</text>
+  <line x1="435" y1="184" x2="730" y2="184" stroke="#5B6472" stroke-width="1.5"/>
+  <line x1="435" y1="48" x2="435" y2="184" stroke="#5B6472" stroke-width="1.5"/>
+  <text x="428" y="56" text-anchor="end" font-size="9" fill="#5B6472">16,000×</text>
+  <text x="428" y="120" text-anchor="end" font-size="9" fill="#5B6472">~1,000×</text>
+  <text x="428" y="186" text-anchor="end" font-size="9" fill="#5B6472">100×</text>
+
+  <rect x="466" y="54" width="58" height="130" fill="#D55E00" rx="4"/>
+  <text x="495" y="47" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D55E00">15,930×</text>
+  <text x="495" y="201" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f2937">30 rows</text>
+  <text x="495" y="216" text-anchor="middle" font-size="9" fill="#D55E00">r=0 (E[κ]=∞)</text>
+
+  <rect x="558" y="124" width="58" height="60" fill="#E69F00" rx="4"/>
+  <text x="587" y="117" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">E[κ²]=∞</text>
+  <text x="587" y="201" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f2937">35 rows</text>
+  <text x="587" y="216" text-anchor="middle" font-size="9" fill="#b45309">r=1 (mean only)</text>
+
+  <rect x="650" y="168" width="58" height="16" fill="#009E73" rx="4"/>
+  <text x="679" y="161" text-anchor="middle" font-size="10.5" font-weight="700" fill="#007755">91–172×</text>
+  <text x="679" y="201" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f2937">40 rows</text>
+  <text x="679" y="216" text-anchor="middle" font-size="9" fill="#007755">r=2 (~100× calmer!)</text>
+</svg></div><figcaption>Figure 5.1 — Two Sides of Measurement Reliability: Disjoint Hamming Balls (CODE.U1, discrete faults) vs. SVD Noise Conditioning &amp; the 30 → 35 → 40 Surplus Cliff (U.2-L, continuous noise).</figcaption></figure>
+<h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
+<h5 id="1-exact-fault-tolerant-probe-classification-code-u1">1. Exact Fault-Tolerant Probe Classification (<code>CODE.U1</code>)</h5>
+<p>Let <span class="math-inline">$F : \mathcal{A} \to \Sigma^n$</span> be a bank of <span class="math-inline">$n$</span> measurements over a finite alphabet <span class="math-inline">$\Sigma$</span>, and let <span class="math-inline">$T : \mathcal{A} \to \mathcal{Z}$</span> be the target you need to recover. Define the <strong>target-relevant minimum Hamming distance</strong>:</p>
+<div class="math-block">$$d_T := \min_{T(x) \neq T(x&#x27;)} d_H\bigl(F(x), F(x&#x27;)\bigr),$$</div>
+<p>the fewest coordinates on which two target-distinct states can differ.</p>
+<div class="theorem-box"><p><strong>Theorem 5.1 (Exact Fault-Tolerant Probe Classification — <code>CODE.U1</code>).</strong> <em>Exact recovery of <span class="math-inline">$T(x)$</span> under arbitrary corruption of at most <span class="math-inline">$t$</span> unknown measurements is possible <strong>if and only if</strong> <span class="math-inline">$d_T \ge 2t + 1$</span>. More generally, exact recovery under <span class="math-inline">$s$</span> known erasures (missing sensors) and <span class="math-inline">$t$</span> unknown corruptions is possible <strong>if and only if</strong></em></p>
+<div class="math-block">$$d_T \;\ge\; 2t + s + 1.$$</div></div>
+<p><em>Whiteboard proof (5 lines):</em> This is Theorem 1.1 (<code>U.2-R</code>) in Hamming geometry! If <span class="math-inline">$d_T \ge 2t + 1$</span>, no observation can lie within radius <span class="math-inline">$t$</span> of two target-distinct signatures by the triangle inequality, so the corruption balls <span class="math-inline">$\mathcal{B}_t(x)$</span> are disjoint. Conversely, if <span class="math-inline">$d_H(F(x), F(x&#x27;)) \le 2t$</span>, split their differing coordinates into two sets of size <span class="math-inline">$\le t$</span> and build a hybrid vector matching <span class="math-inline">$F(x)$</span> on one half and <span class="math-inline">$F(x&#x27;)$</span> on the other — it sits inside <span class="math-inline">$\mathcal{B}_t(x) \cap \mathcal{B}_t(x&#x27;)$</span>, breaking unique recovery. Deleting <span class="math-inline">$s$</span> known erased positions reduces distance by at most <span class="math-inline">$s$</span>, giving <span class="math-inline">$d_T - s \ge 2t + 1$</span>. <span class="math-inline">$\square$</span></p>
+<p>Look at how sharply this prices redundancy in binary probe banks (<code>Signs.lean</code> and <code>Recovery.lean</code> in our formal archive):</p>
+<ul><li><strong>1-error recovery (<span class="math-inline">$t = 1$</span>):</strong> Requires <span class="math-inline">$d_T \ge 3$</span>. Adding just <strong>5 coded parity checks</strong> to 13 sign measurements produces an <span class="math-inline">$[18, 13, 3]_2$</span> probe bank (using 18 distinct nonzero 5-bit column signatures) that corrects <strong>every</strong> single-probe corruption uniquely!</li><li><strong>2-error recovery (<span class="math-inline">$t = 2$</span>):</strong> An <span class="math-inline">$[18, 13, 3]_2$</span> code CANNOT survive 2 arbitrary errors; you strictly need <span class="math-inline">$d_T \ge 5$</span> (for example, duplicating and consistency-checking the bank gives <span class="math-inline">$n = 36, d_{\min} = 6$</span>, verifying all <span class="math-inline">$1 + 36 + \binom{36}{2} = 667$</span> zero-, one-, and two-error patterns with zero failures!).</li></ul>
+<h5 id="2-joint-agreement-and-what-a-proximity-gap-actually-means-co">2. Joint Agreement and What a &quot;Proximity Gap&quot; Actually Means (<code>CODE.U2-A</code>)</h5>
+<p>For <span class="math-inline">$m$</span> measurement subsets <span class="math-inline">$S_1, \dots, S_m \subseteq \{1, \dots, n\}$</span>, taking complements and applying the union bound gives the exact elementary joint-agreement floor:</p>
+<div class="math-block">$$\left|\bigcap_{i=1}^m S_i\right| \;\ge\; n - \sum_{i=1}^m (n - |S_i|).$$</div>
+<p>Now suppose instead of checking all <span class="math-inline">$m$</span> long sensor tables individually, you test a <strong>single random linear combination</strong> <span class="math-inline">$u_0 + \gamma u_1$</span> against a structured model class (like low-degree polynomials — a Reed–Solomon code). When can a single random shadow be trusted? Precisely when a <strong>proximity-gap guarantee</strong> holds: a theorem separating observations that share a <em>common structured explanation</em> from observations whose probability of accidentally passing the randomized test is bounded by a tiny exceptional probability. Notice the four essential words: <strong>common, structured, specified, bounded.</strong> Checking average marginal distance alone never buys you a proximity gap.</p>
+<h5 id="3-when-ordinary-calculus-goes-blind-factorial-free-hasse-der">3. When Ordinary Calculus Goes Blind: Factorial-Free Hasse Derivatives (<code>CODE.U3-A</code>)</h5>
+<p>Here is a gem showing that <strong>a measurement can fail because it is the wrong measurement, not because the information is absent.</strong> For any polynomial <span class="math-inline">$f(X) = \sum_{i=0}^n a_i X^i$</span>, expand <span class="math-inline">$f(X + T)$</span> in powers of a shift <span class="math-inline">$T$</span> using the binomial theorem:</p>
+<div class="math-block">$$f(X + T) = \sum_{j=0}^n D^{[j]}f(X)\, T^j, \qquad D^{[j]}f(X) = \sum_{i=j}^n \binom{i}{j} a_i X^{i-j}.$$</div>
+<p>Over the real numbers, <span class="math-inline">$D^{[j]}f = f^{(j)} / j!$</span> is just the ordinary Taylor coefficient. <strong>Now work in modulo-2 arithmetic</strong> (binary circuits, error-correcting codes over <span class="math-inline">$\mathbb{F}_2$</span>) and take <span class="math-inline">$f(X) = X^2$</span>:</p>
+<ul><li>Ordinary calculus derivative: <span class="math-inline">$f&#x27;(X) = 2X \equiv \mathbf{0} \pmod{2}$</span>! Every higher ordinary derivative vanishes too!</li><li>Factorial-free (Hasse) expansion: <span class="math-inline">$(X + T)^2 = X^2 + 2XT + T^2 \equiv X^2 + T^2 \pmod{2}$</span>, so <span class="math-display">$$D^{[1]}f(X) = 0, \qquad D^{[2]}f(X) = \mathbf{1}!!$$</span></li></ul>
+<p>Ordinary differentiation threw the quadratic signal away by multiplying by <span class="math-inline">$2 \equiv 0$</span>; the factorial-free coefficient <span class="math-inline">$D^{[2]}f$</span> preserved it cleanly without ever dividing by <span class="math-inline">$j!$</span>.</p>
+<details class="proof-drawer"><summary>Optional Research Connection — Proximity Gaps, Hasse Jets &amp; Honest Seams</summary><div class="proof-body"><p>In cryptographic proof systems (such as interleaved Reed–Solomon proximity gaps over prime and binary fields), verifying soundness from a single random linear probe relies on lifting evaluations into higher-order characteristic-free Hasse jets (avoiding division by <span class="math-inline">$j!$</span>, which breaks in characteristic 2) and quotienting out resolved evaluation marks.</p>
+<p><strong>Honest Seam:</strong> Do <strong>not</strong> conflate continuous neural approximation, fault-tolerant coding, and randomized proximity gaps!</p>
+<ul><li>Continuous recovery uses Euclidean/KL norms and singular values (<span class="math-inline">$\|BA^\dagger\|_2$</span>);</li><li>Fault-tolerant coding uses Hamming distance (<span class="math-inline">$d_T \ge 2t + s + 1$</span>) for exact adversarial decoding;</li><li>Randomized proximity gaps give <em>probabilistic</em> soundness over structured finite-field families under explicit hypotheses.</li></ul>
+<p>Singular values are not Hamming distances, a Hasse derivative is not a neural-network Hessian, and an elementary distance theorem does not certify a specialized cryptographic security claim. See the full Honest Seams Table in the Appendix and <code>/theorems.html</code>.</p></div></details>
+<h4 id="worked-example-executable-python-lab">Worked Example &amp; Executable Python Lab</h4>
+<div class="code-wrap"><div class="code-head"><span class="code-lang">Python · Executable NumPy Lab</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">import numpy as np
+
+# 1. Shadow collision vs. 2-probe separation
+x, y = np.array([1, 0]), np.array([0, 1])
+P = np.array([[1, 1], [1, -1]])
+assert P[0] @ x == P[0] @ y and np.linalg.norm(P @ (x - y)) &gt; 0
+
+# 2. Fault-tolerant binary probe banks: [18,13,3]_2 (1-error) &amp; doubled [36,13,6]_2 (2-error)
+P_check = (np.arange(1, 19)[:, None] &gt;&gt; np.arange(5)) &amp; 1  # 18 distinct nonzero 5-bit syndromes
+I18 = np.eye(18, dtype=int)
+P_check2 = np.block([[P_check, I18], [0 * P_check, I18]])
+
+for A, t in [(P_check, 1), (P_check2, 2)]:
+    n = len(A)
+    E = np.eye(n + 1, n, dtype=int)  # 0-error + all 1-error patterns
+    if t == 2:
+        i, j = np.triu_indices(n, 1)
+        E = np.vstack([E, E[i] ^ E[j]])  # add all C(n,2) 2-error patterns
+    table = {s.tobytes(): e for s, e in zip(E @ A % 2, E)}
+    assert len(table) == len(E)  # every syndrome uniquely identifies the error!
+    word = np.tile([1, 1, 1] + 15 * [0], n // 18)
+    corrupted = word ^ E
+    recovered = corrupted ^ np.stack([table[s.tobytes()] for s in corrupted @ A % 2])
+    assert np.all(recovered == word)
+    print(f&quot;n={n:2d} probes | corrects t={t} errors | exhaustively verified {len(E)} patterns&quot;)</code></pre></div>
+<p><em>Verified output:</em> <code>n=18 probes | corrects t=1 errors | exhaustively verified 19 patterns</code> <code>n=36 probes | corrects t=2 errors | exhaustively verified 667 patterns</code></p>
+<h4 id="when-this-works-and-where-it-breaks">When This Works — and Where It Breaks</h4>
+<ul><li><strong>Strengths:</strong> Gives exact, zero-guesswork sensor-redundancy budgets (<code>2t + s + 1</code>) and eliminates the silent trap of mistaking marginal agreement for joint consistency.</li><li><strong>Limitations &amp; Failure Boundaries:</strong> (1) Hard Hamming error correction requires discrete alphabets and structured linear/coded probes; real-valued continuous sensors under Gaussian noise obey singular-value conditioning instead (Chapter 6). (2) The doubled <code>[36, 13, 6]_2</code> bank above is intentionally simple for clarity rather than storage-optimal. (3) If more than <span class="math-inline">$t$</span> sensors fail simultaneously (<span class="math-inline">$&gt; \lfloor (d_T - 1)/2 \rfloor$</span>), nearest-codeword decoding can actively <em>mis-correct</em> to the wrong state!</li></ul>
+<h4 id="practitioner-checklist-next-bridge">Practitioner Checklist &amp; Next Bridge</h4>
+<ul><li><strong>Distinguish recovery (<span class="math-inline">$d_T \ge 1$</span>) from fault tolerance (<span class="math-inline">$d_T \ge 2t + s + 1$</span>).</strong> Budget parity/check measurements explicitly whenever upstream feeds can corrupt.</li><li><strong>Audit joint intersection <span class="math-inline">$|\bigcap_i S_i|$</span>, never just per-sensor pass rates.</strong></li><li><em>Next:</em> Now move from discrete bit corruptions to <strong>continuous real-valued noise</strong>: why can an invertible matrix with zero collisions still blow up error by a factor of <span class="math-inline">$15{,}000\times$</span>?</li></ul>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="ch04.html"><span class="pager-dir">← Previous</span><span class="pager-title">Chapter 4 — Bits, Surprise, and Invisible Interactions</span></a>
+        <a class="pager-card next" href="ch06.html"><span class="pager-dir">Next →</span><span class="pager-title">Chapter 6 — Why Some Recoverable Answers Are Practically Unrecoverable</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

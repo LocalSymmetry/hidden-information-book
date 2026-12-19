@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="sans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 17: The Token That Was Almost Invisible — Hidden Information</title>
+  <meta name="description" content="The Token That Was Almost Invisible — The $0.0004\%$ Attention-Sink Collapse, Stratified Trace-Normalized Curvature, Matched-Byte Wins, MILP Regret, and KL vs. Decision Margins">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><strong>Hidden Information</strong> <span class="brand-ed">2nd Ed.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search chapters… (press /)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link active" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <div class="page-kicker">Part V · How to Change a Neural Network Without Losing What Matters</div>
+        <div class="read-meta">Estimated reading time: ~9 min · Second Edition (Public Release)</div>
+        <h1>Chapter 17 — The Token That Was Almost Invisible</h1><h3>The <span class="math-inline">$0.0004\%$</span> Attention-Sink Collapse, Stratified Trace-Normalized Curvature, Matched-Byte Wins, MILP Regret, and KL vs. Decision Margins</h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-num">NUMERICALLY CHECKED</span><span class="badge badge-prereg">PREREGISTERED</span><span class="badge badge-emp">EMPIRICAL</span><span class="badge badge-fail">FAILED GATE</span></div>
+<aside class="tldr-card"><div class="card-kicker">TL;DR · Diagnostic Card</div><ul><li><strong>Symptom:</strong> A native Hessian-compensated <code>IQ2_XS</code> quantizer cuts calibration reconstruction error by <strong><span class="math-inline">$-52.7\%$</span></strong> (all <code>252/252</code> tensors) and unseen validation reconstruction error by <strong><span class="math-inline">$-46.9\%$</span></strong>, <strong>yet blows up full-model validation KL by <span class="math-inline">$+18.4\%$</span> and perplexity from <code>20.82 → 32.55</code>!</strong></li><li><strong>Hidden Cause:</strong> Token position <span class="math-inline">$t = 0$</span> (the attention sink) accounted for only <span class="math-inline">$13/32{,}768 = 0.04\%$</span> of calibration tokens AND had <span class="math-inline">$10\times$</span> smaller RMS — receiving just <strong><code>0.0004%</code> of unweighted <span class="math-inline">$H_0$</span>&#x27;s trace</strong> while holding massive downstream attention influence amplified by per-head RMSNorm (<span class="math-inline">$1/r(k)$</span>).</li><li><strong>Core Law (<code>Q.2-SINK</code>, <code>Q.RD</code>, <code>Q.KL-FLIP</code>):</strong> Reweighting strata by trace-normalized downstream sensitivity (<span class="math-inline">$\omega_g^\star = L_g / \sum L_j$</span>) rescues <code>attn_k</code> with <strong>zero extra data</strong> and slashes matched-byte KL by <strong><code>21%–38%</code></strong>; simultaneously, <code>Q.RD</code> (<span class="math-inline">$L(\widehat a) \le \min L + 2\epsilon$</span>) explains why noisy MILP reallocation regresses, and <code>Q.KL-FLIP</code> proves why lower KL never automatically guarantees higher multiple-choice accuracy.</li><li><strong>5-Minute Check:</strong> Isolate failing projections via single-suffix swaps, stratify calibration Hessians by prefix position (<span class="math-inline">$t = 0$</span>, <span class="math-inline">$t = 1..3$</span>, body), and always track <strong>both</strong> KL and downstream decision margins (<code>MMLU-Pro</code>).</li></ul></aside>
+<h4 id="opening-failure-intuition">Opening Failure &amp; Intuition</h4>
+<p>If you take away only one empirical story from this entire book, make it this one.</p>
+<p>We built a GPU-accelerated, native-GGML Hessian-compensated encoder (<code>encE</code> with <code>Block-256 + Rank-32</code> Woodbury compensation + subgroup refinement) targeting <code>Qwen/Qwen3-4B</code> at <strong>exact zero extra bytes</strong> (<code>1,348,143,104 B</code>) against stock <code>llama-quantize --imatrix</code> (<code>L_IQ2_XS</code>) on the exact same frozen 32,768-token 5-domain calibration stream <code>C</code>.</p>
+<p>On our very first run using the textbook unweighted token-average Hessian <span class="math-inline">$H_0 = \frac{1}{N}\sum_t x_t x_t^\top$</span>, something baffling happened:</p>
+<ul><li>Calibration reconstruction error under <span class="math-inline">$H_0(C)$</span>: <strong><code>-52.7%</code></strong> (won on <strong><code>252 / 252</code></strong> tensors!).</li><li><em>Unseen</em> validation reconstruction error under <span class="math-inline">$H_0(V_{\mathrm{short}})$</span>: <strong><code>-46.9%</code></strong> (won on <strong><code>7 / 7</code></strong> tensor types!).</li><li><strong>Full-model <code>V_short</code> KL:</strong> <strong>exploded <code>+18.4%</code></strong> (<code>0.57246 → 0.67791</code>), and <code>WT103/test</code> PPL crashed from <strong><code>20.82 → 32.55</code></strong>!</li></ul>
+<p>Notice why this was <strong>NOT</strong> ordinary calibration overfitting: <strong>our encoder beat stock <code>L</code> by 46.9% even on unseen reconstruction data — it was faithfully minimizing the WRONG objective!</strong></p>
+<p>Single-suffix causal swaps isolated the culprit to <strong>one single tensor family (<code>attn_k</code>, just <code>1.5%</code> of weights!)</strong>:</p>
+<ul><li>Removing <code>attn_k</code> flipped <code>encE</code> immediately to <strong><code>-21.09%</code></strong> KL (<code>0.43787</code> vs. <code>V</code> baseline <code>0.55493</code>).</li><li>Swapping ONLY <code>attn_k</code> blew up <code>V_short</code> KL by <strong><code>+26.52%</code></strong>!</li></ul>
+<p>Layer microscopy (<code>L = 32..35</code>) revealed the exact crime scene. On tokens <span class="math-inline">$t &gt; 0$</span>, <code>encE</code> beat stock <code>L</code> cleanly (<code>pre_relErr 0.233 → 0.179</code>, <code>postNorm_cos 0.9697 → 0.9820</code>). <strong>At token <span class="math-inline">$t = 0$</span> (the attention-sink token)</strong>, there were only <code>13</code> sequence starts out of <code>32,768</code> calibration tokens (<code>0.04%</code>) AND <code>t = 0</code> had <span class="math-inline">$\sim 10\times$</span> smaller RMS:</p>
+<div class="math-block">$$\frac{13 \times (0.1)^2}{32{,}755 + 13 \times (0.1)^2} \;\approx\; 3.97 \times 10^{-6} \;=\; \mathbf{0.0004\%\text{ of }\operatorname{Tr}(H_0)!!}$$</div>
+<p><em>(Precision note: <code>t = 0</code> contributed <code>0.0004%</code> of <span class="math-inline">$H_0$</span>&#x27;s trace — do not sloppily call that a literal mathematical nullspace!)</em> Because <code>t = 0</code> barely registered in <span class="math-inline">$H_0$</span>, the encoder happily sacrificed <code>K(t = 0)</code> to shave tiny error off the other <code>99.96%</code> of tokens, spiking <code>K(t = 0)</code> error <code>2.3×</code> (<code>postNorm_cos 0.982 → 0.849</code>). Because <em>every downstream token</em> <span class="math-inline">$t = 1 \dots T-1$</span> attends heavily to <code>K(t = 0)</code> — amplified by per-head <code>k_norm</code> — corrupting that <code>0.0004%</code>-energy direction poisoned the entire sequence!</p>
+<figure class="book-figure" id="fig-fig06_attention_sink"><div class="svg-wrap"><svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Attention sink disaster and Gnomon v2.1 results">
+  <rect x="0" y="0" width="760" height="250" rx="10" fill="var(--fig-bg, #f7f5ef)" stroke="var(--border, #e2ddd3)"/>
+  <!-- Left: Lab 1 Sink output curve -->
+  <text x="22" y="26" font-size="12.5" font-weight="700" fill="var(--ink, #1b2028)">1. Lab 1: Attention Output vs. Token Position</text>
+  <text x="22" y="42" font-size="9.5" fill="#5B6472">Token t=0 holds only 0.0004% of Tr(H₀) — yet controls every downstream position</text>
+  <line x1="56" y1="196" x2="352" y2="196" stroke="#5B6472" stroke-width="1.5"/>
+  <line x1="56" y1="60" x2="56" y2="196" stroke="#5B6472" stroke-width="1.5"/>
+  <text x="49" y="66" text-anchor="end" font-size="9" fill="#5B6472">1.0</text>
+  <text x="49" y="131" text-anchor="end" font-size="9" fill="#5B6472">0.5</text>
+  <text x="49" y="198" text-anchor="end" font-size="9" fill="#5B6472">0.0</text>
+  <text x="56" y="212" font-size="9" fill="#5B6472">t=0</text>
+  <text x="342" y="212" text-anchor="end" font-size="9" fill="#5B6472">t=2500</text>
+
+  <!-- Reference curve -->
+  <polyline points="58,64 140,65 240,66 348,67" fill="none" stroke="#1f2937" stroke-width="2.5" stroke-dasharray="5 3"/>
+  <text x="220" y="59" font-size="9.5" font-weight="700" fill="#1f2937">Reference: 0.9849</text>
+  <!-- Rescued curve -->
+  <polyline points="58,64 140,65 240,65 348,66" fill="none" stroke="#009E73" stroke-width="2.8"/>
+  <text x="215" y="82" font-size="10" font-weight="700" fill="#007755">Trace-Norm H_sink: 0.9885</text>
+  <!-- Unweighted collapse -->
+  <polyline points="58,64 68,150 92,186 150,194 348,195" fill="none" stroke="#D55E00" stroke-width="2.8"/>
+  <text x="155" y="182" font-size="10" font-weight="700" fill="#D55E00">Unweighted H₀: collapses → 0.0004!</text>
+
+  <line x1="376" y1="18" x2="376" y2="232" stroke="var(--border, #d8d2c7)"/>
+
+  <!-- Right: Qwen3-4B 0-Byte Delta Bars -->
+  <text x="396" y="26" font-size="12.5" font-weight="700" fill="var(--ink, #1b2028)">2. Qwen3-4B Locked 100K T (0 Extra Bytes)</text>
+  <text x="396" y="42" font-size="9.5" fill="#5B6472">Mean KL reduction vs. Stock L + MMLU-Pro guardrail</text>
+
+  <text x="398" y="80" font-size="10.5" font-weight="700" fill="#1f2937">IQ2_XXS</text>
+  <rect x="466" y="66" width="182" height="20" rx="3" fill="#009E73"/>
+  <text x="654" y="80" font-size="10" font-weight="700" fill="#007755">−38.0% · +4.4pp ✓</text>
+
+  <text x="398" y="114" font-size="10.5" font-weight="700" fill="#1f2937">IQ2_XS</text>
+  <rect x="466" y="100" width="120" height="20" rx="3" fill="#009E73"/>
+  <text x="592" y="114" font-size="10" font-weight="700" fill="#007755">−25.0% · +6.6pp ✓</text>
+
+  <text x="398" y="148" font-size="10.5" font-weight="700" fill="#1f2937">Q4_K_M</text>
+  <rect x="466" y="134" width="103" height="20" rx="3" fill="#0072B2"/>
+  <text x="575" y="148" font-size="10" font-weight="700" fill="#0072B2">−21.5% · +3.8pp ✓</text>
+
+  <text x="398" y="182" font-size="10.5" font-weight="700" fill="#D55E00">IQ3_XXS</text>
+  <rect x="466" y="168" width="121" height="20" rx="3" fill="#E69F00" stroke="#D55E00" stroke-width="1.5"/>
+  <text x="593" y="182" font-size="10" font-weight="700" fill="#D55E00">−25.1% · −3.6pp ✗</text>
+
+  <text x="398" y="214" font-size="9.5" fill="#D55E00">Honest Boundary (Q.KL-FLIP): lower KL does NOT</text>
+  <text x="398" y="228" font-size="9.5" fill="#D55E00">guarantee higher multiple-choice decision margins!</text>
+</svg></div><figcaption>Figure 17.1 — The 0.0004% Attention-Sink Collapse &amp; Rescue: unweighted Hessian H₀ wrecks downstream attention (0.9849 → 0.0004) while trace-normalized H_sink rescues it (0.9885) and delivers 21%–38% matched-byte KL reductions on Qwen3-4B.</figcaption></figure>
+<h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
+<h5 id="1-downstream-pullback-attention-key-sensitivity-q-2-pullback">1. Downstream Pullback &amp; Attention-Key Sensitivity (<code>Q.2-PULLBACK</code>)</h5>
+<p>For teacher probabilities <span class="math-inline">$p_u = \operatorname{softmax}(z_u(W))$</span> and perturbation <span class="math-inline">$e = \operatorname{vec}(E)$</span> with Fisher matrix <span class="math-inline">$F_u = \operatorname{diag}(p_u) - p_u p_u^\top$</span>, second-order Taylor expansion gives:</p>
+<div class="math-block">$$\sum_u w_u D_{\mathrm{KL}}\bigl(p_u \,\|\, \operatorname{softmax}(z_u(W+E))\bigr) = \frac{1}{2} e^\top \left(\sum_u w_u J_u^\top F_u J_u\right) e + O(\|e\|^3), \qquad J_u e = \sum_t B_{ut} E x_t.$$</div>
+<p>For a single attention head <span class="math-inline">$o_u = \sum_{t \le u} \alpha_{ut} v_t$</span>, differentiating with respect to key <span class="math-inline">$k_t$</span> gives the exact identity:</p>
+<div class="math-block">$$\frac{\partial o_u}{\partial k_t} = \frac{\alpha_{ut}}{\sqrt{d}}(v_t - o_u) q_u^\top.$$</div>
+<p>Now recall <strong>Chapter 10&#x27;s RMSNorm Jacobian</strong> <span class="math-inline">$DN(k) = \frac{I}{r(k)} - \frac{kk^\top}{d r(k)^3}$</span>: tangential key errors get multiplied by <strong><span class="math-inline">$1/r(k)$</span></strong>! Put both equations together: when token <span class="math-inline">$t = 0$</span> has tiny pre-norm RMS <span class="math-inline">$r(k_0)$</span> (so <span class="math-inline">$0.0004\%$</span> of <span class="math-inline">$H_0$</span>&#x27;s trace!) AND receives large attention mass <span class="math-inline">$\alpha_{u,0}$</span> across hundreds of later positions <span class="math-inline">$u \ge 1$</span> with <span class="math-inline">$v_0 \neq o_u$</span>, its downstream leverage is enormous despite vanishingly small input energy!</p>
+<h5 id="2-stratified-trace-normalized-curvature-q-2-sink-a-b">2. Stratified Trace-Normalized Curvature (<code>Q.2-SINK-A/B</code>)</h5>
+<p>Partition calibration tokens into strata <span class="math-inline">$g$</span> (here: body, <span class="math-inline">$t = 0$</span> starts, and <span class="math-inline">$t = 1..3$</span> early prefixes — sliced from the <strong>exact same 32,768 tokens <code>C</code></strong>, zero new data!), compute <span class="math-inline">$H_g = \frac{1}{N_g}\sum_{t \in g} x_t x_t^\top$</span>, and trace-normalize each stratum to reference trace <span class="math-inline">$\tau = \operatorname{Tr}(H_{\mathrm{body}})$</span>:</p>
+<div class="math-block">$$H_\omega := \sum_g \omega_g \frac{\tau}{\operatorname{Tr}(H_g)} H_g \quad \Longrightarrow \quad \operatorname{Tr}(E H_\omega E^\top) = \sum_g \omega_g \tau \frac{\sum_{t \in g}\|Ex_t\|^2}{\sum_{t \in g}\|x_t\|^2}.$$</div>
+<p><strong><code>Q.2-SINK-A</code> (Trace Conservation):</strong> <span class="math-inline">$H_\omega$</span> preserves <span class="math-inline">$\operatorname{Tr}(H_\omega) = \tau$</span> and measures a weighted sum of <strong>stratum-relative reconstruction errors</strong>!</p>
+<div class="theorem-box"><p><strong>Theorem 17.1 (Downstream Response Certificate — <code>Q.2-SINK-B</code>).</strong> <em>If the linearized downstream response splits by stratum as <span class="math-inline">$Ae = \sum_g A_g e$</span> with <span class="math-inline">$\|A_g e\| \le L_g \sqrt{h_g(e)}$</span>, then by Cauchy–Schwarz,</em></p>
+<div class="math-block">$$\|Ae\|^2 \;\le\; \left(\sum_g \frac{L_g^2}{\omega_g}\right)\left(\sum_g \omega_g h_g(e)\right),$$</div>
+<p><em>whose prefactor is uniquely minimized at <span class="math-inline">$\omega_g^\star = L_g / \sum_j L_j$</span> (value <span class="math-inline">$(\sum_g L_g)^2$</span>).</em></p></div>
+<p>In our fixed <code>Gnomon v2.1</code> intervention (weights <code>(0.65, 0.25, 0.10)</code> + fixed-intensity <code>80%/20%</code> diagonal shrinkage <span class="math-inline">$H_{\mathrm{reg}} = 0.80 H_{\mathrm{sink}} + 0.20\operatorname{diag}(H_{\mathrm{sink}})$</span> — an empirical surrogate inspired by <code>Q.2-SINK-B</code>, not a claim that <code>(0.65, 0.25, 0.10)</code> is universally optimal!):</p>
+<ul><li>Testing ONLY <code>attn_k</code> flipped <code>+26.52%</code> disaster immediately to <strong><code>-15.90%</code> <code>V</code> KL</strong> (<code>0.46670</code> vs. <code>0.55493</code>, <code>-6.46%</code> WT103)!</li><li>Applied uniformly across all 36 layers, <code>Block-256 + Rank-32</code> Nyström Woodbury recovered <strong><code>88.59%</code></strong> of Full-H&#x27;s validation KL improvement (<code>(0.55493 - 0.35524)/(0.55493 - 0.32951)</code>) at <code>8.9×–33.8×</code> smaller metric memory.</li></ul>
+<h5 id="3-locked-100k-5-domain-certification-wins-and-honest-failure">3. Locked 100K 5-Domain Certification — Wins AND Honest Failure Boundaries (<code>Qwen/Qwen3-4B</code>)</h5>
+<p>Evaluated on untouched <code>100,000</code> next-token positions (<code>T</code>: code, math, multilingual, prose, scientific) + <code>WT103/test</code> + <code>MMLU-Pro-500</code> (exact mean per-item answer log-prob margin difference <span class="math-inline">$\Delta\bar m$</span>):</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Format</th><th style="text-align:left">Comparator</th><th style="text-align:right">Byte Delta</th><th style="text-align:right">Mean KL Impr. <span class="math-inline">$I_{\mathrm{KL}}$</span></th><th style="text-align:right"><code>WT103</code> PPL</th><th style="text-align:right"><code>MMLU-Pro</code> (<span class="math-inline">$\Delta\text{acc}$</span>, <span class="math-inline">$\Delta\bar m$</span>)</th><th style="text-align:left">Gate</th></tr></thead><tbody><tr><td style="text-align:left"><code>IQ2_XXS</code></td><td style="text-align:left">Stock <code>L</code> (<code>1.241 GB</code>)</td><td style="text-align:right"><strong><code>0 B</code></strong></td><td style="text-align:right"><strong><code>+37.96%</code></strong> <code>[33.0, 42.9]</code></td><td style="text-align:right"><code>-20.55%</code></td><td style="text-align:right"><strong><code>+4.4 pp</code></strong> (<code>43–21</code>, <code>+7.18 nats</code>)</td><td style="text-align:left"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><code>IQ2_XS</code></td><td style="text-align:left">Stock <code>L</code> (<code>1.348 GB</code>)</td><td style="text-align:right"><strong><code>0 B</code></strong></td><td style="text-align:right"><strong><code>+25.00%</code></strong> <code>[23.4, 26.7]</code></td><td style="text-align:right"><code>-6.90%</code></td><td style="text-align:right"><strong><code>+6.6 pp</code></strong> (<code>49–16</code>, <code>+5.30 nats</code>)</td><td style="text-align:left"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><code>Q4_K_M</code></td><td style="text-align:left">Stock <code>L</code> (<code>2.491 GB</code>)</td><td style="text-align:right"><strong><code>0 B</code></strong></td><td style="text-align:right"><strong><code>+21.47%</code></strong> <code>[19.0, 23.9]</code></td><td style="text-align:right"><code>-4.00%</code></td><td style="text-align:right"><strong><code>+3.8 pp</code></strong> (<code>25–6</code>, <code>+0.75 nats</code>)</td><td style="text-align:left"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><strong><code>IQ3_XXS</code></strong></td><td style="text-align:left"><strong>Stock <code>L</code> (<code>1.664 GB</code>)</strong></td><td style="text-align:right"><strong><code>0 B</code></strong></td><td style="text-align:right"><strong><code>+25.10%</code></strong> <code>[23.6, 26.6]</code></td><td style="text-align:right"><code>-3.71%</code></td><td style="text-align:right"><strong><code>-3.6 pp</code></strong> (<code>30–48</code>, <code>-1.17 nats</code>)</td><td style="text-align:left"><strong><code>FAIL</code></strong></td></tr><tr><td style="text-align:left"><code>IQ2_XXS</code></td><td style="text-align:left">Unsloth <code>U</code></td><td style="text-align:right"><code>-8.7 MB</code></td><td style="text-align:right"><strong><code>+40.11%</code></strong> <code>[34.8, 45.3]</code></td><td style="text-align:right"><code>-25.92%</code></td><td style="text-align:right"><code>+3.2 pp</code> (<code>55–39</code>, <code>+10.73 nats</code>)</td><td style="text-align:left"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><code>IQ3_XXS</code></td><td style="text-align:left">Unsloth <code>U</code></td><td style="text-align:right"><code>-4.2 MB</code></td><td style="text-align:right"><strong><code>+30.83%</code></strong> <code>[29.5, 32.2]</code></td><td style="text-align:right"><code>-8.96%</code></td><td style="text-align:right"><code>+1.2 pp</code> (<code>29–23</code>, <code>+0.71 nats</code>)</td><td style="text-align:left"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><code>Q4_K_M</code></td><td style="text-align:left">Unsloth <code>U</code> (<code>Q4_K_XL</code>)</td><td style="text-align:right"><code>-49.1 MB</code></td><td style="text-align:right"><strong><code>+16.01%</code></strong> <code>[13.3, 18.7]</code></td><td style="text-align:right"><code>-1.83%</code></td><td style="text-align:right"><code>+1.0 pp</code> (<code>18–13</code>, <code>+0.52 nats</code>)</td><td style="text-align:left"><strong>PASS</strong></td></tr></tbody></table></div>
+<h5 id="4-two-essential-failure-laws-every-practitioner-must-know">4. Two Essential Failure Laws Every Practitioner Must Know</h5>
+<ol><li><strong>Why Lower KL Does Not Guarantee Higher Accuracy (<code>Q.MARGIN</code> &amp; <code>Q.KL-FLIP</code>):</strong> Look at row 4 (<code>IQ3_XXS</code> vs. Stock <code>L</code>): KL dropped <strong><code>-25.10%</code></strong> across all 5 domains and <code>WT103</code> dropped <code>-3.71%</code>, <strong>yet <code>MMLU-Pro</code> lost <code>-3.6 pp</code></strong> (<code>30</code> gains vs. <code>48</code> losses, two-sided sign test <code>p = 0.0535</code>, failing our preregistered guardrail!). Why is that not a paradox? &gt; <strong>Theorem 17.2 (Exact KL Threshold to Flip an Argmax — <code>Q.KL-FLIP</code>).</strong> <em>For a distribution <span class="math-inline">$p$</span> with leader <span class="math-inline">$p_1 &gt; p_2$</span> (runner-up), the smallest forward KL allowing any competitor to tie or beat the leader is</em> &gt; <span class="math-display">$$\min_{q:\,\exists j&gt;1,\, q_j \ge q_1} D_{\mathrm{KL}}(p \| q) = p_1\log\frac{2p_1}{p_1+p_2} + p_2\log\frac{2p_2}{p_1+p_2}.$$</span> For <span class="math-inline">$p = (0.52, 0.45, 0.03)$</span>, flipping the top choice takes just <strong><code>0.00253</code> nats</strong> of KL! (And option-margin perturbation obeys <span class="math-inline">$|\Delta m| \le \max_j\delta_j - \min_j\delta_j \le 2\|\delta\|_\infty$</span>, <code>Q.MARGIN</code>.) Lower average token KL is a valuable fidelity metric, never a universal guarantee of discrete decision accuracy.</li><li><strong>Why a Better Optimizer Cannot Repair a Noisy Surrogate (<code>Q.RD</code> &amp; <code>Q.JOINT</code>):</strong> When we ran our rate–distortion MILP allocator (<code>Gnomon-RD</code>) on top of <code>Gnomon v2.1</code> at exact matched <code>L_IQ2_XS</code> bytes, held-out <code>T</code> KL <strong>increased by <code>+9.16%</code></strong> (<code>0.45781 → 0.49972</code>, i.e., <span class="math-inline">$I_{\mathrm{KL}} = -9.16\%$</span>) — echoing our <code>27B</code> 3-tier reallocation regression (<code>+12.9%</code> to <code>+16.9%</code>)! Why? &gt; <strong>Theorem 17.3 (Uniform Surrogate Regret — <code>Q.RD</code>).</strong> <em>If <span class="math-inline">$\sup_{a \in \mathcal{A}_B} |L(a) - \widehat L(a)| \le \epsilon$</span>, minimizing <span class="math-inline">$\widehat L$</span> achieves <span class="math-inline">$L(\widehat a) \le \min_{a \in \mathcal{A}_B} L(a) + 2\epsilon$</span>; without uniform accuracy (or when separable surrogates omit cross-tensor interaction terms <span class="math-inline">$2\sum_{i&lt;j}\langle J_i e_i, J_j e_j\rangle$</span> in <code>Q.JOINT</code>), the optimizer systematically selects configurations whose apparent advantage is estimation noise!</em> <em>(Related systems fact from our <code>35B</code> MoE suite: <code>Gnomon-KL-IQ1M-10.82 GB</code> ran <strong><code>+20.98%</code> faster prefill</strong> and <strong><code>+5.85%</code> faster decode</strong> than smaller <code>10.34 GB</code> <code>IQ1_M</code> — proving nominal bit-width is never a valid proxy for speed!)</em></li></ol>
+<h4 id="worked-example-executable-python-lab-lab-1-the-0-0004-sink-r">Worked Example &amp; Executable Python Lab (Lab 1 — The <code>0.0004%</code> Sink Rescue)</h4>
+<div class="code-wrap"><div class="code-head"><span class="code-lang">Python · Executable NumPy Lab</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">import numpy as np
+
+# 2501 tokens: token 0 (attention sink) has 10x smaller norm -&gt; 0.0004% of total trace!
+X = np.tile([0.0, 1.0], (2501, 1))
+X[0] = [0.1, 0.0]
+w = np.array([1.0, -1.0])
+# Two discrete 2-bit candidate codewords:
+#   cand 0 matches body [0,1] perfectly (0 body err) but FLIPS sink [0.1,0]!
+#   cand 1 perturbs body slightly (-1.1 vs -1.0) while PRESERVING sink!
+C = np.array([[-1.0, -1.0], [1.0, -1.1]])
+
+def H_cov(z): return z.T @ z / len(z)
+B, S, E = map(H_cov, (X[4:], X[:1], X[1:4]))
+M = 0.65 * B + 0.25 * S / np.trace(S) + 0.10 * E / np.trace(E)
+M = 0.8 * M + 0.2 * np.diag(np.diag(M))
+
+def pick(G):
+    d = C - w
+    return C[np.argmin(((d @ G) * d).sum(axis=1))]
+
+def read_attn(v):
+    k, s = X @ v, X.sum(axis=1)
+    a = np.exp(6.0 * np.sqrt(2.0) * k / np.hypot(k, s))  # RMSNorm + causal softmax
+    return a[0] / np.cumsum(a)
+
+y, unweighted, rescued = map(read_attn, (w, pick(H_cov(X)), pick(M)))
+sink_pct = 100.0 * (X[0] @ X[0]) / np.sum(X**2)
+print(f&quot;Sink trace={sink_pct:.4f}% | ref={y[-1]:.4f} | unweighted={unweighted[-1]:.4f} | rescued={rescued[-1]:.4f}&quot;)
+assert unweighted[-1] &lt; 0.001 and abs(rescued[-1] - y[-1]) &lt; 0.005</code></pre></div>
+<p><em>Verified output:</em> <code>Sink trace=0.0004% | ref=0.9849 | unweighted=0.0004 | rescued=0.9885</code>.</p>
+<h4 id="when-this-works-and-where-it-breaks">When This Works — and Where It Breaks</h4>
+<ul><li><strong>Strengths:</strong> Delivers <code>21%–38%</code> matched-byte KL reductions inside unmodified <code>llama.cpp</code> kernels (<code>TG128 ≈ 1.00×</code>) using zero extra calibration tokens.</li><li><strong>Limitations &amp; Failure Boundaries:</strong> (1) <code>(0.65, 0.25, 0.10)</code> is an empirical surrogate, not universally optimal across all architectures. (2) <code>IQ3_XXS</code> failed our <code>MMLU-Pro</code> guardrail despite <code>-25.1%</code> KL — confirming KL alone cannot certify decision tasks. (3) Once <code>T</code> has been inspected, future encoder versions require a brand-new untouched confirmation split.</li></ul>
+<h4 id="practitioner-checklist-next-bridge">Practitioner Checklist &amp; Next Bridge</h4>
+<ul><li><strong>Audit exact serialized reachable bytes (<code>B_live</code>), never marketing format names (<code>IQ2_XS</code>) or nominal <code>bpw</code>.</strong></li><li><strong>Stratify calibration Hessians by position (<span class="math-inline">$t = 0$</span>, early prefix, body) before blaming calibration size.</strong></li><li><strong>Beat the uniform encoder first before trusting cross-tensor MILP reallocation.</strong></li><li><em>Next:</em> In Chapter 17, one corrupted key was reused across <em>hundreds of tokens</em>. What happens when a <strong>looped Transformer</strong> reuses the <em>same weight matrix</em> across <strong>multiple recurrent depth passes</strong>? Chapter 18 uncovers the exact same shared-use algebra (<code>Q.JOINT</code>) — and shows how to turn coherent error into destructive cancellation at equal bytes.</li></ul>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="ch16.html"><span class="pager-dir">← Previous</span><span class="pager-title">Chapter 16 — Quantization Is a Discrete Decision Problem</span></a>
+        <a class="pager-card next" href="ch18.html"><span class="pager-dir">Next →</span><span class="pager-title">Chapter 18 — When a Transformer Thinks Twice</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

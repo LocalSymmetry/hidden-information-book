@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="sans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 10: Why a Tiny Direction Can Dominate a Network — Hidden Information</title>
+  <meta name="description" content="Why a Tiny Direction Can Dominate a Network — Normalized Probe Gain, $199\times$ Outlier Dominance, Small-Bias Collapse, and RMSNorm Angular Sensitivity">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><strong>Hidden Information</strong> <span class="brand-ed">2nd Ed.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search chapters… (press /)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link active" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <div class="page-kicker">Part III · Why Neural Activations See Different Shapes</div>
+        <div class="read-meta">Estimated reading time: ~5 min · Second Edition (Public Release)</div>
+        <h1>Chapter 10 — Why a Tiny Direction Can Dominate a Network</h1><h3>Normalized Probe Gain, <span class="math-inline">$199\times$</span> Outlier Dominance, Small-Bias Collapse, and RMSNorm Angular Sensitivity</h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-formal">FORMALIZED</span><span class="badge badge-num">NUMERICALLY CHECKED</span><span class="badge badge-ce">COUNTEREXAMPLE</span></div>
+<aside class="tldr-card"><div class="card-kicker">TL;DR · Diagnostic Card</div><ul><li><strong>Symptom:</strong> Even with biases enabled (zero algebraic kernel!), ReLU needs <span class="math-inline">$199\times$</span> more samples than <span class="math-inline">$\tanh$</span> under 1% radial outliers, tiny biases suffer silent grid collapse, and tiny-RMS tokens suddenly control downstream attention after RMSNorm.</li><li><strong>Hidden Cause:</strong> Statistical SNR is governed by the <strong>variance-normalized probe Gram</strong> <span class="math-inline">$C_\phi$</span> (not binary rank); unbounded ReLU lets 1% outliers hijack variance; tiny bias <span class="math-inline">$b$</span> leaves a <span class="math-inline">$\Theta(b)$</span> rarity bottleneck; and RMSNorm amplifies tangential perturbations by <span class="math-inline">$1/r(k)$</span> while crushing radial changes!</li><li><strong>Core Law (<code>ACT.3a–3j</code> &amp; RMSNorm Jacobian):</strong> <span class="math-inline">$\mathrm{SNR}_\omega^2 = \frac{n\theta^2}{\sigma^2}\langle g, C_\phi g\rangle$</span>; small-bias conditioning decays as <span class="math-inline">$s_{\min} = \Theta(b^{3/2})$</span> raw and <span class="math-inline">$\lambda_{\min}(C_b) = \Theta(b)$</span> normalized; <span class="math-inline">$DN(k) = \frac{I}{r(k)} - \frac{kk^\top}{d r(k)^3}$</span>.</li><li><strong>5-Minute Check:</strong> Check input outlier tails before using unbounded activations, never rely on tiny near-zero biases for radial separation, and inspect <em>post-RMSNorm cosine error</em> rather than raw pre-norm MSE alone.</li></ul></aside>
+<h4 id="opening-failure-intuition">Opening Failure &amp; Intuition</h4>
+<p>Every PyTorch layer has a learnable bias. So a sharp practitioner asks: <em>&quot;If ReLU + bias and Sigmoid + bias both have zero kernel (Chapter 9), why do they still behave totally differently on real data?&quot;</em></p>
+<p>Because <strong>algebraic visibility (<span class="math-inline">$\lambda &gt; 0$</span>) tells you whether an infinite sample suffices; normalized probe gain (<span class="math-inline">$\lambda$</span> magnitude) tells you how many samples you actually need!</strong></p>
+<figure class="book-figure" id="fig-fig05_outliers_rmsnorm"><div class="svg-wrap"><svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="199x outlier dominance and RMSNorm amplification">
+  <rect x="0" y="0" width="760" height="230" rx="10" fill="var(--fig-bg, #f7f5ef)" stroke="var(--border, #e2ddd3)"/>
+  <!-- Left: 199x Outlier Bar -->
+  <text x="24" y="26" font-size="12.5" font-weight="700" fill="var(--ink, #1b2028)">1. Sample-Efficiency Under 1% Outliers</text>
+  <text x="24" y="44" font-size="10" fill="#5B6472">Target g(X) = sign(X); 99% at |X|=1, 1% at |X|=R → ∞</text>
+  <text x="24" y="84" font-size="11" font-weight="700" fill="#0072B2">tanh (bounded)</text>
+  <rect x="132" y="68" width="210" height="24" rx="4" fill="#0072B2"/>
+  <text x="348" y="85" font-size="11" font-weight="700" fill="#0072B2">R² → 1.000</text>
+
+  <text x="24" y="130" font-size="11" font-weight="700" fill="#D55E00">ReLU (linear)</text>
+  <rect x="132" y="114" width="6" height="24" rx="2" fill="#D55E00"/>
+  <text x="146" y="131" font-size="11" font-weight="700" fill="#D55E00">R² → 0.0050 (199× worse!)</text>
+
+  <rect x="24" y="158" width="330" height="50" rx="6" fill="#fff" stroke="#e2ddd3"/>
+  <text x="36" y="178" font-size="10" font-weight="700" fill="#1f2937">Small-Bias Collapse (ACT.3h–3j):</text>
+  <text x="36" y="196" font-size="10" fill="#4b5563">Raw s_min = Θ(b^1.5) · Norm λ_min = Θ(b) · Grid 7 → 5</text>
+
+  <line x1="380" y1="18" x2="380" y2="214" stroke="var(--border, #d8d2c7)"/>
+
+  <!-- Right: RMSNorm Jacobian -->
+  <text x="402" y="26" font-size="12.5" font-weight="700" fill="var(--ink, #1b2028)">2. RMSNorm Jacobian: DN(k)h = h / r(k)</text>
+  <text x="402" y="44" font-size="10" fill="#5B6472">Small pre-norm RMS r(k) magnifies angular perturbations</text>
+  <!-- Circle of radius sqrt(d) -->
+  <circle cx="510" cy="134" r="64" fill="none" stroke="#0072B2" stroke-width="2" stroke-dasharray="5 3"/>
+  <circle cx="510" cy="134" r="3.5" fill="#1f2937"/>
+  <!-- Short key vector k -->
+  <line x1="510" y1="134" x2="532" y2="122" stroke="#D55E00" stroke-width="3"/>
+  <text x="524" y="148" font-size="10" font-weight="700" fill="#D55E00">small k (r=0.1)</text>
+  <!-- Tiny tangential error h -->
+  <line x1="532" y1="122" x2="528" y2="114" stroke="#E69F00" stroke-width="2.5"/>
+  <!-- Amplified projected arc on sphere -->
+  <line x1="510" y1="134" x2="566" y2="103" stroke="#0072B2" stroke-width="2" stroke-dasharray="3 2"/>
+  <line x1="510" y1="134" x2="549" y2="83" stroke="#D55E00" stroke-width="2.2"/>
+  <path d="M 566 103 A 64 64 0 0 0 549 83" fill="none" stroke="#D55E00" stroke-width="3.5"/>
+  <text x="588" y="92" font-size="10.5" font-weight="700" fill="#D55E00">10× larger</text>
+  <text x="588" y="107" font-size="10.5" font-weight="700" fill="#D55E00">angular jump!</text>
+  <text x="588" y="150" font-size="9.5" fill="#007755">Radial error ‖ k:</text>
+  <text x="588" y="164" font-size="9.5" fill="#007755">crushed → 0</text>
+  <text x="588" y="196" font-size="9.5" font-style="italic" fill="#5B6472">Explains Ch. 17 sink crash</text>
+</svg></div><figcaption>Figure 10.1 — Why Tiny Directions Dominate: 199× Outlier Dominance (tanh vs. ReLU) and RMSNorm 1/r(k) Tangential Amplification.</figcaption></figure>
+<h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
+<h5 id="1-normalized-probe-gain-c-phi-three-point-dominance-act-3a-a">1. Normalized Probe Gain <span class="math-inline">$C_\phi$</span> &amp; Three-Point Dominance (<code>ACT.3a</code>, <code>ACT.4a</code>)</h5>
+<p>For unit-variance centered target <span class="math-inline">$g(X)$</span> under <span class="math-inline">$Y = \theta g(X) + \varepsilon$</span> (<span class="math-inline">$\operatorname{Var}(\varepsilon) = \sigma^2$</span>), standardize neuron <span class="math-inline">$h_\omega(X) = \phi(w^\top X + b)$</span> into <span class="math-inline">$a_\omega(X) := (h_\omega - \mathbb{E}h_\omega)/\sqrt{\operatorname{Var}(h_\omega)}$</span>. Its squared Pearson correlation is <span class="math-inline">$G_\omega(g) = \langle g, a_\omega\rangle^2$</span>, giving <span class="math-inline">$\mathrm{SNR}_\omega^2 = \frac{n\theta^2}{\sigma^2} G_\omega(g)$</span> and expected probe gain <span class="math-inline">$\mathbb{E}_\mu[G_\omega(g)] = \langle g, C_\phi g\rangle$</span> with Gram operator <span class="math-inline">$C_\phi = \mathbb{E}_\mu[a_\omega \otimes a_\omega]$</span>.</p>
+<p>On the simplest possible dataset <span class="math-inline">$X \sim \operatorname{Unif}\{-1, 0, +1\}$</span>, with odd slope <span class="math-inline">$A = \frac{h(1) - h(-1)}{2}$</span> and even bend <span class="math-inline">$B = \frac{h(1)+h(-1)}{2} - h(0)$</span>, exact arithmetic (<code>[FORMALIZED]</code> <code>three_point_identities</code>) gives <span class="math-inline">$\rho_{\mathrm{odd}}^2 = \frac{3A^2}{3A^2+B^2}$</span>, <span class="math-inline">$\rho_{\mathrm{even}}^2 = \frac{B^2}{3A^2+B^2}$</span>, <span class="math-inline">$\rho_{\mathrm{right}}^2 = \frac{(3A+B)^2}{4(3A^2+B^2)}$</span>:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Feature (<span class="math-inline">$X \in \{-1, 0, +1\}$</span>)</th><th style="text-align:right">Odd (<span class="math-inline">$X$</span>)</th><th style="text-align:right">Even (<span class="math-inline">$X^2 - \frac{2}{3}$</span>)</th><th style="text-align:right">One-Sided (<span class="math-inline">$\mathbf{1}_{X=1}$</span>)</th></tr></thead><tbody><tr><td style="text-align:left"><strong>ReLU</strong> (<span class="math-inline">$A = B = 0.5$</span>)</td><td style="text-align:right"><code>0.7500</code></td><td style="text-align:right"><code>0.2500</code></td><td style="text-align:right"><strong><code>1.0000</code></strong></td></tr><tr><td style="text-align:left"><strong><span class="math-inline">$\tanh$</span> / Sigmoid</strong> (<span class="math-inline">$B = 0$</span>)</td><td style="text-align:right"><strong><code>1.0000</code></strong></td><td style="text-align:right"><code>0.0000</code></td><td style="text-align:right"><code>0.7500</code></td></tr><tr><td style="text-align:left"><strong>SiLU</strong></td><td style="text-align:right"><code>0.9335</code></td><td style="text-align:right"><code>0.0665</code></td><td style="text-align:right"><code>0.9325</code></td></tr><tr><td style="text-align:left"><strong>GELU</strong></td><td style="text-align:right"><code>0.8655</code></td><td style="text-align:right"><code>0.1345</code></td><td style="text-align:right"><code>0.9782</code></td></tr><tr><td style="text-align:left"><strong>SwiGLU (<span class="math-inline">$X\operatorname{SiLU}(X)$</span>)</strong></td><td style="text-align:right"><code>0.3905</code></td><td style="text-align:right"><code>0.6095</code></td><td style="text-align:right"><code>0.8677</code></td></tr><tr><td style="text-align:left"><strong>Square (<span class="math-inline">$X^2$</span>)</strong> (<span class="math-inline">$A = 0$</span>)</td><td style="text-align:right"><code>0.0000</code></td><td style="text-align:right"><strong><code>1.0000</code></strong></td><td style="text-align:right"><code>0.2500</code></td></tr></tbody></table></div>
+<p>Three different activations score <span class="math-inline">$R^2 = 1.0000$</span> on three different geometries on the exact same 3 points!</p>
+<h5 id="2-sharp-199-times-outlier-dominance-small-bias-collapse-act-">2. Sharp <span class="math-inline">$199\times$</span> Outlier Dominance &amp; Small-Bias Collapse (<code>ACT.4</code>, <code>ACT.3h–3j</code>)</h5>
+<ul><li><strong>Outliers:</strong> Let symmetric <span class="math-inline">$X$</span> have <span class="math-inline">$|X| = 1$</span> with probability <span class="math-inline">$1 - \eta = 0.99$</span> and extreme outlier <span class="math-inline">$|X| = R \to \infty$</span> with probability <span class="math-inline">$\eta = 0.01$</span>, with antipodal target <span class="math-inline">$g(X) = \operatorname{sign}(X)$</span>. Unbounded ReLU&#x27;s variance is hijacked by the 1% outliers: <span class="math-inline">$\rho_{\mathrm{ReLU}}^2 \to \frac{\eta}{2-\eta} \approx 0.005025$</span>, whereas saturating <span class="math-inline">$\tanh(aX)$</span> reaches <span class="math-inline">$\rho^2 \to 1.0000$</span> — an exact <strong><span class="math-inline">$\frac{2-\eta}{\eta} = 199\times$</span></strong> sample-efficiency advantage!</li><li><strong>Small-Bias Conditioning:</strong> On <span class="math-inline">$V = \{-3, \dots, 3\}$</span>, even though any <span class="math-inline">$b &gt; 0$</span> gives ReLU full algebraic rank 7, raw conditioning collapses as <span class="math-inline">$s_{\min}(A_b) = \Theta(b^{3/2})$</span> (measured FP64 slope <code>1.4986</code>), and variance normalization removes amplitude cost but <strong>never</strong> threshold rarity cost: <span class="math-inline">$\lambda_{\min}(C_b|_{\mathbf{1}^\perp}) = \Theta(b)$</span> (measured slope <code>0.9837</code>). On a finite neuron weight grid of step <span class="math-inline">$\Delta$</span>, every <span class="math-inline">$0 &lt; b \le \Delta$</span> suffers <strong>exact rank collapse <code>7 → 5</code></strong>!</li></ul>
+<h5 id="3-rms-normalization-and-angular-sensitivity-direct-bridge-to">3. RMS Normalization and Angular Sensitivity (Direct Bridge to Chapter 17!)</h5>
+<p>Modern Transformers (Qwen, Llama, Gemma) place <strong>RMSNorm</strong> directly on hidden states — and per-head <strong>QK-Norm</strong> directly on attention keys <span class="math-inline">$k$</span>:</p>
+<div class="math-block">$$N(k) := \frac{k}{r(k)}, \qquad r(k) := \sqrt{\|k\|_2^2 / d + \epsilon}.$$</div>
+<p>Differentiate <span class="math-inline">$N(k)$</span> directly using the product and chain rules:</p>
+<div class="math-block">$$DN(k) = \frac{I}{r(k)} - \frac{k k^\top}{d\,r(k)^3}.$$</div>
+<p>Test its action on two orthogonal perturbation directions:</p>
+<ul><li><strong>Tangential perturbation (<span class="math-inline">$h \perp k$</span>):</strong> <span class="math-inline">$DN(k)h = \mathbf{\frac{h}{r(k)}}$</span>! A token whose pre-norm RMS <span class="math-inline">$r(k)$</span> is <span class="math-inline">$10\times$</span> smaller has its directional perturbations <strong>amplified <span class="math-inline">$10\times$</span></strong>!</li><li><strong>Radial perturbation (parallel to <span class="math-inline">$k$</span>):</strong> <span class="math-inline">$DN(k)k = \frac{\epsilon}{r(k)^3} k \to \mathbf{0}$</span> as <span class="math-inline">$\epsilon \to 0$</span>: radial scale changes vanish while angular changes survive!</li></ul>
+<p>Remember that formula — in <strong>Chapter 17</strong>, this exact <span class="math-inline">$1/r(k)$</span> amplification turns a <code>0.0004%</code>-energy attention-sink token into a full-model quantization catastrophe!</p>
+<h4 id="when-this-works-and-where-it-breaks">When This Works — and Where It Breaks</h4>
+<ul><li><strong>Strengths:</strong> Bridges algebraic rank cleanly to finite-sample SNR, outlier robustness, bias conditioning, and RMSNorm amplification.</li><li><strong>Limitations &amp; Failure Boundaries:</strong> No single activation dominates globally (<code>ACT.MASTER</code> boundary): if the true target <em>is</em> proportional to magnitude <span class="math-inline">$|X|$</span> rather than <span class="math-inline">$\operatorname{sign}(X)$</span>, <span class="math-inline">$\tanh$</span> saturation destroys the signal and ReLU wins! Likewise, RMSNorm amplification cuts both ways — it rescues tiny-RMS signals from vanishing, while also amplifying quantization noise on tiny-RMS keys.</li></ul>
+<h4 id="practitioner-checklist-next-bridge">Practitioner Checklist &amp; Next Bridge</h4>
+<ul><li><strong>Pair activation choice to tail geometry</strong> (bounded activations or normalization for outlier-contaminated sign contrasts; hinges for one-sided magnitude signals).</li><li><strong>Inspect post-RMSNorm cosine error alongside raw MSE</strong> whenever analyzing normalized layers.</li><li><em>Next:</em> Chapter 11 finishes Part III with the exact calculus identity showing <em>how</em> an activation&#x27;s second derivative <span class="math-inline">$\phi&#x27;&#x27;$</span> acts as a threshold filter, linking Radon curvature, Hermite spectra, and Walsh finite differences.</li></ul>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="ch09.html"><span class="pager-dir">← Previous</span><span class="pager-title">Chapter 9 — What Biases and Gates Change</span></a>
+        <a class="pager-card next" href="ch11.html"><span class="pager-dir">Next →</span><span class="pager-title">Chapter 11 — Curvature, Frequencies, and Hidden Interactions</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

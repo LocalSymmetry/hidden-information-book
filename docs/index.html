@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="sans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home &amp; Preface — Hidden Information</title>
+  <meta name="description" content="A practitioner&#x27;s mathematical guide to hidden information, activation geometry, quantization, looped transformers, and KV-cache compression.">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><strong>Hidden Information</strong> <span class="brand-ed">2nd Ed.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search chapters… (press /)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link active" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        
+        
+        
+    <div class="hero">
+      <div class="page-kicker">LocalSymmetry · Gnomon Research Series · Open-Web Edition</div>
+      <h1>Hidden Information</h1>
+      <h3 style="margin-top:4px; color:var(--ink); font-weight:500;">What Data, Neural Networks, and Transformers Can See — and What They Cannot</h3>
+      <p style="color:var(--muted); margin-top:10px;">A free, practitioner-first mathematical guide assuming strictly <strong>linear algebra, calculus, probability, and statistics</strong> — taking you from SQL fibers and fault-tolerant probes to the General Activation Structure Theorem, attention-sink quantization, looped computation, and KV-cache compression.</p>
+      <div class="badge-bar">
+        <span class="badge badge-proved">21 Chapters · 6 Parts</span>
+        <span class="badge badge-formal">Lean 4.33 Verified Cores</span>
+        <span class="badge badge-num">9 Executable NumPy Labs</span>
+        <span class="badge badge-fail">Dedicated Negative-Results Hub</span>
+      </div>
+    </div>
+
+    <figure class="book-figure">
+      <div class="svg-wrap"><svg viewBox="0 0 860 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six-Part Book Roadmap">
+  <defs>
+    <marker id="arr-rm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5B6472"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="860" height="220" rx="10" fill="var(--fig-bg, #f7f5ef)" stroke="var(--border, #e2ddd3)"/>
+  <text x="24" y="30" font-size="13" font-weight="700" fill="var(--ink, #1b2028)">THE DESCENDING QUOTIENT CHAIN — SIX PARTS, ONE UNIFYING QUESTION</text>
+  <text x="24" y="48" font-size="11" fill="var(--muted, #5b6472)">Click any stage below to jump directly to its opening chapter</text>
+
+  <a href="ch01.html"><g transform="translate(22,68)">
+    <rect width="122" height="104" rx="8" fill="#ffffff" stroke="#0072B2" stroke-width="2"/>
+    <rect width="122" height="24" rx="8" fill="#0072B2"/>
+    <text x="61" y="16" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">PART I · Ch 1–3</text>
+    <text x="61" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b2028">Data Models</text>
+    <text x="61" y="61" text-anchor="middle" font-size="9.5" fill="#4b5563">Fibers &amp; Joins</text>
+    <text x="61" y="75" text-anchor="middle" font-size="9.5" fill="#4b5563">First-Loss Cut</text>
+    <text x="61" y="92" text-anchor="middle" font-size="9" font-style="italic" fill="#0072B2">E_N ⊆ E_M ⊆ E_T</text>
+  </g></a>
+
+  <line x1="146" y1="120" x2="160" y2="120" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arr-rm)"/>
+
+  <a href="ch04.html"><g transform="translate(162,68)">
+    <rect width="122" height="104" rx="8" fill="#ffffff" stroke="#009E73" stroke-width="2"/>
+    <rect width="122" height="24" rx="8" fill="#009E73"/>
+    <text x="61" y="16" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">PART II · Ch 4–6</text>
+    <text x="61" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b2028">Reliability</text>
+    <text x="61" y="61" text-anchor="middle" font-size="9.5" fill="#4b5563">Coded Probes</text>
+    <text x="61" y="75" text-anchor="middle" font-size="9.5" fill="#4b5563">30→35→40 Cliff</text>
+    <text x="61" y="92" text-anchor="middle" font-size="9" font-style="italic" fill="#009E73">d_T ≥ 2t+1 · ||BA⁺||</text>
+  </g></a>
+
+  <line x1="286" y1="120" x2="300" y2="120" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arr-rm)"/>
+
+  <a href="ch07.html"><g transform="translate(302,68)">
+    <rect width="122" height="104" rx="8" fill="#ffffff" stroke="#E69F00" stroke-width="2"/>
+    <rect width="122" height="24" rx="8" fill="#E69F00"/>
+    <text x="61" y="16" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">PART III · Ch 7–11</text>
+    <text x="61" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b2028">Activations</text>
+    <text x="61" y="61" text-anchor="middle" font-size="9.5" fill="#4b5563">Structure Thm</text>
+    <text x="61" y="75" text-anchor="middle" font-size="9.5" fill="#4b5563">199× &amp; RMSNorm</text>
+    <text x="61" y="92" text-anchor="middle" font-size="9" font-style="italic" fill="#b45309">ACT.MASTER</text>
+  </g></a>
+
+  <line x1="426" y1="120" x2="440" y2="120" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arr-rm)"/>
+
+  <a href="ch12.html"><g transform="translate(442,68)">
+    <rect width="122" height="104" rx="8" fill="#ffffff" stroke="#CC79A7" stroke-width="2"/>
+    <rect width="122" height="24" rx="8" fill="#CC79A7"/>
+    <text x="61" y="16" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">PART IV · Ch 12–14</text>
+    <text x="61" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b2028">Learning</text>
+    <text x="61" y="61" text-anchor="middle" font-size="9.5" fill="#4b5563">Riccati &amp; SwiGLU</text>
+    <text x="61" y="75" text-anchor="middle" font-size="9.5" fill="#4b5563">4-Gate Hygiene</text>
+    <text x="61" y="92" text-anchor="middle" font-size="9" font-style="italic" fill="#9d174d">Shortcuts &amp; BF16</text>
+  </g></a>
+
+  <line x1="566" y1="120" x2="580" y2="120" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arr-rm)"/>
+
+  <a href="ch15.html"><g transform="translate(582,68)">
+    <rect width="122" height="104" rx="8" fill="#ffffff" stroke="#D55E00" stroke-width="2"/>
+    <rect width="122" height="24" rx="8" fill="#D55E00"/>
+    <text x="61" y="16" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">PART V · Ch 15–18</text>
+    <text x="61" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b2028">Quant &amp; Loops</text>
+    <text x="61" y="61" text-anchor="middle" font-size="9.5" fill="#4b5563">0.0004% Sink</text>
+    <text x="61" y="75" text-anchor="middle" font-size="9.5" fill="#4b5563">Paired PQ4 &amp; T*</text>
+    <text x="61" y="92" text-anchor="middle" font-size="9" font-style="italic" fill="#D55E00">Q.DISC · U.L3/L4</text>
+  </g></a>
+
+  <line x1="706" y1="120" x2="720" y2="120" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arr-rm)"/>
+
+  <a href="ch19.html"><g transform="translate(722,68)">
+    <rect width="118" height="104" rx="8" fill="#ffffff" stroke="#24487A" stroke-width="2.2"/>
+    <rect width="118" height="24" rx="8" fill="#24487A"/>
+    <text x="59" y="16" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">PART VI · Ch 19–21</text>
+    <text x="59" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b2028">KV Caches</text>
+    <text x="59" y="61" text-anchor="middle" font-size="9.5" fill="#4b5563">4-Axis Collapse</text>
+    <text x="59" y="75" text-anchor="middle" font-size="9.5" fill="#4b5563">Needle Floor</text>
+    <text x="59" y="92" text-anchor="middle" font-size="9" font-style="italic" fill="#24487A">O(K_needle + r)</text>
+  </g></a>
+
+  <text x="430" y="200" text-anchor="middle" font-size="10.5" fill="var(--muted, #5b6472)">Prerequisites throughout: Linear Algebra · Calculus · Probability · Statistics — zero graduate prerequisites required.</text>
+</svg></div>
+      <figcaption>Six-Part Architecture: From SQL Fibers to Transformer KV-Cache Floors</figcaption>
+    </figure>
+
+    <h2 id="reading-tracks">Choose Your Reading Track</h2>
+    <div class="track-grid">
+      <a class="track-card" href="ch01.html">
+        <div class="track-tag">Track 1 · Data &amp; Analytics</div>
+        <h4>Data &amp; Feature Pipelines</h4>
+        <p>Chapters 1–6, then 13–14. Fix silent SQL loss, join fanout, distribution shift, coded sensor banks, and noisy design matrices.</p>
+      </a>
+      <a class="track-card" href="ch07.html">
+        <div class="track-tag">Track 2 · Deep Learning</div>
+        <h4>Activations &amp; Training</h4>
+        <p>Chapters 1, 4, 6–14. Master ReLU vs. Sigmoid vs. GELU vs. SwiGLU, outlier dominance, Riccati starvation, and 4-gate certification.</p>
+      </a>
+      <a class="track-card" href="ch15.html">
+        <div class="track-tag">Track 3 · LLM Systems</div>
+        <h4>Quantization &amp; Loops</h4>
+        <p>Chapters 1, 6, 10, 14–18. Gauge falsification, the 0.0004% attention-sink rescue, MILP regret, equal-storage paired codebooks, and finite loop depth.</p>
+      </a>
+      <a class="track-card" href="ch19.html">
+        <div class="track-tag">Track 4 · Full Climax</div>
+        <h4>KV-Cache Compression</h4>
+        <p>Chapters 1–21 end to end. Smooth virtual slots, prior-anchored dual-ridge, GQA empirical Bayes, 3:1 hybrid cuts, and the exact needle floor.</p>
+      </a>
+    </div>
+
+    <h2 id="preface-why-this-book-exists">Preface: Why This Book Exists</h2>
+<p>If you work as a data scientist, machine learning engineer, or applied statistician, you already know enough mathematics to understand the deepest mechanisms of modern AI. You know how to multiply matrices, check rank, and read a singular value decomposition. You know derivatives, Taylor approximations, and gradient descent. You know expectations, variance, covariance, ridge regression, and hypothesis testing.</p>
+<p>Yet when a real system fails on Tuesday afternoon — a SQL dashboard hides a fraud ring, a design matrix blows up under measurement noise, ReLU stalls while Sigmoid flies, a 2-bit quantizer cuts calibration loss in half while wrecking perplexity, a looped Transformer peaks at depth 2, or a KV cache runs out of GPU memory — the literature fragments into six mutually incomprehensible dialects. Database theorists talk about functional dependencies and joins. Coding theorists talk about Hamming balls and proximity gaps. Deep-learning theorists talk about Hermite polynomials and neural tangent kernels. Systems engineers talk about Hadamard rotations, GPTQ, attention sinks, and FlashAttention.</p>
+<p><strong>This book rests on one thesis: all of these failures are instances of the same underlying problem, and four undergraduate tools — linear algebra, calculus, probability, and statistics — are enough to master every single one of them.</strong></p>
+<blockquote class="callout"><p><strong>The Unifying Question:</strong> <em>Which distinctions in the world survive a representation, under which measurements, at what precision, in the presence of which errors, and at what storage or computational cost?</em></p></blockquote>
+<p>Every chapter returns to <strong>five recurring diagnostic questions</strong>:</p>
+<ol><li><strong>What information is present</strong> in the underlying state?</li><li><strong>What distinctions can the representation see</strong> (and what falls into its invisible fibers)?</li><li><strong>How stable are those distinctions</strong> under noise, corruption, or rounding?</li><li><strong>What does the actual computation use</strong> (vs. what merely sits in the representation unused)?</li><li><strong>What is the minimum memory or structure that must be retained</strong> to preserve the answer?</li></ol>
+<hr>
+<h2 id="four-reading-tracks-start-where-your-problem-lives">Four Reading Tracks (Start Where Your Problem Lives)</h2>
+<p>You do not need to read all 21 chapters sequentially on day one. Every chapter is self-contained enough to open cold during a real engineering problem, while linking cleanly into the full mathematical arc.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Reading Track</th><th style="text-align:left">Best For</th><th style="text-align:left">Recommended Path</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Track 1: Data &amp; Feature Pipelines</strong></td><td style="text-align:left">Data scientists, analytics engineers, applied statisticians</td><td style="text-align:left">Chapters <strong>1 → 6</strong>, then <strong>13 → 14</strong></td></tr><tr><td style="text-align:left"><strong>Track 2: Neural Activations &amp; Training</strong></td><td style="text-align:left">ML engineers, deep learning practitioners</td><td style="text-align:left">Chapters <strong>1, 4, 6 → 14</strong></td></tr><tr><td style="text-align:left"><strong>Track 3: LLM Quantization &amp; Loop Compute</strong></td><td style="text-align:left">Inference engineers, model-compression researchers</td><td style="text-align:left">Chapters <strong>1, 6, 10, 14 → 18</strong></td></tr><tr><td style="text-align:left"><strong>Track 4: Complete Path to KV-Cache Compression</strong></td><td style="text-align:left">Readers who want the full theory end to end</td><td style="text-align:left">Chapters <strong>1 → 21</strong> + Appendix</td></tr></tbody></table></div>
+<hr>
+<h2 id="how-every-chapter-works">How Every Chapter Works</h2>
+<p>To make this guide fast to navigate both as a textbook and as a desk reference, every chapter follows the same predictable rhythm:</p>
+<ol><li><strong>Evidence Badges</strong> — telling you at a glance what is <code>[PROVED]</code>, <code>[FORMALIZED]</code>, <code>[NUMERICALLY CHECKED]</code>, <code>[PREREGISTERED]</code>, <code>[EMPIRICAL]</code>, <code>[COUNTEREXAMPLE]</code>, <code>[FAILED GATE]</code>, or <code>[OPEN]</code>.</li><li><strong>Diagnostic Summary Card (TL;DR)</strong> — the real-world symptom, hidden cause, core mathematical law, and 5-minute check.</li><li><strong>Opening Failure &amp; Plain-English Intuition</strong> — why the problem hurts in practice, before any heavy symbols appear.</li><li><strong>Visual Diagram or Compact Comparison Table</strong> — geometric intuition on one visual plane.</li><li><strong>Exact Mathematics Built From Basics</strong> — short whiteboard proofs (<span class="math-inline">$\le 6$</span> lines) right in the text; longer technical derivations tucked cleanly into optional proof drawers so practitioners never hit a wall while mathematicians can inspect every step.</li><li><strong>Worked Example &amp; Executable Pure-Python/NumPy Lab</strong> — tiny, deterministic, <code>&lt; 1s</code> scripts with exact verified outputs so you can watch each theorem and counterexample happen live.</li><li><strong>When This Works — and Where It Breaks</strong> — honest failure boundaries, negative results, and a concrete practitioner checklist.</li></ol>
+<h3 id="mathematical-prerequisites-notation-guard">Mathematical Prerequisites &amp; Notation Guard</h3>
+<p>The main text assumes strictly <strong>linear algebra, calculus, probability theory, and statistics</strong>. Whenever a specialized term appears (<em>quotient, dilation module, Hasse derivative, Hermite polynomial, Riccati equation, Schur complement, tropical limit, Krylov plateau</em>), we introduce it first through a <span class="math-inline">$2 \times 2$</span> matrix, a 3-point table, or a 15-line Python script.</p>
+<p>To prevent symbol collisions across six subfields, this book enforces a <strong>Notation Guard</strong> throughout:</p>
+<ul><li><strong><span class="math-inline">$H_{\mathrm{Sh}}(X)$</span> or <span class="math-inline">$H_{\mathrm{Sh}}(X \mid Y)$</span>:</strong> Shannon entropy / conditional entropy (never confused with a matrix).</li><li><strong><span class="math-inline">$H_0, H_{\mathrm{sink}}, H_{\mathrm{reg}}$</span>:</strong> Activation covariance / curvature (Hessian) matrices.</li><li><strong><span class="math-inline">$P_{\mathrm{check}}$</span>:</strong> Binary parity-check matrix of a fault-tolerant probe code.</li><li><strong><span class="math-inline">$\mathcal{O}_\phi$</span> / <span class="math-inline">$\mathcal{O}_T$</span>:</strong> Observation operators (activation probe vs. <span class="math-inline">$T$</span>-step recurrent observability stack).</li></ul>
+<h3 id="evidence-discipline">Evidence Discipline</h3>
+<p>We refuse to blur algebraic theorems, formal proof checks, toy simulations, and live language-model benchmarks into one generic claim of &quot;proven.&quot; Throughout this book and its companion web reference hubs (<code>/theorems.html</code>, <code>/evidence.html</code>, <code>/negative-results.html</code>):</p>
+<ul><li>A <strong>formalized algebraic core</strong> proves an exact mathematical statement under stated hypotheses; it does not prove that a specific neural network satisfies those hypotheses.</li><li>An <strong>empirical finding</strong> reports exact preregistered budgets, byte counts, comparators, and statistical tests — and <strong>failed gates appear right beside wins</strong> as first-class scientific discoveries.</li></ul>
+<hr>
+
+    <h2 id="cite">Cite This Book</h2>
+    <div class="code-wrap">
+      <div class="code-head"><span class="code-lang">BibTeX</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code>@book{localsymmetry2026hiddeninfo,
+  title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
+  author    = {{LocalSymmetry / Gnomon Research Series}},
+  edition   = {2nd (Public Open-Web Edition)},
+  year      = {2026},
+  month     = {December},
+  url       = {https://localsymmetry.github.io/hidden-information-book/}
+}</code></pre>
+    </div>
+    
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <div></div>
+        <a class="pager-card next" href="ch01.html"><span class="pager-dir">Next →</span><span class="pager-title">Chapter 1 — Where Information First Disappears</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

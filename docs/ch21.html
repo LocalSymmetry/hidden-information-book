@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="sans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 21: The Limit: What No Compression Method Can Remove — Hidden Information</title>
+  <meta name="description" content="The Limit: What No Compression Method Can Remove — Four-Axis Error Certificates, Exact Packed Memory Accounting, Orthogonal-Needle Rank Floors, and the Natural-Context Hypothesis">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><strong>Hidden Information</strong> <span class="brand-ed">2nd Ed.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search chapters… (press /)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link active" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <div class="page-kicker">Part VI · Why Transformer KV Caches Can Be Much Smaller</div>
+        <div class="read-meta">Estimated reading time: ~6 min · Second Edition (Public Release)</div>
+        <h1>Chapter 21 — The Limit: What No Compression Method Can Remove</h1><h3>Four-Axis Error Certificates, Exact Packed Memory Accounting, Orthogonal-Needle Rank Floors, and the Natural-Context Hypothesis</h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-formal">FORMALIZED</span><span class="badge badge-num">NUMERICALLY CHECKED</span><span class="badge badge-open">OPEN</span></div>
+<aside class="tldr-card"><div class="card-kicker">TL;DR · Diagnostic Card</div><ul><li><strong>Symptom:</strong> Aggressive KV compression benchmarks boast &quot;<span class="math-inline">$100\times$</span> lossless compression&quot; while omitting metadata bytes or failing catastrophically on dense multi-passkey lookup tasks.</li><li><strong>Hidden Cause:</strong> Every approximation stage composes additively by the triangle inequality (<code>KV.U1</code>), auxiliary storage counts in real VRAM, and <span class="math-inline">$K$</span> independent orthogonal passkeys impose unbreakable bit-packing (<span class="math-inline">$K\log_2 A$</span>) and rank (<span class="math-inline">$b \ge K$</span>, Eckart–Young floor <code>KV.U2-R</code>) limits!</li><li><strong>Core Law (<code>KV.U1</code> &amp; <code>KV.U2</code>):</strong> The intrinsic memory complexity of attention is <strong>not</strong> sequence length <span class="math-inline">$L$</span>, it is <span class="math-inline">$O(K_{\mathrm{needle}} + r_{\mathrm{smooth}})$</span> — small on natural text, linear (<span class="math-inline">$K = L$</span>) on dense random dictionaries.</li><li><strong>5-Minute Check:</strong> Compute full packed VRAM including biases/scales/indices/recurrent states, and test your compressed cache on an explicit multi-needle retrieval stress test alongside perplexity.</li></ul></aside>
+<h4 id="opening-failure-intuition">Opening Failure &amp; Intuition</h4>
+<p>Can we <em>always</em> eliminate a Transformer&#x27;s KV cache down to constant <span class="math-inline">$O(1)$</span> memory regardless of the task? <strong>No — and anyone promising universal lossless <span class="math-inline">$100\times$</span> KV compression is fighting information theory and linear algebra.</strong> Yet on real language, code, and documents, we routinely cut KV memory by <span class="math-inline">$10\times$</span>–<span class="math-inline">$85\times+$</span> with minimal fidelity loss. Chapter 21 draws the exact boundary separating what can safely be discarded from what no algorithm on earth can ever remove.</p>
+<h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
+<h5 id="1-master-four-axis-certificate-honest-packed-memory-accounti">1. Master Four-Axis Certificate &amp; Honest Packed Memory Accounting (<code>KV.U1</code>)</h5>
+<p>Composing deletion (<span class="math-inline">$F_0 \to F_1$</span>), smooth virtual collapse (<span class="math-inline">$F_1 \to F_2$</span>), recalibration (<span class="math-inline">$F_2 \to F_3$</span>), channel truncation (<span class="math-inline">$F_3 \to F_4$</span>), quantization (<span class="math-inline">$F_4 \to F_5$</span>), and architectural state replacement (<span class="math-inline">$F_5 \to F_6$</span>) obeys, with <strong>zero statistical independence assumptions</strong> (<code>[FORMALIZED]</code> <code>four_axis_error_composition</code>):</p>
+<div class="math-block">$$\|F_0(q) - F_6(q)\|_2 \le D_V\tau(q) + D_V\tanh\!\left(\frac{\operatorname{osc}_g\Delta_g(q)}{4}\right) + \sum_g \widehat\pi_g(q)e_g(q) + E_{\mathrm{fit}} + E_{\mathrm{channel}} + E_{\mathrm{quant}} + E_{\mathrm{arch}}.$$</div>
+<p>True packed compression ratio MUST charge <strong>every auxiliary byte</strong> (biases <span class="math-inline">$\beta^{(g)}$</span>, scales, indices, recurrent states, calibration metadata):</p>
+<div class="math-block">$$\mathcal{R} = \frac{D H_{\mathrm{KV}} L (d_k b_k^{(0)} + d_v b_v^{(0)})}{\sum_h m_h (d&#x27;_{k,h} b&#x27;_{k,h} + r_{v,h} b&#x27;_{v,h}) + B_{\mathrm{masses}} + B_{\mathrm{metadata}} + B_{\mathrm{recurrent}} + B_{\mathrm{aux}}}.$$</div>
+<p>Returning to Chapter 19&#x27;s <code>4,096 MiB</code> example (<code>32</code> layers, <code>8</code> KV heads, <code>32K</code> tokens, <code>d=128</code>, FP16):</p>
+<ul><li>Hybrid/layer sharing (<code>32 → 16</code> Full-Attn layers, <code>2×</code>) + token compaction (<code>32,768 → 2,048</code> slots, <code>16×</code>) + key-protected channel compression (<code>d_k=128</code> at <code>8-bit</code>, <code>r_v=64</code> at <code>4-bit</code>, <code>3.2×</code> <span class="math-inline">$\implies 40\text{ MiB}$</span>) + <strong><code>8 MiB</code> honest overhead</strong> <span class="math-inline">$= \mathbf{48\text{ MiB}} \implies \mathbf{85.33\times}$</span> total reduction! <em>(This budget illustrates how four modest, realistic reductions compound — actual task quality at any target ratio must always be verified empirically!)</em></li></ul>
+<h5 id="2-the-exact-irreducibility-atlas-kv-u2-kv-u2-r">2. The Exact Irreducibility Atlas (<code>KV.U2</code> &amp; <code>KV.U2-R</code>)</h5>
+<div class="theorem-box"><p><strong>Theorem 21.1 (Exact KV Irreducibility Atlas — <code>KV.U2</code>, <code>KV.U2-R</code>).</strong></p>
+<ol><li><strong>Universal Metric-Covering Floor (<code>KV.U2a</code>):</strong> Reproducing every response <span class="math-inline">$F_C \in \mathcal{F}_Q$</span> within worst-case error <span class="math-inline">$\epsilon$</span> requires at least <span class="math-inline">$B_{\min}(\epsilon) = \lceil\log_2 N_{\mathrm{ext}}(\epsilon, \mathcal{F}_Q)\rceil$</span> bits (exact iff!).</li><li><strong>Independent Passkey Packing Floor (<code>KV.U2b</code>):</strong> For <span class="math-inline">$K$</span> orthogonal keys <span class="math-inline">$k_i = e_i$</span> queried at <span class="math-inline">$q_j = s e_j$</span> with <span class="math-inline">$A$</span>-ary independent values of separation <span class="math-inline">$\Delta$</span>, diameter <span class="math-inline">$D$</span>, and leakage <span class="math-inline">$\tau = (K-1)/(e^s+K-1)$</span>, <strong>no architecture</strong> (attention, recurrent, or arbitrary nonlinear compressor) achieving error <span class="math-inline">$\epsilon &lt; \frac{1}{2}(\Delta - 2D\tau)$</span> can use fewer than <strong><span class="math-inline">$B \ge K\log_2 A$</span> bits</strong>!</li><li><strong>Rank-Limited Output &amp; Orthogonal-Needle Floor (<code>KV.U2-R</code> / <code>KV.U2c</code>):</strong> Any <span class="math-inline">$b$</span>-slot attention cache produces output matrix <span class="math-inline">$\widehat Y = \widehat A \widehat V$</span> of rank at most <span class="math-inline">$b$</span>, so <span class="math-inline">$\|Y - \widehat Y\|_F^2 \ge \sum_{j &gt; b}\sigma_j(Y)^2$</span> (<code>≥ n - b</code> for <span class="math-inline">$Y = I_n$</span>). For <span class="math-inline">$K$</span> orthogonal passkeys with <span class="math-inline">$P = \operatorname{softmax}(s I_K)$</span> (singular values <span class="math-inline">$\{1, \lambda, \dots, \lambda\}$</span>, <span class="math-inline">$\lambda = \frac{e^s - 1}{e^s + K - 1}$</span>), exact recall requires <span class="math-inline">$b \ge K$</span>, and any <span class="math-inline">$b &lt; K$</span> suffers unbreakable RMS error <span class="math-inline">$\ge \lambda\sqrt{(K - b)/K}$</span> (at <span class="math-inline">$K = 32, s = 10, b = 8$</span>: <strong><code>0.8648</code></strong> exact!). Similarly, any differentiable recurrent sidecar transcript of dimension <span class="math-inline">$r$</span> caps cross-cut Jacobian rank at <span class="math-inline">$\le r$</span> (<code>U.L2-A</code>).</li><li><strong>Calibration-Nullspace Minimax Floor (<code>KV.U2d</code>, <code>[FORMALIZED]</code>):</strong> On unprobed directions <span class="math-inline">$X U = 0$</span>, no calibration-only fit beats worst-case error <span class="math-inline">$\|x^\top U\|$</span>.</li></ol></div>
+<h4 id="worked-example-executable-python-lab-smooth-collapse-120-4-v">Worked Example &amp; Executable Python Lab (Smooth Collapse <code>120 → 4</code> vs. Needle Floor <code>32 → 8</code>)</h4>
+<div class="code-wrap"><div class="code-head"><span class="code-lang">Python · Executable NumPy Lab</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">import numpy as np
+from scipy.special import softmax, logsumexp
+
+rng = np.random.default_rng(631)
+
+# 1. Smooth regime: 120 tokens collapse into 4 virtual simplex slots with exact 1st-order match
+K, V = rng.normal(size=(120, 3)), rng.normal(size=(120, 4))
+q0 = 0.25 * rng.normal(size=3)
+p0 = softmax(K @ q0)
+mk, mv = p0 @ K, p0 @ V
+C = ((V - mv).T * p0) @ (K - mk)
+U, s, VT = np.linalg.svd(C, full_matrices=False)
+A, B = U * np.sqrt(s), VT.T * np.sqrt(s)
+eig, Q = np.linalg.eigh(np.eye(4) - np.ones((4, 4)) / 4.0)
+S = 2.0 * Q[:, eig &gt; 0.5]  # 4x3 centered isotropic simplex
+Kh, Vh = mk + S @ B.T, mv + S @ A.T
+loga = logsumexp(K @ q0) - np.log(4) - Kh @ q0
+dq = 0.05 * rng.normal(size=3)
+err_smooth = float(np.linalg.norm(softmax(K @ (q0 + dq)) @ V - softmax(Kh @ (q0 + dq) + loga) @ Vh))
+
+# 2. Tropical needle wall: K=32 orthogonal passkeys at span s=10 cannot fit in b=8 slots!
+K_n, s_trop, b = 32, 10.0, 8
+lam = (np.exp(s_trop) - 1.0) / (np.exp(s_trop) + K_n - 1.0)
+rms_floor = float(lam * np.sqrt((K_n - b) / K_n))
+print(f&quot;Smooth 120-&gt;4 error: {err_smooth:.6f} | Tropical 32-&gt;8 unbreakable RMS floor: {rms_floor:.4f}&quot;)
+assert err_smooth &lt; 0.005 and abs(rms_floor - 0.8648) &lt; 0.001</code></pre></div>
+<p><em>Verified output:</em> <code>Smooth 120-&gt;4 error: 0.001461 | Tropical 32-&gt;8 unbreakable RMS floor: 0.8648</code>.</p>
+<h4 id="the-natural-context-hypothesis-grand-synthesis">The Natural-Context Hypothesis &amp; Grand Synthesis</h4>
+<p>Put <code>KV.U1</code> and <code>KV.U2</code> side by side to read the exact answer to our book&#x27;s journey:</p>
+<ul><li><strong>Sequence length <span class="math-inline">$L$</span> is NOT the intrinsic complexity of Transformer memory.</strong> The intrinsic complexity is <strong><span class="math-inline">$O(K_{\mathrm{needle}} + r_{\mathrm{smooth}})$</span></strong>, where <span class="math-inline">$K_{\mathrm{needle}}$</span> counts indispensable high-margin associative needles and <span class="math-inline">$r_{\mathrm{smooth}} = G + \sum_g r_g$</span> measures smooth background rank.</li><li><strong><code>[OPEN / EMPIRICAL]</code> Natural-Context Low-Complexity Hypothesis:</strong> Real language, code, and structured documents satisfy <span class="math-inline">$K_{\mathrm{needle}} + r_{\mathrm{smooth}} \ll L$</span> across almost all heads and layers — explaining why radical combined KV reductions succeed on natural contexts while hitting the exact linear floor on dense random-passkey lookup!</li></ul>
+<p>Look back to <strong>Chapter 1</strong> one final time:</p>
+<ul><li><strong>Chapter 1 (SQL):</strong> A summary table is lossless iff every distinction needed by future business reports survives (<span class="math-inline">$E_M \subseteq E_T$</span>).</li><li><strong>Chapter 5 (Coded Probes):</strong> A measurement bank is fault-tolerant iff target-distinct signatures stay separated by <span class="math-inline">$d_T \ge 2t + s + 1$</span>.</li><li><strong>Chapter 8 (Activations):</strong> A neuron layer sees the exact parity-dilation quotient of its activation (<span class="math-inline">$\ker\mathcal{O}_\phi$</span>).</li><li><strong>Chapter 17–18 (Quantization &amp; Loops):</strong> A compressed or looped network preserves accuracy iff its discrete encoder weights downstream-sensitive strata (<code>0.0004%</code> attention sinks!) and cancels shared-use coherent errors (<code>PQ4</code>).</li><li><strong>Chapter 21 (KV Caches):</strong> A compressed KV cache is faithful iff it preserves the future-query response function on <span class="math-inline">$Q$</span> up to tolerance <span class="math-inline">$\epsilon$</span>, respecting the exact needle floor.</li></ul>
+<blockquote class="callout"><p><strong>The goal is not to store everything. It is to preserve every distinction the future computation will need — and to know which distinctions cannot be discarded.</strong></p></blockquote>
+<h4 id="practitioner-checklist-designing-an-honest-compression-evalu">Practitioner Checklist (Designing an Honest Compression Evaluation)</h4>
+<ul><li><strong>Report full packed VRAM including all auxiliary tables, biases, scales, indices, and recurrent states.</strong></li><li><strong>Evaluate BOTH smooth fidelity (multi-domain KL, perplexity, CVaR95) AND sharp retrieval / decision tasks (long-context QA, multi-needle recall, discrete answer margins).</strong></li><li><strong>Keep retrieval heads uncompressed when your workload is dense passkey/dictionary lookup (<span class="math-inline">$K_{\mathrm{needle}} \approx L$</span>).</strong></li></ul>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="ch20.html"><span class="pager-dir">← Previous</span><span class="pager-title">Chapter 20 — What a Transformer Actually Needs to Remember</span></a>
+        <a class="pager-card next" href="appendix.html"><span class="pager-dir">Next →</span><span class="pager-title">Appendix — Toolkit &amp; Glossary</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

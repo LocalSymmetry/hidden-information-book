@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="sans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 6: Why Some Recoverable Answers Are Practically Unrecoverable — Hidden Information</title>
+  <meta name="description" content="Why Some Recoverable Answers Are Practically Unrecoverable — Linear Minimax Recovery $\|BA^\dagger\|_2$, SVD Ellipses, Saturated-Core Stable Dilworth, and the $30 \to 35 \to 40$ Cliff">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><strong>Hidden Information</strong> <span class="brand-ed">2nd Ed.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search chapters… (press /)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link active" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <div class="page-kicker">Part II · Enough Information Is Not the Same as Reliable Information</div>
+        <div class="read-meta">Estimated reading time: ~6 min · Second Edition (Public Release)</div>
+        <h1>Chapter 6 — Why Some Recoverable Answers Are Practically Unrecoverable</h1><h3>Linear Minimax Recovery <span class="math-inline">$\|BA^\dagger\|_2$</span>, SVD Ellipses, Saturated-Core Stable Dilworth, and the <span class="math-inline">$30 \to 35 \to 40$</span> Cliff</h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-formal">FORMALIZED</span><span class="badge badge-num">NUMERICALLY CHECKED</span><span class="badge badge-emp">EMPIRICAL</span></div>
+<aside class="tldr-card"><div class="card-kicker">TL;DR · Diagnostic Card</div><ul><li><strong>Symptom:</strong> Your design matrix passes <code>np.linalg.matrix_rank</code> with full rank, yet parameter estimates and test predictions swing wildly across minor data perturbations.</li><li><strong>Hidden Cause:</strong> Sitting at zero surplus (<span class="math-inline">$n = m$</span>) on <em>any</em> target-relevant local cut drives the smallest singular value near zero; for Gaussian probes, squared noise amplification follows <span class="math-inline">$1/\chi^2_{r+1}$</span>, whose expectation is <strong>infinite</strong> at <span class="math-inline">$r = 0$</span> and <span class="math-inline">$r = 1$</span>.</li><li><strong>Core Law (<code>U.2-L</code> &amp; Gaussian Surplus Law):</strong> Under bounded noise <span class="math-inline">$\|\eta\|_2 \le \varepsilon$</span>, optimal worst-case target recovery error is <strong>exactly</strong> <span class="math-inline">$\varepsilon\|BA^\dagger\|_2$</span> (when <span class="math-inline">$\ker A \subseteq \ker B$</span>). Achieving finite expected MSE requires surplus <span class="math-inline">$r \ge 2$</span> on <strong>every</strong> active private bottleneck.</li><li><strong>5-Minute Check:</strong> Compute the target-specific condition number <span class="math-inline">$\kappa(A, \ell) = \|(A^\top)^\dagger \ell\|_2$</span> (not just rank!) and budget at least <span class="math-inline">$+2$</span> extra measurements per private bottleneck.</li></ul></aside>
+<h4 id="opening-failure-intuition">Opening Failure &amp; Intuition</h4>
+<p>Suppose you estimate two unknowns <span class="math-inline">$x = (x_1, x_2)^\top$</span> from two noisy measurements <span class="math-inline">$y = A_\epsilon x + \eta$</span> using</p>
+<div class="math-block">$$A_\epsilon = \begin{pmatrix} 1 &amp; 1 \\ 1 &amp; 1 + \epsilon \end{pmatrix}, \qquad \epsilon = 0.001.$$</div>
+<p>Is <span class="math-inline">$A_\epsilon$</span> invertible? <strong>Yes!</strong> Its determinant is <span class="math-inline">$0.001 \neq 0$</span>, its rank is <span class="math-inline">$2$</span>, and Chapter 1&#x27;s Fiber-Kernel Criterion says <span class="math-inline">$x$</span> is 100% recoverable. Now actually invert it:</p>
+<div class="math-block">$$A_\epsilon^{-1} = \begin{pmatrix} 1001 &amp; -1000 \\ -1000 &amp; 1000 \end{pmatrix}.$$</div>
+<p>A harmless noise <span class="math-inline">$\sigma = 0.01$</span> blows up into standard deviation <code>14.14</code> — a <strong><span class="math-inline">$2{,}000{,}000\times$</span> explosion in MSE!</strong></p>
+<h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
+<h5 id="1-the-continuous-analogue-of-coding-distance-u-2-l">1. The Continuous Analogue of Coding Distance (<code>U.2-L</code>)</h5>
+<p>Let <span class="math-inline">$A : \mathbb{R}^n \to \mathbb{R}^m$</span> be a linear observation map and <span class="math-inline">$B : \mathbb{R}^n \to \mathbb{R}^p$</span> be the linear target we want to recover from <span class="math-inline">$z = Ax + \eta$</span> with <span class="math-inline">$\|\eta\|_2 \le \varepsilon$</span> (unrestricted <span class="math-inline">$x$</span>).</p>
+<div class="theorem-box"><p><strong>Theorem 6.1 (Linear Target-Recovery Minimax Theorem — <code>U.2-L</code>).</strong> <em>The smallest worst-case target recovery error achievable by ANY decoder <span class="math-inline">$D$</span> (linear or nonlinear!) is exactly</em></p>
+<div class="math-block">$$R_\varepsilon^\star := \inf_D \sup_{x \in \mathbb{R}^n,\, \|\eta\|_2 \le \varepsilon} \|D(Ax + \eta) - Bx\|_2 = \begin{cases} \varepsilon\|B A^\dagger\|_2, &amp; \ker(A) \subseteq \ker(B),\\ +\infty, &amp; \text{otherwise,} \end{cases}$$</div>
+<p><em>where <span class="math-inline">$A^\dagger$</span> is the Moore–Penrose pseudoinverse.</em></p></div>
+<p><em>Whiteboard proof (5 lines):</em> If <span class="math-inline">$\ker A \not\subseteq \ker B$</span>, pick <span class="math-inline">$v$</span> with <span class="math-inline">$Av = 0, Bv \neq 0$</span>; states <span class="math-inline">$\pm t v$</span> give identical noiseless observations yet targets separated by <span class="math-inline">$2t\|Bv\| \to \infty$</span>. Otherwise <span class="math-inline">$BA^\dagger A = B$</span>, so linear decoder <span class="math-inline">$D(z) = BA^\dagger z$</span> achieves error <span class="math-inline">$\le \varepsilon\|BA^\dagger\|_2$</span>. Conversely, choose unit <span class="math-inline">$u$</span> attaining <span class="math-inline">$\|BA^\dagger\|_2$</span> and set <span class="math-inline">$x_\pm = \pm\varepsilon A^\dagger u$</span>, <span class="math-inline">$\eta_\pm = \mp\varepsilon AA^\dagger u$</span> (admissible since <span class="math-inline">$AA^\dagger$</span> is an orthogonal projection): both yield observation <span class="math-inline">$z = 0$</span> with targets separated by <span class="math-inline">$2\varepsilon\|BA^\dagger u\|$</span>, so Theorem 1.1 (<code>U.2-R</code>) forces error <span class="math-inline">$\ge \varepsilon\|BA^\dagger\|_2$</span>. <span class="math-inline">$\square$</span></p>
+<p>Pause and admire <code>U.2-L</code> — it is the continuous counterpart of Chapter 5&#x27;s Hamming distance <code>CODE.U1</code> and will echo through every remaining part of this book:</p>
+<ul><li><strong><span class="math-inline">$\ker A \subseteq \ker B$</span></strong> tells you whether information is <strong>present</strong>.</li><li><strong><span class="math-inline">$\|B A^\dagger\|_2$</span></strong> tells you how <strong>reliably</strong> it can be recovered (for a single unit target <span class="math-inline">$\ell$</span>, <span class="math-inline">$\|B A^\dagger\|_2 = \kappa(A, \ell) = \|(A^\top)^\dagger \ell\|_2$</span>, bounded above by <span class="math-inline">$1 / s_{\min}(A)$</span> from the SVD <span class="math-inline">$A = U\Sigma V^\top$</span>).</li></ul>
+<h5 id="2-the-chi-2-surplus-law-the-30-35-40-phase-transition">2. The <span class="math-inline">$\chi^2$</span> Surplus Law &amp; the <code>30 → 35 → 40</code> Phase Transition</h5>
+<p>When <span class="math-inline">$A$</span> is an <span class="math-inline">$n \times m$</span> Gaussian matrix with <strong>surplus</strong> <span class="math-inline">$r := n - m \ge 0$</span>, every unit target <span class="math-inline">$\ell \in \mathbb{R}^m$</span> satisfies the exact inverse-chi-squared law:</p>
+<div class="math-block">$$\kappa(A, \ell)^2 \;\overset{d}{=}\; \frac{1}{\chi^2_{r + 1}}.$$</div>
+<ul><li><strong>At <span class="math-inline">$r = 0$</span> (exact square matrix):</strong> <span class="math-inline">$\mathbb{E}[\kappa] = \infty$</span> (Cauchy-like blowup!).</li><li><strong>At <span class="math-inline">$r = 1$</span>:</strong> finite mean <span class="math-inline">$\mathbb{E}[\kappa]$</span>, still <strong>infinite expected MSE</strong> <span class="math-inline">$\mathbb{E}[\kappa^2] = \infty$</span>!</li><li><strong>At <span class="math-inline">$r = 2$</span>:</strong> <strong>first finite expected MSE</strong> <span class="math-inline">$\mathbb{E}[\kappa^2] = 1/(r - 1) = 1$</span>!</li></ul>
+<p>In a multi-source system with <span class="math-inline">$k$</span> measurement families spanning subspaces <span class="math-inline">$W_1, \dots, W_k \subseteq \mathbb{R}^m$</span> (row counts <span class="math-inline">$b_1, \dots, b_k$</span>) under <span class="math-inline">$s$</span> adversarial row erasures, any subset <span class="math-inline">$T$</span> has <strong>private dimensions</strong> <span class="math-inline">$c(T) = \dim W(T^c)^\perp$</span> completely invisible to all other families. Piling a million rows onto Family A cannot save Family B&#x27;s private cut! Ensuring finite <span class="math-inline">$p$</span>-th worst-deletion moment across all targets costs the <strong>Stable Dilworth Truncation</strong> budget:</p>
+<div class="math-block">$$N_s^{(p)} = \max_{\text{partitions }\pi} \sum_{T \in \pi}\bigl(c(T) + s + \lfloor p \rfloor\bigr).$$</div>
+<p>On our audited 5-family probe bank (<code>even30.json</code>, <span class="math-inline">$m = 26, s = 4, c(\{j\}) = 2$</span>):</p>
+<ul><li><strong><code>30</code> rows (<code>r_min = 0</code>):</strong> algebraically identifiable, measured worst-deletion noise amplification <strong><code>15,930×</code></strong>!</li><li><strong><code>35</code> rows (<code>r_min = 1</code>):</strong> finite mean, still infinite mean-square!</li><li><strong><code>40</code> rows (<code>r_min = 2</code>):</strong> finite mean-square — noise amplification plummeted <strong><span class="math-inline">$\sim 100\times$</span></strong> to <code>91–172</code>!</li></ul>
+<details class="proof-drawer"><summary>Saturated-Core Target-Specific Stable Dilworth (Theorem U.5) &amp; Multi-Cut Double Descent</summary><div class="proof-body"><p>For one specific target <span class="math-inline">$\ell \in \mathbb{R}^m$</span>, define the supermodular surplus potential <span class="math-inline">$F_b(S) := b(S) - \dim W(S)$</span> and let <span class="math-inline">$S_* := \bigcup \{S : F_b(S) = \max_R F_b(R)\}$</span> be the unique maximal <strong>Saturated Core</strong> (<span class="math-inline">$H_* = W(S_*)$</span>). Then for <span class="math-inline">$\ell \in H_*$</span>, the exact critical moment exponent is:</p>
+<div class="math-block">$$q_*(b; \ell) := 1 + F_b(S_*) - \max_{R \subseteq S_* : \ell \notin W(R)} F_b(R), \qquad \mathbb{E}[\kappa(A, \ell)^p] &lt; \infty \iff p &lt; q_*(b; \ell).$$</div>
+<p><strong>Multi-Cut Double Descent consequence:</strong> A model can have <span class="math-inline">$p = 100{,}004$</span> parameters on <span class="math-inline">$N = 104$</span> samples (massively overparameterized globally) and STILL hit an infinite-variance interpolation peak if one target-relevant local cut sits at <span class="math-inline">$(N_2 = 4, p_2 = 4)$</span>! Conversely, &quot;helper&quot; features orthogonal to <span class="math-inline">$\ell$</span> can lift <span class="math-inline">$q_*$</span> from <span class="math-inline">$1 \to 2$</span> by pinning down nuisance coordinates contaminating <span class="math-inline">$\ell$</span>&#x27;s rows.</p></div></details>
+<h4 id="worked-example-executable-python-lab">Worked Example &amp; Executable Python Lab</h4>
+<div class="code-wrap"><div class="code-head"><span class="code-lang">Python · Executable NumPy Lab</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">import numpy as np
+
+rng = np.random.default_rng(42)
+m = 10
+ell = np.zeros(m); ell[0] = 1.0
+
+for surplus in [0, 1, 2, 5, 10]:
+    n = m + surplus
+    kappas_sq = []
+    for _ in range(4000):
+        A = rng.normal(size=(n, m))
+        u = np.linalg.lstsq(A.T, ell, rcond=None)[0]
+        kappas_sq.append(float(u @ u))
+    arr = np.array(kappas_sq)
+    print(f&quot;surplus r={surplus:2d} (n={n:2d}): median={np.median(arr):.3f} | &quot;
+          f&quot;p99={np.percentile(arr, 99):.2f} | max={arr.max():.1f}&quot;)</code></pre></div>
+<p><em>Verified behavior:</em> At <code>r = 0</code>, <code>max</code> explodes into <span class="math-inline">$10^5$</span>–<span class="math-inline">$10^7$</span>; by <code>r = 2</code>, the blowup vanishes cleanly into finite variance.</p>
+<h4 id="when-this-works-and-where-it-breaks">When This Works — and Where It Breaks</h4>
+<ul><li><strong>Strengths:</strong> Replaces binary &quot;full rank&quot; checks with the exact minimax sensitivity <span class="math-inline">$\|BA^\dagger\|_2$</span> and tells you <em>where</em> to spend extra measurements (<span class="math-inline">$+2$</span> per private cut).</li><li><strong>Limitations &amp; Failure Boundaries:</strong> (1) The exact <span class="math-inline">$1/\chi^2_{r+1}$</span> law assumes isotropic Gaussian measurement rows; heavy-tailed or strongly correlated rows change tail exponents, though the zero-surplus local-cut cliff persists. (2) Ridge regularization trades bias for variance when <span class="math-inline">$\|BA^\dagger\|_2$</span> is huge — it controls noise amplification but cannot create zero-bias signal in <span class="math-inline">$\ker(A)$</span>.</li></ul>
+<h4 id="practitioner-checklist-next-bridge">Practitioner Checklist &amp; Next Bridge</h4>
+<ul><li><strong>Inspect target-specific <span class="math-inline">$\kappa(A, \ell) = \|(A^\top)^\dagger \ell\|_2$</span>, never just <code>matrix_rank(A)</code>.</strong></li><li><strong>Allocate at least <span class="math-inline">$+2$</span> surplus measurements on every active private bottleneck</strong>, not merely globally.</li><li><em>Next:</em> Measurement design determines what can be recovered. In Part III, we discover that <strong>neural network activation functions are themselves geometric measurement designs</strong> — and classify them with a single structure theorem.</li></ul>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="ch05.html"><span class="pager-dir">← Previous</span><span class="pager-title">Chapter 5 — Can You Trust Your Measurements?</span></a>
+        <a class="pager-card next" href="ch07.html"><span class="pager-dir">Next →</span><span class="pager-title">Chapter 7 — ReLU, Sigmoid, and the Shapes They Can Detect</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

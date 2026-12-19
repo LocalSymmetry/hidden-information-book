@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="sans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 12: What Neural Networks Learn First — Hidden Information</title>
+  <meta name="description" content="What Neural Networks Learn First — Spectral Learning Speed, the SwiGLU Binding Leap, and Fidelity Debt">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><strong>Hidden Information</strong> <span class="brand-ed">2nd Ed.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search chapters… (press /)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link active" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <div class="page-kicker">Part IV · How Neural Networks Learn Hidden Information</div>
+        <div class="read-meta">Estimated reading time: ~4 min · Second Edition (Public Release)</div>
+        <div class="callout"><strong>Part IV — How Neural Networks Learn Hidden Information:</strong> <p>Part III asked what a fixed bank of neurons can <em>see</em>. Now we turn the optimizer on. Why does gradient descent learn some visible signals <span class="math-inline">$1{,}000\times$</span> faster than others? Why does an overparameterized neural network starve weak signals even from isotropic initialization? Why do fast shortcuts hijack training? And once a model <em>does</em> converge, how do you prove statistically — without fooling yourself via data leakage, wrong denominators, or floating-point floors — that it discovered something real?</p></div><h1>Chapter 12 — What Neural Networks Learn First</h1><h3>Spectral Learning Speed, the SwiGLU Binding Leap, and Fidelity Debt</h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-num">NUMERICALLY CHECKED</span><span class="badge badge-prereg">PREREGISTERED</span><span class="badge badge-emp">EMPIRICAL</span></div>
+<aside class="tldr-card"><div class="card-kicker">TL;DR · Diagnostic Card</div><ul><li><strong>Symptom:</strong> Two patterns are both 100% visible to your architecture, yet gradient descent masters one in 10 steps while the other stalls indefinitely.</li><li><strong>Hidden Cause:</strong> Fixed-feature learning time scales inversely with probe Gram eigenvalue (<span class="math-inline">$t_\epsilon = \log(1/\epsilon)/\lambda_j$</span>), while higher-order interactions like <span class="math-inline">$H_3(w_*^\top X)$</span> sit on flat cubic saddles unless an already-learned lower-order <em>parent</em> feature flips curvature negative.</li><li><strong>Core Law (SwiGLU Binding Leap):</strong> With parent alignment <span class="math-inline">$\alpha = u^\top w_* &gt; 0$</span>, the cubic saddle of <span class="math-inline">$H_3$</span> flips into a quadratic downward ridge with exact curvature <span class="math-inline">$-6 c_2 \alpha &lt; 0$</span>; across <span class="math-inline">$k$</span>-step chains, effective signal decays as <span class="math-inline">$\alpha_{\mathrm{eff}} = \prod_{j=1}^{k-1}\alpha_j$</span>.</li><li><strong>5-Minute Check:</strong> Check whether target interactions have observable lower-order parents; use multiplicative gating (SwiGLU/GEGLU) when a hierarchical staircase exists, and verify parent fidelity before stacking depth.</li></ul></aside>
+<h4 id="opening-failure-intuition">Opening Failure &amp; Intuition</h4>
+<p>Train a wide fixed-feature neural network by gradient descent on squared loss <span class="math-inline">$\mathcal{L} = \frac{1}{2}\mathbb{E}[(f(X) - g(X))^2]$</span>. Suppose the true target <span class="math-inline">$g$</span> contains two completely observable components: Component 1 has normalized probe eigenvalue <span class="math-inline">$\lambda_1 = 10$</span>, and Component 2 has eigenvalue <span class="math-inline">$\lambda_2 = 0.01$</span>. Both lie outside the kernel! Yet after 1,000 steps, Component 1 sits at 99.99% accuracy while Component 2 has barely moved.</p>
+<p>Now switch to a <em>trainable</em> SwiGLU layer trying to learn the 3-way cubic interaction <span class="math-inline">$g(X) = H_3(w_*^\top X) = (w_*^\top X)^3 - 3(w_*^\top X)$</span> in <span class="math-inline">$d = 64$</span> dimensions:</p>
+<ul><li>Starting from random weights with zero parent alignment (<span class="math-inline">$\alpha = 0$</span>): <strong>0 out of 128 runs</strong> escape the origin.</li><li>Giving the gate&#x27;s multiplier <span class="math-inline">$u$</span> an imperfect, noisy &quot;parent&quot; alignment <span class="math-inline">$\alpha = u^\top w_* = 0.7$</span>: <strong>128 out of 128 runs</strong> snap cleanly onto <span class="math-inline">$w_*$</span> in median time <strong><code>3.16</code></strong>!</li></ul>
+<h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
+<h5 id="1-fixed-feature-spectral-learning-speed-act-3b">1. Fixed-Feature Spectral Learning Speed (<code>ACT.3b</code>)</h5>
+<p>In the continuous-time small-step limit (<strong>gradient flow</strong>) on a fixed feature space with normalized Gram operator <span class="math-inline">$C_\phi$</span>, the prediction residual <span class="math-inline">$e_t := f_t - g$</span> obeys the linear differential equation:</p>
+<div class="math-block">$$\dot e_t = -C_\phi\, e_t \quad \Longrightarrow \quad e_t = e^{-t C_\phi}\, e_0.$$</div>
+<p>In the eigenvector basis <span class="math-inline">$C_\phi e_j = \lambda_j e_j$</span>, each mode decays independently as <span class="math-inline">$\langle e_t, e_j\rangle = e^{-\lambda_j t}\langle e_0, e_j\rangle$</span>. Reducing error on mode <span class="math-inline">$j$</span> to fraction <span class="math-inline">$\epsilon$</span> takes time</p>
+<div class="math-block">$$t_\epsilon = \frac{\log(1/\epsilon)}{\lambda_j}.$$</div>
+<p>So <span class="math-inline">$\lambda_1 = 10$</span> vs. <span class="math-inline">$\lambda_2 = 0.01$</span> is a literal <strong><span class="math-inline">$1{,}000\times$</span> training-time gap</strong>. When internal weights also train (true feature learning), the operator evolves as <span class="math-inline">$\dot e_t = -J_t J_t^* e_t$</span>, letting networks escape fixed-kernel limits — and also creating nonlinear saddles.</p>
+<h5 id="2-the-swiglu-partial-parent-binding-leap">2. The SwiGLU Partial-Parent Binding Leap</h5>
+<p>For <span class="math-inline">$X \sim \mathcal{N}(0, I_d)$</span>, target <span class="math-inline">$g(X) = H_3(w_*^\top X)$</span>, and a unit-norm SwiGLU neuron <span class="math-inline">$B_{u,v}(X) = (u^\top X)\operatorname{SiLU}(v^\top X)$</span> with parent alignment <span class="math-inline">$\alpha = u^\top w_*$</span>, gate alignment <span class="math-inline">$z = v^\top w_*$</span>, and cross-overlap <span class="math-inline">$h = u^\top v$</span>, exact Gaussian integration yields:</p>
+<div class="math-block">$$\mathcal{C}(u, v) = \mathbb{E}\bigl[g(X)\,B_{u,v}(X)\bigr] = 3 c_2 \alpha z^2 + D_\sigma h z^3,$$</div>
+<p>where for SiLU, <span class="math-inline">$c_2 \approx 0.350845$</span> and <span class="math-inline">$D_\sigma \approx -0.185206$</span>.</p>
+<p>Evaluate the negative-correlation loss <span class="math-inline">$\mathcal{J}(v) = -\mathcal{C}(u, v)$</span> moving away from an orthogonal start (<span class="math-inline">$z = 0$</span>) along <span class="math-inline">$v(t) = v_0 \cos t + w_* \sin t$</span>:</p>
+<ul><li><strong>Without a parent (<span class="math-inline">$\alpha = 0$</span>):</strong> <span class="math-inline">$\mathcal{J}(v(t)) = -D_\sigma h t^3 + O(t^4)$</span> — both first and second derivatives vanish at <span class="math-inline">$t = 0$</span>, trapping gradient descent on a flat <strong>cubic saddle</strong> with polynomial escape time <span class="math-inline">$\Theta(z_0^{-1})$</span>.</li><li><strong>With ANY imperfect parent (<span class="math-inline">$\alpha &gt; 0$</span>):</strong> the second derivative immediately turns strictly negative: <span class="math-display">$$\left.\frac{d^2}{dt^2}\mathcal{J}(v(t))\right|_{t=0} = -6 c_2 \alpha &lt; 0!$$</span> Escape time drops from polynomial <span class="math-inline">$\Theta(z_0^{-1})$</span> to logarithmic <span class="math-inline">$T(z_0 \to z_1) = \frac{1}{6 c_2 \alpha}\log(z_1/z_0) + O(1)$</span>. At <span class="math-inline">$\alpha = 0.7$</span>, <span class="math-inline">$-6 c_2(0.7) = -1.473551$</span> and <span class="math-inline">$T(10^{-3}\to 0.1) = 3.125$</span>; our preregistered <span class="math-inline">$d = 64$</span> experiment (<code>PARITY-DYN-02</code>) measured curvature <strong><code>-1.473551</code></strong> (error <code>7.5e-9</code>) and <strong><code>128/128</code></strong> escapes at median time <strong><code>3.16</code></strong> vs. <strong><code>0/128</code></strong> at <span class="math-inline">$\alpha = 0$</span>.</li></ul>
+<h4 id="when-this-works-and-where-it-breaks">When This Works — and Where It Breaks</h4>
+<ul><li><strong>Strengths:</strong> Explains concretely why multiplicative gating (SwiGLU/GEGLU) accelerates hierarchical compositional learning without invoking mystique.</li><li><strong>Limitations &amp; Failure Boundaries (Fidelity Debt):</strong> Chaining <span class="math-inline">$k - 1$</span> imperfect parents with alignments <span class="math-inline">$\alpha_1, \dots, \alpha_{k-1} \in (0, 1)$</span> yields effective signal <span class="math-inline">$\alpha_{\mathrm{eff}} = \prod_{j=1}^{k-1}\alpha_j$</span> and sample complexity scaling as <span class="math-inline">$\alpha_{\mathrm{eff}}^{-2}$</span>. If each rung aligns at <span class="math-inline">$0.5$</span>, a 10-step chain loses <span class="math-inline">$4^9 = 262{,}144\times$</span> in signal power! For unstructured <span class="math-inline">$k$</span>-way parity with no intermediate lower-order signals, the exponential Correlational Statistical Query (CSQ) wall remains unbroken.</li></ul>
+<h4 id="practitioner-checklist-next-bridge">Practitioner Checklist &amp; Next Bridge</h4>
+<ul><li>**Separate <em>representability</em> (Part III) from <em>learning speed</em> (Part IV).** An activation can represent a function and still take infeasible steps to learn it.</li><li><strong>Verify whether intermediate parent signals exist before adding multiplicative depth.</strong></li><li><em>Next:</em> Even when two signals are both learnable, they <strong>compete</strong> during gradient descent — and a fast shortcut can silently starve the true mechanism.</li></ul>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="ch11.html"><span class="pager-dir">← Previous</span><span class="pager-title">Chapter 11 — Curvature, Frequencies, and Hidden Interactions</span></a>
+        <a class="pager-card next" href="ch13.html"><span class="pager-dir">Next →</span><span class="pager-title">Chapter 13 — When Learning One Pattern Prevents Learning Another</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

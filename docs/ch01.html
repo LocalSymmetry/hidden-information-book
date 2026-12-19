@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="sans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter 1: Where Information First Disappears — Hidden Information</title>
+  <meta name="description" content="Where Information First Disappears — Fibers, Quotients, Exact Recoverability, and the First-Loss Breakpoint">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><strong>Hidden Information</strong> <span class="brand-ed">2nd Ed.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search chapters… (press /)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link active" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <div class="page-kicker">Part I · When Your Data Contains an Answer Your Model Cannot See</div>
+        <div class="read-meta">Estimated reading time: ~6 min · Second Edition (Public Release)</div>
+        <div class="callout"><strong>Part I — When Your Data Contains an Answer Your Model Cannot See:</strong> <p>Before we touch a single neural network or Transformer layer, we start in the place every working data scientist knows by heart: a database, a feature pipeline, and a dashboard that looks spotless — right up until the model fails in production.</p></div><h1>Chapter 1 — Where Information First Disappears</h1><h3>Fibers, Quotients, Exact Recoverability, and the First-Loss Breakpoint</h3><div class="badge-bar" aria-label="Evidence status"><span class="badge badge-proved">PROVED</span><span class="badge badge-formal">FORMALIZED</span><span class="badge badge-num">NUMERICALLY CHECKED</span></div>
+<aside class="tldr-card"><div class="card-kicker">TL;DR · Diagnostic Card</div><ul><li><strong>Symptom:</strong> A strong classifier or regressor stalls near chance accuracy on clean data, and swapping in a deeper model changes nothing.</li><li><strong>Hidden Cause:</strong> An upstream <code>GROUP BY</code>, drop, or bucketing step merged two distinct underlying realities with opposite labels into the exact same feature vector (a <em>fiber collision</em>).</li><li><strong>Core Law (<code>U.1-R</code> / First-Loss Breakpoint):</strong> Exact recovery of target <span class="math-inline">$T$</span> from measurement <span class="math-inline">$M$</span> is possible <strong>if and only if</strong> <span class="math-inline">$M(x) = M(x&#x27;) \implies T(x) = T(x&#x27;)$</span>. Information erased at pipeline stage <span class="math-inline">$i_*$</span> can never be restored downstream.</li><li><strong>5-Minute Check:</strong> Group your training rows by their exact model-input vector and check whether identical feature vectors carry systematically conflicting labels.</li></ul></aside>
+<h4 id="opening-failure-intuition">Opening Failure &amp; Intuition</h4>
+<p>Suppose two financial institutions, Bank A and Bank B, hand you their weekly customer summary table to build a fraud-detection classifier. Both banks run the exact same SQL aggregation before handing data to the data science team:</p>
+<div class="code-wrap"><div class="code-head"><span class="code-lang">SQL</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-sql">SELECT customer_id,
+       COUNT(*) AS n_txns,
+       SUM(amount) AS total_amount,
+       SUM(CASE WHEN merchant_tier = &#x27;high_risk&#x27; THEN 1 ELSE 0 END) AS n_high_risk
+FROM transactions
+GROUP BY customer_id;</code></pre></div>
+<p>You inspect customer <code>#402</code> in Bank A and customer <code>#402</code> in Bank B. Both records read identically: <code>n_txns = 2</code>, <code>total_amount = $1,010</code>, <code>n_high_risk = 1</code>.</p>
+<p>Yet upstream in the raw transaction log, two opposite stories occurred:</p>
+<ul><li><strong>Bank A (Fraud):</strong> Transaction 1 was <strong>&#36;1,000</strong> at a <strong>high-risk</strong> merchant; Transaction 2 was <strong>&#36;10</strong> at a <strong>safe</strong> grocery store.</li><li><strong>Bank B (Normal):</strong> Transaction 1 was <strong>&#36;10</strong> at a <strong>high-risk</strong> merchant; Transaction 2 was <strong>&#36;1,000</strong> at a <strong>safe</strong> grocery store.</li></ul>
+<p>Can a billion-parameter Transformer compensate for that lost binding? <strong>No.</strong> A gradient-boosted tree, a 50-layer MLP, and an infinite training set trained on the summary table will ALL stall at 50% accuracy on this pair — not because the optimizer failed, and not because the label is noisy, but <strong>because the answer was erased before the model saw a single byte.</strong></p>
+<figure class="book-figure" id="fig-fig01_fibers"><div class="svg-wrap"><svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fiber collision and First-Loss Breakpoint">
+  <defs>
+    <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5B6472"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="250" rx="10" fill="var(--fig-bg, #f7f5ef)" stroke="var(--border, #e2ddd3)"/>
+  <text x="20" y="26" font-size="12.5" font-weight="700" fill="var(--ink, #1b2028)">Raw Transactions (Separable)</text>
+  <text x="295" y="26" font-size="12.5" font-weight="700" fill="#D55E00">Stage M₁: GROUP BY (Breakpoint i*)</text>
+  <text x="565" y="26" font-size="12.5" font-weight="700" fill="var(--ink, #1b2028)">Any Downstream Model</text>
+
+  <!-- Bank A -->
+  <rect x="20" y="46" width="215" height="76" rx="8" fill="#fff" stroke="#D55E00" stroke-width="2"/>
+  <text x="32" y="66" font-size="11.5" font-weight="700" fill="#D55E00">Bank A · Customer #402 (FRAUD = 1)</text>
+  <text x="32" y="86" font-size="10.5" fill="#1f2937">Txn 1: $1,000 @ high_risk</text>
+  <text x="32" y="104" font-size="10.5" fill="#1f2937">Txn 2: $10 @ safe_grocery</text>
+
+  <!-- Bank B -->
+  <rect x="20" y="142" width="215" height="76" rx="8" fill="#fff" stroke="#0072B2" stroke-width="2"/>
+  <text x="32" y="162" font-size="11.5" font-weight="700" fill="#0072B2">Bank B · Customer #402 (NORMAL = 0)</text>
+  <text x="32" y="182" font-size="10.5" fill="#1f2937">Txn 1: $10 @ high_risk</text>
+  <text x="32" y="200" font-size="10.5" fill="#1f2937">Txn 2: $1,000 @ safe_grocery</text>
+
+  <!-- Arrows merging -->
+  <path d="M 237 84 C 275 84, 275 122, 305 122" fill="none" stroke="#D55E00" stroke-width="2.2" marker-end="url(#arr1)"/>
+  <path d="M 237 180 C 275 180, 275 142, 305 142" fill="none" stroke="#0072B2" stroke-width="2.2" marker-end="url(#arr1)"/>
+
+  <!-- Impure Fiber Bucket -->
+  <rect x="308" y="82" width="204" height="100" rx="10" fill="#fff7ed" stroke="#D55E00" stroke-width="2.2" stroke-dasharray="6 3"/>
+  <text x="410" y="104" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9a3412">IMPURE FIBER M₁⁻¹(y)</text>
+  <text x="410" y="124" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#1f2937">n_txns = 2</text>
+  <text x="410" y="140" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#1f2937">total_amount = $1,010</text>
+  <text x="410" y="156" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#1f2937">n_high_risk = 1</text>
+  <text x="410" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="#D55E00">Contains BOTH {0, 1}</text>
+
+  <line x1="514" y1="132" x2="558" y2="132" stroke="#5B6472" stroke-width="2" marker-end="url(#arr1)"/>
+
+  <!-- Model box -->
+  <rect x="562" y="88" width="176" height="88" rx="8" fill="#ffffff" stroke="#5B6472" stroke-width="1.8"/>
+  <text x="650" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#1f2937">XGBoost / 50-Layer MLP</text>
+  <text x="650" y="132" text-anchor="middle" font-size="10.5" fill="#5B6472">Sees identical y</text>
+  <text x="650" y="152" text-anchor="middle" font-size="11.5" font-weight="700" fill="#D55E00">Stuck at 50% accuracy</text>
+
+  <text x="380" y="238" text-anchor="middle" font-size="10.5" fill="var(--muted, #5b6472)">Fix strictly upstream of i*: add SUM(CASE WHEN high_risk THEN amount ELSE 0 END) before GROUP BY.</text>
+</svg></div><figcaption>Figure 1.1 — Fiber Collisions &amp; The First-Loss Breakpoint: two opposite raw histories collapse into one indistinguishable summary bucket at stage M₁.</figcaption></figure>
+<h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
+<p>Write <span class="math-inline">$\mathcal{A}$</span> for the set of <strong>admissible underlying states</strong> (all valid raw databases or histories), <span class="math-inline">$M : \mathcal{A} \to \mathcal{Y}$</span> for the <strong>measurement map</strong> (SQL rollup, feature pipeline, or sensor), and <span class="math-inline">$T : \mathcal{A} \to \mathcal{Z}$</span> for the <strong>target</strong> you want to predict.</p>
+<p>For any observed report <span class="math-inline">$y \in \mathcal{Y}$</span>, its <strong>fiber</strong> is the bucket of all underlying states that look identical under <span class="math-inline">$M$</span>:</p>
+<div class="math-block">$$M^{-1}(y) := \{x \in \mathcal{A} : M(x) = y\}.$$</div>
+<p>Write <span class="math-inline">$(x, x&#x27;) \in E_M$</span> when <span class="math-inline">$M(x) = M(x&#x27;)$</span>, and <span class="math-inline">$(x, x&#x27;) \in E_T$</span> when <span class="math-inline">$T(x) = T(x&#x27;)$</span>. Replacing each raw state by its bucket produces the <strong>quotient</strong> of <span class="math-inline">$\mathcal{A}$</span> by <span class="math-inline">$M$</span>; every downstream model operates strictly on the quotient, never on <span class="math-inline">$\mathcal{A}$</span>.</p>
+<div class="theorem-box"><p><strong>Theorem 1.1 (Exact Recoverability &amp; Robust Fiber Obstruction — <code>U.1-R</code>, <code>U.2-R</code>).</strong></p>
+<ol><li><em>(Exact Recovery):</em> For nonempty <span class="math-inline">$\mathcal{Z}$</span>, there exists a decoder <span class="math-inline">$D : \mathcal{Y} \to \mathcal{Z}$</span> with <span class="math-inline">$D(M(x)) = T(x)$</span> for all <span class="math-inline">$x \in \mathcal{A}$</span> <strong>if and only if</strong> every fiber is target-pure: <span class="math-display">$$M(x) = M(x&#x27;) \implies T(x) = T(x&#x27;) \qquad (E_M \subseteq E_T).$$</span> For linear maps <span class="math-inline">$M(x) = A x$</span> and <span class="math-inline">$T(x) = B x$</span>, this reduces to <span class="math-inline">$\ker(A) \subseteq \ker(B)$</span>.</li><li><em>(Robust Fiber Obstruction):</em> If observations are imperfect — state <span class="math-inline">$x$</span> may produce any reading inside an uncertainty set <span class="math-inline">$\mathcal{B}(x) \subseteq \mathcal{Y}$</span> — and two states have overlapping uncertainty sets <span class="math-inline">$\mathcal{B}(x) \cap \mathcal{B}(x&#x27;) \neq \varnothing$</span>, then <strong>every</strong> decoder <span class="math-inline">$D$</span> suffers worst-case error at least <span class="math-display">$$\sup_{u \in \mathcal{A},\, z \in \mathcal{B}(u)} d_{\mathcal{Z}}\bigl(D(z), T(u)\bigr) \;\ge\; \frac{1}{2}\,d_{\mathcal{Z}}\bigl(T(x), T(x&#x27;)\bigr).$$</span></li></ol></div>
+<p><em>Whiteboard proof (4 lines):</em> For (1), if <span class="math-inline">$D \circ M = T$</span> then <span class="math-inline">$M(x) = M(x&#x27;) \Rightarrow T(x) = D(M(x)) = D(M(x&#x27;)) = T(x&#x27;)$</span>; conversely, if <span class="math-inline">$T$</span> is constant on each fiber, define <span class="math-inline">$D(y)$</span> to be that unique common value (arbitrary outside <span class="math-inline">$M(\mathcal{A})$</span>). For (2), pick <span class="math-inline">$z \in \mathcal{B}(x) \cap \mathcal{B}(x&#x27;)$</span>; by the triangle inequality, <span class="math-inline">$d_{\mathcal{Z}}(T(x), T(x&#x27;)) \le d_{\mathcal{Z}}(T(x), D(z)) + d_{\mathcal{Z}}(D(z), T(x&#x27;))$</span>, so at least one term is at least half the left-hand side. <span class="math-inline">$\square$</span></p>
+<p>Real pipelines chain multiple steps: <span class="math-inline">$\mathcal{A}_0 \xrightarrow{M_1} \mathcal{A}_1 \xrightarrow{M_2} \cdots \xrightarrow{M_L} \mathcal{A}_L$</span>. Each step can only merge buckets, never split them back apart, so <span class="math-inline">$E_{\mathrm{id}} \subseteq E_{M_1} \subseteq \cdots \subseteq E_M$</span>.</p>
+<div class="theorem-box"><p><strong>Theorem 1.2 (First-Loss Breakpoint).</strong> <em>If <span class="math-inline">$T$</span> is recoverable from raw data <span class="math-inline">$\mathcal{A}_0$</span> but not from final features <span class="math-inline">$M(\mathcal{A}_0)$</span>, there exists a <strong>unique earliest stage</strong> <span class="math-inline">$i_* \in \{1, \dots, L\}$</span> where recoverability breaks, witnessed by two reachable intermediate states <span class="math-inline">$U, U&#x27; \in \mathcal{A}_{i_*-1}$</span> satisfying <span class="math-inline">$M_{i_*}(U) = M_{i_*}(U&#x27;)$</span> while <span class="math-inline">$T_{i_*-1}(U) \neq T_{i_*-1}(U&#x27;)$</span>.</em></p></div>
+<p>Any repair MUST inject a missing pre-loss statistic (here <code>SUM(CASE WHEN merchant_tier = &#x27;high_risk&#x27; THEN amount ELSE 0 END)</code>) <strong>strictly upstream of <span class="math-inline">$i_*$</span></strong>.</p>
+<h4 id="worked-example-executable-python-lab">Worked Example &amp; Executable Python Lab</h4>
+<div class="code-wrap"><div class="code-head"><span class="code-lang">Python · Executable NumPy Lab</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from collections import defaultdict
+
+# Raw transactions for Bank A (fraud=1) and Bank B (fraud=0)
+raw = [
+    {&quot;case&quot;: &quot;A&quot;, &quot;amount&quot;: 1000, &quot;high_risk&quot;: 1, &quot;fraud&quot;: 1},
+    {&quot;case&quot;: &quot;A&quot;, &quot;amount&quot;: 10,   &quot;high_risk&quot;: 0, &quot;fraud&quot;: 1},
+    {&quot;case&quot;: &quot;B&quot;, &quot;amount&quot;: 10,   &quot;high_risk&quot;: 1, &quot;fraud&quot;: 0},
+    {&quot;case&quot;: &quot;B&quot;, &quot;amount&quot;: 1000, &quot;high_risk&quot;: 0, &quot;fraud&quot;: 0},
+]
+
+# Stage M1: customer rollup (erases amount x high_risk binding)
+by_case = defaultdict(list)
+for row in raw:
+    by_case[row[&quot;case&quot;]].append(row)
+
+buckets = defaultdict(set)
+for case, rows in by_case.items():
+    key = (len(rows), sum(r[&quot;amount&quot;] for r in rows), sum(r[&quot;high_risk&quot;] for r in rows))
+    buckets[key].add(rows[0][&quot;fraud&quot;])
+
+collisions = {k: sorted(v) for k, v in buckets.items() if len(v) &gt; 1}
+print(&quot;Impure feature buckets:&quot;, collisions)
+assert collisions == {(2, 1010, 1): [0, 1]}</code></pre></div>
+<p><em>Verified output:</em> <code>Impure feature buckets: {(2, 1010, 1): [0, 1]}</code> — exact proof that <code>M1</code> is the First-Loss Breakpoint.</p>
+<h4 id="when-this-works-and-where-it-breaks">When This Works — and Where It Breaks</h4>
+<ul><li><strong>Strengths:</strong> Completely model-agnostic — rules out doomed downstream modeling before spending a dollar on GPU training, and pinpoints the exact ETL stage responsible.</li><li><strong>Limitations &amp; Failure Boundaries:</strong> (1) On continuous floating-point features, exact collisions <span class="math-inline">$M(x) = M(x&#x27;)$</span> rarely occur in finite samples; near-collisions still explode error (addressed by <code>U.2-L</code> in Chapter 6). (2) Half the diameter in <code>U.2-R</code> is a universal lower bound, not always the exact minimax error in multidimensional target spaces. (3) Label noise in real datasets can mimic fiber collisions; verify collisions against upstream ground truth or deterministic business rules.</li></ul>
+<h4 id="practitioner-checklist-next-bridge">Practitioner Checklist &amp; Next Bridge</h4>
+<ul><li><strong>Audit the feature vector for exact or near-exact collision witnesses before tuning models.</strong></li><li>**Trace the witness upstream stage by stage to locate <span class="math-inline">$i_*$</span>, and add the binding feature <em>before</em> <span class="math-inline">$i_*$</span>.**</li><li><em>Next:</em> Even when every single number in a report is mathematically valid, relational <code>JOIN</code>s and marginal rollups quietly create invisible collision cycles — the subject of Chapter 2.</li></ul>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="index.html"><span class="pager-dir">← Previous</span><span class="pager-title">Preface &amp; Reading Tracks</span></a>
+        <a class="pager-card next" href="ch02.html"><span class="pager-dir">Next →</span><span class="pager-title">Chapter 2 — When Tables Lie Without Containing a Single Wrong Number</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

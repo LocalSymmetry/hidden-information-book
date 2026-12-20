@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-font="serif">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How fragile is one layer? · Hidden Information</title>
+<link rel="stylesheet" href="../assets/vendor/type/type.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/book.js" defer></script>
+<style>
+:root{--pine:var(--green);--blue:var(--violet);--light:var(--violet-tint);--rose:var(--red-orange);--peach:var(--yellow-tint)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.48 var(--font-serif)}main{width:min(960px,92%);margin:0 auto 4rem}header{padding:.8rem 0;align-items:center;border-bottom:2px solid var(--pine);display:flex;flex-wrap:wrap;gap:.4rem;justify-content:space-between;font:bold .78rem var(--font-sans);letter-spacing:.09em;text-transform:uppercase}a{color:var(--blue);text-underline-offset:.17rem}header a{color:var(--pine)}h1,h2,summary{font-family:var(--font-serif);line-height:1.1;color:var(--pine)}h1{font-size:clamp(2.1rem,5vw,3.25rem);margin:1.2rem 0 .6rem;letter-spacing:-.025em}h2,summary{font-size:1.5rem;margin:1.45rem 0 .6rem;font-weight:bold}p{max-width:79ch;margin:.6rem 0 1rem}
+button,select{background:var(--paper);color:var(--pine);font:inherit;font-weight:630;cursor:pointer;border:1px solid var(--pine);border-radius:3px;padding:.35rem .7rem;min-height:44px}button:hover,select:hover{background:var(--light)}:focus-visible{outline:3px solid var(--rose);outline-offset:3px}select{width:100%;margin-top:.25rem}.controls{display:grid;gap:.9rem;grid-template-columns:1fr 1.3fr 1.5fr auto;align-items:end;padding:.95rem 0;border-top:1px solid var(--border)}.controls label,.rule{font-weight:bold;font-size:.87rem;color:var(--pine)}.controls button{background:var(--pine);color:var(--paper);font-size:.88rem}
+.bits{display:flex;gap:.38rem}.bits button{flex:1;min-width:0;font:600 1.13rem var(--font-mono);padding:.4rem 0;border-color:var(--green)}.bits [aria-pressed=true]{color:var(--paper);background:var(--blue);border-color:var(--blue)}.rule{display:flex;justify-content:space-between;gap:.5rem;margin:0 0 .5rem;flex-wrap:wrap}.rule output{color:var(--blue)}
+.row{display:grid;grid-template-columns:2.2fr 1.06fr 1fr 1fr 1fr;gap:.3rem;align-items:center;padding:.75rem .2rem;border-bottom:1px solid var(--border);font-size:.98rem}.row span{text-align:right}.row.head{font-size:.81rem;font-weight:680;color:var(--pine);line-height:1.3;border-bottom:2px solid var(--pine);padding:.4rem .2rem}.row b{font-size:1rem}.row small{display:block;line-height:1.35;font-size:.8rem;font-weight:400}.row span,.rule output,.diag{font-variant-numeric:tabular-nums}.lost{color:var(--rose);font-weight:bold}.safe{color:var(--pine);font-weight:bold}.read{background:var(--light);padding:.75rem 1rem;margin:1rem 0 .75rem;border-left:4px solid var(--blue)}.read p{margin:0;max-width:none}.note{font-size:.91rem}.proof{border-top:1px solid var(--border);padding-top:.9rem}.diag{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem;align-items:center}.diag span{background:var(--paper);padding:.2rem .6rem;border:1px solid var(--border);border-radius:5px}.diag span:first-child{background:var(--peach);border-color:var(--green)}.diag b{font-size:.9rem}summary{cursor:pointer;font-size:1.2rem}details{border-top:1px solid var(--border);margin:1rem 0}summary{margin:1rem 0}
+@media(max-width:690px){.controls{grid-template-columns:1fr 1fr;gap:.65rem}.row{grid-template-columns:1.4fr 1fr 1fr;gap:.3rem}.row>span:nth-child(4),.row>span:nth-child(5){font-size:.94rem}.row>b{grid-row:span 2}.row.head{display:none}.row>span:before{content:attr(data-label);display:block;font-size:.72rem;color:var(--ink);font-weight:500}.bits{gap:.24rem}.bits button{font-size:1rem}.row span{font-size:.86rem;overflow-wrap:anywhere}.row b{font-size:.91rem}body{font-size:16px}.row small{font-size:.76rem}}
+
+.controls,.rule,.row,.diag{font-family:var(--font-sans)}.row span,.diag span{font-family:var(--font-mono);font-size:.91rem}
+header nav{display:flex;align-items:center;gap:.6rem}header nav button{min-height:36px}section>h2{margin-bottom:12px}
+@media(max-width:440px){.row span,.row>span:nth-child(4),.row>span:nth-child(5){font-size:.8rem}.controls select{font-size:.85rem;min-width:0;padding-inline:.28rem}.row{grid-template-columns:1.18fr 1fr 1fr}.row span:before{font-family:var(--font-sans)}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="../ch15.html#how-fragile-is-one-layer">← Chapter 15</a><nav aria-label="Reading preferences"><span>Hidden Information · Lab 04</span><button id="theme-toggle" type="button" aria-label="Toggle light or dark theme">◐</button><button id="font-toggle" type="button" aria-label="Toggle reading font">Aa</button></nav></header>
+<h1>How fragile is one layer?</h1>
+<p>Count the ones. An even count should give <b>+1</b>, an odd count <b>−1</b>. All three designs get every clean answer right. Now let each attention head make one tiny error.</p>
+<section aria-label="Experiment controls">
+<div class="controls">
+<label>Bits<select id="n"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option></select></label>
+<label>Weight ratio cap<select id="ratio"><option selected>3</option><option>5</option><option>9</option><option>17</option></select></label>
+<label>Error per head<select id="delta"><option value="0">None</option><option value="1e-10">0.0000000001</option><option value="1e-8">0.00000001</option><option value="1e-7">0.0000001</option><option value="1e-6">0.000001</option><option value="1e-5">0.00001</option><option selected value="1e-4">0.0001</option></select></label>
+<button id="reset">Reset example</button>
+</div>
+<div class="rule"><span>Flip any bit</span><output id="truth"></output></div>
+<div class="bits" id="bits"></div>
+</section>
+<section aria-live="polite" aria-atomic="true">
+<h2>How far can the answer move?</h2>
+<div class="row head" aria-hidden="true"><b>Design</b><span>Head calls</span><span>Stages</span><span>Error size</span><span>Answer</span></div>
+<div class="row"><b>Shared across positions<small>Best homogeneous layer</small></b><span id="hc" data-label="Head calls"></span><span data-label="Stages">1</span><span id="he" data-label="Worst error"></span><span id="hy" data-label="Answer"></span></div>
+<div class="row"><b>Position-specific<small>Best unrestricted orientations</small></b><span id="fc" data-label="Head calls"></span><span data-label="Stages">1</span><span id="fe" data-label="Worst error"></span><span id="fy" data-label="Answer"></span></div>
+<div class="row"><b>Routed pairs<small>Fixed binary tree with restoration</small></b><span id="tc" data-label="Head calls"></span><span id="td" data-label="Stages"></span><span id="te" data-label="Bound"></span><span id="ty" data-label="One run"></span></div>
+<div class="read"><p id="insight"></p></div>
+</section>
+<p class="note">For each flat layer, errors push the answer as far as possible toward the wrong sign. Both minimize this worst error among <b>exact</b> designs in their class, with any head count. The tree row gives a conservative bound and one explicit run. The number of head calls counts every evaluation, even when two calls use the same parameters.</p>
+<h2>Where does the difference come from?</h2>
+<p id="gain"></p>
+<p class="note">Each flat head has a fixed query. A slot sees one bit and has value between −1 and +1. Flipping that bit changes its softmax weight before normalization by at most the selected ratio. The first design uses the same rule in every position. The second can favor zero at one position and one at another. Both use a constant plus a weighted sum of heads.</p>
+<h2>Follow the pair tree</h2>
+<p>Each pair makes a first estimate using two heads. Sixteen short attention steps pull it back toward a sign. The first pair in this memory follows the path below.</p>
+<div class="diag" id="trace"></div>
+<p class="note" id="path"></p>
+<details><summary>Inspect the best shared head settings</summary>
+<p class="note">Each setting <i>t</i> gives weights 1 − <i>t</i> and 1 + <i>t</i> on zero and one. The values are +1 and −1. The settings come from alternating extrema of a rational Chebyshev function.</p>
+<div class="diag" id="settings"></div>
+<p class="note" id="first"></p>
+</details>
+<p class="note proof">This is a mathematical simulation. It assumes exact mixing and independent bounded errors added at scalar head outputs. A sign change here does not measure failure on a trained model. The tree uses local copies and fixed routing, always within a weight ratio of three. The clean flat answers use the proved identities to avoid cancellation in browser arithmetic.</p>
+<p class="note"><a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/AttentionGain.md">Position-specific bound</a> · <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Tied.md">Optimal shared settings</a> · <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Gates.md">Routed construction</a> · <a href="https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/boundary">Reproduce the calculations</a></p>
+</main>
+<script>
+"use strict";
+const data={"2-3":{"hom":4.0,"free":4.0,"t":[0.5,-0.5]},"2-5":{"hom":3.0,"free":3.0,"t":[0.6666666666666666,-0.6666666666666666]},"2-9":{"hom":2.5,"free":2.5,"t":[0.8,-0.8]},"2-17":{"hom":2.25,"free":2.25,"t":[0.8888888888888888,-0.8888888888888888]},"3-3":{"hom":34.0,"free":17.5,"t":[0.5,4.527839539413356e-72,-0.5]},"3-5":{"hom":18.25,"free":9.625,"t":[0.6666666666666666,6.037119385884475e-72,-0.6666666666666666]},"3-9":{"hom":12.0625,"free":6.53125,"t":[0.8,7.24454326306137e-72,-0.8]},"3-17":{"hom":9.390625,"free":5.1953125,"t":[0.8888888888888888,8.049492514512633e-72,-0.8888888888888888]},"4-3":{"hom":314.9193338482967,"free":80.0,"t":[0.5,0.25403330758516623,-0.25403330758516623,-0.5]},"4-5":{"hom":124.33977866125205,"free":32.0,"t":[0.6666666666666666,0.3431457505076198,-0.3431457505076198,-0.6666666666666666]},"4-9":{"hom":67.07802986469088,"free":17.5,"t":[0.8,0.41742430504416,-0.41742430504416,-0.8]},"4-17":{"hom":46.21028140164191,"free":12.1875,"t":[0.8888888888888888,0.46887112585072516,-0.46887112585072516,-0.8888888888888888]},"5-3":{"hom":3007.999408524522,"free":375.375,"t":[0.5,0.35813480973516126,-5.462099378269795e-73,-0.35813480973516126,-0.5]},"5-5":{"hom":875.185463254351,"free":108.7734375,"t":[0.6666666666666666,0.4825938651903517,7.526163839212658e-73,-0.4825938651903517,-0.6666666666666666]},"5-9":{"hom":386.413340084757,"free":47.67724609375,"t":[0.8,0.5856498659319938,-3.0859213357448e-72,-0.5856498659319938,-0.8]},"5-17":{"hom":236.23336620889765,"free":28.905120849609375,"t":[0.8888888888888888,0.6566496644888897,3.8855362864943433e-72,-0.6566496644888897,-0.8888888888888888]},"6-3":{"hom":29286.227659265685,"free":1792.0,"t":[0.5,0.4085432485569359,0.15859507727446964,-0.15859507727446964,-0.4085432485569359,-0.5]},"6-5":{"hom":6276.570516130196,"free":375.375,"t":[0.6666666666666666,0.5492267024512065,0.2161253051612222,-0.2161253051612222,-0.5492267024512065,-0.6666666666666666]},"6-9":{"hom":2265.6803252513487,"free":131.44140625,"t":[0.8,0.6649127689058953,0.2655284936024627,-0.2655284936024627,-0.6649127689058953,-0.8]},"6-17":{"hom":1227.4071389775718,"free":69.1138916015625,"t":[0.8888888888888888,0.7441416045991829,0.30079679893535616,-0.30079679893535616,-0.7441416045991829,-0.8888888888888888]},"7-3":{"hom":288953.8640196425,"free":8660.4375,"t":[0.5,0.43636781951336867,0.25587943995984275,-9.385920184175204e-73,-0.25587943995984275,-0.43636781951336867,-0.5]},"7-5":{"hom":45600.016889410064,"free":1309.7197265625,"t":[0.6666666666666666,0.5855866224481691,0.3479028282226784,1.7401667702973666e-72,-0.3479028282226784,-0.5855866224481691,-0.6666666666666666]},"7-9":{"hom":13445.217535404605,"free":365.6061553955078,"t":[0.8,0.7076206890000977,0.4264367155538446,1.3270530492548213e-72,-0.4264367155538446,-0.7076206890000977,-0.8]},"7-17":{"hom":6446.212637715169,"free":166.3020260334015,"t":[0.8888888888888888,0.7907914971624243,0.4822269942452092,-1.714694794815609e-72,-0.4822269942452092,-0.7907914971624243,-0.8888888888888888]},"8-3":{"hom":2879082.3422305863,"free":42240.0,"t":[0.5,0.4532486063980243,0.31801864428016374,0.11477063922516877,-0.11477063922516877,-0.31801864428016374,-0.4532486063980243,-0.5]},"8-5":{"hom":334471.1688451772,"free":4608.0,"t":[0.6666666666666666,0.607444551545772,0.431213819476432,0.15710756277665713,-0.15710756277665713,-0.431213819476432,-0.607444551545772,-0.6666666666666666]},"8-9":{"hom":80505.7712256283,"free":1024.0,"t":[0.8,0.7330269259116133,0.5270485085554953,0.19404134014920843,-0.19404134014920843,-0.5270485085554953,-0.7330269259116133,-0.8]},"8-17":{"hom":34131.21602197653,"free":402.1875,"t":[0.8888888888888888,0.8182927227903602,0.5946636794370921,0.22086051977475019,-0.22086051977475019,-0.5946636794370921,-0.8182927227903602,-0.8888888888888888]},"9-3":{"hom":28903617.420414712,"free":207489.6484375,"t":[0.5,0.46422935163989915,0.3595875318425579,0.19696483699122763,2.972171234877309e-73,-0.19696483699122763,-0.3595875318425579,-0.46422935163989915,-0.5]},"9-5":{"hom":2471433.4546332685,"free":16318.814544677734,"t":[0.6666666666666666,0.6215600853350453,0.48636871854917696,0.2691639667671738,8.852675560089052e-73,-0.2691639667671738,-0.48636871854917696,-0.6215600853350453,-0.6666666666666666]},"9-9":{"hom":485409.5174791262,"free":2883.9878410100937,"t":[0.8,0.7492933597862921,0.5928972576744717,0.3318620522930386,1.4670119461580073e-72,-0.3318620522930386,-0.5928972576744717,-0.7492933597862921,-0.8]},"9-17":{"hom":181879.62838700975,"free":976.7117333947681,"t":[0.8888888888888888,0.8357650397967427,0.6675527206098376,0.37723082707774763,8.156725551561574e-74,-0.37723082707774763,-0.6675527206098376,-0.8357650397967427,-0.8888888888888888]}};
+const el=id=>document.getElementById(id);
+let bits=[1,0,1,1,0,0,1,0,1];
+const A=Math.tanh(.5);
+function fmt(x) {
+  if(x===0) return '0';
+  if(Math.abs(x)<.0001||Math.abs(x)>=1e7) return x.toExponential(3).replace('e+','e');
+  return x.toLocaleString('en-US',{maximumSignificantDigits:6});
+}
+function sign(x){return x>=0?'+'+fmt(x):fmt(x).replace('-','−')}
+function pair(a,b,delta){
+  const correct=a.goal*b.goal,d=(a.y-b.y)/2;
+  let y=1-2*d*Math.tanh(.5*d)/A-correct*2.10*delta/A;
+  const trace=[y];
+  for(let i=1;i<=16;i++){
+    y=(Math.tanh(.5*y)-correct*delta)/A;
+    if([1,4,8,16].includes(i)) trace.push(y);
+  }
+  return {goal:correct,y,trace};
+}
+function tree(xs,delta){
+  let arr=xs.map(x=>({goal:1-2*x,y:1-2*x})),first=null;
+  while(arr.length>1){
+    const next=[];
+    for(let i=0;i<arr.length;i+=2){
+      const out=i+1<arr.length?pair(arr[i],arr[i+1],delta):arr[i];
+      if(!first)first=out.trace;
+      next.push(out);
+    }
+    arr=next;
+  }
+  return {result:arr[0],first};
+}
+function labels(id,items){
+  const box=el(id);box.replaceChildren();
+  for(const value of items){const s=document.createElement('span');s.textContent=value;box.appendChild(s)}
+}
+function render(){
+  const n=+el('n').value,r=+el('ratio').value,delta=+el('delta').value;
+  const {hom,free,t}=data[n+'-'+r],xs=bits.slice(0,n),count=xs.reduce((a,b)=>a+b,0),target=(-1)**count;
+  el('truth').textContent=count+' '+(count===1?'one':'ones')+' · target '+sign(target);
+  xs.forEach((x,i)=>{const b=el('bits').children[i];b.textContent=''+x;b.setAttribute('aria-pressed',String(!!x));b.setAttribute('aria-label','Bit '+(i+1)+', '+x)});
+  const {result,first}=tree(xs,delta);
+  el('hc').textContent=n;el('fc').textContent=2**(n-1);el('tc').textContent=18*(n-1);el('td').textContent=17*Math.ceil(Math.log2(n));
+  function answer(id,y){const cell=el(id);cell.textContent=sign(y);cell.className=target*y>0?'safe':'lost'}
+  const he=hom*delta,fe=free*delta;
+  el('he').textContent=fmt(he);el('fe').textContent=fmt(fe);
+  el('te').textContent=delta?'≤ 0.01':'0';
+  answer('hy',target*(1-he));answer('fy',target*(1-fe));answer('ty',result.y);
+  el('insight').textContent=!delta?'With the errors turned off, every design returns the exact sign. Try adding 0.0001 per head.':fe>=1?'Both flat designs can lose the sign. The routed tree keeps it. Try a smaller error per head.':he>=1?'Only the shared layer can lose the sign here. Position-specific heads and the routed tree both preserve it.':'All three designs keep the sign at this error level. Compare the amplification factors below.';
+  el('gain').textContent='The shared layer multiplies the error budget by '+fmt(hom)+'. Position-specific heads bring that factor to '+fmt(free)+'. '+(n===2?'At two bits the limits coincide.':'Sharing the rule costs a factor of '+fmt(hom/free)+' here. The unrestricted optimum needs '+2**(n-1)+' different orientations.');
+  labels('trace',first.map((y,i)=>['First estimate','Step 1','Step 4','Step 8','Step 16'][i]+'  '+sign(y)));
+  el('path').textContent='The first pair should give '+sign((-1)**(xs[0]+xs[1]))+'. The simulation pushes every local estimate away from its correct sign. Each new stage combines neighbors, carrying an unpaired value forward. The bound covers all choices of error signs.';
+  labels('settings',t.map(v=>Math.abs(v)<1e-14?'0':sign(v)));
+  const z=1-2*count/n,h=(z-t[0])/(1-z*t[0]);
+  el('first').textContent='On this memory the first head alone returns '+sign(h)+'. The final mixing restores the clean answer '+sign(target)+'.';
+}
+function build(){
+  el('bits').replaceChildren();
+  for(let i=0;i<+el('n').value;i++){
+    const b=document.createElement('button');b.type='button';b.onclick=()=>{bits[i]^=1;render()};el('bits').appendChild(b);
+  }
+  render();
+}
+el('n').onchange=build;el('ratio').onchange=render;el('delta').onchange=render;
+el('reset').onclick=()=>{bits=[1,0,1,1,0,0,1,0,1];el('n').value='8';el('ratio').value='3';el('delta').value='1e-4';build()};
+el('reset').onclick();
+</script>
+</body>
+</html>

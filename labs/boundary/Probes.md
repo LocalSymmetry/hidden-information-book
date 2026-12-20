@@ -4,7 +4,7 @@
 
 A probe can be an experiment. Before looking at the next answer, write down what two competing explanations predict. Pick the cheapest intervention on which they disagree. If none is available, specify the missing access. In this guide a *cut* is the list of states we may inspect or replace at a specified time, and a *world* fixes the facts, their surface form and all associated donors. Run the later questions independently from copies of the same state.
 
-**Status.** These are research designs and constructed controls. The checks run on ordinary Python 3.10 or later with `python check_probes.py`. They do not evaluate a language model. [Our earlier two-box measurements](https://localsymmetry.github.io/hidden-information-book/labs/two-boxes.html) illustrate a real failure when donors change. There is no head-to-head performance claim here.
+**Status.** These are research designs and constructed controls. The checks run on ordinary Python 3.10 or later with `python check_probes.py`. They do not evaluate a language model. [Our earlier two-box measurements](https://localsymmetry.github.io/hidden-information-book/labs/two-boxes.html) illustrate a real failure when donors change. [Follow-up experiment](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/community) compares neuron groups on Qwen3-4B. The original seven Llama neurons remain a separate test.
 
 ## Twelve probes in recommended order
 

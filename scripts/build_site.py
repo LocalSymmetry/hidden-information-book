@@ -643,6 +643,8 @@ This selection links the main claims to their evidence. A formal badge covers th
 | **`U.6`** | Fixed features, gated correlation, independent logistic modes, environment agreement and screening | Ch. 12–14 | `[PROVED]` `[EMPIRICAL]` | See the source notes in Chapters 12–14 for Riccati and leap precedents | Fidelity debt $\alpha_{\mathrm{eff}}^{-2}$; the agreement penalty vanishes for constant correlations |
 | **`RANK.1`** | Exact KL cost of losing specified ranks in disjoint groups | Ch. 14, Theorem 14.1 | `[PROVED]` `[NUMERICALLY CHECKED]` | Rival exchange and pooling | Positive finite distributions, ties count |
 | **`ORDER.1`** | Two orders and the sharp error in a score difference | Ch. 14, Theorem 14.2 | `[PROVED]` `[NUMERICALLY CHECKED]` | Integrate cyclic differences | Additive content and position, bounded errors |
+| **`PROBE.4`** | Deletion responses can agree on every mask and disagree on a transplant | Ch. 14, Can the same neurons explain and move an answer? | `[PROVED]` `[NUMERICALLY CHECKED]` | `labs/community/Transfer.md` and `separation.py` | Fixed group, reader has access to recipient context |
+| **`PROBE.3`** | Neuron communities, conditional reselection and transfer | Ch. 14, Can the same neurons explain and move an answer? | `[EMPIRICAL]` | `labs/community/recount.py` checks four sets of records | One Qwen checkpoint and a restricted layer range. Neither refinement cleared the improvement threshold |
 | **`PROBE.1`** | A common codebook and transfer to new partners | Ch. 14, Theorem 14.4 | `[PROVED]` `[NUMERICALLY CHECKED]` | Proof and finite examples in `check_probes.py` | Fixed alphabet, no bypass, anonymous reader, uniform path triples |
 | **`PROBE.2`** | Identical cut responses with different routes | Ch. 14, What can no question settle? | `[PROVED]` `[NUMERICALLY CHECKED]` | Algebra and finite examples | Explicit graphs and a named internal clamp |
 | **`MESSAGE.1`** | Near-exact finite messages and a sharp encoder bound | Ch. 14, Theorem 14.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `message_bound.py` | Fixed context, row-stochastic factors, no bypass. The rigidity conclusion requires equal alphabet sizes. |
@@ -1778,7 +1780,7 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.10},
+  edition   = {2nd, revision 2.1.11},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -1789,7 +1791,7 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can See — and What They Cannot"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.10"
+version: "2.1.11"
 date-released: "2026-12-20"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:

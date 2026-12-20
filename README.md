@@ -20,9 +20,13 @@ For a quick reminder, select a dotted term and close the entry to resume at the 
 
 Start with [two receipts that produce the same total](https://localsymmetry.github.io/hidden-information-book/guide01.html), [five activation curves and a symmetric ring](https://localsymmetry.github.io/hidden-information-book/guide07.html), or [the cost of editing a memory](https://localsymmetry.github.io/hidden-information-book/guide15.html#future-equivalence).
 
+## Can a neuron group explain an answer and move it?
+
+[Read the Qwen comparison](labs/community/README.md) or run `python labs/community/recount.py` to audit 1,024 copying prompts and 2,048 prose contexts. We adapted the Goodfire intervention tests, kept failures in the denominator and tested our own edits separately. Neither refinement cleared the predeclared improvement threshold.
+
 ## What does the signal carry?
 
-[Try the two switches and the two circuits](https://localsymmetry.github.io/hidden-information-book/labs/probes.html). [Twelve probes](labs/boundary/Probes.md) distinguish answer, address, table and enabling effects. [Proofs](labs/boundary/Switchboard.md) give the stronger threshold when the reader table is accessible and the exact cost of changing partners. Run `python labs/boundary/check_probes.py` for the synthetic controls. The proposed language model comparison has not been run.
+[Try the two switches and the two circuits](https://localsymmetry.github.io/hidden-information-book/labs/probes.html). [Twelve probes](labs/boundary/Probes.md) distinguish answer, address, table and enabling effects. [Proofs](labs/boundary/Switchboard.md) give the stronger threshold when the reader table is accessible and the exact cost of changing partners. Run `python labs/boundary/check_probes.py` for the synthetic controls. The [Qwen comparison](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/community) tests the first switchboard prediction on held-out prompts.
 
 ## Which two cells would you read?
 

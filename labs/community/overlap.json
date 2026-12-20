@@ -1,0 +1,218 @@
+{
+  "entry_short_matched": {
+    "shared": 1629,
+    "shared_prompts": 259,
+    "matched_budget": 1687,
+    "cpm": {
+      "opportunities": 5975,
+      "spans": 840,
+      "common_necessary": 8,
+      "common_passed": [
+        2,
+        2,
+        0
+      ],
+      "expected": 0.908566
+    },
+    "matched": {
+      "opportunities": 1687,
+      "spans": 0,
+      "common_necessary": 0,
+      "common_passed": [
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    }
+  },
+  "entry_paper_matched": {
+    "shared": 0,
+    "shared_prompts": 0,
+    "matched_budget": 0,
+    "cpm": {
+      "opportunities": 71,
+      "spans": 0,
+      "common_necessary": 0,
+      "common_passed": [
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "matched": {
+      "opportunities": 3,
+      "spans": 0,
+      "common_necessary": 0,
+      "common_passed": [
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    }
+  },
+  "slots_short_matched": {
+    "shared": 1470,
+    "shared_prompts": 246,
+    "matched_budget": 1510,
+    "cpm": {
+      "opportunities": 6033,
+      "spans": 315,
+      "common_necessary": 3,
+      "common_passed": [
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "matched": {
+      "opportunities": 1510,
+      "spans": 0,
+      "common_necessary": 0,
+      "common_passed": [
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    }
+  },
+  "slots_paper_matched": {
+    "shared": 0,
+    "shared_prompts": 0,
+    "matched_budget": 0,
+    "cpm": {
+      "opportunities": 42,
+      "spans": 0,
+      "common_necessary": 0,
+      "common_passed": [
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "matched": {
+      "opportunities": 2,
+      "spans": 0,
+      "common_necessary": 0,
+      "common_passed": [
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    }
+  },
+  "wiki_short_signed": {
+    "shared": 900,
+    "shared_prompts": 219,
+    "matched_budget": 931,
+    "cpm": {
+      "opportunities": 931,
+      "spans": 525,
+      "common_necessary": 5,
+      "common_passed": [
+        4,
+        4,
+        2
+      ],
+      "expected": 4.0
+    },
+    "signed": {
+      "opportunities": 3323,
+      "spans": 2416,
+      "common_necessary": 17,
+      "common_passed": [
+        5,
+        4,
+        0
+      ],
+      "expected": 2.533156
+    }
+  },
+  "wiki_paper_signed": {
+    "shared": 19,
+    "shared_prompts": 17,
+    "matched_budget": 22,
+    "cpm": {
+      "opportunities": 36,
+      "spans": 0,
+      "common_necessary": 0,
+      "common_passed": [
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "signed": {
+      "opportunities": 23,
+      "spans": 0,
+      "common_necessary": 0,
+      "common_passed": [
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    }
+  },
+  "wiki_short_absolute": {
+    "shared": 910,
+    "shared_prompts": 223,
+    "matched_budget": 931,
+    "cpm": {
+      "opportunities": 931,
+      "spans": 525,
+      "common_necessary": 5,
+      "common_passed": [
+        4,
+        4,
+        2
+      ],
+      "expected": 4.0
+    },
+    "absolute": {
+      "opportunities": 3592,
+      "spans": 1305,
+      "common_necessary": 11,
+      "common_passed": [
+        6,
+        5,
+        1
+      ],
+      "expected": 1.958924
+    }
+  },
+  "wiki_paper_absolute": {
+    "shared": 36,
+    "shared_prompts": 29,
+    "matched_budget": 36,
+    "cpm": {
+      "opportunities": 36,
+      "spans": 0,
+      "common_necessary": 0,
+      "common_passed": [
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "absolute": {
+      "opportunities": 36,
+      "spans": 0,
+      "common_necessary": 0,
+      "common_passed": [
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    }
+  }
+}

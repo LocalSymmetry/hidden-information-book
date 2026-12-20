@@ -1,0 +1,662 @@
+{
+  "wiki": {
+    "n": 512,
+    "articles": 16,
+    "spans": 4246,
+    "qualified": [],
+    "clean_peak": 0.6234548091888428,
+    "short": {
+      "common": {
+        "cpm": {
+          "pairs": 894,
+          "exposed": 217,
+          "necessary": 5,
+          "spans": 525,
+          "full": 1,
+          "width": [
+            4,
+            4,
+            2
+          ]
+        },
+        "signed": {
+          "pairs": 894,
+          "exposed": 217,
+          "necessary": 9,
+          "spans": 1553,
+          "full": 0,
+          "width": [
+            5,
+            4,
+            0
+          ]
+        },
+        "absolute": {
+          "pairs": 894,
+          "exposed": 217,
+          "necessary": 6,
+          "spans": 1018,
+          "full": 0,
+          "width": [
+            6,
+            5,
+            1
+          ]
+        },
+        "contrasts": {
+          "absolute_vs_cpm": {
+            "both": 4,
+            "left_only": 2,
+            "right_only": 0,
+            "neither": 506,
+            "delta": 0.00390625,
+            "article_ci": [
+              0.0,
+              0.0076776168953123876
+            ],
+            "article_wins": 2,
+            "article_losses": 0
+          },
+          "signed_vs_cpm": {
+            "both": 2,
+            "left_only": 3,
+            "right_only": 2,
+            "neither": 505,
+            "delta": 0.001953125,
+            "article_ci": [
+              -0.00909090909090909,
+              0.01098901098901099
+            ],
+            "article_wins": 2,
+            "article_losses": 2
+          },
+          "absolute_vs_signed": {
+            "both": 4,
+            "left_only": 2,
+            "right_only": 1,
+            "neither": 505,
+            "delta": 0.001953125,
+            "article_ci": [
+              -0.004076086956521739,
+              0.010067114093959731
+            ],
+            "article_wins": 2,
+            "article_losses": 1
+          }
+        }
+      },
+      "native": {
+        "cpm": {
+          "pairs": 931,
+          "exposed": 227,
+          "necessary": 5,
+          "spans": 525,
+          "full": 1,
+          "width": [
+            4,
+            4,
+            2
+          ]
+        },
+        "signed": {
+          "pairs": 3323,
+          "exposed": 399,
+          "necessary": 11,
+          "spans": 2416,
+          "full": 0,
+          "width": [
+            5,
+            4,
+            0
+          ]
+        },
+        "absolute": {
+          "pairs": 3592,
+          "exposed": 403,
+          "necessary": 8,
+          "spans": 1305,
+          "full": 0,
+          "width": [
+            6,
+            5,
+            1
+          ]
+        },
+        "contrasts": {
+          "absolute_vs_cpm": {
+            "both": 4,
+            "left_only": 2,
+            "right_only": 0,
+            "neither": 506,
+            "delta": 0.00390625,
+            "article_ci": [
+              0.0,
+              0.0076776168953123876
+            ],
+            "article_wins": 2,
+            "article_losses": 0
+          },
+          "signed_vs_cpm": {
+            "both": 2,
+            "left_only": 3,
+            "right_only": 2,
+            "neither": 505,
+            "delta": 0.001953125,
+            "article_ci": [
+              -0.00909090909090909,
+              0.01098901098901099
+            ],
+            "article_wins": 2,
+            "article_losses": 2
+          },
+          "absolute_vs_signed": {
+            "both": 4,
+            "left_only": 2,
+            "right_only": 1,
+            "neither": 505,
+            "delta": 0.001953125,
+            "article_ci": [
+              -0.004076086956521739,
+              0.010067114093959731
+            ],
+            "article_wins": 2,
+            "article_losses": 1
+          }
+        }
+      }
+    },
+    "paper": {
+      "common": {
+        "cpm": {
+          "pairs": 19,
+          "exposed": 17,
+          "necessary": 0,
+          "spans": 0,
+          "full": 0,
+          "width": [
+            0,
+            0,
+            0
+          ]
+        },
+        "signed": {
+          "pairs": 19,
+          "exposed": 17,
+          "necessary": 0,
+          "spans": 0,
+          "full": 0,
+          "width": [
+            0,
+            0,
+            0
+          ]
+        },
+        "absolute": {
+          "pairs": 19,
+          "exposed": 17,
+          "necessary": 0,
+          "spans": 0,
+          "full": 0,
+          "width": [
+            0,
+            0,
+            0
+          ]
+        },
+        "contrasts": {
+          "absolute_vs_cpm": {
+            "both": 0,
+            "left_only": 0,
+            "right_only": 0,
+            "neither": 512,
+            "delta": 0.0,
+            "article_ci": [
+              0.0,
+              0.0
+            ],
+            "article_wins": 0,
+            "article_losses": 0
+          },
+          "signed_vs_cpm": {
+            "both": 0,
+            "left_only": 0,
+            "right_only": 0,
+            "neither": 512,
+            "delta": 0.0,
+            "article_ci": [
+              0.0,
+              0.0
+            ],
+            "article_wins": 0,
+            "article_losses": 0
+          },
+          "absolute_vs_signed": {
+            "both": 0,
+            "left_only": 0,
+            "right_only": 0,
+            "neither": 512,
+            "delta": 0.0,
+            "article_ci": [
+              0.0,
+              0.0
+            ],
+            "article_wins": 0,
+            "article_losses": 0
+          }
+        }
+      },
+      "native": {
+        "cpm": {
+          "pairs": 36,
+          "exposed": 29,
+          "necessary": 0,
+          "spans": 0,
+          "full": 0,
+          "width": [
+            0,
+            0,
+            0
+          ]
+        },
+        "signed": {
+          "pairs": 23,
+          "exposed": 21,
+          "necessary": 0,
+          "spans": 0,
+          "full": 0,
+          "width": [
+            0,
+            0,
+            0
+          ]
+        },
+        "absolute": {
+          "pairs": 36,
+          "exposed": 29,
+          "necessary": 0,
+          "spans": 0,
+          "full": 0,
+          "width": [
+            0,
+            0,
+            0
+          ]
+        },
+        "contrasts": {
+          "absolute_vs_cpm": {
+            "both": 0,
+            "left_only": 0,
+            "right_only": 0,
+            "neither": 512,
+            "delta": 0.0,
+            "article_ci": [
+              0.0,
+              0.0
+            ],
+            "article_wins": 0,
+            "article_losses": 0
+          },
+          "signed_vs_cpm": {
+            "both": 0,
+            "left_only": 0,
+            "right_only": 0,
+            "neither": 512,
+            "delta": 0.0,
+            "article_ci": [
+              0.0,
+              0.0
+            ],
+            "article_wins": 0,
+            "article_losses": 0
+          },
+          "absolute_vs_signed": {
+            "both": 0,
+            "left_only": 0,
+            "right_only": 0,
+            "neither": 512,
+            "delta": 0.0,
+            "article_ci": [
+              0.0,
+              0.0
+            ],
+            "article_wins": 0,
+            "article_losses": 0
+          }
+        }
+      }
+    }
+  },
+  "valid": {
+    "n": 1536,
+    "articles": 50,
+    "spans": 12971,
+    "qualified": [],
+    "clean_peak": 0.63114333152771,
+    "short": {
+      "common": {
+        "cpm": {
+          "pairs": 2542,
+          "exposed": 619,
+          "necessary": 10,
+          "spans": 1155,
+          "full": 1,
+          "width": [
+            4,
+            3,
+            1
+          ]
+        },
+        "signed": {
+          "pairs": 2542,
+          "exposed": 619,
+          "necessary": 15,
+          "spans": 2643,
+          "full": 0,
+          "width": [
+            6,
+            4,
+            0
+          ]
+        },
+        "absolute": {
+          "pairs": 2542,
+          "exposed": 619,
+          "necessary": 10,
+          "spans": 2063,
+          "full": 0,
+          "width": [
+            6,
+            4,
+            0
+          ]
+        },
+        "contrasts": {
+          "absolute_vs_cpm": {
+            "both": 2,
+            "left_only": 4,
+            "right_only": 2,
+            "neither": 1528,
+            "delta": 0.0013020833333333333,
+            "article_ci": [
+              -0.0012650621955865228,
+              0.003843394880406977
+            ],
+            "article_wins": 3,
+            "article_losses": 1
+          },
+          "signed_vs_cpm": {
+            "both": 3,
+            "left_only": 3,
+            "right_only": 1,
+            "neither": 1529,
+            "delta": 0.0013020833333333333,
+            "article_ci": [
+              0.0,
+              0.003215434083601286
+            ],
+            "article_wins": 2,
+            "article_losses": 0
+          },
+          "absolute_vs_signed": {
+            "both": 5,
+            "left_only": 1,
+            "right_only": 1,
+            "neither": 1529,
+            "delta": 0.0,
+            "article_ci": [
+              -0.0019405229907434156,
+              0.0019012009997876845
+            ],
+            "article_wins": 1,
+            "article_losses": 1
+          }
+        }
+      },
+      "native": {
+        "cpm": {
+          "pairs": 2651,
+          "exposed": 649,
+          "necessary": 10,
+          "spans": 1260,
+          "full": 1,
+          "width": [
+            4,
+            3,
+            1
+          ]
+        },
+        "signed": {
+          "pairs": 9817,
+          "exposed": 1174,
+          "necessary": 27,
+          "spans": 6779,
+          "full": 0,
+          "width": [
+            13,
+            9,
+            0
+          ]
+        },
+        "absolute": {
+          "pairs": 10683,
+          "exposed": 1179,
+          "necessary": 20,
+          "spans": 4932,
+          "full": 0,
+          "width": [
+            10,
+            7,
+            0
+          ]
+        },
+        "contrasts": {
+          "absolute_vs_cpm": {
+            "both": 2,
+            "left_only": 8,
+            "right_only": 2,
+            "neither": 1524,
+            "delta": 0.00390625,
+            "article_ci": [
+              0.0006522944727397898,
+              0.00731386626640103
+            ],
+            "article_wins": 7,
+            "article_losses": 1
+          },
+          "signed_vs_cpm": {
+            "both": 3,
+            "left_only": 10,
+            "right_only": 1,
+            "neither": 1522,
+            "delta": 0.005859375,
+            "article_ci": [
+              0.002590573057530913,
+              0.009544830885367927
+            ],
+            "article_wins": 9,
+            "article_losses": 0
+          },
+          "absolute_vs_signed": {
+            "both": 10,
+            "left_only": 0,
+            "right_only": 3,
+            "neither": 1523,
+            "delta": -0.001953125,
+            "article_ci": [
+              -0.004665655780196993,
+              0.0
+            ],
+            "article_wins": 0,
+            "article_losses": 3
+          }
+        }
+      }
+    },
+    "paper": {
+      "common": {
+        "cpm": {
+          "pairs": 74,
+          "exposed": 73,
+          "necessary": 0,
+          "spans": 0,
+          "full": 0,
+          "width": [
+            0,
+            0,
+            0
+          ]
+        },
+        "signed": {
+          "pairs": 74,
+          "exposed": 73,
+          "necessary": 0,
+          "spans": 0,
+          "full": 0,
+          "width": [
+            0,
+            0,
+            0
+          ]
+        },
+        "absolute": {
+          "pairs": 74,
+          "exposed": 73,
+          "necessary": 0,
+          "spans": 0,
+          "full": 0,
+          "width": [
+            0,
+            0,
+            0
+          ]
+        },
+        "contrasts": {
+          "absolute_vs_cpm": {
+            "both": 0,
+            "left_only": 0,
+            "right_only": 0,
+            "neither": 1536,
+            "delta": 0.0,
+            "article_ci": [
+              0.0,
+              0.0
+            ],
+            "article_wins": 0,
+            "article_losses": 0
+          },
+          "signed_vs_cpm": {
+            "both": 0,
+            "left_only": 0,
+            "right_only": 0,
+            "neither": 1536,
+            "delta": 0.0,
+            "article_ci": [
+              0.0,
+              0.0
+            ],
+            "article_wins": 0,
+            "article_losses": 0
+          },
+          "absolute_vs_signed": {
+            "both": 0,
+            "left_only": 0,
+            "right_only": 0,
+            "neither": 1536,
+            "delta": 0.0,
+            "article_ci": [
+              0.0,
+              0.0
+            ],
+            "article_wins": 0,
+            "article_losses": 0
+          }
+        }
+      },
+      "native": {
+        "cpm": {
+          "pairs": 171,
+          "exposed": 141,
+          "necessary": 0,
+          "spans": 0,
+          "full": 0,
+          "width": [
+            0,
+            0,
+            0
+          ]
+        },
+        "signed": {
+          "pairs": 86,
+          "exposed": 85,
+          "necessary": 0,
+          "spans": 0,
+          "full": 0,
+          "width": [
+            0,
+            0,
+            0
+          ]
+        },
+        "absolute": {
+          "pairs": 168,
+          "exposed": 139,
+          "necessary": 0,
+          "spans": 0,
+          "full": 0,
+          "width": [
+            0,
+            0,
+            0
+          ]
+        },
+        "contrasts": {
+          "absolute_vs_cpm": {
+            "both": 0,
+            "left_only": 0,
+            "right_only": 0,
+            "neither": 1536,
+            "delta": 0.0,
+            "article_ci": [
+              0.0,
+              0.0
+            ],
+            "article_wins": 0,
+            "article_losses": 0
+          },
+          "signed_vs_cpm": {
+            "both": 0,
+            "left_only": 0,
+            "right_only": 0,
+            "neither": 1536,
+            "delta": 0.0,
+            "article_ci": [
+              0.0,
+              0.0
+            ],
+            "article_wins": 0,
+            "article_losses": 0
+          },
+          "absolute_vs_signed": {
+            "both": 0,
+            "left_only": 0,
+            "right_only": 0,
+            "neither": 1536,
+            "delta": 0.0,
+            "article_ci": [
+              0.0,
+              0.0
+            ],
+            "article_wins": 0,
+            "article_losses": 0
+          }
+        }
+      }
+    },
+    "plan": {
+      "C1": true,
+      "C2": true,
+      "C3": true,
+      "C4": true
+    }
+  }
+}

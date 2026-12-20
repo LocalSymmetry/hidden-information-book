@@ -4,7 +4,7 @@
 
 ## What does the signal carry?
 
-[Try the two switches and the two circuits](https://localsymmetry.github.io/hidden-information-book/labs/probes.html). [Twelve probes](Probes.md) distinguish answer, address, table and enabling effects. [Proofs](Switchboard.md) give the stronger threshold when the reader table is accessible and the exact cost of changing partners. Run `python check_probes.py` for the synthetic controls. The proposed language model comparison has not been run.
+[Try the two switches and the two circuits](https://localsymmetry.github.io/hidden-information-book/labs/probes.html). [Twelve probes](Probes.md) distinguish answer, address, table and enabling effects. [Proofs](Switchboard.md) give the stronger threshold when the reader table is accessible and the exact cost of changing partners. Run `python check_probes.py` for the synthetic controls. The [Qwen comparison](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/community) tests the first switchboard prediction on held-out prompts.
 
 ## Which two cells would you read?
 

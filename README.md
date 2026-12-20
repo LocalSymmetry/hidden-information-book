@@ -20,6 +20,10 @@ For a quick reminder, select a dotted term and close the entry to resume at the 
 
 Start with [two receipts that produce the same total](https://localsymmetry.github.io/hidden-information-book/guide01.html), [five activation curves and a symmetric ring](https://localsymmetry.github.io/hidden-information-book/guide07.html), or [the cost of editing a memory](https://localsymmetry.github.io/hidden-information-book/guide15.html#future-equivalence).
 
+## Why do shortcuts help?
+
+[Reorder the same residual blocks](https://localsymmetry.github.io/hidden-information-book/labs/composition.html). Two networks return every input unchanged. An error between layers can still have very different effects. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#why-do-shortcuts-help) explains how the paths across depth and between positions work together. [Proofs and checks](labs/boundary/Composition.md) give an exact example and a test for several task directions at once.
+
 ## How fragile is one layer?
 
 [Try the attention lab](https://localsymmetry.github.io/hidden-information-book/labs/head-gain.html). Flip one switch and vary the noise after each attention head. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#how-much-does-multiplication-save) derives the tradeoff between memory and multiplication. The [proofs and scripts](labs/boundary/README.md) calculate the most robust exact one-layer answers in two settings and build a tree that protects the sign through repeated operations.
@@ -39,7 +43,7 @@ Start with [two receipts that produce the same total](https://localsymmetry.gith
 ## How to Read & Review This Repository
 
 1. **Read Online (Live GitHub Pages Web Book — Gnomon *Square Tetrad* Theme):**
-   - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — 59 static HTML pages with a home page, 21 chapters, 21 guides, a glossary index, 6 practice sets with 24 graded exercises and worked solutions, 5 reference hubs and 4 labs. The web edition includes eleven chapter diagrams, six interactive figures, local STIX Two Text and Atkinson Hyperlegible Mono fonts, KaTeX math and full-text search (`/`).
+   - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — 60 static HTML pages with a home page, 21 chapters, 21 guides, a glossary index, 6 practice sets with 24 graded exercises and worked solutions, 5 reference hubs and 5 labs. The web edition includes eleven chapter diagrams, six interactive figures, local STIX Two Text and Atkinson Hyperlegible Mono fonts, KaTeX math and full-text search (`/`).
 2. **Read Directly on GitHub (Markdown):**
    - Full single-file manuscript: **[`book/BOOK_HIDDEN_INFORMATION_COMPLETE.md`](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md)** (`21` chapters + `24` practice problems with worked solutions, `~44,000` words).
    - Or jump directly to any Part in [`book/`](book/) using the Reading Tracks or Table of Contents below.
@@ -121,7 +125,7 @@ After editing the chapter sources run `python scripts/assemble_book.py` and `pyt
 ```text
 hidden-information-book/
 ├── book/        # Complete Markdown manuscript (8 modular parts + assembled single file)
-├── docs/        # Static web book with 59 pages, 17 chapter figures, 21 guides, 4 labs and 24 problems
+├── docs/        # Static web book with 60 pages, 17 chapter figures, 21 guides, 5 labs and 24 problems
 ├── labs/        # Deterministic pure-Python/NumPy verification scripts + 24-problem answer checker (< 5s)
 ├── formal/      # Machine-checked Lean 4.33 core + build/axiom log
 ├── scripts/     # Reproducible static-site generator (rebuilds docs/ from book/)
@@ -140,13 +144,13 @@ python scripts/assemble_book.py
 python scripts/build_site.py
 ```
 
-The [reading map](docs/index.html#interactive-figures) links to each interactive figure and all four labs. Search for a figure by its number to jump to it. Readers can use a pointer, touch or the keyboard. Each experiment has a worked example for print, Markdown and browsers with JavaScript disabled.
+The [reading map](docs/index.html#interactive-figures) links to each interactive figure and all five labs. Search for a figure by its number to jump to it. Readers can use a pointer, touch or the keyboard. Each experiment has a worked example for print, Markdown and browsers with JavaScript disabled.
 
 Edit the diagrams in `scripts/svg_figures.py` and `scripts/activation_geometry.py`, the interactive questions and worked examples in `scripts/interactive_figures.py`, and the controls and styles in `scripts/figures.js` and `scripts/figures.css`. Place a figure in a chapter with `<!-- FIG:key -->` or `<!-- EXPLORE:key -->`. [Third-party files and licenses](scripts/vendor/README.md) travel with the site.
 
-Edit the 114 glossary entries in `book/guides/01.md` through `21.md`. Keep the definition, worked example, optional plot and credit in separate paragraphs, then finish the guide with a question and its answer. The build draws the 55 illustrations in `scripts/guide_drawings.py` as standalone SVGs for Markdown and embeds them in each web guide. `scripts/chapter_guides.py` validates the sources and builds navigation and search entries.
+Edit the 116 glossary entries in `book/guides/01.md` through `21.md`. Keep the definition, worked example, optional plot and credit in separate paragraphs, then finish the guide with a question and its answer. The build draws the 55 illustrations in `scripts/guide_drawings.py` as standalone SVGs for Markdown and embeds them in each web guide. `scripts/chapter_guides.py` validates the sources and builds navigation and search entries.
 
-For the optional browser checks, install Playwright for Python and Chromium. Run `python scripts/check_guides.py` for the glossary, links, search, keyboard behavior and layouts. Run `python scripts/check_figures.py`. The check serves `docs/` temporarily on loopback and blocks outbound requests. It covers all 2,406 activation settings, 4,096 two-box edits, 512 before-and-after decoder states, 16,384 editable memories and 448 head-gain cases. The attention lab lives in `labs/boundary/head-gain.html`. The two-box template lives in `labs/boundary/lab-base.html`. The decoder replay with its measured records lives in `labs/decoder_bridge/decoder-bridge.html`.
+For the optional browser checks, install Playwright for Python and Chromium. Run `python scripts/check_guides.py` for the glossary, links, search, keyboard behavior and layouts. Run `python scripts/check_figures.py`. The check serves `docs/` temporarily on loopback and blocks outbound requests. It covers all 2,406 activation settings, 4,096 two-box edits, 512 before-and-after decoder states, 16,384 editable memories and 448 head-gain cases. The composition lab lives in `labs/boundary/composition.html`. The attention lab lives in `labs/boundary/head-gain.html`. The two-box template lives in `labs/boundary/lab-base.html`. The decoder replay with its measured records lives in `labs/decoder_bridge/decoder-bridge.html`.
 
 When ready to publish publicly on GitHub Pages, enable **Settings → Pages → Source: `Deploy from a branch` → `main` / `/docs`**.
 

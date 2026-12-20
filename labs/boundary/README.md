@@ -2,6 +2,12 @@
 
 **An open experiment and mathematical notes.** Start with [the two-box experiment](https://localsymmetry.github.io/hidden-information-book/labs/two-boxes.html). Every displayed answer comes from a recorded run. A person with a browser can inspect a failure. A person with standard Python can check every count and the exact small proofs. Only new model runs require the weights and a GPU.
 
+## Why do shortcuts help?
+
+[Reorder the same residual blocks](https://localsymmetry.github.io/hidden-information-book/labs/composition.html) and see how a disturbance reaches the answer. The two networks have the same clean function and the same singular values at every layer. [The proof](Composition.md) separates the cost of a weak distinction from the cost of reading it through one terminal decoder. It also connects intermediate disturbances to a local training calculation and explains how attention changes the path between tokens.
+
+Run `python check_composition.py` with Python 3.10 or later and NumPy. It checks all balanced signed orders through depth 14, arbitrary rectangular matrix examples, collision witnesses and local curvature. The new results in this section have mathematical proofs and computational checks. They have no Lean verification or trained-model result.
+
 ## Which operation keeps the answer reliable?
 
 [Change the bit count and error budget](https://localsymmetry.github.io/hidden-information-book/labs/head-gain.html). The simulation compares two optimal one-layer designs and an explicit routed tree, all on the same signed parity task. The comparison charges independently bounded errors at scalar head outputs. It does not measure trained networks.

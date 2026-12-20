@@ -6,6 +6,16 @@
 
 The programme has three levels. At a *finite boundary*, enumerate named settings, interventions, questions and scores. At a *structural boundary*, prove a factorization or a family of response identities. At a *neural boundary*, identify the specific computation that realizes those identities and test whether they generalize. An exact theorem at one level does not automatically transfer to another.
 
+## Which limits survive nonlinear readout?
+
+[Degree and storage](Depth.md) now give a classification for linear Boolean writes followed by polynomial readout. [One fixed-query layer](AttentionGain.md) has a sharp bound on the gain needed to represent parity. [Homogeneous positions](Tied.md) admit an explicit optimal choice of the attention weights and pay an exponential penalty in gain at unrestricted head count. [Routed composition](Gates.md) gives a bounded-error tree and a condition under which communication can fail at every depth.
+
+Three next questions have different experimental requirements.
+
+1. At a fixed intermediate number of heads, what gain can position-specific heads achieve? The endpoints of the count and gain optimizations alone do not give the full curve.
+2. What replaces independent output errors if all heads are perturbed through one shared residual stream? A common direction need not realize the worst signs simultaneously.
+3. Can a trained decoder recompute just the descendants of an edited fact? A mathematically legal routing graph need not occur in a trained model. Use protected facts and dependent answers as separate controls.
+
 ## Progress after the first map
 
 The initial map below records what motivated the next set of tests. Four of its questions now have more precise answers.

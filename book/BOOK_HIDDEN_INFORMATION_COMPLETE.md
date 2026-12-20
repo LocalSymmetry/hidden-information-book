@@ -3787,29 +3787,31 @@ This reference appendix supports all 21 chapters so that a practitioner armed wi
 
 ## Appendix B — Graduate-Term Bridge Table (All 21 Chapters)
 
+Follow any term to a worked example or browse the [illustrated glossary by chapter](https://localsymmetry.github.io/hidden-information-book/glossary.html).
+
 | Technical Term | Plain-English Translation | First Met |
 |---|---|---|
-| **Fiber** $M^{-1}(y)$ | Bucket of all distinct raw realities producing the exact same summary $y$. | Ch. 1 |
-| **Quotient** $\mathcal{A}/E_M$ | The simplified world obtained by gluing every fiber into a single point. | Ch. 1, 8 |
-| **Transportation cycle** | Alternating signs on an even cycle of the row–column graph preserve every margin. A rectangle is the shortest case. | Ch. 2 |
-| **Double centering** $P_I C P_J$ | Subtract the row and column means, then add the grand mean back once. | Ch. 2, 18 |
-| **Walsh basis** $\chi_S(X)$ | Orthogonal products of binary $\pm 1$ features exposing hidden interactions (XOR, parity). | Ch. 4, 11 |
-| **Proximity-gap guarantee** | Theorem separating common structured agreement from bounded random-probe false positives. | Ch. 5 |
-| **Hasse derivative** $D^{[j]}f$ | Coefficient of $T^j$ in $f(X+T)$ — agrees with $f^{(j)}/j!$ over $\mathbb{R}$, survives mod-2 arithmetic! | Ch. 5 |
-| **Saturated core** $S_*$ | Inclusion-maximal subset maximizing excess rows minus subspace dimension ($b(S) - \dim W(S)$). | Ch. 6 |
-| **DIP** | *Dilation-Independent modulo Polynomials* — stretched copies $f(rs)$ never collapse to a polynomial. | Ch. 8 |
-| **Euler–Cauchy module** | Finite-dimensional stretch space spanned by power/log-power curves $s^\lambda(\log s)^k$. | Ch. 8 |
-| **Radon curvature transfer** | Twice integrating by parts: $\int \phi\,d\nu_w = \int H_w(s)\phi''(s)\,ds$. | Ch. 11 |
-| **Hermite polynomials** $\operatorname{He}_k$ | Orthogonal polynomials under the standard normal bell curve. | Ch. 11 |
-| **Riccati ODE** | Matrix differential equation $\dot C = DC + CD - 2C^2$ giving independent logistic modes from isotropic initialization in the stated model. | Ch. 13 |
-| **Gauge symmetry** | Coordinate change $(W_1, W_2) \mapsto (MW_1, W_2 M^{-1})$ preserving exact real-arithmetic output. | Ch. 15 |
-| **Hankel singular values** $\sigma_j$ | Square roots of eigenvalues of $PQ$ — gauge-invariant importance of each internal channel. | Ch. 15 |
-| **Schur complement** $S_j$ | Residual variance after optimal linear prediction for centered inputs. For jointly Gaussian inputs this equals the conditional variance. In general the conditional mean may be nonlinear. | Ch. 16 |
-| **Woodbury identity** | Exact fast inverse of block-diagonal plus rank-$r$ update $(D + UU^\top)^{-1}$. | Ch. 17 |
-| **Kraft prefix code** | Variable-length binary code ($\sum 2^{-\ell_j} \le 1$) packing 4-bit pages at exact `4.000 bpw`. | Ch. 18 |
-| **Krylov plateau** | Step where appending further powers $CA^T$ adds no new linearly independent rows to $\mathcal{O}_T$. | Ch. 18 |
-| **Tropical limit** | Regime where Softmax collapses from smooth averaging to sharp `max` needle selection. | Ch. 19 |
-| **Metric covering number** | Minimum number of $\epsilon$-balls needed to cover all possible query-response functions. | Ch. 21 |
+| **[Fiber](https://localsymmetry.github.io/hidden-information-book/guide01.html#fiber)** $M^{-1}(y)$ | Bucket of all distinct raw realities producing the exact same summary $y$. | Ch. 1 |
+| **[Quotient](https://localsymmetry.github.io/hidden-information-book/guide01.html#quotient)** $\mathcal{A}/E_M$ | The simplified world obtained by gluing every fiber into a single point. | Ch. 1, 8 |
+| **[Transportation cycle](https://localsymmetry.github.io/hidden-information-book/guide02.html#transportation-cycle)** | Alternating signs on an even cycle of the row–column graph preserve every margin. A rectangle is the shortest case. | Ch. 2 |
+| **[Double centering](https://localsymmetry.github.io/hidden-information-book/guide02.html#double-centering)** $P_I C P_J$ | Subtract the row and column means, then add the grand mean back once. | Ch. 2, 18 |
+| **[Walsh basis](https://localsymmetry.github.io/hidden-information-book/guide04.html#walsh-basis)** $\chi_S(X)$ | Orthogonal products of binary $\pm 1$ features exposing hidden interactions (XOR, parity). | Ch. 4, 11 |
+| **[Proximity-gap guarantee](https://localsymmetry.github.io/hidden-information-book/guide05.html#proximity-gap)** | Theorem separating common structured agreement from bounded random-probe false positives. | Ch. 5 |
+| **[Hasse derivative](https://localsymmetry.github.io/hidden-information-book/guide05.html#hasse-derivative)** $D^{[j]}f$ | Coefficient of $T^j$ in $f(X+T)$ — agrees with $f^{(j)}/j!$ over $\mathbb{R}$, survives mod-2 arithmetic! | Ch. 5 |
+| **[Saturated core](https://localsymmetry.github.io/hidden-information-book/guide06.html#saturated-core)** $S_*$ | Inclusion-maximal subset maximizing excess rows minus subspace dimension ($b(S) - \dim W(S)$). | Ch. 6 |
+| **[DIP](https://localsymmetry.github.io/hidden-information-book/guide08.html#dip)** | *Dilation-Independent modulo Polynomials* — stretched copies $f(rs)$ never collapse to a polynomial. | Ch. 8 |
+| **[Euler–Cauchy module](https://localsymmetry.github.io/hidden-information-book/guide08.html#euler-cauchy-module)** | Finite-dimensional stretch space spanned by power/log-power curves $s^\lambda(\log s)^k$. | Ch. 8 |
+| **[Radon curvature transfer](https://localsymmetry.github.io/hidden-information-book/guide11.html#radon-curvature-transfer)** | Twice integrating by parts: $\int \phi\,d\nu_w = \int H_w(s)\phi''(s)\,ds$. | Ch. 11 |
+| **[Hermite polynomials](https://localsymmetry.github.io/hidden-information-book/guide11.html#hermite-polynomials)** $\operatorname{He}_k$ | Orthogonal polynomials under the standard normal bell curve. | Ch. 11 |
+| **[Riccati ODE](https://localsymmetry.github.io/hidden-information-book/guide13.html#riccati-equation)** | Matrix differential equation $\dot C = DC + CD - 2C^2$ giving independent logistic modes from isotropic initialization in the stated model. | Ch. 13 |
+| **[Gauge symmetry](https://localsymmetry.github.io/hidden-information-book/guide15.html#gauge-symmetry)** | Coordinate change $(W_1, W_2) \mapsto (MW_1, W_2 M^{-1})$ preserving exact real-arithmetic output. | Ch. 15 |
+| **[Hankel singular values](https://localsymmetry.github.io/hidden-information-book/guide15.html#hankel-singular-values)** $\sigma_j$ | Square roots of eigenvalues of $PQ$ — gauge-invariant importance of each internal channel. | Ch. 15 |
+| **[Schur complement](https://localsymmetry.github.io/hidden-information-book/guide16.html#schur-complement)** $S_j$ | Residual variance after optimal linear prediction for centered inputs. For jointly Gaussian inputs this equals the conditional variance. In general the conditional mean may be nonlinear. | Ch. 16 |
+| **[Woodbury identity](https://localsymmetry.github.io/hidden-information-book/guide17.html#woodbury-identity)** | Exact fast inverse of block-diagonal plus rank-$r$ update $(D + UU^\top)^{-1}$. | Ch. 17 |
+| **[Kraft prefix code](https://localsymmetry.github.io/hidden-information-book/guide18.html#prefix-code)** | Variable-length binary code ($\sum 2^{-\ell_j} \le 1$) packing 4-bit pages at exact `4.000 bpw`. | Ch. 18 |
+| **[Krylov plateau](https://localsymmetry.github.io/hidden-information-book/guide18.html#krylov-subspace)** | Step where appending further powers $CA^T$ adds no new linearly independent rows to $\mathcal{O}_T$. | Ch. 18 |
+| **[Tropical limit](https://localsymmetry.github.io/hidden-information-book/guide19.html#tropical-limit)** | Regime where Softmax collapses from smooth averaging to sharp `max` needle selection. | Ch. 19 |
+| **[Metric covering number](https://localsymmetry.github.io/hidden-information-book/guide21.html#covering-number)** | Minimum number of $\epsilon$-balls needed to cover all possible query-response functions. | Ch. 21 |
 
 ---
 

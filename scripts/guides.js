@@ -78,7 +78,10 @@
     const container = dlg.querySelector(".lookup-body");
     close.addEventListener("click", () => dlg.close());
     dlg.addEventListener("click", ev => {
-      if (ev.target === dlg) dlg.close();
+      const link = ev.target.closest("a[href]");
+      if (ev.target === dlg || (link && link.target !== "_blank" && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey)) {
+        dlg.close();
+      }
     });
     dlg.addEventListener("close", () => {
       if (!dlg.open) container.replaceChildren();

@@ -238,6 +238,65 @@ def check_recorded_labs(page: Page, origin: str):
     print("PASS 4,096 two-box edits, 512 decoder states and the code-mass bound")
 
 
+def check_memory_labs(page: Page, origin: str):
+    """Exercise the two editable memories, then test each gain and noise setting."""
+    page.goto(origin + "labs/one-division.html")
+    get = page.locator
+    assert "16,384" in get("#summary").inner_text()
+    assert get("#ea").inner_text() == get("#eb").inner_text() == "0.400000"
+    get("#erase").press("Enter")
+    assert get("#da").inner_text() == get("#ea").inner_text() == f"{14/34:.6f}"
+    assert get("#db").inner_text() == get("#eb").inner_text() == "0.400000"
+    get("#same").click()
+    assert get("#message").inner_text() == "Identical memories"
+    get("#worst").click()
+    assert isclose(float(get("#ra").inner_text()), 17/1280, abs_tol=1e-6)
+    get("#reset").click()
+    page.goto(origin + "labs/head-gain.html")
+    assert get("#fe").inner_text() == "4.224" and get("#td").inner_text() == "51"
+    assert get("#fc").inner_text() == "128" and get("#tc").inner_text() == "126"
+    get("#bits button").first.press("Enter")
+    assert get("#truth").inner_text().endswith("−1")
+    get("#reset").click()
+    cases = page.evaluate("""() => {
+      const node = id => document.getElementById(id);
+      const number = id => Number(node(id).textContent.replaceAll(",", "").replace("−","-"));
+      const vary = (id, run) => {
+        const ctl = node(id);
+        for (const option of ctl.options) {
+          ctl.value = option.value;
+          ctl.dispatchEvent(new Event('change'));
+          run(+ctl.value);
+        }
+      };
+      let cases = 0;
+      vary('n', n => vary('ratio', k => vary('delta', e => {
+        let gain = 2**(n-1);
+        for (let j=1; j<n; j++) gain *= 1+n/(j*(k-1));
+        for (let i=0; i<2; i++) {
+          const count = node("bits").querySelectorAll('[aria-pressed=true]').length;
+          const target = (-1)**count;
+          // The lab displays 4 significant digits in scientific notation and 6 otherwise.
+          const near = (x,y) => {
+            if (!y) return x === 0;
+            const a = Math.abs(y), digits = a < .0001 || a >= 1e7 ? 4 : 6;
+            return Math.abs(x-y) <= .50001 * 10**(Math.floor(Math.log10(a))+1-digits);
+          };
+          if (Math.abs(data[n+"-"+k].free - gain) > 1e-12*gain) throw Error([n,k,gain]);
+          if (!near(number("fe"), e*gain) || !near(number("fy"), target*(1-e*gain)) ||
+              number("he") < number("fe") || Math.abs(number("ty")-target) > (e ? .01 : 0) ||
+              number("tc") !== 18*(n-1) || number("td") !== 17*Math.ceil(Math.log2(n)))
+            throw Error([n,k,e,target]);
+          cases++;
+          node("bits").firstChild.click();
+        }
+      })));
+      return cases;
+    }""")
+    assert cases == 448
+    print("PASS 16,384 memory states, shared edits and 448 attention gain cases")
+
+
 def check_site(browser, origin):
     failures = []
 
@@ -297,6 +356,7 @@ def check_site(browser, origin):
             assert not overflow, (chapter, width, overflow)
     assert seen == {"fig-" + key for key in DIAGRAMS}
     check_recorded_labs(page, origin)
+    check_memory_labs(page, origin)
     assert not failures, failures
     print(f"PASS {len(seen)} diagrams, {len(links)} experiments and home at 320, 390 and 1280 px")
 

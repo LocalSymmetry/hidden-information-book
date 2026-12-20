@@ -277,6 +277,14 @@ def illustrations():
         d["unfold"] += label(82, 49+36*i, ij) + arrow(102,43+36*i,128,43+36*i)
         d["unfold"] += tiles(142, 27+36*i, [[1+i*3,2+i*3,3+i*3]], 35)
     d["write"] = pair_rows(("10","00",0),("01","01",1),("Bits","Slot 1 ← 0","Count"))
+    d["width"] = columns([16,7,5], ["Degree 1","Degree 2","Degree 4"], caption="Stored coordinates")
+    d["routing"] = ""
+    for a,b,u,v in ((36,146,72,86),(108,146,72,86),(180,146,216,86),(252,146,216,86),
+                    (72,86,144,26),(216,86,144,26)):
+        d["routing"] += line(a,b,u,v,SLATE)
+    for x,y,val in ((36,146,-1),(108,146,1),(180,146,1),(252,146,-1),
+                    (72,86,-1),(216,86,-1),(144,26,1)):
+        d["routing"] += dot(x,y,GREEN if val>0 else VIOLET,19) + label(x,y+6,f"{val:+}",PAPER,18)
     d["stair"] = (line(21,92,267,92,SLATE,1) + line(144,13,144,164,SLATE,1)
         + path("M21 148H103M103 92H185M185 36H267",GREEN,3)
         + label(12,153,"−2",SLATE,14) + label(12,97,0,SLATE,14) + label(12,41,2,SLATE,14)

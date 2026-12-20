@@ -30,6 +30,8 @@ ALIASES = {
     "Proximity gap": "proximity-gap guarantee|proximity gaps",
     "Ray": "rays|oriented ray", "Symmetric ring": "symmetric radial ring|ring",
     "Reduced Gram matrix": "reduced Gram matrices|Gram matrix",
+    "Output gain": "minimum gain|gain", "Routed binary tree": "binary tree|pair tree",
+    "Polynomial readout": "polynomial answer|binary products",
     "Private bits": "private information|conditional entropy",
     "Woodbury identity": "Woodbury", "Euler–Cauchy module": "dilation module",
     "Grouped-query attention": "GQA", "Ridge regression": "ridge|dual-ridge",

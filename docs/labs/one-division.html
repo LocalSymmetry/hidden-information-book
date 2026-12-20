@@ -11,6 +11,7 @@ button{background:white;color:var(--pine);font:inherit;font-weight:630;cursor:po
 .bitrow{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px}
 .bitrow button{font:600 1.12rem ui-monospace,monospace;padding:4px 0;border-color:#55756a;min-height:54px}
 .bitrow small{display:block;font:500 .7rem system-ui;color:#475e57;margin-bottom:3px}
+.bitrow .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .bitrow [aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
 .bitrow [aria-pressed=true] small{color:white}.label{display:flex;justify-content:space-between;gap:1rem;margin:.75rem 0 .35rem;font-size:.92rem;color:var(--pine);font-weight:bold}.callout{background:white;border:2px solid var(--pine);border-radius:10px;padding:1rem 1.1rem;margin-top:1.2rem}.callout h2{margin:0}.explain{font-size:.91rem}.callout p{margin:.7rem 0}.table{width:100%;border-collapse:collapse;font-size:.95rem;font-variant-numeric:tabular-nums}.table th,.table td{text-align:right;padding:.55rem .3rem;border-bottom:1px solid var(--border)}.table th:first-child,.table td:first-child{text-align:left;max-width:18rem}.table thead{color:var(--pine)}.table .estimate{background:var(--light)}.table small{display:block;font-weight:400;font-size:.82rem}.score{color:var(--rose);font-weight:650}.flag{background:var(--peach);font-weight:630;padding:0 .25rem}.math{font-family:Georgia,serif;font-size:1.15rem}.note{border-top:1px solid var(--border);padding-top:1rem;font-size:.91rem}
 @media(max-width:700px){.bitrow{grid-template-columns:repeat(7,minmax(0,1fr))}.table{font-size:.86rem}.table td,.table th{padding:.48rem .18rem}.callout{padding:.65rem}.table small{font-size:.76rem}.bitrow button{min-height:47px}.label{margin-top:.5rem}.actions button{font-size:.91rem}.callout h2{font-size:1.35rem}}
@@ -76,7 +77,6 @@ function render(){
    const el=$(id).children[b],bit=(x>>b)&1;
    el.setAttribute("aria-pressed",String(Boolean(bit)));
    el.lastElementChild.textContent=bit;
-   el.setAttribute("aria-label","Memory "+id.toUpperCase()+", slot "+(b+1)+", currently "+bit);
   }
   const values={e:exact[x],d:divided(x),s:sampled(x),r:Math.abs(sampled(x)-divided(x))};
   for(const [key,v] of Object.entries(values))$(key+id).textContent=v.toFixed(6);
@@ -88,7 +88,9 @@ function render(){
 }
 for(const [j,id] of ["a","b"].entries())for(let b=0;b<14;b++){
  const el=document.createElement("button");
- el.type="button";el.innerHTML="<small>"+(b+1)+"</small><span></span>";
+ el.type="button";
+ el.innerHTML='<small><span class="sr-only">Memory '+id.toUpperCase()+', slot </span>'+(b+1)+'</small> '+
+   '<span class="sr-only">currently </span><span></span>';
  el.onclick=()=>{state[j]^=1<<b;render()};$(id).appendChild(el);
 }
 $("reset").onclick=()=>{state.splice(0,2,...initial);render()};

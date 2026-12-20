@@ -2,7 +2,7 @@
 
 ### *What Data, Neural Networks, and Transformers Can See — and What They Cannot*
 
-> **Second Edition · Open-Web Release (`Gnomon · Greenfield & Ink`)** — *LocalSymmetry / Gnomon Research Series (December 2026)*  
+> **Second Edition · Open-Web Release (`Gnomon · Square Tetrad`)** — *LocalSymmetry / Gnomon Research Series (December 2026)*  
 > **Live Web Book:** **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)**  
 > *Feedback, issue reports, and mathematical critiques are warmly welcomed.*
 
@@ -18,7 +18,7 @@ A practitioner-first mathematical guide assuming strictly **linear algebra, calc
 
 ## How to Read & Review This Repository
 
-1. **Read Online (Live GitHub Pages Web Book — Gnomon *Greenfield & Ink* Theme):**
+1. **Read Online (Live GitHub Pages Web Book — Gnomon *Square Tetrad* Theme):**
    - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — `32` static HTML pages (`21` chapters + `6` Part Practice Problem sets with `24` graded exercises & collapsible worked solutions + `4` reference hubs), `STIX Two Text` + `Atkinson Hyperlegible Mono` typography, KaTeX math, `10` colorblind-safe Gnomon vector SVGs, instant client-side full-text search (`/`), and mobile-safe math scrolling.
 2. **Read Directly on GitHub (Markdown):**
    - Full single-file manuscript: **[`book/BOOK_HIDDEN_INFORMATION_COMPLETE.md`](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md)** (`21` chapters + `24` practice problems with worked solutions, `~41,300` words).

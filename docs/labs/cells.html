@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-font="serif">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which two cells would you read? · Hidden Information</title>
+<link rel="stylesheet" href="../assets/vendor/type/type.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/book.js" defer></script>
+<style>
+main{width:min(900px,92%);margin:0 auto 4rem}header,nav,.spread,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}header,.spread{justify-content:space-between}header{padding:.85rem 0;border-bottom:2px solid var(--green)}header a,nav{font:bold .79rem var(--font-sans);letter-spacing:.075em;text-transform:uppercase}header a{color:var(--green)}a{text-underline-offset:.16rem}h1,h2,summary{font-family:var(--font-serif);line-height:1.12;color:var(--green)}h1{font-size:clamp(2rem,5.3vw,3.15rem);margin:1.05rem 0 .55rem;letter-spacing:-.018em}h2{font-size:1.55rem;margin:1.25rem 0 .65rem}p{max-width:80ch;margin:.5rem 0 .8rem;line-height:1.44}.eq{font-family:var(--font-mono);font-size:.91em;white-space:nowrap}
+button,select{background:var(--paper);color:var(--green);font:600 .97rem var(--font-sans);cursor:pointer;border:1px solid var(--green);border-radius:3px;padding:.34rem .6rem;min-height:41px}nav button{min-height:34px;font-size:.84rem}button:hover,select:hover{background:var(--raised)}:focus-visible{outline:3px solid var(--red-orange);outline-offset:3px}.controls{display:grid;grid-template-columns:1fr 1fr 1.6fr auto;gap:.9rem;align-items:end;padding:.8rem 0;border-top:1px solid var(--rule)}label,.legend,.spread,output,table{font-family:var(--font-sans);font-size:.88rem;font-weight:600}.controls select{margin-top:.25rem;width:100%}.controls button{background:var(--green);color:var(--paper)}
+main{max-width:875px}.set{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.7rem 0}
+button[aria-pressed=true],button.action{background:var(--green);color:var(--paper)}
+input[type=range]{accent-color:var(--green);cursor:ew-resize;min-height:34px;width:100%;margin:.15rem 0;display:block}
+main{max-width:860px}h1{font-size:clamp(2rem,5vw,2.95rem)}p{max-width:none}
+.split{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:1.5rem;padding:.8rem 0;border-block:1px solid var(--rule)}
+.modes{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.9rem 0}
+.modes strong,.tag,.value,label,svg text,th{font-family:var(--font-sans)}
+.tag{font-size:.83rem;color:var(--green);font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+svg{width:100%;display:block}svg .point{fill:var(--paper);stroke:var(--green);stroke-width:2}
+svg .lit{fill:var(--green)}svg text{font-size:17px;font-weight:600;text-anchor:middle;fill:var(--ink)}
+svg .on{fill:var(--paper)}svg line{stroke:var(--slate);stroke-width:2}
+svg line.active{stroke:var(--green);stroke-width:4}svg .edge{fill:var(--paper);stroke:var(--slate)}
+svg .highlight{fill:var(--green);stroke:var(--green)}svg .sub{font-size:15px;fill:var(--slate)}
+.outcome{border-left:3px solid var(--green);background:var(--raised);padding:.65rem .9rem;margin:.8rem 0}
+#explain{font-size:1.05rem;line-height:1.4}#verdict{margin:.2rem 0 .5rem;font-size:1.63rem}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+label{display:block;font-size:.97rem}output,td{font:500 .98rem var(--font-mono);font-variant-numeric:tabular-nums}
+output{float:right;font-size:.95rem}table{border-collapse:collapse;width:100%;margin:.4rem 0}td,th{padding:.43rem .4rem;text-align:right;border-bottom:1px solid var(--rule)}td:first-child,th:first-child{text-align:left}th{font-size:.88rem}
+#experiment{padding-top:.2rem}#explain p{margin:.3rem 0 .5rem}.note,footer{font-size:.95rem;color:var(--slate)}
+footer{margin-top:1.1rem;padding:.9rem 0;border-top:1px solid var(--rule)}
+details{margin-top:1rem}summary{font-size:1.16rem;cursor:pointer}
+@media(max-width:670px){.split{grid-template-columns:1fr;gap:.2rem;padding:.4rem 0}svg{max-width:375px;margin:auto}
+.modes{gap:.4rem}.modes strong{width:100%}.sliders{margin-top:.65rem;grid-template-columns:1fr;gap:.45rem}td,th{font-size:.81rem;padding:.4rem .18rem}
+nav{font-size:.68rem}h1{margin-top:.9rem}}
+</style></head>
+<body><main>
+<header><a href="../ch15.html#can-we-find-the-shared-path-without-drawing-it-first">← Chapter 15</a><nav aria-label="Reading preferences">Hidden Information · Lab 08<button id="theme-toggle" type="button" aria-label="Toggle light or dark theme">◐</button><button id="font-toggle" type="button" aria-label="Toggle reading font">Aa</button></nav></header>
+<h1>Which two cells would you read?</h1>
+<p>You have four numbers. One is the old value <em>x</em>. The other three are <em>a</em>, <em>b</em> and <em>c</em>. You can store any continuous calculation in each of four cells. A request lets you open two cells. <strong>The sign comes after you read.</strong> Can you still give either answer?</p>
+<div class="modes" role="group" aria-label="Choose the graph"><strong>Connect the cells</strong><button id="star">Star</button><button id="path">Chain</button><button id="triangle">Triangle</button></div>
+<div class="split">
+<div><svg id="graph" viewBox="0 0 400 230" role="img" aria-label="Which pair is read"></svg></div>
+<div><div class="tag" id="kind"></div><h2 id="verdict"></h2>
+<div class="modes" role="group" aria-label="Request"><strong>Request</strong><button id="req0">A</button><button id="req1">B</button><button id="req2">C</button></div>
+<div id="explain" aria-live="polite"></div></div>
+</div>
+<p class="outcome" id="lesson"></p>
+<section id="experiment">
+<h2>How much can a tiny error hide?</h2>
+<p>In the chain, the middle cells hold <span class="eq">x + δb</span> and <span class="eq">x − δb</span>. Their average is <em>x</em>. Their difference, divided by <span class="eq">2δ</span>, is <em>b</em>. Try shrinking δ, then disturb the readings.</p>
+<div class="sliders">
+<label>Stored fraction δ <output id="dv" for="scale"></output><input id="scale" type="range" min="1" max="10" step="1" value="4"></label>
+<label>Error per read η <output id="ev" for="noise"></output><input id="noise" type="range" min="0" max="20" value="1" step="1"></label>
+</div>
+<table aria-label="Worst absolute error in the signed answer">
+<thead><tr><th>Read pair</th><th>Clean</th><th>Noise gain</th><th>Worst total</th></tr></thead>
+<tbody><tr><th>Star · all</th><td>0</td><td>2×</td><td id="starerr"></td></tr>
+<tr><th>Chain · ends</th><td id="edge"></td><td>2×</td><td id="enderr"></td></tr>
+<tr><th>Chain · middle</th><td>0</td><td id="gain"></td><td id="miderr"></td></tr></tbody></table>
+<div class="modes"><button id="clean">No disturbance</button><button id="reset">Reset lab</button></div>
+<p class="outcome" id="trade" aria-live="polite"></p>
+<p class="note">These are worst cases for the displayed formulas with inputs in [−1, 1]. Each read can be disturbed independently by up to η. The two middle disturbances can have opposite signs. The numbers show absolute errors rounded to six decimals. No model was trained.</p>
+<details><summary>Could another encoding make the chain exact?</summary>
+<p>The left pair must know <em>x</em> and <em>a</em>. Two continuous numbers are just enough. If you vary <em>b</em> alone, neither of those cells can change in an exact solution. The same argument applies to the right pair with <em>x</em> and <em>c</em>. Now neither middle cell can respond to <em>b</em>. The middle pair must do exactly that.</p>
+<p>Giving the machine a small tolerance changes the answer. It can hide a scaled copy of <em>b</em> inside both middle cells. Any chain that approaches zero error must pay for it in sensitivity somewhere. See Theorem 15.18.</p></details>
+</section>
+<footer><a href="../ch15.html#can-we-find-the-shared-path-without-drawing-it-first">Chapter 15</a> · <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Cells.md">Proofs</a> · <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/check_cells.py">Python checks</a> · <a href="overlap.html">The third command</a></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), put=(id,v)=>el(id).textContent=String(v);
+const names=['A','B','C'], layouts={
+ star:{title:'Always exact',points:[[65,53],[65,177],[245,115],[333,34]],links:[[0,2],[1,2],[3,2]],labels:['a','b','x','c'],desc:'Each request visits the cell holding x and one other cell. Only the pattern of connections is forced. A machine could store x + b in place of b and recover b when it sees x.'},
+ path:{title:'Close, at a price',points:[[52,48],[190,48],[190,182],[345,182]],links:[[0,1],[1,2],[2,3]],labels:['a','x + δb','x − δb','c'],desc:'With exact answers, the two end requests would prevent either middle cell from depending on b. Accept a small error and both cells can hide a little of b. Shrink the fraction below to see the cost.'},
+ triangle:{title:'One value short',points:[[57,181],[165,42],[268,181],[353,45]],links:[[0,1],[1,2],[2,0]],labels:['1','2','3','4'],desc:'All three requests together must recover four independent numbers. They use only three cells. Even a nonlinear continuous encoding must miss by at least one for some input in the unit cube.'}
+};
+let mode='star',req=1;
+function draw(){
+ const g=layouts[mode], selected=g.links[req], p=g.points;
+ for(const m of Object.keys(layouts))el(m).setAttribute('aria-pressed',String(mode===m));
+ for(const i of [0,1,2])el('req'+i).setAttribute('aria-pressed',String(req===i));
+ let svg='';
+ for(const [i,[j,k]] of g.links.entries()){
+   const [u,v]=p[j],[x,y]=p[k],hi=req===i;
+   svg+='<line class="'+(hi?'active':'')+'" x1="'+u+'" y1="'+v+'" x2="'+x+'" y2="'+y+'"/>';
+   svg+='<g transform="translate('+((u+x)/2)+' '+((v+y)/2)+')"><circle class="'+(hi?'highlight':'edge')+'" r="14"/><text class="'+(hi?'on':'')+'" y="6">'+names[i]+'</text></g>';
+ }
+ p.forEach(([x,y],i)=>{
+   const hi=selected.includes(i);
+   svg+='<g transform="translate('+x+' '+y+')"><rect class="point '+(hi?'lit':'')+'" x="-41" y="-22" width="82" height="44" rx="4"/><text class="'+(hi?'on':'')+'" y="6">'+g.labels[i]+'</text></g>';
+ });
+ const pair=selected.map(i=>g.labels[i]),letter=names[req].toLowerCase();
+ el('graph').innerHTML=svg;
+ el('graph').setAttribute('aria-label',mode+' graph. Request '+names[req]+' reads '+pair.join(' and ')+'. '+g.desc);
+ put('kind',mode==='triangle'?'Cell numbers':'One possible encoding');
+ put('verdict',g.title);
+ let detail=mode==='star'?'The average and half-difference of the possible answers give both stored values.':mode==='triangle'?'No request can reach cell 4. Changing its contents cannot help.':req===1?'The average removes b. The difference removes x. Recovering b requires division by 2δ.':'Use the adjacent middle cell to estimate x. The clean error is at most δ.';
+ el('explain').innerHTML='<p>Read <strong>'+pair.join('</strong> and <strong>')+'</strong>. Be ready for <span class="eq">x + '+letter+'</span> or <span class="eq">x − '+letter+'</span>.</p><p>'+detail+'</p>';
+ put('lesson',g.desc);
+}
+const fmt=z=>z.toFixed(6).replace(/0+$/,'').replace(/\.$/,'');
+function change(){
+ const d=2**(-Number(el('scale').value)),e=Number(el('noise').value)/1000;
+ put('dv','1/'+(1/d));put('ev',e.toFixed(3));
+ put('starerr',fmt(2*e));put('edge',fmt(d));put('gain',(1/d)+'×');put('enderr',fmt(d+2*e));put('miderr',fmt(e/d));
+ put('trade',e===0?'With clean reads, the middle pair is exact. Storing less of b improves the two ends.':e/d>d+2*e?'The middle request now has the worst error. The subtraction magnifies the disturbance.':'The ends have the largest error. Storing less of b helps them and increases the risk in the middle.');
+}
+for(const m of Object.keys(layouts))el(m).onclick=()=>{mode=m;draw()};
+[0,1,2].forEach(i=>el('req'+i).onclick=()=>{req=i;draw()});
+el('noise').oninput=el('scale').oninput=change;
+el('clean').onclick=()=>{el('noise').value='0';change()};
+el('reset').onclick=()=>{mode='star';req=1;el('scale').value='4';el('noise').value='1';draw();change()};
+el('reset').onclick();
+</script>
+</body></html>

@@ -2,6 +2,12 @@
 
 **An open experiment and mathematical notes.** Start with [the two-box experiment](https://localsymmetry.github.io/hidden-information-book/labs/two-boxes.html). Every displayed answer comes from a recorded run. A person with a browser can inspect a failure. A person with standard Python can check every count and the exact small proofs. Only new model runs require the weights and a GPU.
 
+## Which two cells would you read?
+
+[Try the memory lab](https://localsymmetry.github.io/hidden-information-book/labs/cells.html). [Cells.md](Cells.md) proves the star, the error bound for a chain and identification of an update from two stopping times. [Adaptive.md](Adaptive.md) proves that even with extra storage, arbitrary deterministic adaptive reads at the exact rank budget can be replaced by fixed linear reads of a suitable linear encoding.
+
+Run `python check_cells.py` with Python 3.10 or later. No dependencies are required. The function `plan` gives a rational linear witness, a violated subset inequality or an inconclusive sample. The counts and noise checks use synthetic examples. Run `lean +leanprover/lean4:v4.37.1 -DwarningAsError=true Star.lean` for the finite counting argument from the no-two-shared-ends condition. The topological hypotheses are proved in writing.
+
 ## Can a task force a residual stream?
 
 [Compare two machines or change the head budget](https://localsymmetry.github.io/hidden-information-book/labs/overlap.html). [Overlap.md](Overlap.md) proves the three-command result, the common-function test, the tied update bound and the minimax law for bounded mixtures. [Channels.md](Channels.md) gives the shared graph criterion, the state dimensions for finite controls, the path bounds and a moment calculation for reused noise.

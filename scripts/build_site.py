@@ -657,6 +657,9 @@ This selection links the main claims to their evidence. A formal badge covers th
 | **`PATH.1`** | Three commands force the shared computation | Ch. 15, Theorem 15.14 | `[PROVED]` | Written proof and lab | Continuous bottleneck, anchored common path, independent blocks |
 | **`PATH.2`** | Overlapping sequences force an update | Ch. 15, Theorem 15.15 | `[PROVED]` `[NUMERICALLY CHECKED]` | Proof and finite walk optimizations | Tied exposed register, all words of fixed length, all real increments |
 | **`PATH.3`** | The price of reading an address | Ch. 15, Theorem 15.16 | `[PROVED]` `[NUMERICALLY CHECKED]` | Proof, lab and `check_overlap.py` | Adaptive convex mixtures, bounded ratios, worst-case disturbances after pooling |
+| **`CELL.1`** | Two reads force a star | Ch. 15, Theorem 15.17 | `[PROVED]` | Written proof and `Star.lean` for counting | Minimum continuous storage, late sign, two adaptive reads |
+| **`CELL.2`** | The cost of avoiding the center | Ch. 15, Theorem 15.18 | `[PROVED]` `[NUMERICALLY CHECKED]` | Proof, lab and `check_cells.py` | Fixed pairs, unit balls, uniform error and a gain bound |
+| **`CELL.3`** | One more command | Ch. 15, Theorem 15.19 | `[PROVED]` | Proof and one-length counterexample | Full real domain, matching width, tied updates, common endpoints |
 | **`READ.1`** | Exact placement of nested feature banks and hard anchors | Ch. 15, Theorem 15.2 | `[PROVED]` | Adapted row basis and allocation | Simultaneous linear access on fixed examples |
 | **`READ.2`** | Minimum energy under two bounded readouts | Ch. 15, Theorem 15.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Positive spectral part and shortest lift | Shared free space and charged raw bank |
 | **`READ.3`** | Best worst-reader relative error at fixed width | Ch. 18, Theorem 18.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Two-criterion fair PCA | Two readers, no simultaneous power cap |
@@ -1773,7 +1776,7 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.8},
+  edition   = {2nd, revision 2.1.9},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -1784,7 +1787,7 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can See — and What They Cannot"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.8"
+version: "2.1.9"
 date-released: "2026-12-20"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:
@@ -1820,6 +1823,7 @@ def main() -> None:
     shutil.copyfile(ROOT / "labs" / "boundary" / "composition.html", lab_dir / "composition.html")
     shutil.copyfile(ROOT / "labs" / "boundary" / "selectivity.html", lab_dir / "selectivity.html")
     shutil.copyfile(ROOT / "labs" / "boundary" / "overlap.html", lab_dir / "overlap.html")
+    shutil.copyfile(ROOT / "labs" / "boundary" / "cells.html", lab_dir / "cells.html")
     subprocess.run(
         [sys.executable, "render.py", "--output", str(lab_dir / "two-boxes.html")],
         cwd=ROOT / "labs" / "boundary", check=True,
@@ -1911,6 +1915,10 @@ def main() -> None:
     <p><a href="labs/overlap.html">Try a third command.</a>
     Two machines agree on every input until you change what they have to do. Then explore why the same error on two paths behaves differently from separate errors.</p>
 
+    <h3>Which two cells would you read?</h3>
+    <p><a href="labs/cells.html">Choose a star, a chain or a triangle.</a>
+    A decision arrives after two reads. See which connections the task forces and why a tiny error can hide a fragile solution.</p>
+
     <h2 id="reading-tracks">Choose Your Reading Track</h2>
     <div class="track-grid">
       <a class="track-card" href="ch01.html">
@@ -1964,6 +1972,9 @@ def main() -> None:
     })
 
     search_docs.extend([
+        {"slug": "labs/cells.html", "title": "Which two cells would you read?",
+         "subtitle": "Chapter 15 · Memory lab",
+         "text": "Read budget, a star, a chain, a triangle, delayed sign, observable updates, cells and storage noise."},
         {"slug": "labs/overlap.html", "title": "Can a task force a residual stream?",
          "subtitle": "Chapter 15 · Shared paths lab",
          "text": "Three commands, overlapping paths, address selection, identity skips, tied updates, attention heads and noise."},

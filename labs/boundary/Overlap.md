@@ -2,7 +2,7 @@
 
 *Hidden Information · Chapter 15 companion · 20 December 2026*
 
-[Read the chapter](https://localsymmetry.github.io/hidden-information-book/ch15.html#can-a-task-force-a-residual-stream) · [Run the experiment](https://localsymmetry.github.io/hidden-information-book/labs/overlap.html) · [Composition on general graphs](Channels.md) · [Checks](check_overlap.py)
+[Read the chapter](https://localsymmetry.github.io/hidden-information-book/ch15.html#can-a-task-force-a-residual-stream) · [Run the experiment](https://localsymmetry.github.io/hidden-information-book/labs/overlap.html) · [Composition on general graphs](Channels.md) · [Checks](check_overlap.py) · [What happens if the paths are not given?](Cells.md)
 
 Imagine a reader looking at the final answer to a task. Which parts of the computation could the reader infer, even without the weights? We give a task where the answer determines the shared map and what each small branch carries. We then ask how much the answer changes when messages travel along overlapping paths.
 

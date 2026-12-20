@@ -18,7 +18,7 @@ Open a chapter below for definitions, examples, plots and credits. Each guide en
 | 12 | [Why one feature learns first](12.md) | Eigenmode, Gradient flow, Alignment, Fidelity debt |
 | 13 | [A slow signal or a shortcut?](13.md) | Riccati equation, Weight decay, Coverage, Shortcut |
 | 14 | [What does a successful probe establish?](14.md) | Whitening, Readout, KL divergence, Intervention, Holdout |
-| 15 | [Which distinctions survive a change?](15.md) | Gauge symmetry, Hankel singular values, Projector, Tensor unfolding, Reduced Gram matrix, Future equivalence, Linear readout, Polynomial readout, Output gain, Routed binary tree, Residual connection, Suffix map, Antichain, Key contrast, Shared path, Addressed read |
+| 15 | [Which distinctions survive a change?](15.md) | Gauge symmetry, Hankel singular values, Projector, Tensor unfolding, Reduced Gram matrix, Future equivalence, Linear readout, Polynomial readout, Output gain, Routed binary tree, Residual connection, Suffix map, Antichain, Key contrast, Shared path, Addressed read, Read budget |
 | 16 | [When a continuous choice becomes discrete](16.md) | Codebook, Hessian, Schur complement, Kronecker product, GPTQ |
 | 17 | [When a rare token matters](17.md) | Attention sink, Calibration, Trace normalization, Woodbury identity, Decision margin, Surrogate regret |
 | 18 | [What repeats in a loop?](18.md) | Recurrence, Coherent error, Observability, Krylov subspace, Prefix code |

@@ -5,6 +5,7 @@ These labs extend the embedded examples. Run them from this directory with Pytho
 ```sh
 python protected_bank.py
 python raw_bank.py
+python one_channel.py
 python digits_readouts.py /path/to/digits.csv.gz --json results.json
 ```
 
@@ -38,6 +39,10 @@ def compare(U1, C1, U2, C2, width):
 ```
 
 The QR reductions preserve input inner products and each map's output norm. The width test uses two **normalized** errors. The energy calculation prices **exact unnormalized** maps at unit gain. It returns a different bank. A small gap between the lower and upper error bounds checks the computed solution. Float64 results are numerical checks. The model-specific summaries in [reader_geometry.json](reader_geometry.json) describe the last archived fit for each model. The independent calibration factors are not included. The geometry is reproducible on your own pair. There are no claims here about end-to-end model accuracy or runtime.
+
+## One shared score under a hard energy cap
+
+Theorem 18.4 handles two scalar readers with different error budgets. The lab constructs a direction and both gains, checks boundary cases and compares 80 asymmetric problems with a grid of 65,536 lines. It also computes the follow-up handwriting estimates from the ten unit-gain energies saved in the original run. For two unit score rows, subtract 1 from the two-reader energy to get the sine of the angle between their lines. The cosine of half that angle is the best common absolute correlation. Substitute it into the clipped scalar error in Chapter 18. This reuses training-table statistics and does not re-evaluate held-out images.
 
 ## Older checks
 

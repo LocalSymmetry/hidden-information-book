@@ -21,7 +21,7 @@ A practitioner-first mathematical guide assuming strictly **linear algebra, calc
 1. **Read Online (Live GitHub Pages Web Book — Gnomon *Square Tetrad* Theme):**
    - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — `32` static HTML pages (`21` chapters + `6` Part Practice Problem sets with `24` graded exercises & collapsible worked solutions + `4` reference hubs), `STIX Two Text` + `Atkinson Hyperlegible Mono` typography, KaTeX math, `10` colorblind-safe Gnomon vector SVGs, instant client-side full-text search (`/`), and mobile-safe math scrolling.
 2. **Read Directly on GitHub (Markdown):**
-   - Full single-file manuscript: **[`book/BOOK_HIDDEN_INFORMATION_COMPLETE.md`](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md)** (`21` chapters + `24` practice problems with worked solutions, `~41,300` words).
+   - Full single-file manuscript: **[`book/BOOK_HIDDEN_INFORMATION_COMPLETE.md`](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md)** (`21` chapters + `24` practice problems with worked solutions, `~41,800` words).
    - Or jump directly to any Part in [`book/`](book/) using the Reading Tracks or Table of Contents below.
 3. **Preview Locally or Run Every Verification Lab (< 5 seconds, pure Python/NumPy/SciPy, zero downloads):**
    ```bash

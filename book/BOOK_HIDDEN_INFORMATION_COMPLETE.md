@@ -1688,7 +1688,7 @@ Part V bridges continuous linear algebra (gauges and Schur complements) to discr
 > **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]`
 
 > **TL;DR — Diagnostic Card**
-> - **Symptom:** Two neural networks compute the exact same floating-point function, yet one loses $5{,}000\%$ more accuracy than the other when compressed or truncated.
+> - **Symptom.** Two real-valued networks compute the same function. Adding the same absolute perturbation to their weights gives very different output errors.
 > - **Hidden Cause:** Invertible internal coordinate changes $(W_1, W_2) \mapsto (MW_1, W_2 M^{-1})$ leave exact real arithmetic untouched while radically distorting activation scales relative to downstream loss sensitivity.
 > - **Core Law (`Q.3 / Q.3b` Hankel Balancing):** Across all invertible gauges $M \in \mathrm{GL}_d$, per-channel and per-row continuous risk obeys the exact lower bound $\frac{1}{d}(\sum_j \sigma_j)^2$, attained for positive definite metrics with an available flat orthogonal mixer by $M^* = H_d M_{\mathrm{bal}}$ where $\sigma_j = \sqrt{\lambda_j(PQ)}$ are the gauge-invariant Hankel singular values; dropping modes $j > r$ in the balanced basis incurs exact MSE $\sum_{j>r}\sigma_j^2$.
 > - **5-Minute Check:** Verify that a candidate gauge strictly commutes with every nonlinearity, normalization, RoPE rotation, and tied weight before claiming exact functional equivalence.
@@ -1699,9 +1699,9 @@ Compare two tiny 1D two-layer networks computing $y = w_2 (w_1 x)$:
 - **Network A:** $w_1 = 1000$, $w_2 = 0.001$.
 - **Network B:** $w_1 = 1$, $w_2 = 1$.
 
-In exact real arithmetic, both compute $y = x$ identically. Now add coarse rounding noise $+0.05$ to every weight:
-- **Network B:** $1.05 \times 1.05 = 1.1025$ (10% error).
-- **Network A:** $1000 \times 0.05 = 50.0$ — a **$5{,}000\%$ explosion!**
+In exact real arithmetic, both compute $y=x$. Add $0.05$ to each weight and evaluate at $x=1$.
+- **Network B** gives $1.05\times1.05=1.1025$, a relative error of $10.25\%$.
+- **Network A** gives $1000.05\times0.051=51.00255$, a relative error of $5000.255\%$.
 
 Both models lived in the same exact function-equivalence fiber, yet Network A picked a catastrophic internal coordinate system.
 
@@ -1722,8 +1722,8 @@ To choose the optimal continuous coordinate system on a $\mathrm{GL}_d$ bridge, 
 >    $$J_{\mathrm{chan}}(M),\; J_{\mathrm{row}}(M) \;\ge\; \frac{1}{d}\left(\sum_{j=1}^d \sigma_j\right)^2,$$
 >    attained by diagonalizing $P^{1/2} Q P^{1/2} = U \Sigma^2 U^\top$, setting $M_{\mathrm{bal}} := \Sigma^{1/2} U^\top P^{-1/2}$ (so $\widetilde P = \widetilde Q = \Sigma$), and then, when one exists, rotating by a normalized flat Hadamard matrix $H_d$: $M^* = H_d M_{\mathrm{bal}}$.
 > 2. *Scope of the construction.* The displayed inverse needs nonsingular covariance and the balancing transform needs positive singular values. Truncate in the balanced singular directions before any mixing. With singular data, reduce to a justified active subspace or analyze the limiting problem separately. A real flat Hadamard matrix need not exist at every width.
-> 2a. *Why Pure Orthogonal Rotations Can Lose:* An orthogonal rotation alone gives $\frac{1}{d}\operatorname{Tr}(P)\operatorname{Tr}(Q)$, losing by $\frac{\operatorname{Tr}(P)\operatorname{Tr}(Q)}{(\sum \sigma_j)^2} \ge 1$ whenever large activation outliers sit in low-sensitivity directions!
-> 3. *Exact Latent Truncation (`Q.3b`):* Dropping channels $j > r$ in the balanced basis $M_{\mathrm{bal}}$ reduces stored value width $d_v \to r$ with exact downstream MSE $\mathcal{E}_{\mathrm{trunc}}(r) = \sum_{j=r+1}^d \sigma_j^2$.
+> 3. *Why a rotation alone can lose.* An orthogonal change preserves both traces, so the per-row risk stays at $\operatorname{Tr}(P)\operatorname{Tr}(Q)/d$. This exceeds the optimum whenever $\operatorname{Tr}(P)\operatorname{Tr}(Q)>(\sum_j\sigma_j)^2$.
+> 4. *Exact Latent Truncation (`Q.3b`):* Dropping channels $j > r$ in the balanced basis $M_{\mathrm{bal}}$ reduces stored value width $d_v \to r$ with exact downstream MSE $\mathcal{E}_{\mathrm{trunc}}(r) = \sum_{j=r+1}^d \sigma_j^2$.
 
 #### Two readers, one protected bank
 
@@ -1737,12 +1737,12 @@ Put examples in columns and scores in rows. For example, let $T$ be target logit
 
 Let $B_0$ be the row space available to an unrestricted final reader. Let $B_1$ add one earlier layer's features, $B_2$ add a second tap, and so on. The spaces are nested because we concatenate features. The layers of a network need not themselves be nested. Write $P_j$ for the orthogonal projector onto $B_j$. At level $j>0$ we may add $r_j$ scalar channels, each a linear combination of available features with its own vector of output weights.
 
-**Theorem 15.2 · Placement.** Exact fitting on this table is possible precisely when $T=TP_L$ and
-
-$$
-d_j=\operatorname{rank}\big(T(I-P_{j-1})\big)\le\sum_{i=j}^L r_i
-\quad (1\le j\le L).
-$$
+> **Theorem 15.2 · Placement.** Exact fitting on this table is possible precisely when $T=TP_L$ and
+>
+> $$
+> d_j=\operatorname{rank}\big(T(I-P_{j-1})\big)\le\sum_{i=j}^L r_i
+> \quad (1\le j\le L).
+> $$
 
 **Proof.** Project away $B_{j-1}$. Only later banks in this list can contribute, each channel adding rank at most one. Conversely, let $W$ be the row space of $T$. Extend a basis of $W\cap B_0$ through the nested intersections $W\cap B_j$. Exactly $d_j$ basis vectors first become available at or after level $j$. Start with the most restricted vectors and give each one any unused channel at an eligible level. The displayed inequalities guarantee enough places. Expanding $T$ in this basis gives the output weights. The columns of weights are centered when $T$ is centered, by independence of the basis rows. $\square$
 
@@ -1760,12 +1760,12 @@ $$
 
 The operator norm is the largest gain on a unit input. A disturbance of length $\epsilon$ in the bank changes reader $i$ by at most $\ell_i\epsilon$. Assume arbitrary linear combinations in the accessible target span. Put $A=T_1^\top T_1/\ell_1^2$ and $B=T_2^\top T_2/\ell_2^2$. For a symmetric matrix $D$, write $D_+$ for the matrix obtained by replacing negative eigenvalues by zero.
 
-**Theorem 15.3 · Two protected readers.** The minimum width is the rank of the vertically stacked targets. At that same width the minimum energy and the unique optimal bank Gram matrix are
-
-$$
-E_*=\operatorname{tr}B+\operatorname{tr}(A-B)_+,\qquad
-F^\top F=B+(A-B)_+.
-$$
+> **Theorem 15.3 · Two protected readers.** The minimum width is the rank of the vertically stacked targets. At that same width the minimum energy and the unique optimal bank Gram matrix are
+>
+> $$
+> E_*=\operatorname{tr}B+\operatorname{tr}(A-B)_+,\qquad
+> F^\top F=B+(A-B)_+.
+> $$
 
 No shared eigenbasis is required. The bank itself can rotate. The formula selects a minimum-trace upper bound. It need not be smaller than every other upper bound in the positive semidefinite order.
 
@@ -2105,16 +2105,18 @@ A_i=\frac{T_i^\top T_i}{\|T_i\|_F^2},\qquad
 e_i(P)=\frac{\|T_i(I-P)\|_F^2}{\|T_i\|_F^2}=1-\operatorname{tr}(PA_i).
 $$
 
-##### Theorem 18.3 · A width test for two readers
+##### A width test for two readers
 
-Write $s_k(M)$ for the sum of the $k$ largest eigenvalues of a symmetric matrix. The best worst-reader loss is
+> **Theorem 18.3 · Two-reader width.** Write $s_k(M)$ for the sum of the $k$ largest eigenvalues of a symmetric matrix. The best worst-reader loss is
+>
+> $$
+> \min_{\operatorname{rank}P=k}\max_i e_i(P)
+> =1-\min_{0\le t\le1}s_k\big(tA_1+(1-t)A_2\big),
+> $$
+>
+> where the left side ranges over orthogonal projectors.
 
-$$
-\min_{\operatorname{rank}P=k}\max_i e_i(P)
-=1-\min_{0\le t\le1}s_k\big(tA_1+(1-t)A_2\big),
-$$
-
-where the left side ranges over orthogonal projectors. This is a two-criterion [fair PCA](https://papers.nips.cc/paper_files/paper/2019/hash/2201611d7a08ffda97e3e8c6b667a1bc-Abstract.html) calculation applied to readers. See also [Shen, Davis, Lu and Bai on eigenvalue optimization](https://arxiv.org/abs/2503.00299).
+This is a two-criterion [fair PCA](https://papers.nips.cc/paper_files/paper/2019/hash/2201611d7a08ffda97e3e8c6b667a1bc-Abstract.html) calculation applied to readers. See also [Shen, Davis, Lu and Bai on eigenvalue optimization](https://arxiv.org/abs/2503.00299).
 
 **Proof.** The smaller of two captured fractions is at most any weighted average of them. For a fixed weight $t$, the best average is the sum of the top $k$ eigenvalues. To see this, diagonalize the mixture. The projector's diagonal entries lie in $[0,1]$ and sum to $k$. Putting all the weight on the largest eigenvalues attains the bound.
 
@@ -2146,6 +2148,39 @@ These are calculations on one archived fit per model, with relative singular thr
 Chapter 15 can price a chosen projection under a reader gain cap. Use the unnormalized projected maps for that step. If their cost exceeds a hard budget, the width formula alone cannot solve the constrained problem. Even a scalar target of 1 with unit reader gain and squared bank budget $1/4$ permits a fit of $1/2$ where exact fitting fails.
 
 **Decision for an intact transformer.** Compare the extra pass against a one-pass reader with the same causal prefix information, an ordinary trained adapter and a replay with comparable compute. Measure held-out token loss and task answers. Group uncertainty by document. The figures above concern only the archived linear components. They establish no change in perplexity, inference time or reasoning accuracy. [Reproduce the geometry on your own pair of factors](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs).
+
+##### Can a single channel do both jobs?
+
+A team wants to store a single scalar for two old questions. Each question has its own error tolerance. We cap the reader gains to control noise amplification and limit the energy of the stored scalar. Checking those limits one at a time can approve an impossible design.
+
+> **Theorem 18.4 · One channel under joint limits.** Let $t_1,t_2$ be nonzero real score rows. Seek a stored row $f$ of squared norm at most $P>0$ and two scalar weights with $|w_i|\le\ell_i$, where $\ell_i>0$. The relative squared errors must satisfy $\|t_i-w_i f\|^2/\|t_i\|^2\le\delta_i$ with $0\le\delta_i<1$.
+>
+> Define the reach $R_i=\ell_i\sqrt P/\|t_i\|$ and the required absolute cosine
+>
+> $$
+> q_i=\begin{cases}
+> \sqrt{1-\delta_i}, & R_i\ge\sqrt{1-\delta_i},\\
+> (1+R_i^2-\delta_i)/(2R_i), & R_i<\sqrt{1-\delta_i}.
+> \end{cases}
+> $$
+>
+> If either $q_i>1$, the design fails. Otherwise it works exactly when the smaller angle between the two target lines, $\theta=\arccos(|t_1t_2^\top|/(\|t_1\|\|t_2\|))$, satisfies
+>
+> $$\theta\le \arccos q_1+\arccos q_2.$$
+
+**Proof.** Use the full length $\sqrt P$ and shrink the weights to compensate for any increase in length. For a unit storage direction $u$, let $c_i=|u t_i^\top|/\|t_i\|$. Choosing the sign of each reader leaves a one-variable fit with optimal relative error
+
+$$
+\min_{0\le a\le R_i}(1+a^2-2ac_i)=1-c_i^2+\max(0,c_i-R_i)^2.
+$$
+
+Solving the inequality gives $c_i\ge q_i$. Each reader therefore allows an angular error of $\arccos q_i$. The triangle inequality gives necessity. For sufficiency, choose signs so the target directions make the smaller angle and travel along their shortest arc until the second reader's tolerance is met. The first reader still meets its tolerance. Coincident lines use the common direction. $\square$
+
+**Try it before looking at the answer.** Take unit targets $(1,0)$ and $(3/5,4/5)$, both gains at most 1 and both error limits $1/4$. Is energy $9/25$ enough?
+
+Each reader alone can reach error $4/25$. With unrestricted energy the shared bisector reaches $1/5$. Yet with both constraints the required cosine is $37/40$, larger than the best common cosine $2/\sqrt5$. The minimum shared energy is $9/20$. To see it, substitute the bisector cosine into the one-variable fit. The smaller permissible length is $3/(2\sqrt5)$. Storing $(3/5,3/10)$ and using two unit weights hits both limits exactly.
+
+**Return to the digit scores.** On the same ten frozen-trunk fits, we asked a follow-up question about the two training score rows, each normalized to root mean square one. Could a single channel with mean squared energy 1 and unit reader gains keep both relative squared errors below 10%? The optimal worst error ranged from 18.16% to 23.91% across fits, with median 20.48%. At energy $1/4$ the median rose to 35.83%. These are training-table approximation errors. A wrong score can still give the right digit choice. [Run the angle test](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/one_channel.py) to inspect the boundary.
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Proves equal-storage paired quantization can beat tied quantization when cross-pass Jacobians are non-collinear and residual error aligns with differential directions ($D_\perp^\top r \neq 0$); establishes exact frozen-KV isolation (`U.L2-A`) and finite depth ceilings (`U.L4-B`).

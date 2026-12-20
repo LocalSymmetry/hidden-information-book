@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-font="serif">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What should a network keep? · Hidden Information</title>
+<link rel="stylesheet" href="../assets/vendor/type/type.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/book.js" defer></script>
+<style>
+main{width:min(900px,92%);margin:0 auto 4rem}header,nav,.spread,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}header,.spread{justify-content:space-between}header{padding:.85rem 0;border-bottom:2px solid var(--green)}header a,nav{font:bold .79rem var(--font-sans);letter-spacing:.075em;text-transform:uppercase}header a{color:var(--green)}a{text-underline-offset:.16rem}h1,h2,summary{font-family:var(--font-serif);line-height:1.12;color:var(--green)}h1{font-size:clamp(2rem,5.3vw,3.15rem);margin:1.05rem 0 .55rem;letter-spacing:-.018em}h2{font-size:1.55rem;margin:1.25rem 0 .65rem}p{max-width:80ch;margin:.5rem 0 .8rem;line-height:1.44}.eq{font-family:var(--font-mono);font-size:.91em;white-space:nowrap}
+button,select{background:var(--paper);color:var(--green);font:600 .97rem var(--font-sans);cursor:pointer;border:1px solid var(--green);border-radius:3px;padding:.34rem .6rem;min-height:41px}nav button{min-height:34px;font-size:.84rem}button:hover,select:hover{background:var(--raised)}:focus-visible{outline:3px solid var(--red-orange);outline-offset:3px}.controls{display:grid;grid-template-columns:1fr 1fr 1.6fr auto;gap:.9rem;align-items:end;padding:.8rem 0;border-top:1px solid var(--rule)}label,.legend,.spread,output,table{font-family:var(--font-sans);font-size:.88rem;font-weight:600}.controls select{margin-top:.25rem;width:100%}.controls button{background:var(--green);color:var(--paper)}figure{margin:0}svg{display:block;width:100%;overflow:visible}svg text{font:14px var(--font-mono);fill:var(--slate)}svg path,svg line{vector-effect:non-scaling-stroke;fill:none}svg .axis{stroke:var(--rule);stroke-width:1.1}svg .zero{stroke:var(--slate);opacity:.7}svg .curve{stroke-width:2.6;stroke:currentColor}svg .cursor{stroke:var(--ink);stroke-dasharray:2 3}svg circle{fill:currentColor;stroke:var(--paper);stroke-width:2}#plot{background:var(--raised);padding:.3rem .3rem .1rem}.spread{margin:.55rem 0 .2rem}.spread output{font-family:var(--font-mono)}input[type=range]{width:100%;cursor:ew-resize;margin:.15rem 0;min-height:28px;accent-color:var(--green)}#single{border-left:3px solid var(--violet);padding:.45rem .9rem;background:var(--violet-tint);max-width:none;font-size:1rem}table{width:100%;border-collapse:collapse;table-layout:fixed;line-height:1.3}th,td{padding:.56rem .35rem;border-bottom:1px solid var(--rule);text-align:right;overflow-wrap:break-word}th:first-child{text-align:left;width:42%}td{font:500 .95rem var(--font-mono)}thead th{border-bottom:2px solid var(--green)}.collision{color:var(--red-orange);font-weight:bold}.note,details,footer{font-size:1rem;color:var(--slate)}details,footer{border-top:1px solid var(--rule);padding-top:.9rem;margin-top:1.3rem}summary{font-size:1.24rem;cursor:pointer}footer{line-height:1.6}
+@media(max-width:620px){.controls{grid-template-columns:1fr 1fr;gap:.45rem .8rem}.legend{font-size:.76rem;gap:.7rem}.key:before{width:1.25rem}header a,nav{font-size:.72rem}th,td{font-size:.79rem;padding:.47rem .14rem}svg text{font-size:22px}h1{font-size:2rem}.spread label,.spread output{font-size:.81rem}.controls select{font-size:.87rem}}
+
+.controls{grid-template-columns:1fr 1fr 2fr auto;gap:.8rem}
+#plan{background:var(--raised);border:1px solid var(--rule);padding:.5rem}
+#drawing{margin:0 auto;max-width:740px}
+#drawing svg{height:auto;max-height:355px}
+#drawing text{font:600 14px var(--font-sans);text-anchor:middle;fill:var(--ink)}
+#drawing .diagram-label{font:600 15px var(--font-sans);fill:var(--green)}
+#drawing .node{fill:var(--paper);stroke:var(--green);stroke-width:1.8}
+#drawing .left{stroke:var(--green);stroke-width:2}
+#drawing .carry{stroke:var(--violet);stroke-width:2;stroke-dasharray:5 3}
+#drawing .leaf{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+#drawing .open{stroke:var(--violet);fill:var(--violet-tint)}
+#drawing .out{fill:var(--green)}
+#drawing .outtext{fill:var(--paper)}
+#treeText{margin:.15rem auto .4rem;text-align:center;font-size:.95rem}
+.legend{justify-content:center;margin:.3rem;gap:.5rem 1.2rem}
+.legend .first{color:var(--green)}
+.legend .second{color:var(--violet)}
+.legend span:before{display:inline-block;width:1.4rem;margin-right:.4rem;vertical-align:middle;content:"";border-top:2px solid}
+.legend .second:before{border-top-style:dashed}
+.trial{display:flex;gap:.6rem;flex-wrap:wrap;margin:.3rem 0 .8rem}
+.trial button{font-size:.85rem;min-height:36px}
+#results tr.best th,#results tr.best td{color:var(--green);background:var(--raised);font-weight:750}
+.pivot{color:var(--violet);font-weight:700}
+#treeText,#result,#penalty{font-family:var(--font-sans)}
+tr td:first-child{text-align:left}
+#heads{margin:.5rem 0 .8rem}
+output{font:600 1rem var(--font-mono)}
+.explain{padding:.55rem .8rem;border-left:3px solid var(--green);background:var(--raised)}
+@media(max-width:620px){.controls{grid-template-columns:1fr 1fr;gap:.4rem .7rem}#plan{padding:.4rem .08rem}.legend{font-size:.75rem;gap:.55rem}#drawing text{font-size:16px}#drawing .diagram-label{font-size:16px}.trial{gap:.35rem}#treeText{font-size:.85rem}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="../ch15.html#what-should-a-network-keep">← Chapter 15</a><nav aria-label="Reading preferences">Hidden Information · Lab 06<button id="theme-toggle" type="button" aria-label="Toggle light or dark theme">◐</button><button id="font-toggle" type="button" aria-label="Toggle reading font">Aa</button></nav></header>
+<h1>What should a network keep?</h1>
+<p>Two people each send you a symbol. Do they match? Now check several independent pairs. One mismatch makes the whole answer zero. Every tree below computes this perfectly in silence. Give each message a little noise and the order starts to matter.</p>
+<div class="controls">
+<label>Pairs<select id="pairs"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+<label>Symbols per input<select id="alphabet"><option>2</option><option>3</option><option>5</option></select></label>
+<label>Variance <i>z</i> &nbsp;<output id="var" for="noise">0.250</output><input id="noise" type="range" min="0" max="1" step=".001" value=".25"></label>
+<button type="button" id="reset">Reset</button>
+</div>
+<div class="trial"><button type="button" id="lower">Below first switch</button><button type="button" id="upper">Above first switch</button><button type="button" id="more">Try six pairs</button></div>
+<figure id="plan">
+<div id="drawing"></div>
+<div class="legend"><span class="first">All pairs settled</span><span class="second">One symbol pending</span></div>
+<figcaption id="treeText"></figcaption>
+</figure>
+<p id="result" aria-live="polite" class="explain"></p>
+<p class="note">Read from the lettered leaves toward the answer. The two A leaves form one pair, the two B leaves another. A circle gives the number of coordinates needed at that merge. Dashed lines have to carry enough information to identify an unmatched symbol.</p>
+<table><thead><tr><th scope="col">Pairs checked together</th><th scope="col">Merge depth</th><th scope="col">Mean squared error</th></tr></thead><tbody id="results"></tbody></table>
+<p class="note">Each row starts by checking the indicated number of pairs together. It then takes the remaining symbols one at a time, finishing each pair before starting another. The proof shows that at least one of these rows wins among <em>all</em> binary trees. Smaller error is better. At zero variance all exact trees tie.</p>
+<details><summary>Why can the deeper tree win?</summary>
+<p>Each internal step multiplies two messages. If both carry fresh errors the errors can multiply too. A new disturbance above a previous one adds to the message there. It never multiplies the previous disturbance directly. A deeper arrangement gives up some early compression to avoid some products of errors.</p>
+<p>Suppose each of the <i>m</i> pairs uses <i>d</i> equally likely symbols. Return <i>d</i><sup><i>m</i>/2</sup> if every pair matches and zero otherwise. The mean squared answer is one. Each clean message has expected squared length at most one. Every coordinate gets independent centered noise of variance <i>z</i> after each nonroot operation. The merge weights are chosen optimally for this model.</p>
+<p>Start each leaf at <span class="eq">q = 1 + dz</span>. At a merge multiply the child numbers and add <span class="eq">rz</span>, with <i>r</i> the width in the circle. At the root just multiply and subtract one. For two binary pairs the errors cross at <span class="eq">(√17 − 1)/8</span>. The vertical scale of the error can get large because it measures the squared error of a real output before any final classification.</p>
+</details>
+<h2 id="sharing">Who can share keys?</h2>
+<p>Each row below represents a head's two weighted score contrasts on a diagonal table. Head B reverses every preference of A. Head C keeps the signs and swaps which contrast is strong. Which head should share A's keys?</p>
+<div class="spread"><label for="strength">Strength of the larger contrast</label><output id="strengthLabel" for="strength"></output></div>
+<input id="strength" type="range" min="1" max="6" step=".1" value="3">
+<table id="heads">
+<thead><tr><th scope="col">Head</th><th scope="col">First</th><th scope="col">Second</th><th scope="col">Error with A</th></tr></thead>
+<tbody>
+<tr><th scope="row">A alone</th><td id="a"></td><td>+1</td><td id="solo"></td></tr>
+<tr><th scope="row">B · reverse</th><td id="b"></td><td>−1</td><td id="reverse"></td></tr>
+<tr><th scope="row">C · swap</th><td>+1</td><td id="c"></td><td id="swap"></td></tr>
+</tbody></table>
+<p id="penalty" class="explain" aria-live="polite"></p>
+<p class="note">All three heads use width two, the same singular values and the same two key directions. The comparison preserves clean scores. Each query and each key difference receives independent noise of unit variance per coordinate. The error is the optimized average squared change in log attention odds. The values read from the tokens are outside this calculation.</p>
+<footer><a href="../ch15.html#which-heads-can-share-keys">Read the attention theorem</a> · <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Selectivity.md">Full proofs</a> · <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/check_selectivity.py">Python checks</a></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const format=x=>Math.abs(x)>=100000?x.toExponential(4):x.toFixed(6).replace(/\.?0+$/,'')||'0';
+function build(m,d,z,k){
+  const leaf=i=>({label:'ABCDEF'[i],depth:0,width:d,v:1+d*z});
+  const merge=(l,r,width)=>({l,r,width,v:l.v*r.v+z*width,depth:1+Math.max(l.depth,r.depth)});
+  let t=merge(leaf(0),leaf(0),1);
+  for(let j=1;j<m;j++){
+    const a=leaf(j),b=leaf(j);
+    t=j<k?merge(t,merge(a,b,1),1):merge(merge(t,a,d),b,1);
+  }
+  return {k,t,loss:t.l.v*t.r.v-1};
+}
+function threshold(m,d){
+  let lo=0,hi=1;
+  for(let i=0;i<60;i++){
+    const z=(lo+hi)/2,q=1+d*z,A=q*q+z;
+    let h=A;
+    for(let j=2;j<m;j++)h=A*h+z;
+    if(h>d*q)hi=z;else lo=z;
+  }
+  return (hi+lo)/2;
+}
+function drawing(t,m){
+  const dx=m<=3?67:40,dy=42,w=dx*m*2+12,h=t.depth*dy+61;
+  let count=0,paths='',nodes='';
+  function draw(n,depth){
+    const y=23+dy*depth;
+    let x;
+    if(n.label)x=6+dx*(count++ +.5);
+    else{
+      let a=draw(n.l,depth+1),b=draw(n.r,depth+1);
+      x=(a+b)/2;
+      for(const [c,v] of [[n.l,a],[n.r,b]])
+        paths+='<line class="'+(c.width>1?'carry':'left')+'" x1="'+x+'" x2="'+v+'" y1="'+y+'" y2="'+(y+dy)+'"/>';
+    }
+    if(n.label){
+      nodes+='<rect class="leaf" x="'+(x-13)+'" y="'+(y-13)+'" width="26" height="26" rx="3"/>';
+    }else if(!depth){
+      nodes+='<rect class="out" x="'+(x-39)+'" y="'+(y-15)+'" width="78" height="30" rx="4"/>';
+    }else{
+      nodes+='<circle class="node '+(n.width===1?'':'open')+'" cx="'+x+'" cy="'+y+'" r="13"/>';
+    }
+    nodes+='<text x="'+x+'" y="'+(y+5)+'" class="'+(depth?'':'outtext')+'">'+(n.label||(depth?n.width:'Answer'))+'</text>';
+    return x;
+  }
+  draw(t,0);
+  return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-labelledby="treeText">'+paths+nodes+'</svg>';
+}
+function update(){
+  const m=+el('pairs').value,d=+el('alphabet').value,z=+el('noise').value;
+  const options=Array.from({length:m},(_,i)=>build(m,d,z,m-i));
+  const best=options.reduce((a,b)=>a.loss<=b.loss?a:b);
+  const ties=options.filter(x=>Math.abs(x.loss-best.loss)<1e-12*Math.max(1,best.loss));
+  const first=threshold(m,d),k=best.k;
+  el('var').textContent=z.toFixed(3);
+  el('drawing').innerHTML=drawing(best.t,m);
+  el('treeText').textContent='Check '+k+(k===1?' pair':' pairs')+' directly'+(k===m?'.':', then read '+(m-k)*2+' symbols one at a time.');
+  const verdict=!z?'All trees tie.':ties.length>1?'Two arrangements tie.':k===m?'Check every pair directly.':'A longer chain wins.';
+  el('result').textContent=verdict+' The first switch is at variance '+first.toFixed(5)+'. Best squared error at this setting is '+format(best.loss)+'.';
+  el('results').innerHTML=options.map(o=>'<tr class="'+(ties.includes(o)?'best':'')+'"><th scope="row">'+o.k+' of '+m+(ties.includes(o)?(ties.length===1?' · best':' · tie'):'')+'</th><td>'+o.t.depth+'</td><td>'+format(o.loss)+'</td></tr>').join('');
+}
+function heads(){
+  const x=+el('strength').value,solo=x+2,swap=1+Math.sqrt(2*(x*x+1));
+  el('strengthLabel').textContent=x.toFixed(1);
+  el('a').textContent=el('c').textContent='+'+x.toFixed(1);
+  el('b').textContent='−'+x.toFixed(1);
+  el('solo').textContent=el('reverse').textContent=solo.toFixed(4);
+  el('swap').textContent=swap.toFixed(4);
+  el('penalty').textContent=x===1?'At equal strength both pairings are free.':'B can share at no extra cost. Sharing with C adds '+(swap-solo).toFixed(4)+' to the average squared error. Try setting the strength to 1.';
+}
+function jump(mult){
+  const z=threshold(+el('pairs').value,+el('alphabet').value);
+  el('noise').value=Math.min(1,Math.round(1000*mult*z)/1000);update();
+}
+el('pairs').onchange=el('alphabet').onchange=el('noise').oninput=update;
+el('lower').onclick=()=>jump(.7);el('upper').onclick=()=>jump(1.3);
+el('more').onclick=()=>{el('pairs').value='6';el('alphabet').value='2';el('noise').value='.08';update()};
+el('strength').oninput=heads;
+el('reset').onclick=()=>{el('pairs').value='2';el('alphabet').value='2';el('noise').value='.25';el('strength').value='3';update();heads()};
+el('reset').onclick();
+</script>
+</body>
+</html>

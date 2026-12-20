@@ -55,7 +55,7 @@
             <a href="ch15.html">Read Chapter 15 →</a>
           </nav>
           <h1>Which distinctions survive a change?</h1><p class="guide-intro">Changing coordinates, editing a fact and updating a memory are three different operations. Follow what each one promises to preserve.</p>
-          <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide15.html#gauge-symmetry" data-aliases="gauge|gauges">Gauge symmetry</a><a href="guide15.html#hankel-singular-values" data-aliases="">Hankel singular values</a><a href="guide15.html#projector" data-aliases="projection|projectors">Projector</a><a href="guide15.html#tensor-unfolding" data-aliases="unfolding">Tensor unfolding</a><a href="guide15.html#reduced-gram-matrix" data-aliases="reduced Gram matrices|Gram matrix">Reduced Gram matrix</a><a href="guide15.html#future-equivalence" data-aliases="">Future equivalence</a><a href="guide15.html#linear-readout" data-aliases="">Linear readout</a><a href="guide15.html#polynomial-readout" data-aliases="polynomial answer|binary products">Polynomial readout</a><a href="guide15.html#output-gain" data-aliases="minimum gain|gain">Output gain</a><a href="guide15.html#routed-binary-tree" data-aliases="binary tree|pair tree">Routed binary tree</a><a href="guide15.html#residual-connection" data-aliases="">Residual connection</a><a href="guide15.html#suffix-map" data-aliases="">Suffix map</a></div></nav>
+          <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide15.html#gauge-symmetry" data-aliases="gauge|gauges">Gauge symmetry</a><a href="guide15.html#hankel-singular-values" data-aliases="">Hankel singular values</a><a href="guide15.html#projector" data-aliases="projection|projectors">Projector</a><a href="guide15.html#tensor-unfolding" data-aliases="unfolding">Tensor unfolding</a><a href="guide15.html#reduced-gram-matrix" data-aliases="reduced Gram matrices|Gram matrix">Reduced Gram matrix</a><a href="guide15.html#future-equivalence" data-aliases="">Future equivalence</a><a href="guide15.html#linear-readout" data-aliases="">Linear readout</a><a href="guide15.html#polynomial-readout" data-aliases="polynomial answer|binary products">Polynomial readout</a><a href="guide15.html#output-gain" data-aliases="minimum gain|gain">Output gain</a><a href="guide15.html#routed-binary-tree" data-aliases="binary tree|pair tree">Routed binary tree</a><a href="guide15.html#residual-connection" data-aliases="">Residual connection</a><a href="guide15.html#suffix-map" data-aliases="">Suffix map</a><a href="guide15.html#antichain" data-aliases="">Antichain</a><a href="guide15.html#key-contrast" data-aliases="">Key contrast</a></div></nav>
           <section id="gauge-symmetry" class="definition">
           <h2>Gauge symmetry</h2>
           <div class="word-body">
@@ -140,6 +140,20 @@
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Composition.md" target="_blank" rel="noopener">The calculation in Chapter 15</a> uses the suffix at every layer to measure the cost of preserving an answer.</p>
+        </section><section id="antichain" class="definition">
+          <h2>Antichain</h2>
+          <div class="word-body">
+            <div><p>An antichain in a tree is a set of nodes where no member lies above another on a path to the root.</p><p>The two children of one parent form an antichain. A node and its parent do not. Errors injected in different branches of a bilinear network can multiply when those branches meet.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Selectivity.md" target="_blank" rel="noopener">The proof for bilinear trees</a> uses antichains to count the products of errors.</p>
+        </section><section id="key-contrast" class="definition">
+          <h2>Key contrast</h2>
+          <div class="word-body">
+            <div><p>A key contrast is the difference between two key vectors. Its dot product with a query tells us how that query compares the two keys, before scaling or adding a bias.</p><p>Suppose the two keys are <span class="math-inline">$(3,1)$</span> and <span class="math-inline">$(1,1)$</span>. The contrast is <span class="math-inline">$(2,0)$</span>. Changing the second entry of the query cannot change this comparison.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Vaswani et al.</a> define scaled dot-product attention. <a href="labs/selectivity.html#sharing">Compare three heads</a>.</p>
         </section>
           <section class="guide-check">
             <h2>Check yourself</h2><p>Two groups of values are all zero, with total weights 1 and 4. Add a value of 1 with weight 2 to each group. Can the old averages alone predict the new ones?</p>

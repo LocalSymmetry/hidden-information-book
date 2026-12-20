@@ -651,6 +651,9 @@ This selection links the main claims to their evidence. A formal badge covers th
 | **`GAIN.1`** | Sharp gain and head count at minimum gain | Ch. 15, Theorem 15.8 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof, `check_gain.py` and `check_tied.py` | Fixed queries, one bit per slot, bounded values and weight changes, free output constant |
 | **`STACK.1`** | Recovering a task through a stack | Ch. 15, Theorem 15.9 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `check_composition.py` | Linear system or local derivatives, Euclidean disturbance budget |
 | **`STACK.2`** | Collision under reordered residual updates | Ch. 15, Theorem 15.10 | `[PROVED]` `[NUMERICALLY CHECKED]` | Exact construction, lab and `check_composition.py` | Closed shears, independent coordinate errors |
+| **`KEEP.1`** | When to finish a pair | Ch. 15, Theorem 15.11 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof, lab and `check_selectivity.py` | Bilinear trees, independent inputs, fixed clean power and isotropic noise |
+| **`KEEP.2`** | The sibling test | Ch. 15, Theorem 15.12 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `check_selectivity.py` | Exact task, full-support product inputs, independent isotropic perturbations |
+| **`KEEP.3`** | The cost of sharing keys | Ch. 15, Theorem 15.13 | `[PROVED]` `[NUMERICALLY CHECKED]` | Factorization, lab and `check_selectivity.py` | Fixed width, common contrast grid and additive noise on queries and key differences |
 | **`READ.1`** | Exact placement of nested feature banks and hard anchors | Ch. 15, Theorem 15.2 | `[PROVED]` | Adapted row basis and allocation | Simultaneous linear access on fixed examples |
 | **`READ.2`** | Minimum energy under two bounded readouts | Ch. 15, Theorem 15.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Positive spectral part and shortest lift | Shared free space and charged raw bank |
 | **`READ.3`** | Best worst-reader relative error at fixed width | Ch. 18, Theorem 18.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Two-criterion fair PCA | Two readers, no simultaneous power cap |
@@ -1767,7 +1770,7 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.6},
+  edition   = {2nd, revision 2.1.7},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -1778,7 +1781,7 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can See — and What They Cannot"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.6"
+version: "2.1.7"
 date-released: "2026-12-20"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:
@@ -1812,6 +1815,7 @@ def main() -> None:
     shutil.copyfile(ROOT / "labs" / "boundary" / "one-division.html", lab_dir / "one-division.html")
     shutil.copyfile(ROOT / "labs" / "boundary" / "head-gain.html", lab_dir / "head-gain.html")
     shutil.copyfile(ROOT / "labs" / "boundary" / "composition.html", lab_dir / "composition.html")
+    shutil.copyfile(ROOT / "labs" / "boundary" / "selectivity.html", lab_dir / "selectivity.html")
     subprocess.run(
         [sys.executable, "render.py", "--output", str(lab_dir / "two-boxes.html")],
         cwd=ROOT / "labs" / "boundary", check=True,
@@ -1895,6 +1899,10 @@ def main() -> None:
     <p><a href="labs/composition.html">Move an error through a stack</a> that computes the identity.
     Chapter 15 shows how the order of the corrections changes which errors survive.</p>
 
+    <h3>What should a network keep?</h3>
+    <p><a href="labs/selectivity.html">Change the noise and find the best tree.</a>
+    Then try two heads with opposite preferences that can share keys at no extra cost in log attention odds.</p>
+
     <h2 id="reading-tracks">Choose Your Reading Track</h2>
     <div class="track-grid">
       <a class="track-card" href="ch01.html">
@@ -1948,6 +1956,9 @@ def main() -> None:
     })
 
     search_docs.extend([
+        {"slug": "labs/selectivity.html", "title": "What should a network keep?",
+         "subtitle": "Chapter 15 · Architecture lab",
+         "text": "Wiring, noise, matched pairs, bilinear trees, sibling test, shared keys and attention log odds."},
         {"slug": "labs/composition.html", "title": "Same blocks, different order",
          "subtitle": "Chapter 15 · Residual network lab",
          "text": "ResNet, composition, shortcuts, sensitivity, training curvature and attention."},

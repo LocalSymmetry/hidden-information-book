@@ -2,6 +2,12 @@
 
 **An open experiment and mathematical notes.** Start with [the two-box experiment](https://localsymmetry.github.io/hidden-information-book/labs/two-boxes.html). Every displayed answer comes from a recorded run. A person with a browser can inspect a failure. A person with standard Python can check every count and the exact small proofs. Only new model runs require the weights and a GPU.
 
+## What should a network keep?
+
+[Change the noise or the attention heads](https://localsymmetry.github.io/hidden-information-book/labs/selectivity.html). The [companion](Selectivity.md) derives the optimum for noisy bilinear trees, the sibling test, a family whose best wiring changes with the noise and a condition for sharing keys in scaled dot-product attention. All results have written proofs. The illustrations use synthetic tasks.
+
+Run `python check_selectivity.py` with Python 3.10+ and NumPy 1.24+. The script includes the exact subset optimizer `best_tree` for flat spectra, `key_group` for exact or approximate score sharing and `best_groups` for small equal-sized group searches. Inputs to the latter two are weighted score contrasts before scaling by the square root of the head width.
+
 ## Why do shortcuts help?
 
 [Reorder the same residual blocks](https://localsymmetry.github.io/hidden-information-book/labs/composition.html) and see how a disturbance reaches the answer. The two networks have the same clean function and the same singular values at every layer. [The proof](Composition.md) separates the cost of a weak distinction from the cost of reading it through one terminal decoder. It also connects intermediate disturbances to a local training calculation and explains how attention changes the path between tokens.

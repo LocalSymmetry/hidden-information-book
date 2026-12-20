@@ -259,13 +259,34 @@ Evaluated on untouched `100,000` next-token positions (`T`: code, math, multilin
 | `Q4_K_M` | Unsloth `U` (`Q4_K_XL`) | `-49.1 MB` | **`+16.01%`** `[13.3, 18.7]` | `-1.83%` | `+1.0 pp` (`18–13`, `+0.52 nats`) | **PASS** |
 
 ##### 4. Two Essential Failure Laws Every Practitioner Must Know
-1. **Why Lower KL Does Not Guarantee Higher Accuracy (`Q.MARGIN` & `Q.KL-FLIP`):** Look at row 4 (`IQ3_XXS` vs. Stock `L`): KL dropped **`-25.10%`** across all 5 domains and `WT103` dropped `-3.71%`, **yet `MMLU-Pro` lost `-3.6 pp`** (`30` gains vs. `48` losses, two-sided sign test `p = 0.0535`, failing our preregistered guardrail!). Why is that not a paradox?
-   > **Theorem 17.2 (Exact KL Threshold to Flip an Argmax — `Q.KL-FLIP`).** *For a distribution $p$ with leader $p_1 > p_2$ (runner-up), the smallest forward KL allowing any competitor to tie or beat the leader is*
-   > $$\min_{q:\,\exists j>1,\, q_j \ge q_1} D_{\mathrm{KL}}(p \| q) = p_1\log\frac{2p_1}{p_1+p_2} + p_2\log\frac{2p_2}{p_1+p_2}.$$
-   For $p = (0.52, 0.45, 0.03)$, flipping the top choice takes just **`0.00253` nats** of KL! (And option-margin perturbation obeys $|\Delta m| \le \max_j\delta_j - \min_j\delta_j \le 2\|\delta\|_\infty$, `Q.MARGIN`.) Lower average token KL is a valuable fidelity metric, never a universal guarantee of discrete decision accuracy.
-2. **Why a Better Optimizer Cannot Repair a Noisy Surrogate (`Q.RD` & `Q.JOINT`):** When we ran our rate–distortion MILP allocator (`Gnomon-RD`) on top of `Gnomon v2.1` at exact matched `L_IQ2_XS` bytes, held-out `T` KL **increased by `+9.16%`** (`0.45781 → 0.49972`, i.e., $I_{\mathrm{KL}} = -9.16\%$) — echoing our `27B` 3-tier reallocation regression (`+12.9%` to `+16.9%`)! Why?
-   > **Theorem 17.3 (Uniform Surrogate Regret — `Q.RD`).** *If $\sup_{a \in \mathcal{A}_B} |L(a) - \widehat L(a)| \le \epsilon$, minimizing $\widehat L$ achieves $L(\widehat a) \le \min_{a \in \mathcal{A}_B} L(a) + 2\epsilon$; without uniform accuracy (or when separable surrogates omit cross-tensor interaction terms $2\sum_{i<j}\langle J_i e_i, J_j e_j\rangle$ in `Q.JOINT`), the optimizer systematically selects configurations whose apparent advantage is estimation noise!*
-   *(Related systems fact from our `35B` MoE suite: `Gnomon-KL-IQ1M-10.82 GB` ran **`+20.98%` faster prefill** and **`+5.85%` faster decode** than smaller `10.34 GB` `IQ1_M` — proving nominal bit-width is never a valid proxy for speed!)*
+
+**Why can lower KL accompany lower accuracy?** In row 4 (`IQ3_XXS` against stock `L`), mean KL fell 25.10% across five domains and the `WT103` perplexity fell 3.71%. Yet `MMLU-Pro` lost 3.6 percentage points. There were 30 gains and 48 losses with a two-sided sign test giving $p=0.0535$. This failed the study's preregistered guardrail.
+
+> **Theorem 17.2 (Exact KL Threshold to Flip an Argmax — `Q.KL-FLIP`).** Let $p$ be a positive distribution with unique leader $p_1$ and runner-up $p_2$. The smallest forward KL that allows any competitor to tie or beat the leader is
+>
+> $$
+> \min_{q:\,\exists j>1,\,q_j\ge q_1}D_{\mathrm{KL}}(p\Vert q)
+> =p_1\log\frac{2p_1}{p_1+p_2}+p_2\log\frac{2p_2}{p_1+p_2}.
+> $$
+
+**Proof.** Apply the arithmetic case of [Theorem 14.1](https://localsymmetry.github.io/hidden-information-book/ch14.html#how-much-loss-buys-a-change-of-rank) with one group containing every answer and one required rival. Here $p$ denotes the original distribution. Only the two largest masses are averaged. $\square$
+
+For $p=(0.52,0.45,0.03)$ the distribution $(0.485,0.485,0.03)$ reaches the tie at just 0.00253 nats. The option-margin perturbation also obeys $|\Delta m|\le\max_j\delta_j-\min_j\delta_j\le2\|\delta\|_\infty$ (`Q.MARGIN`). A lower average token KL cannot certify every discrete decision.
+
+**What if the optimizer is solving the wrong problem?** We ran the `Gnomon-RD` rate–distortion allocator on `Gnomon v2.1` at exactly matched `L_IQ2_XS` bytes. Held-out `T` KL rose by 9.16%, from 0.45781 to 0.49972. The 27B three-tier reallocations also increased KL by 12.9% to 16.9%.
+
+> **Theorem 17.3 (Uniform Surrogate Regret — `Q.RD`).** Let $a^*$ minimize the true loss $L$ and let $\widehat a$ minimize the surrogate $\widehat L$ over the same nonempty feasible set $\mathcal A_B$. If $\sup_{a\in\mathcal A_B}|L(a)-\widehat L(a)|\le\epsilon$, then $L(\widehat a)\le L(a^*)+2\epsilon$.
+
+**Proof.** Pay for prediction error once at the selected allocation and once at the true optimum.
+
+$$
+L(\widehat a)\le\widehat L(\widehat a)+\epsilon
+\le\widehat L(a^*)+\epsilon\le L(a^*)+2\epsilon.
+$$
+
+A separable surrogate can omit cross-tensor interactions $2\sum_{i<j}\langle J_i e_i,J_j e_j\rangle$ (`Q.JOINT`). If no uniform error bound is available, the theorem gives no numerical guarantee. A regression by itself does not identify which term caused it.
+
+The speed comparison needs its own measurement too. On the 35B MoE suite, `Gnomon-KL-IQ1M-10.82 GB` ran 20.98% faster at prefill and 5.85% faster at decode than the smaller 10.34 GB `IQ1_M`. In that test, ordering by size would have picked the slower model.
 
 #### Worked Example & Executable Python Lab (Lab 1 — The `0.0004%` Sink Rescue)
 

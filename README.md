@@ -14,20 +14,21 @@ A practitioner-first mathematical guide assuming strictly **linear algebra, calc
 
 ## Where did the distinction go?
 
-[Chapter 14](https://localsymmetry.github.io/hidden-information-book/ch14.html) follows a digit classifier through parity training. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html) designs a feature bank for two bounded readers. [Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html) measures how much two fitted linear corrections can share. [Run the labs](labs/README.md) to reproduce the handwriting test and try the construction.
+[Chapter 14](https://localsymmetry.github.io/hidden-information-book/ch14.html) follows a digit classifier through parity training. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html) designs a feature bank for two bounded readers. [Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html) measures how much two fitted linear corrections can share. [Run the labs](labs/README.md) to reproduce both handwriting tests. [Theorem 14.1](https://localsymmetry.github.io/hidden-information-book/ch14.html#how-much-loss-buys-a-change-of-rank) computes the smallest divergence that can dislodge a preferred answer.
 
 ## How to Read & Review This Repository
 
 1. **Read Online (Live GitHub Pages Web Book — Gnomon *Square Tetrad* Theme):**
    - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — `32` static HTML pages (`21` chapters + `6` Part Practice Problem sets with `24` graded exercises & collapsible worked solutions + `4` reference hubs), `STIX Two Text` + `Atkinson Hyperlegible Mono` typography, KaTeX math, `10` colorblind-safe Gnomon vector SVGs, instant client-side full-text search (`/`), and mobile-safe math scrolling.
 2. **Read Directly on GitHub (Markdown):**
-   - Full single-file manuscript: **[`book/BOOK_HIDDEN_INFORMATION_COMPLETE.md`](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md)** (`21` chapters + `24` practice problems with worked solutions, `~41,800` words).
+   - Full single-file manuscript: **[`book/BOOK_HIDDEN_INFORMATION_COMPLETE.md`](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md)** (`21` chapters + `24` practice problems with worked solutions, `~44,000` words).
    - Or jump directly to any Part in [`book/`](book/) using the Reading Tracks or Table of Contents below.
-3. **Preview Locally or Run Every Verification Lab (< 5 seconds, pure Python/NumPy/SciPy, zero downloads):**
+3. **Preview Locally or Run the Self-Contained Checks (Python, NumPy and SciPy):**
    ```bash
    python -m http.server 8000 --directory docs   # Open http://localhost:8000/
 
    pip install -r labs/requirements.txt
+   python labs/rank_cost.py                      # Checks the cost of losing ranks in disjoint groups
    python labs/run_all_book_labs.py              # Live-executes all 8 embedded book lab blocks (9 labs)
    python labs/verify_unified_theory_lab.py      # 5 FP64 core theory experiments (ACT.1–4, KV.U1–U2)
    python labs/verify_edition2_labs.py           # 4 Edition-2 labs (0.0004% sink, PQ4, coded probes, T*)

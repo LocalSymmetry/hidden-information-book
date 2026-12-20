@@ -49,6 +49,10 @@ Inspect the major activations right away:
 
 <!-- EXPLORE:cancellation -->
 
+On a single line the line sum and the global first moment together recover the two ray sums. To see what depth buys us, we need several lines whose first moments cancel. Try three diameters of the same circle.
+
+<!-- FIG:geometry -->
+
 #### When This Works — and Where It Breaks
 - **Strengths:** Explains the exact geometric blind spots of every standard zero-bias activation in three lines of high-school algebra.
 - **Limitations & Failure Boundaries:** This chapter analyzes a *single zero-bias layer* over unrestricted weights $w \in \mathbb{R}^d$; Chapters 9–10 show what changes when you add biases, multiplicative gates, depth, or bounded weight distributions.
@@ -95,6 +99,8 @@ Putting mass $+2^{1.3}$ at $r = 1$ and $-1$ at $r = 2$ gives **exact zero** (`1.
 #### Exact Mathematics Built From Basics
 
 Let the nonzero points of $V \subset \mathbb{R}^d$ lie on $q$ distinct unoriented lines $L_1, \dots, L_q$ with unit representatives $u_1, \dots, u_q$. Define the 1D line profiles $h_{\ell,+}(s) = \sum_r p_{\ell r} f_+(rs)$ and $h_{\ell,-}(s) = \sum_r d_{\ell r} f_-(rs)$ where $p_{\ell r} = t_{r u_\ell} + t_{-r u_\ell}$ and $d_{\ell r} = t_{r u_\ell} - t_{-r u_\ell}$.
+
+<!-- FIG:same_radius -->
 
 > **Theorem 8.1 (Exact Activation Quotient Theorem — `ACT.1`, Finite-Set Zero-Bias Classification).**
 > *For any finite set $V \subset \mathbb{R}^d$ and continuous activation $\phi \in C(\mathbb{R})$, $t \in K_\phi(V)$ **if and only if**:*
@@ -185,6 +191,8 @@ If zero-bias ReLU collapses lines, Sigmoid misses even shells, and SiLU misses o
    For $g_u(v)=u^\top v$, the gated signal has $P_v(g_u\odot t)=(u^\top v)D_v(t)$ and $M_1(g_u\odot t)=M_2(t)u$. With **all** $u$ available, SwiGLU is silent precisely when $D_v=0$ for every nonzero pair and $M_2=0$. With **one** fixed $u$, only the displayed products have to vanish. Adjoin one gated family to the ungated SiLU probes with $g(v)\ne g(-v)$ on every nonzero pair. Then $P_v(t)=P_v(g\odot t)=0$ gives an invertible two-by-two system on each pair.
 3. **The Deep Bias-Free ReLU Ray Wall (`ACT.2f–2g`, `[FORMALIZED]` `pos_homog_comp`, `pos_homog_ray_blind`):**
    Because $\operatorname{ReLU}(cx) = c\operatorname{ReLU}(x)$ for all $c \ge 0$, **every bias-free ReLU network of arbitrary width and arbitrary depth remains positively homogeneous**: $F(rv) = r F(v)$ ($r \ge 0$). Two hidden layers allow independent values on distinct unit directions. At every depth, any ray-balanced pair like $t_v = +2, t_{2v} = -1$ produces **exact `0.0`** (`0.0` across 5 random layers in FP64)! By contrast, **two hidden layers of bias-free SiLU or GELU** separate every nonzero point (`ACT.2g`). To see this, choose $w$ with distinct nonzero projections $p_v=w^\top v$ on the nonzero inputs. The first layer returns $(\phi(p_v),\phi(-p_v))$. The coordinate difference equals $p_v$, and the sum is strictly positive. These vectors are distinct, nonzero and never antipodes, so the second layer separates the masses by Chapter 7.
+
+<!-- FIG:ray_wall -->
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Gives exact architectural separation rules for biases, gates, and depth without hand-waving.

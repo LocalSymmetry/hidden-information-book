@@ -2,7 +2,7 @@
 
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from math import exp, isclose, sqrt
+from math import exp, isclose, sqrt, tanh
 from pathlib import Path
 from shutil import which
 from threading import Thread
@@ -54,19 +54,29 @@ def exercise(page: Page, key: str):
         get('[data-angle="45"]').click()
         assert numeric("#sum") == .00707
     elif key == "cancellation":
-        for activation in ("tanh", "ReLU", "SiLU"):
-            choose("activation", activation)
-            assert numeric("#response") == (.598954 if activation == "SiLU" else 0)
+        def traced():
+            return get(".terms .traced small").all_text_contents()
+
+        assert traced() == ["v = −1", "v = +1"]
+        get(".partials button").last.press("Enter")
+        assert traced() == ["v = −2", "v = +2"]
+        choose("activation", "SiLU")
+        assert numeric("#response") == .598954
+        assert get(".partials b").all_text_contents() == ["−0.924234", "+1.523188"]
+        assert traced() == ["v = −2", "v = +2"]
+        get('.probe-map [data-pattern="Ring"] [data-v="-1"] text').first.tap()
+        assert traced() == ["v = −1", "v = +1"] and numeric("#response") == .598954
+        choose("activation", "ReLU")
+        get('[data-w="-1"]').click()
+        active = get('.probe-map [data-pattern="Ring"] .mass:not(.hollow)')
+        assert active.evaluate_all("marks => marks.map(m => +m.dataset.v)") == [-2, -1]
         get('[data-w="0"]').click()
-        assert numeric("#response") == 0
+        assert active.count() == 0 and numeric("#response") == 0
         choose("pattern", "Ray")
         get("#weight").press("End")
-        def silu(x):
-            return x / (1 + exp(-x))
-
-        assert isclose(numeric("#response"), silu(2) - 2*silu(4) + silu(6), abs_tol=5e-7)
-        choose("activation", "ReLU")
-        assert numeric("#response") == 0
+        assert traced() == ["v = +1", "v = +3"]
+        assert get(".partials b").all_text_contents() == ["+8.000000", "−8.000000"]
+        check_weights(page)
     elif key == "readers":
         get('[data-g="95"]').click()
         assert get(".separation").all_text_contents() == ["Signs separated", "Overlap"]
@@ -102,6 +112,46 @@ def exercise(page: Page, key: str):
     assert get(".experiment [role=status]").text_content()
     get(".restore").click()
     assert get(".finding").inner_text() == initial
+    if key == "cancellation":
+        assert traced() == ["v = −1", "v = +1"] and get("#weight").input_value() == "1"
+
+
+def check_weights(page):
+    """Check the full slider against pair formulas, separately from the plotted point masses."""
+    values = page.locator("#fig-cancellation form").evaluate("""form => {
+        const weights = form.elements.weight;
+        const number = el => Number(el.textContent.replace("−", "-"));
+        const response = form.querySelector("#response");
+        const rows = [];
+        for (const pattern of ["Ring", "Ray"]) {
+            form.querySelector('input[value="' + pattern + '"]').click();
+            for (const name of ["tanh", "ReLU", "SiLU"]) {
+                form.querySelector('input[value="' + name + '"]').click();
+                const parts = form.querySelectorAll(".partials b");
+                for (let i = -200; i <= 200; ++i) {
+                    weights.value = i/100;
+                    weights.dispatchEvent(new Event("input", {bubbles:true}));
+                    rows.push([pattern, name, weights.valueAsNumber, ...Array.from(parts, number), number(response)]);
+                }
+            }
+        }
+        return rows;
+    }""")
+    assert len(values) == 2406
+    for pattern, name, w, first, second, total in values:
+        if pattern == "Ring":
+            if name == "tanh":
+                a, b = 0, 0
+            elif name == "ReLU":
+                a, b = -2 * abs(w), 2 * abs(w)
+            else:
+                a, b = -2*w*tanh(w/2), 2*w*tanh(w)
+        else:
+            phi = {"tanh": tanh, "ReLU": lambda x: max(x, 0), "SiLU": lambda x: x / (1 + exp(-x))}[name]
+            a, b = phi(w) + phi(3*w), -2 * phi(2*w)
+        for actual, expected in ((first, a), (second, b), (total, a+b)):
+            assert isclose(actual, expected, abs_tol=5.01e-7), (pattern, name, w, actual, expected)
+    print("PASS 2,406 ring and ray weights, subtotals and sums")
 
 
 def check_recorded_labs(page: Page, origin: str):
@@ -194,6 +244,7 @@ def check_site(browser, origin):
     def connect(js):
         page = browser.new_page(has_touch=True, java_script_enabled=js, reduced_motion="reduce")
         page.set_default_timeout(4000)
+        page.set_default_navigation_timeout(20000)
         page.on("pageerror", lambda error: failures.append(str(error)))
         page.on("response", lambda r: failures.append(r.url) if r.status >= 400 else None)
 
@@ -220,9 +271,13 @@ def check_site(browser, origin):
         exercise(page, key)
         page.emulate_media(media="print")
         assert page.locator(".static-example").is_visible() and page.locator(".experiment form").is_hidden()
+        if key == "cancellation":
+            assert page.locator(".mass-maps svg:visible").count() == 2
         page.emulate_media(media="screen")
         plain.goto(origin + href)
         assert plain.locator(".static-example").inner_text() == EXPERIMENTS[key].example
+        if key == "cancellation":
+            assert plain.locator(".mass-maps svg:visible").count() == 2
         print(f"PASS {key}, reset, print and no-script")
 
     chapters = {int(x.number.split(".")[0]) for x in (*DIAGRAMS.values(), *EXPERIMENTS.values())}

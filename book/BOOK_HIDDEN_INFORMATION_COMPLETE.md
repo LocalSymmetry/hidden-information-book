@@ -1085,7 +1085,11 @@ Inspect the major activations right away:
 - **$\tanh$ / Sigmoid:** $f_+(s) \equiv 0$, while $f_-(s)$ is smooth and nonpolynomial ($\tanh(2s) \neq 2\tanh(s)$). The odd part ignores every antipodal sum $P_v = t_v + t_{-v}$. Every antipodal difference $D_v = t_v - t_{-v}$ at every distinct radius is separated! Sigmoid additionally has $c = \frac{1}{2} \neq 0$, measuring $M_0 = \sum_v t_v$.
 - **SiLU / GELU / Softplus:** Odd part is purely linear ($\frac{1}{2}s \implies M_1 = 0$), while even part is smooth and nonpolynomial ($\implies$ separates every $P_v$ at every radius). Softplus has $c = \log 2 \neq 0$ (seeing origin mass $t_0$); SiLU and GELU have $c = 0$ (leaving $t_0$ invisible).
 
-> **[Figure 7.2 · Does a zero at one weight imply zero at every weight?](https://localsymmetry.github.io/hidden-information-book/ch07.html#fig-cancellation)** At w = 0 all three probes read zero. At w = 1 on the ring, the tanh terms cancel in opposite pairs. The ReLU terms at 1 and 2 also cancel, giving −2 + 2. SiLU leaves a sum of 0.598954. One nonzero reading proves visibility. A sweep of zero readings still needs a cancellation argument.
+> **[Figure 7.2 · Does a zero at one weight imply zero at every weight?](https://localsymmetry.github.io/hidden-information-book/ch07.html#fig-cancellation)** The ring has five masses along one diameter. Each mark gives the mass at the position below it. At w = 0 all three probes read zero. At w = 1, tanh cancels within each pair. ReLU cancels across radii, giving −2 + 2. The two SiLU subtotals give −0.924234 + 1.523188 ≈ 0.598954. On the ray, ReLU gives 1 − 4 + 3 = 0. A nonzero reading proves visibility. A sweep of zeros still needs a cancellation argument.
+
+On a single line the line sum and the global first moment together recover the two ray sums. To see what depth buys us, we need several lines whose first moments cancel. Try three diameters of the same circle.
+
+> **Figure 7.3 · Which activations can tell the two triangles apart?** Around the unit circle place six equally spaced points starting at (1, 0). Alternate +1 and −1. The positive and negative vertices form two equilateral triangles with the same center. Each line balances, yet each ray carries +1 or −1. The two triangles have opposite masses on each diameter. The antipodal differences are ±2 and the sums are zero. With zero bias, tanh, sigmoid and two ReLU hidden layers can detect the discrepancy. One ReLU layer, SiLU and GELU miss it.
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Explains the exact geometric blind spots of every standard zero-bias activation in three lines of high-school algebra.
@@ -1133,6 +1137,8 @@ Putting mass $+2^{1.3}$ at $r = 1$ and $-1$ at $r = 2$ gives **exact zero** (`1.
 #### Exact Mathematics Built From Basics
 
 Let the nonzero points of $V \subset \mathbb{R}^d$ lie on $q$ distinct unoriented lines $L_1, \dots, L_q$ with unit representatives $u_1, \dots, u_q$. Define the 1D line profiles $h_{\ell,+}(s) = \sum_r p_{\ell r} f_+(rs)$ and $h_{\ell,-}(s) = \sum_r d_{\ell r} f_-(rs)$ where $p_{\ell r} = t_{r u_\ell} + t_{-r u_\ell}$ and $d_{\ell r} = t_{r u_\ell} - t_{-r u_\ell}$.
+
+> **Figure 8.1 · Can we add all the masses on the same circle?** Place +1 at both ends of the horizontal diameter of a unit circle and −1 at both ends of the vertical diameter. The two antipodal sums are +2 and −2. Point a ReLU probe to the right. Only the rightmost point contributes, giving +1. Point it up and the answer is −1. Pooling the whole circle would erase both readings. This is why the profile keeps a line index as well as a radius.
 
 > **Theorem 8.1 (Exact Activation Quotient Theorem — `ACT.1`, Finite-Set Zero-Bias Classification).**
 > *For any finite set $V \subset \mathbb{R}^d$ and continuous activation $\phi \in C(\mathbb{R})$, $t \in K_\phi(V)$ **if and only if**:*
@@ -1226,6 +1232,8 @@ If zero-bias ReLU collapses lines, Sigmoid misses even shells, and SiLU misses o
 3. **The Deep Bias-Free ReLU Ray Wall (`ACT.2f–2g`, `[FORMALIZED]` `pos_homog_comp`, `pos_homog_ray_blind`):**
    Because $\operatorname{ReLU}(cx) = c\operatorname{ReLU}(x)$ for all $c \ge 0$, **every bias-free ReLU network of arbitrary width and arbitrary depth remains positively homogeneous**: $F(rv) = r F(v)$ ($r \ge 0$). Two hidden layers allow independent values on distinct unit directions. At every depth, any ray-balanced pair like $t_v = +2, t_{2v} = -1$ produces **exact `0.0`** (`0.0` across 5 random layers in FP64)! By contrast, **two hidden layers of bias-free SiLU or GELU** separate every nonzero point (`ACT.2g`). To see this, choose $w$ with distinct nonzero projections $p_v=w^\top v$ on the nonzero inputs. The first layer returns $(\phi(p_v),\phi(-p_v))$. The coordinate difference equals $p_v$, and the sum is strictly positive. These vectors are distinct, nonzero and never antipodes, so the second layer separates the masses by Chapter 7.
 
+> **Figure 9.1 · Can a second ReLU layer pick out just one vertex?** Use the six vertices of Figure 7.3. From the positive parts of x, −x, y and −y in the first hidden layer, form F(x, y) = ReLU(x − |y|) in the second. At v = (1, 0) the probe returns 1. At the other five vertices it returns zero. Now put +2 at v and −1 at 2v. Every bias-free ReLU network gives 2F(v) − F(2v) = 0, however many layers we use.
+
 #### When This Works — and Where It Breaks
 - **Strengths:** Gives exact architectural separation rules for biases, gates, and depth without hand-waving.
 - **Limitations & Failure Boundaries:** Check homogeneity again after adding biases, normalization or other activations. The sphere of radius $\sqrt d$ describes the normalized vector before any learned affine map, at zero stabilizer and nonzero denominator. A residual sum need not lie on that sphere. A trivial kernel alone gives no sample guarantee.
@@ -1301,7 +1309,7 @@ Test its action on two orthogonal perturbation directions:
 - **Tangential perturbation ($h \perp k$):** $DN(k)h = \mathbf{\frac{h}{r(k)}}$! A token whose pre-norm RMS $r(k)$ is $10\times$ smaller has its directional perturbations **amplified $10\times$**!
 - **Radial perturbation (parallel to $k$):** $DN(k)k = \frac{\epsilon}{r(k)^3} k \to \mathbf{0}$ as $\epsilon \to 0$: radial scale changes vanish while angular changes survive!
 
-> **Figure 10.1 · What happens to the same sideways error on a smaller key?** For a tangential perturbation, reducing the stabilized RMS from 1 to 0.1 multiplies the local gain by ten. A radial perturbation follows a different law.
+> **Figure 10.1 · What happens to the same sideways error on a smaller key?** Draw a circle centered at zero through the tip of the key. From the tip, draw two equal steps, one tangent to the circle and one along the outward radius. For a tangential perturbation, reducing the stabilized RMS from 1 to 0.1 multiplies the local gain by ten. The radial gain is ε/r³ and vanishes at zero stabilizer for a nonzero key.
 
 With a learned gain vector $\gamma$, the Jacobian becomes $\operatorname{diag}(\gamma)DN(k)$. Chapter 17 tests the downstream effect in a particular model. Its measured trace share and loss change require data beyond this local derivative.
 

@@ -68,11 +68,33 @@
 <div class="math-block">$$DN(k) = \frac{I}{r(k)} - \frac{k k^\top}{d\,r(k)^3}.$$</div>
 <p>Test its action on two orthogonal perturbation directions:</p>
 <ul><li><strong>Tangential perturbation (<span class="math-inline">$h \perp k$</span>):</strong> <span class="math-inline">$DN(k)h = \mathbf{\frac{h}{r(k)}}$</span>! A token whose pre-norm RMS <span class="math-inline">$r(k)$</span> is <span class="math-inline">$10\times$</span> smaller has its directional perturbations <strong>amplified <span class="math-inline">$10\times$</span></strong>!</li><li><strong>Radial perturbation (parallel to <span class="math-inline">$k$</span>):</strong> <span class="math-inline">$DN(k)k = \frac{\epsilon}{r(k)^3} k \to \mathbf{0}$</span> as <span class="math-inline">$\epsilon \to 0$</span>: radial scale changes vanish while angular changes survive!</li></ul>
-<figure class="book-figure" id="fig-fig05_outliers_rmsnorm" aria-labelledby="fig05_outliers_rmsnorm-title"><figcaption><span class="track-tag">Figure 10.1</span><strong id="fig05_outliers_rmsnorm-title">What happens to the same sideways error on a smaller key?</strong></figcaption><div class="drawing"><p>Take a small step perpendicular to the key. Compare the lengths of that step
-        and its image under the RMSNorm derivative, before learned gains.</p>
+<figure class="book-figure" id="fig-fig05_outliers_rmsnorm" aria-labelledby="fig05_outliers_rmsnorm-title"><figcaption><span class="track-tag">Figure 10.1</span><strong id="fig05_outliers_rmsnorm-title">What happens to the same sideways error on a smaller key?</strong></figcaption><div class="drawing">
+    <div class="geometry-note">
+      <svg class="geometry" viewBox="0 0 264 182" role="img"
+           aria-label="A key k runs from the center to the right edge of a circle. At its tip, one step points up along the tangent and another points right along the radius.">
+        <circle cx="85" cy="92" r="76" class="guide" stroke-dasharray="5 4"/>
+        <path d="M85 92H161" stroke="var(--ink)" stroke-width="2.5"/>
+        <path d="M161 92l-13 -6v12Z"/><circle cx="85" cy="92" r="4"/>
+        <text x="85" y="115">0</text><text x="122" y="83">k</text>
+        <path d="M161 92V30" stroke="var(--violet)" stroke-width="3"/>
+        <path d="M161 27l-7 14h14Z" fill="var(--violet)"/>
+        <path d="M161 92H223" stroke="var(--green)" stroke-width="3"/>
+        <path d="M226 92l-14 -7v14Z" fill="var(--green)"/>
+        <path d="M161 79H174V92" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="212" y="36" fill="var(--violet)">Tangent</text>
+        <text x="207" y="119" fill="var(--green)">Radial</text>
+      </svg>
+      <div><b>Two steps of equal length</b>
+        <p>A tangent step turns the key. The key’s length changes only to second order.
+        RMSNorm multiplies the step by <b>1/r</b> to first order.</p>
+        <p>A radial step lengthens the key along its current direction.
+        Its local gain is <b>ε/r³</b>.</p>
+      </div>
+    </div><p>Hold the tangent step fixed. Compare its length before and after
+        applying the RMSNorm derivative, with no learned gain.</p>
         <div class="tangent-row"><span>RMS</span><span>Input</span><span>Output</span><span>Gain</span></div><div class="tangent-row"><b>r = 1</b>
           <div><i></i></div><div><i style="width:10%"></i></div><strong>1×</strong></div><div class="tangent-row"><b>r = 0.1</b>
-          <div><i></i></div><div><i style="width:100%"></i></div><strong>10×</strong></div></div><p class="takeaway">For a tangential perturbation, reducing the stabilized RMS from 1 to 0.1 multiplies the local gain by ten. A radial perturbation follows a different law.</p></figure>
+          <div><i></i></div><div><i style="width:100%"></i></div><strong>10×</strong></div></div><p class="takeaway">For a tangential perturbation, reducing the stabilized RMS from 1 to 0.1 multiplies the local gain by ten. The radial gain is ε/r³ and vanishes at zero stabilizer for a nonzero key.</p></figure>
 <p>With a learned gain vector <span class="math-inline">$\gamma$</span>, the Jacobian becomes <span class="math-inline">$\operatorname{diag}(\gamma)DN(k)$</span>. Chapter 17 tests the downstream effect in a particular model. Its measured trace share and loss change require data beyond this local derivative.</p>
 <h4 id="when-this-works-and-where-it-breaks">When This Works — and Where It Breaks</h4>
 <ul><li><strong>Strengths:</strong> Bridges algebraic rank cleanly to finite-sample SNR, outlier robustness, bias conditioning, and RMSNorm amplification.</li><li><strong>Limitations &amp; Failure Boundaries:</strong> No single activation dominates globally (<code>ACT.MASTER</code> boundary): if the true target <em>is</em> proportional to magnitude <span class="math-inline">$|X|$</span> rather than <span class="math-inline">$\operatorname{sign}(X)$</span>, odd <span class="math-inline">$\tanh$</span> has zero correlation on a symmetric input law, while ReLU can respond. Likewise, RMSNorm amplification cuts both ways — it rescues tiny-RMS signals from vanishing, while also amplifying quantization noise on tiny-RMS keys.</li></ul>

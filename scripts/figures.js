@@ -183,62 +183,114 @@
     };
   }
 
-  function cancellation(form, $) {
-    form.innerHTML = `<p>Start on the ring. Sweep the weight through zero. Switch from tanh to SiLU
-      and repeat. Which terms still cancel in pairs?</p>
+  function cancellation(form, $, figure) {
+    form.innerHTML = `<p class="probe-prompt"></p>
       <div class="settings">
         ${choices("pattern", "Signed masses", ["Ring", "Ray"], "Ring")}
         ${choices("activation", "Activation φ", ["tanh", "ReLU", "SiLU"], "tanh")}
       </div>
-      <div class="pair-label"><span>Contribution of each point · <i>t<sub>v</sub></i> φ(<i>wv</i>)</span></div>
-      <div class="terms"></div>
+      <div class="probe-view">
+        <div class="probe-map"></div>
+        <div class="probe-values">
+          <b>Contribution of each point · <i>t<sub>v</sub></i> φ(<i>wv</i>)</b>
+          <div class="terms"></div>
+          <div class="partials" role="group" aria-label="Trace a subtotal"></div>
+        </div>
+      </div>
+      <p class="note">Mass is inside, position below. Hollow marks give zero. Select a subtotal to trace it.</p>
       <div class="pair-label"><span>Sum over all points</span><strong id="response"></strong></div>
       ${range("weight", "Sum as the weight varies", -2, 2, .01, 1, ["−2", "−1", "0", "1", "2"], `
         <svg viewBox="0 0 600 100" preserveAspectRatio="none">
           <path d="M0 50H600 M300 0V100" stroke="var(--slate)" stroke-dasharray="3 4"/>
           <polyline stroke="var(--green)" stroke-width="2.5" fill="none"/>
         </svg><span class="ceiling"></span><span class="zero">0</span><span class="floor"></span><i class="pin"></i>`)}
-      <div class="jumps"><button type="button" data-w="0">Try <i>w</i> = 0</button>
-        <button type="button" data-w="1">Try <i>w</i> = 1</button></div>`;
+      <div class="jumps"><button type="button" data-w="-1"><i>w</i> = −1</button>
+        <button type="button" data-w="0"><i>w</i> = 0</button>
+        <button type="button" data-w="1"><i>w</i> = 1</button></div>`;
 
     const weight = $("#weight");
+    const patterns = figure.querySelector(".mass-maps").cloneNode(true);
+    $(".probe-map").append(patterns);
     const activations = {
       tanh: Math.tanh,
       ReLU: z => Math.max(0, z),
       SiLU: z => z / (1 + Math.exp(-z)),
     };
-    let lastCurve;
+    let lastCurve, points, groups;
+    const view = $(".probe-view");
+    // Tracing links only the geometry and its terms. All points still enter the sum.
+    function highlight(part) {
+      for (const el of view.querySelectorAll("[data-part]")) {
+        const selected = el.dataset.part === part && !el.closest("[hidden]");
+        el.classList.toggle("traced", selected);
+        if (el.matches("button")) el.setAttribute("aria-pressed", selected);
+      }
+    }
+    view.addEventListener("click", event => {
+      const target = event.target.closest("[data-part]");
+      if (target) highlight(target.classList.contains("traced") ? null : target.dataset.part);
+    });
+    form.addEventListener("reset", () => highlight("0"));
     for (const button of form.querySelectorAll("[data-w]")) {
       button.addEventListener("click", () => jump(weight, button.dataset.w));
     }
     return () => {
-      const ring = form.elements.pattern.value === "Ring";
+      const pattern = form.elements.pattern.value;
+      const ring = pattern === "Ring";
       const name = form.elements.activation.value;
       const phi = activations[name];
-      const points = ring ? [-2, -1, 0, 1, 2] : [1, 2, 3];
-      const masses = ring ? [1, -2, 2, -2, 1] : [1, -2, 1];
-      const terms = w => points.map((v, i) => masses[i] * phi(w*v));
+      const terms = w => points.map(p => p.mass * phi(w*p.v));
       const sum = w => terms(w).reduce((a, b) => a + b, 0);
       const w = weight.valueAsNumber;
-      const value = sum(w);
       const extent = ring ? 1 : .25;
       const level = w => .5 + sum(w) / (2*extent);
 
+      if (patterns.dataset.current !== pattern) {
+        patterns.dataset.current = pattern;
+        highlight(null);
+        $(".probe-prompt").textContent = ring ?
+          "Switch from tanh to SiLU. Do opposite points still cancel at each radius?" :
+          "Switch from ReLU to SiLU. Does the middle term still cancel the two ends?";
+        for (const map of patterns.children) map.hidden = map.dataset.pattern !== pattern;
+        points = Array.from(patterns.querySelectorAll("[data-pattern]:not([hidden]) [data-v]"),
+          mark => ({ mark, v: +mark.dataset.v, mass: +mark.dataset.mass }));
+        groups = ring ? [["Inner pair (±1)", [1, 3]], ["Outer pair (±2)", [0, 4]]]
+                      : [["Ends (1 and 3)", [0, 2]], ["Middle (2)", [1]]];
+        $(".terms").innerHTML = points.map(p => `
+          <div><small><i>v</i> = ${signed(p.v, 0)}</small>
+            <div class="stem" aria-hidden="true"><i></i></div><span></span></div>`).join("");
+        $(".partials").innerHTML = groups.map(([label], i) => `
+          <button type="button" data-part="${i}" aria-pressed="false"><span>${label}</span><b></b></button>`).join("");
+        points.forEach((p, i) => {
+          p.term = $(".terms").children[i];
+          const group = groups.findIndex(([, indices]) => indices.includes(i));
+          if (group !== -1) p.mark.dataset.part = p.term.dataset.part = group;
+        });
+        highlight("0");
+      }
       if (lastCurve !== name + ring) {
         lastCurve = name + ring;
         $("polyline").setAttribute("points", trace(x => level(4*x-2), 400));
         $(".ceiling").textContent = "+" + extent;
         $(".floor").textContent = "−" + extent;
       }
+      const contributions = terms(w);
+      const value = sum(w);
       mark(weight, "w = " + fixed(w, 2));
       $(".pin").style.bottom = `${100 * level(w)}%`;
       $("#response").textContent = fixed(value, 6);
       // A unit of contribution keeps its height when the activation changes.
       const termMax = ring ? 4 : 8;
-      $(".terms").innerHTML = terms(w).map((t, i) =>
-        `<div><small><i>v</i> = ${fixed(points[i], 0)}<br><i>t<sub>v</sub></i> = ${fixed(masses[i], 0)}</small>
-          <div class="stem" aria-hidden="true"><i class="${t < 0 ? "below" : ""}" style="height:${50*Math.abs(t)/termMax}%"></i></div>
-          <span>${signed(t, 3)}</span></div>`).join("");
+      points.forEach((p, i) => {
+        const t = contributions[i];
+        p.mark.classList.toggle("hollow", t === 0);
+        const bar = p.term.querySelector(".stem i");
+        bar.style.height = 50 * Math.abs(t) / termMax + "%";
+        bar.classList.toggle("below", t < 0);
+        p.term.querySelector("span").textContent = signed(t, 3);
+      });
+      const parts = groups.map(([, indices]) => indices.reduce((s, i) => s + contributions[i], 0));
+      form.querySelectorAll(".partials b").forEach((b, i) => b.textContent = signed(parts[i], 6));
       let why;
       if (w === 0) {
         why = "<strong>Every term is zero here.</strong> All three activations vanish at the origin. One nonzero sum proves visibility. A row of zero readings still calls for a proof of cancellation.";
@@ -253,7 +305,8 @@
       } else {
         why = `<strong>The three points reveal a bend.</strong> Twice the middle response differs from the sum of its neighbors. ${name === "tanh" ? "Reversing the weight reverses the sign." : "The linear part cancels. Reversing the weight leaves the same sum."}`;
       }
-      return [why, `${form.elements.pattern.value}, ${name}, sum ${fixed(value, 6)}.`];
+      const totals = groups.map(([label], i) => label + " " + signed(parts[i], 6));
+      return [why, `${pattern}, ${name}. ${totals.join(", ")}. Sum ${fixed(value, 6)}.`];
     };
   }
 
@@ -437,7 +490,7 @@
     form.autocomplete = "off";
     form.addEventListener("submit", event => event.preventDefault());
     const $ = selector => form.querySelector(selector);
-    const paint = experiments[figure.dataset.experiment](form, $);
+    const paint = experiments[figure.dataset.experiment](form, $, figure);
     form.insertAdjacentHTML("beforeend", `<p class="finding"></p>
       <div class="visually-hidden" role="status" aria-atomic="true"></div>
       <button type="button" class="restore">Reset</button>`);

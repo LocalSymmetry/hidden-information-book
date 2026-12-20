@@ -1,12 +1,16 @@
 """Figures for the Gnomon web book. Scale the marks, let the type reflow."""
 from typing import NamedTuple
 
+from activation_geometry import activation_comparison, key_directions, ray_wall, same_radius
+
 
 class Diagram(NamedTuple):
     number: str
     question: str
     body: str
     takeaway: str
+    # Supply the givens when the takeaway refers to a drawing absent from Markdown.
+    setup: str = ""
 
 
 def masthead() -> str:
@@ -40,8 +44,10 @@ def thumbnail(key: str) -> str:
         marks = ('<circle cx="32" cy="20" r="17"/><path d="M10 20H54M32 0V40" stroke="var(--rule)"/>'
                  '<path d="M32 20L20 8" stroke-width="2"/><rect x="17" y="5" width="6" height="6" fill="var(--yellow)"/>')
     elif key == "cancellation":
-        marks = ('<path d="M2 20H62" stroke="var(--slate)"/><path d="M14 20V4H22V20M49 20V11H57V20" fill="currentColor"/>'
-                 '<path d="M3 20V29H11V20M38 20V36H46V20" fill="var(--violet)" stroke="var(--violet)"/>')
+        marks = ('<circle cx="32" cy="20" r="17"/><circle cx="32" cy="20" r="8.5" stroke-dasharray="3 2"/>'
+                 '<path d="M4 20H60" stroke="var(--slate)"/>'
+                 '<path d="M15 17v6M32 17v6M49 17v6" stroke-width="6"/>'
+                 '<path d="M23.5 17v6M40.5 17v6" stroke-width="6" stroke="var(--violet)"/>')
     elif key == "readers":
         marks = ('<path d="M2 10H62M2 30H62M32 2V38" stroke="var(--slate)"/>'
                  '<path d="M6 10h9M24 30h9" stroke-width="7"/><path d="M49 10h9M33 30h9" stroke-width="7" stroke="var(--violet)"/>')
@@ -139,8 +145,8 @@ def tangent() -> str:
     for r, gain in (("1", 1), ("0.1", 10)):
         rows.append(f'''<div class="tangent-row"><b>r = {r}</b>
           <div><i></i></div><div><i style="width:{10*gain}%"></i></div><strong>{gain}×</strong></div>''')
-    return ('''<p>Take a small step perpendicular to the key. Compare the lengths of that step
-        and its image under the RMSNorm derivative, before learned gains.</p>
+    return (key_directions() + '''<p>Hold the tangent step fixed. Compare its length before and after
+        applying the RMSNorm derivative, with no learned gain.</p>
         <div class="tangent-row"><span>RMS</span><span>Input</span><span>Output</span><span>Gain</span></div>'''
         + "".join(rows))
 
@@ -207,10 +213,34 @@ FIGURES = {
         "7.1", "What survives when the input changes sign?", parity(),
         "At ±1 the two tanh responses cancel in the average. ReLU and SiLU both have odd part 0.5 at +1, "
         "but their even parts differ. All three activations vanish at the origin."),
+    "geometry": Diagram(
+        "7.3", "Which activations can tell the two triangles apart?", activation_comparison(),
+        "The two triangles have opposite masses on each diameter. The antipodal differences are ±2 "
+        "and the sums are zero. With zero bias, tanh, sigmoid and two ReLU hidden layers can detect "
+        "the discrepancy. One ReLU layer, SiLU and GELU miss it.",
+        setup="Around the unit circle place six equally spaced points starting at (1, 0). "
+              "Alternate +1 and −1. The positive and negative vertices form two equilateral triangles "
+              "with the same center. Each line balances, yet each ray carries +1 or −1."),
+    "same_radius": Diagram(
+        "8.1", "Can we add all the masses on the same circle?", same_radius(),
+        "Point a ReLU probe to the right. Only the rightmost point contributes, giving +1. "
+        "Point it up and the answer is −1. Pooling the whole circle would erase both readings. "
+        "This is why the profile keeps a line index as well as a radius.",
+        setup="Place +1 at both ends of the horizontal diameter of a unit circle and −1 at both "
+              "ends of the vertical diameter. The two antipodal sums are +2 and −2."),
+    "ray_wall": Diagram(
+        "9.1", "Can a second ReLU layer pick out just one vertex?", ray_wall(),
+        "At v = (1, 0) the probe returns 1. At the other five vertices it returns zero. "
+        "Now put +2 at v and −1 at 2v. Every bias-free ReLU network gives 2F(v) − F(2v) = 0, "
+        "however many layers we use.",
+        setup="Use the six vertices of Figure 7.3. From the positive parts of x, −x, y and −y "
+              "in the first hidden layer, form F(x, y) = ReLU(x − |y|) in the second."),
     "fig05_outliers_rmsnorm": Diagram(
         "10.1", "What happens to the same sideways error on a smaller key?", tangent(),
         "For a tangential perturbation, reducing the stabilized RMS from 1 to 0.1 multiplies the local gain by ten. "
-        "A radial perturbation follows a different law."),
+        "The radial gain is ε/r³ and vanishes at zero stabilizer for a nonzero key.",
+        setup="Draw a circle centered at zero through the tip of the key. From the tip, draw two "
+              "equal steps, one tangent to the circle and one along the outward radius."),
     "fig06_attention_sink": Diagram(
         "17.1", "Did a better KL score protect the answer?", decisions(),
         "All four formats reduced mean KL across five domains. IQ3_XXS cut it by 25.10% "

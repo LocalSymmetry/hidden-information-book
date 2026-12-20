@@ -31,10 +31,11 @@ FIGURES = {
     ),
     "cancellation": Figure(
         "7.2", "Does a zero at one weight imply zero at every weight?",
-        "At w = 0 all three probes read zero. At w = 1 on the ring, the tanh terms "
-        "cancel in opposite pairs. The ReLU terms at 1 and 2 also cancel, giving −2 + 2. "
-        "SiLU leaves a sum of 0.598954. One nonzero reading proves visibility. A sweep "
-        "of zero readings still needs a cancellation argument.",
+        "The ring has five masses along one diameter. Each mark gives the mass at the position below it. "
+        "At w = 0 all three probes read zero. At w = 1, tanh cancels within each pair. "
+        "ReLU cancels across radii, giving −2 + 2. The two SiLU subtotals give "
+        "−0.924234 + 1.523188 ≈ 0.598954. On the ray, ReLU gives 1 − 4 + 3 = 0. "
+        "A nonzero reading proves visibility. A sweep of zeros still needs a cancellation argument.",
     ),
     "readers": Figure(
         "14.1", "Where did the old answer go?",

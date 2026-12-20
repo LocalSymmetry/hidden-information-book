@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from activation_geometry import probe_patterns
 from interactive_figures import FIGURES as INTERACTIVE
 from svg_figures import FIGURES, masthead, roadmap
 
@@ -284,11 +285,12 @@ def md_to_html(md: str) -> str:
         if experiment:
             key = experiment.group(1)
             fig = INTERACTIVE[key]
+            diagram = probe_patterns() if key == "cancellation" else ""
             out.append(
                 f'<figure class="experiment" id="fig-{key}" data-experiment="{key}" aria-labelledby="{key}-title">'
                 f'<figcaption><span class="track-tag">Figure {fig.number}</span>'
                 f'<strong id="{key}-title">{html.escape(fig.question)}</strong></figcaption>'
-                f'<p class="static-example">{html.escape(fig.example)}</p></figure>'
+                f'{diagram}<p class="static-example">{html.escape(fig.example)}</p></figure>'
             )
             i += 1
             continue
@@ -1766,7 +1768,7 @@ keywords:
 
 DEPLOY_README = """# Deploying *Hidden Information* to GitHub Pages (`github.io`)
 
-This static GitHub Pages release uses Gnomon's *Square Tetrad* system, local KaTeX and fonts, eight chapter diagrams, six interactive figures, 24 practice problems with collapsible worked solutions, client-side `search-index.json` and machine-readable `evidence.json`.
+This static GitHub Pages release uses Gnomon's *Square Tetrad* system, local KaTeX and fonts, eleven chapter diagrams, six interactive figures, 24 practice problems with collapsible worked solutions, client-side `search-index.json` and machine-readable `evidence.json`.
 """
 
 

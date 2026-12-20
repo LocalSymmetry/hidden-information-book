@@ -7,6 +7,7 @@
   <meta name="description" content="A General Theory of What an Activation Can See — The Activation Structure Theorem (`ACT.MASTER` Part I), Four Radial Regimes, One-Sided Smooth Rigidity, and Log-Periodic Counterexamples">
   <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/figures.css">
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <script defer src="assets/vendor/katex/katex.min.js"></script>
   <script defer src="assets/vendor/katex/auto-render.min.js"></script>
@@ -57,6 +58,25 @@
 <p>Putting mass <span class="math-inline">$+2^{1.3}$</span> at <span class="math-inline">$r = 1$</span> and <span class="math-inline">$-1$</span> at <span class="math-inline">$r = 2$</span> gives <strong>exact zero</strong> (<code>1.60e-15</code> in FP64)! Even subtler (<code>ACT.1e</code>): adding a base-2 and base-3 log-periodic wave <span class="math-inline">$f = f_2 + f_3$</span> (<span class="math-inline">$p \neq q$</span>) has no nontrivial positive rescaling symmetry <span class="math-inline">$f(as) = cf(s)$</span> with <span class="math-inline">$a&gt;0$</span>, <span class="math-inline">$a\ne 1$</span>, yet still obeys a 4-radius collision <span class="math-inline">$(D_2 - 2^p I)(D_3 - 3^q I)f = 0$</span> (<code>1.52e-15</code>)! No finite smoothness <span class="math-inline">$C^K(\mathbb{R})$</span> rules this out (<code>ACT.1l</code>).</p>
 <h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
 <p>Let the nonzero points of <span class="math-inline">$V \subset \mathbb{R}^d$</span> lie on <span class="math-inline">$q$</span> distinct unoriented lines <span class="math-inline">$L_1, \dots, L_q$</span> with unit representatives <span class="math-inline">$u_1, \dots, u_q$</span>. Define the 1D line profiles <span class="math-inline">$h_{\ell,+}(s) = \sum_r p_{\ell r} f_+(rs)$</span> and <span class="math-inline">$h_{\ell,-}(s) = \sum_r d_{\ell r} f_-(rs)$</span> where <span class="math-inline">$p_{\ell r} = t_{r u_\ell} + t_{-r u_\ell}$</span> and <span class="math-inline">$d_{\ell r} = t_{r u_\ell} - t_{-r u_\ell}$</span>.</p>
+<figure class="book-figure" id="fig-same_radius" aria-labelledby="same_radius-title"><figcaption><span class="track-tag">Figure 8.1</span><strong id="same_radius-title">Can we add all the masses on the same circle?</strong></figcaption><div class="drawing">
+    <div class="geometry-note">
+      <svg class="geometry" viewBox="0 0 264 222" role="img"
+           aria-label="A unit circle with +1 at the two ends of the horizontal diameter and −1 at the two ends of the vertical diameter.">
+        <circle class="guide" cx="132" cy="111" r="88"/>
+        <path d="M44 111H220" stroke="var(--green)" stroke-width="2.5"/>
+        <path d="M132 23V199" stroke="var(--violet)" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <circle cx="132" cy="111" r="4"/>
+        <g class="mass" transform="translate(44 111)" fill="var(--green)"><circle r="16"/><text y="6">+1</text></g><g class="mass" transform="translate(220 111)" fill="var(--green)"><circle r="16"/><text y="6">+1</text></g><g class="mass" transform="translate(132 23)" fill="var(--violet)"><circle r="16"/><text y="6">−1</text></g><g class="mass" transform="translate(132 199)" fill="var(--violet)"><circle r="16"/><text y="6">−1</text></g>
+        <text x="220" y="149" class="axis-tick">u₁</text><text x="171" y="29" class="axis-tick">u₂</text>
+        <text x="44" y="149" class="axis-tick">−u₁</text><text x="171" y="205">−u₂</text>
+      </svg>
+      <div><b>One radius, two lines</b>
+        <p>All four points lie at distance 1. Their masses add to zero around the circle.</p>
+        <p>Take opposite points in pairs. Each difference is zero, but the two sums have opposite signs.</p>
+        <div class="pair-sums"><span>Horizontal</span><b>1 + 1 = 2</b>
+          <span>Vertical</span><b>−1 − 1 = −2</b></div>
+      </div>
+    </div></div><p class="takeaway">Point a ReLU probe to the right. Only the rightmost point contributes, giving +1. Point it up and the answer is −1. Pooling the whole circle would erase both readings. This is why the profile keeps a line index as well as a radius.</p></figure>
 <div class="theorem-box"><p><strong><span class="thm-no">Theorem 8.1</span> (Exact Activation Quotient Theorem — <code>ACT.1</code>, Finite-Set Zero-Bias Classification).</strong> <em>For any finite set <span class="math-inline">$V \subset \mathbb{R}^d$</span> and continuous activation <span class="math-inline">$\phi \in C(\mathbb{R})$</span>, <span class="math-inline">$t \in K_\phi(V)$</span> <strong>if and only if</strong>:</em></p>
 <ol><li><strong>Constant mode:</strong> <span class="math-inline">$\phi(0) M_0 = 0$</span> (and if all <span class="math-inline">$p_{\ell r} = 0$</span>, then <span class="math-inline">$M_0 = t_0$</span> — <code>[FORMALIZED]</code> <code>origin_vanish_of_antipodal_sum</code>).</li><li><strong>Line-local radial quotient:</strong> For every line <span class="math-inline">$\ell$</span> and parity <span class="math-inline">$\sigma \in \{+, -\}$</span>, <span class="math-inline">$h_{\ell,\sigma} \in \mathcal{P}_{\le q-2}$</span> (interpreted as <span class="math-inline">$\{0\}$</span> if <span class="math-inline">$q = 1$</span>).</li><li><strong>Global angular polynomial compatibility:</strong> Writing <span class="math-inline">$h_{\ell,\sigma}(s) = \sum_{j=1}^{q-2} a_{\ell,\sigma,j} s^j$</span>, every surviving degree <span class="math-inline">$j$</span> obeys <span class="math-inline">$\sum_{\ell=1}^q a_{\ell,\sigma,j} u_\ell^{\otimes j} = 0$</span>.</li></ol></div>
 <p><em>Whiteboard proof sketch of line decoupling (<code>ACT.1a</code>):</em> For each <span class="math-inline">$j \neq i$</span>, pick <span class="math-inline">$a_j \perp u_j$</span> with <span class="math-inline">$u_i^\top a_j = 1$</span>. Applying the <span class="math-inline">$q - 1$</span> finite-difference operators <span class="math-inline">$\Delta_{s_j a_j} H(w) = H(w + s_j a_j) - H(w)$</span> annihilates every line <span class="math-inline">$\ell \neq i$</span>, leaving <span class="math-inline">$\Delta_{s_1}\cdots\Delta_{s_{q-1}} h_i(x) = 0$</span> — forcing continuous <span class="math-inline">$h_i$</span> to be a polynomial of degree <span class="math-inline">$\le q - 2$</span>. <strong>Lines can talk to each other ONLY through ordinary polynomials.</strong></p>

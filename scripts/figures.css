@@ -157,8 +157,84 @@
 .experiment .components { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; }
 .experiment .components b { font-weight: 400; color: var(--ink); }
 
-/* Chapter 7. The zero line is shared by all the signed contributions. */
-.experiment .settings + .pair-label { margin-top: 18px; }
+/* Part III. Position goes below a mark, signed mass inside it. */
+.geometry {
+  display: block; margin-inline: auto; width: 100%; max-width: 264px; fill: var(--ink);
+  text-anchor: middle; font-size: 17px; print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+.geometry .guide { fill: none; stroke: var(--slate); stroke-width: 1.5; }
+.geometry .mass text { fill: var(--paper); font-weight: 600; }
+.geometry .mass.hollow circle { fill: var(--paper); stroke: var(--slate); stroke-width: 1.5; }
+.geometry .mass.hollow text { fill: var(--slate); }
+.geometry .axis-tick, .geometry .mass .axis-tick {
+  font-weight: 400; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 6px;
+}
+.geometry-note, .triangle-input {
+  display: grid; grid-template-columns: 42% 1fr; align-items: center; gap: 12px 24px;
+}
+.triangle-input { grid-template-columns: 162px 1fr; gap: 10px 18px; }
+.triangle-input .geometry { font-size: 20px; }
+.triangle-input p { margin: 0; }
+.pair-sums {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding-top: 10px;
+  margin-top: 10px; border-top: 1px solid var(--rule);
+}
+.pair-sums b { text-align: right; }
+.pair-sums b:first-of-type { color: var(--green); }
+.pair-sums b:last-of-type { color: var(--violet); }
+.geometry-note + p { margin-top: 16px; }
+.geometry-pair {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px;
+  margin: 14px 0 18px; text-align: center;
+}
+.geometry-pair > div {
+  display: grid; grid-template-rows: auto 1fr auto auto;
+  border-block: 1px solid var(--rule); padding-block: 10px;
+}
+.geometry-pair strong { font-size: 1.125em; }
+.geometry-pair span { color: var(--slate); }
+.geometry-pair .geometry { max-width: 220px; margin-block: 4px; }
+.geometry .null { fill: var(--paper); stroke: var(--slate); stroke-width: 1.5; }
+.geometry-pair b { font-weight: 600; }
+.geometry-pair + p { margin-top: 14px; }
+@container (max-width: 540px) {
+  .geometry-note, .triangle-input { grid-template-columns: 1fr; }
+  .triangle-input .geometry { max-width: 170px; }
+  .geometry-note .geometry { max-width: 235px; }
+}
+@container (max-width: 455px) {
+  .geometry-pair { font-size: .925rem; gap: 8px; }
+  .geometry-pair .geometry { font-size: 20px; }
+  .geometry-pair span { text-wrap: balance; }
+  .geometry-pair strong { font-size: 1.05em; }
+}
+@media print {
+  .triangle-input { grid-template-columns: 128px 1fr; }
+  .geometry-pair .geometry { max-width: 165px; }
+  .geometry-pair { break-inside: avoid; }
+}
+.experiment > .mass-maps, .probe-view {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 260px),1fr));
+  text-align: center; gap: 14px 20px; margin-top: 18px;
+}
+.experiment.ready > .mass-maps { display: none; }
+.probe-view { grid-template-columns: minmax(210px, 41%) 1fr; }
+.probe-map .geometry { margin-top: 4px; }
+.probe-values { min-width: 0; }
+.probe-values .partials button {
+  display: flex; gap: 8px; justify-content: space-between; align-items: center;
+  width: 100%; padding: 6px 8px; border: none; border-top: 1px solid var(--rule);
+}
+.partials span { text-decoration: underline; text-underline-offset: 3px; }
+.probe-view [data-part] { cursor: pointer; }
+.probe-view .terms .traced, .experiment .partials button.traced {
+  background: var(--yellow-tint); box-shadow: inset 0 -2px var(--ink);
+}
+.probe-map .traced.guide { stroke: var(--ink); stroke-width: 3; }
+.probe-map .traced.mass circle { stroke: var(--ink); stroke-width: 3; }
+.probe-map .traced.mass:not(.hollow) circle { stroke: var(--ink); stroke-width: 2.5; paint-order: stroke; }
+.probe-map .traced.mass .axis-tick { font-weight: 700; }
+.probe-view + .note { margin-top: 10px; margin-bottom: 12px; }
 .experiment .terms { display: flex; text-align: center; margin: 10px 0; }
 .experiment .terms > div { flex: 1; }
 .experiment .stem {
@@ -169,6 +245,10 @@
 .experiment .stem i.below { top: 50%; background: var(--violet); }
 .experiment .weight-plot { margin-top: 0; }
 .experiment .scale:has(.weight-plot) { margin-left: 3rem; }
+@container (max-width: 575px) {
+  .probe-view { grid-template-columns: 1fr; }
+  .probe-map .geometry { max-width: 230px; }
+}
 
 /* Chapter 14. The states sit on a fixed coordinate system for the entire flow. */
 .experiment .shared { background: var(--mist); padding: 9px 14px; margin-bottom: 12px; text-align: center; }
@@ -244,6 +324,7 @@
 @media print {
   :is(.experiment, .book-figure) { break-inside: avoid; }
   .experiment form { display: none; }
+  .experiment.ready > .mass-maps { display: grid; }
   .experiment.ready .static-example { display: block; }
   .experiment.ready figcaption { padding-right: 0; }
 }

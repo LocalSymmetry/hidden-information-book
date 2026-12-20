@@ -10,7 +10,7 @@ def render_markdown_directives(text: str) -> str:
     def repl_fig(m: re.Match) -> str:
         key = m.group(1).strip()
         fig = FIGURES[key]
-        takeaway = fig.takeaway.replace("$", r"\$")
+        takeaway = " ".join(filter(None, (fig.setup, fig.takeaway))).replace("$", r"\$")
         return f"> **Figure {fig.number} · {fig.question}** {takeaway}"
 
     text = re.sub(r"<!--\s*FIG:([a-zA-Z0-9_]+)\s*-->", repl_fig, text)

@@ -6,6 +6,17 @@
 
 The programme has three levels. At a *finite boundary*, enumerate named settings, interventions, questions and scores. At a *structural boundary*, prove a factorization or a family of response identities. At a *neural boundary*, identify the specific computation that realizes those identities and test whether they generalize. An exact theorem at one level does not automatically transfer to another.
 
+## Progress after the first map
+
+The initial map below records what motivated the next set of tests. Four of its questions now have more precise answers.
+
+- [Cycles](Rings.md). A pair of exposed legs at a time suffices for the finest common orthogonal split. The comparison graph can be a path. Raw single-bond actions can lose arbitrarily many blocks. Unrestricted network contraction cost remains.
+- [Stability](Stability.md). A sweep using the gap and effective resistance controls mixed mass. Guaranteeing a balanced split requires additional information. Estimating the gap from noisy observations still needs error bars.
+- [Repeated writes](Writes.md). The allowed actions classify exact feature spaces on a Boolean cube and give sharp width results for one normalized head. The tradeoff at intermediate very small tolerances remains open here.
+- [Nonlinear composition](Attention.md). Two external tests at a fixed query recover the normalized answer and mass under the specified context access. Realizable contexts across decoder layers are a further question.
+
+These results leave the neural architecture and replication tests open. The [Lean development](Future.lean) checks deterministic equivalence and finite witnesses only.
+
 ## A working contract
 
 Specify the exposed ports, allowed interventions, external contexts, scored observations, error tolerance, coefficient domain and allowed changes of basis. Denote by $E_c(T)$ the observable consequence of placing the candidate piece $T$ in context $c$. For the finite linear case a piece used once gives a linear observable $E_c(T)=\langle C_c,T\rangle$ after fixing the surroundings and a scalar readout. Then

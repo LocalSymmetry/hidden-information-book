@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What does one division buy? · Hidden Information</title>
+<style>
+:root{--ink:#142d2d;--pine:#104c43;--paper:#fcfaf4;--border:#bdccc4;--blue:#16518e;--light:#e5effa;--rose:#8b2548;--peach:#ffe0c7}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.52 system-ui,sans-serif}main{width:min(925px,92%);margin:0 auto 4rem}header{padding:1.2rem 0;border-bottom:2px solid var(--pine);display:flex;flex-wrap:wrap;gap:.4rem;justify-content:space-between;font:bold .78rem system-ui;letter-spacing:.09em;text-transform:uppercase}a{color:var(--blue);text-underline-offset:.17rem}header a{color:var(--pine)}h1,h2{font-family:Georgia,serif;line-height:1.1;color:var(--pine)}h1{font-size:clamp(2rem,5vw,3rem);margin:1.3rem 0 .6rem}h2{font-size:1.55rem;margin:1.6rem 0 .6rem}p{max-width:78ch;margin:.7rem 0 1rem}
+button{background:white;color:var(--pine);font:inherit;font-weight:630;cursor:pointer;border:1px solid var(--pine);border-radius:6px;padding:.42rem .85rem;min-height:42px}button:hover{background:var(--light)}button:focus-visible,a:focus-visible{outline:3px solid var(--rose);outline-offset:3px}button.main{background:var(--pine);color:white}button.main:hover{background:var(--blue)}.actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.bitrow{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px}
+.bitrow button{font:600 1.12rem ui-monospace,monospace;padding:4px 0;border-color:#55756a;min-height:54px}
+.bitrow small{display:block;font:500 .7rem system-ui;color:#475e57;margin-bottom:3px}
+.bitrow [aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
+.bitrow [aria-pressed=true] small{color:white}.label{display:flex;justify-content:space-between;gap:1rem;margin:.75rem 0 .35rem;font-size:.92rem;color:var(--pine);font-weight:bold}.callout{background:white;border:2px solid var(--pine);border-radius:10px;padding:1rem 1.1rem;margin-top:1.2rem}.callout h2{margin:0}.explain{font-size:.91rem}.callout p{margin:.7rem 0}.table{width:100%;border-collapse:collapse;font-size:.95rem;font-variant-numeric:tabular-nums}.table th,.table td{text-align:right;padding:.55rem .3rem;border-bottom:1px solid var(--border)}.table th:first-child,.table td:first-child{text-align:left;max-width:18rem}.table thead{color:var(--pine)}.table .estimate{background:var(--light)}.table small{display:block;font-weight:400;font-size:.82rem}.score{color:var(--rose);font-weight:650}.flag{background:var(--peach);font-weight:630;padding:0 .25rem}.math{font-family:Georgia,serif;font-size:1.15rem}.note{border-top:1px solid var(--border);padding-top:1rem;font-size:.91rem}
+@media(max-width:700px){.bitrow{grid-template-columns:repeat(7,minmax(0,1fr))}.table{font-size:.86rem}.table td,.table th{padding:.48rem .18rem}.callout{padding:.65rem}.table small{font-size:.76rem}.bitrow button{min-height:47px}.label{margin-top:.5rem}.actions button{font-size:.91rem}.callout h2{font-size:1.35rem}}
+@media(max-width:430px){.table thead th:nth-child(2),.table tbody td:nth-child(2){display:none}.mobile{display:block!important}.table small{font-size:.7rem}}
+.mobile{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><a href="../ch15.html#what-does-one-division-buy">Hidden Information / 15</a><span>Interactive proof example</span></header>
+<h1>What does one division buy?</h1>
+<p>These two memories give the same exact answer at the start. <strong>Write a zero in the first slot of both.</strong> Can a machine that kept only the old answer know which new answer to give?</p>
+<div class="label"><span>Memory A</span><span id="ca"></span></div>
+<div id="a" class="bitrow" role="group" aria-label="Memory A"></div>
+<div class="label"><span>Memory B</span><span id="cb"></span></div>
+<div id="b" class="bitrow" role="group" aria-label="Memory B"></div>
+<div class="actions"><button type="button" class="main" id="erase">Write 0 in slot 1 of both</button><button type="button" id="same">Copy A to B</button><button type="button" id="worst">Show largest error</button><button type="button" id="reset">Reset</button></div>
+<section class="callout" aria-live="polite">
+<h2 id="message"></h2>
+<p id="why" class="explain"></p>
+<table class="table">
+<thead><tr><th scope="col">Readout</th><th scope="col">Features</th><th scope="col">A</th><th scope="col">B</th></tr></thead>
+<tbody>
+<tr><th scope="row">Exact linear<small class="mobile">16,384 features</small></th><td>16,384</td><td id="ea"></td><td id="eb"></td></tr>
+<tr><th scope="row">One final division<small class="mobile">15 features</small></th><td>15</td><td id="da"></td><td id="db"></td></tr>
+<tr class="estimate"><th scope="row">Sampled linear<small class="mobile">182 features</small></th><td>182</td><td id="sa"></td><td id="sb"></td></tr>
+<tr><th scope="row">Absolute error<small>Sampled vs. exact</small></th><td></td><td class="score" id="ra"></td><td class="score" id="rb"></td></tr>
+</tbody></table>
+</section>
+<h2>Same edits, three ways to answer</h2>
+<p>Each blue 1 adds one to the denominator. Count the ones, add 28 and divide 14 by that total. This is a small softmax attention head with fixed query and bounded scores.</p>
+<p><strong>With one division,</strong> store 14 bits and a constant. <strong>With a linear readout,</strong> an exact answer after every possible write requires all 16,384 products of subsets of the bits, including the empty product. The table computes this row by summing the exact expansion in floating point.</p>
+<p><strong>Allow a little error.</strong> Our smaller linear representation uses 182 distinct features, each asking whether a particular set of bits is all zero. The sampled readout averages 1,024 terms, some repeated. It always updates its features exactly. Toggle any bit to test a different state.</p>
+<p id="summary" class="explain"></p>
+<p class="note">This is a mathematical example. It measures the cost of a specific representation rule. It gives no compression ratio for a trained model. <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Writes.md">Read the proofs</a> or <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/check_writes.py">rebuild the example in Python</a>.</p>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const samples=[[0,684],[1,19],[2,15],[4,11],[6,2],[8,12],[9,3],[10,2],[12,1],[16,21],[18,1],[20,1],[24,1],[32,14],[33,1],[35,1],[36,1],[48,1],[53,1],[64,12],[66,1],[72,1],[80,1],[88,1],[96,1],[98,1],[128,17],[129,2],[130,2],[132,1],[136,1],[160,1],[192,1],[196,1],[200,1],[256,23],[257,1],[258,1],[260,1],[288,1],[300,1],[320,1],[322,1],[336,1],[432,1],[448,1],[453,1],[512,16],[514,1],[516,2],[520,2],[528,2],[530,1],[545,1],[577,1],[656,1],[768,1],[1024,20],[1028,1],[1041,1],[1088,3],[1152,1],[2048,18],[2049,1],[2050,1],[2052,2],[2056,1],[2080,1],[2112,1],[2128,1],[2176,1],[2188,1],[2304,1],[3072,1],[3080,1],[3088,1],[4096,11],[4097,2],[4104,1],[4112,1],[4128,1],[4129,1],[4224,1],[4232,1],[4233,1],[4288,1],[5120,2],[5144,1],[6144,2],[6272,1],[6288,1],[8192,24],[8196,2],[8202,1],[8224,1],[8256,2],[8449,1],[8450,1],[8512,1],[8704,1],[8768,1],[9224,1],[10240,1],[10506,1],[11264,1]];
+const initial=[127,16256], state=[...initial], mask=16383;
+const counts=new Uint16Array(mask+1), ones=new Uint8Array(mask+1), co=[.5];
+for(const [s,count] of samples)counts[s]=count;
+for(let i=1;i<=14;i++)co.push(-co[i-1]*i/(28+i));
+for(let i=1;i<=mask;i++)ones[i]=ones[i>>1]+(i&1);
+const exact=new Float64Array(mask+1);
+for(let i=0;i<=mask;i++)exact[i]=co[ones[i]];
+for(let b=1;b<=mask;b*=2)for(let i=0;i<=mask;i++)if(i&b){counts[i]+=counts[i^b];exact[i]+=exact[i^b]}
+const sampled=x=>counts[mask^x]/2048, divided=x=>14/(28+ones[x]);
+let peak=-1,worst=0;
+for(let x=0;x<=mask;x++){
+ const e=Math.abs(divided(x)-sampled(x));
+ if(Math.abs(divided(x)-exact[x])>1e-11)throw Error("Expansion mismatch");
+ if(e>peak){peak=e;worst=x}
+}
+if(Math.abs(peak-17/1280)>1e-12)throw Error("Sample mismatch");
+$("summary").textContent="All 16,384 states checked in this browser. The largest absolute error of this fixed sample is 17/1280, or "+peak.toFixed(7)+". Its error cannot accumulate with additional writes because returning to a state restores its same stored features.";
+function render(){
+ for(const [j,id] of ["a","b"].entries()){
+  const x=state[j];
+  $("c"+id).textContent=ones[x]+" of 14 on";
+  for(let b=0;b<14;b++){
+   const el=$(id).children[b],bit=(x>>b)&1;
+   el.setAttribute("aria-pressed",String(Boolean(bit)));
+   el.lastElementChild.textContent=bit;
+   el.setAttribute("aria-label","Memory "+id.toUpperCase()+", slot "+(b+1)+", currently "+bit);
+  }
+  const values={e:exact[x],d:divided(x),s:sampled(x),r:Math.abs(sampled(x)-divided(x))};
+  for(const [key,v] of Object.entries(values))$(key+id).textContent=v.toFixed(6);
+ }
+ const [a,b]=state, same=a===b, tie=ones[a]===ones[b];
+ $("message").textContent=same?"Identical memories":tie?"Same answer, different memories":"The exact answers differ";
+ let diff=(a^b)&-(a^b);
+ $("why").textContent=same?"Every shared edit keeps the two memories identical. Toggle a bit to separate them.":tie?"Writing zero in slot "+(1+Math.log2(diff))+" of both memories will change only one count.":"The two counts are "+ones[a]+" and "+ones[b]+". Their exact answers differ by "+Math.abs(divided(a)-divided(b)).toFixed(6)+".";
+}
+for(const [j,id] of ["a","b"].entries())for(let b=0;b<14;b++){
+ const el=document.createElement("button");
+ el.type="button";el.innerHTML="<small>"+(b+1)+"</small><span></span>";
+ el.onclick=()=>{state[j]^=1<<b;render()};$(id).appendChild(el);
+}
+$("reset").onclick=()=>{state.splice(0,2,...initial);render()};
+$("erase").onclick=()=>{state[0]&=~1;state[1]&=~1;render()};
+$("same").onclick=()=>{state[1]=state[0];render()};
+$("worst").onclick=()=>{state[0]=worst;state[1]=0;render()};
+render();
+</script>
+</body></html>

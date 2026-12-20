@@ -12,6 +12,10 @@ A practitioner-first mathematical guide assuming strictly **linear algebra, calc
 
 ---
 
+## What does one division buy?
+
+[Try the fourteen-bit lab](https://localsymmetry.github.io/hidden-information-book/labs/one-division.html). [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#what-does-one-division-buy) asks what a representation must preserve under every legal write. The [companion notes](labs/boundary/README.md) give the ring algorithm, stability and width proofs, a formal check of future equivalence, and the limits of attention merging.
+
 ## Can you change one fact?
 
 [Try the recorded experiment](https://localsymmetry.github.io/hidden-information-book/labs/two-boxes.html). A decoder can report two different letters and still say they match. [Chapter 14](https://localsymmetry.github.io/hidden-information-book/ch14.html#can-we-change-one-fact) explains the experiment. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#which-facts-can-we-move-separately) proves an exact limit on independent linear edits. The [gap analysis](labs/boundary/Gaps.md) links the proofs, shortcuts, limits and proposed next experiments.
@@ -23,7 +27,7 @@ A practitioner-first mathematical guide assuming strictly **linear algebra, calc
 ## How to Read & Review This Repository
 
 1. **Read Online (Live GitHub Pages Web Book — Gnomon *Square Tetrad* Theme):**
-   - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — 35 static HTML pages with a home page, 21 chapters, 6 practice sets with 24 graded exercises and worked solutions, 5 reference hubs and two recorded labs. The web edition includes eleven chapter diagrams, six interactive figures, local STIX Two Text and Atkinson Hyperlegible Mono fonts, KaTeX math and full-text search (`/`).
+   - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — 36 static HTML pages with a home page, 21 chapters, 6 practice sets with 24 graded exercises and worked solutions, 5 reference hubs and 3 labs. The web edition includes eleven chapter diagrams, six interactive figures, local STIX Two Text and Atkinson Hyperlegible Mono fonts, KaTeX math and full-text search (`/`).
 2. **Read Directly on GitHub (Markdown):**
    - Full single-file manuscript: **[`book/BOOK_HIDDEN_INFORMATION_COMPLETE.md`](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md)** (`21` chapters + `24` practice problems with worked solutions, `~44,000` words).
    - Or jump directly to any Part in [`book/`](book/) using the Reading Tracks or Table of Contents below.
@@ -105,7 +109,7 @@ After editing the chapter sources run `python scripts/assemble_book.py` and `pyt
 ```text
 hidden-information-book/
 ├── book/        # Complete Markdown manuscript (8 modular parts + assembled single file)
-├── docs/        # Static web book with 35 pages, 17 chapter figures, 2 recorded labs and 24 problems
+├── docs/        # Static web book with 36 pages, 17 chapter figures, 3 labs and 24 problems
 ├── labs/        # Deterministic pure-Python/NumPy verification scripts + 24-problem answer checker (< 5s)
 ├── formal/      # Machine-checked Lean 4.33 core + build/axiom log
 ├── scripts/     # Reproducible static-site generator (rebuilds docs/ from book/)
@@ -124,7 +128,7 @@ python scripts/assemble_book.py
 python scripts/build_site.py
 ```
 
-The [reading map](docs/index.html#interactive-figures) links to each interactive figure and both recorded labs. Search for a figure by its number to jump to it. Readers can use a pointer, touch or the keyboard. Each experiment has a worked example for print, Markdown and browsers with JavaScript disabled.
+The [reading map](docs/index.html#interactive-figures) links to each interactive figure and all three labs. Search for a figure by its number to jump to it. Readers can use a pointer, touch or the keyboard. Each experiment has a worked example for print, Markdown and browsers with JavaScript disabled.
 
 Edit the diagrams in `scripts/svg_figures.py` and `scripts/activation_geometry.py`, the interactive questions and worked examples in `scripts/interactive_figures.py`, and the controls and styles in `scripts/figures.js` and `scripts/figures.css`. Place a figure in a chapter with `<!-- FIG:key -->` or `<!-- EXPLORE:key -->`. [Third-party files and licenses](scripts/vendor/README.md) travel with the site.
 

@@ -644,6 +644,8 @@ This selection links the main claims to their evidence. A formal badge covers th
 | **`ORDER.1`** | Two orders and the sharp error in a score difference | Ch. 14, Theorem 14.2 | `[PROVED]` `[NUMERICALLY CHECKED]` | Integrate cyclic differences | Additive content and position, bounded errors |
 | **`MESSAGE.1`** | Near-exact finite messages and a sharp encoder bound | Ch. 14, Theorem 14.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `message_bound.py` | Fixed context, row-stochastic factors, no bypass. The rigidity conclusion requires equal alphabet sizes. |
 | **`EDIT.1`** | Minimum dimension of the error span for a fixed linear edit | Ch. 15, Theorem 15.4 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and exact rational examples in `boundary.py` | Full Cartesian grid, fixed linear reader and a possibly oblique projector. No norm guarantee. |
+| **`RING.1`** | Count common orthogonal blocks from a connected graph of pairs | Ch. 15, Theorem 15.5 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `ring.py` | At least three supported external legs. Linear arithmetic for bounded ring dimensions |
+| **`WRITE.1`** | Exact width of a normalized Boolean head | Ch. 15, Theorem 15.6 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `check_writes.py` | Both bit writes, exact linear updates. Readout class specified |
 | **`READ.1`** | Exact placement of nested feature banks and hard anchors | Ch. 15, Theorem 15.2 | `[PROVED]` | Adapted row basis and allocation | Simultaneous linear access on fixed examples |
 | **`READ.2`** | Minimum energy under two bounded readouts | Ch. 15, Theorem 15.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Positive spectral part and shortest lift | Shared free space and charged raw bank |
 | **`READ.3`** | Best worst-reader relative error at fixed width | Ch. 18, Theorem 18.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Two-criterion fair PCA | Two readers, no simultaneous power cap |
@@ -1742,7 +1744,7 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.3},
+  edition   = {2nd, revision 2.1.4},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -1753,7 +1755,7 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can See — and What They Cannot"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.3"
+version: "2.1.4"
 date-released: "2026-12-20"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:
@@ -1784,6 +1786,7 @@ def main() -> None:
     lab_dir = SITE_DIR / "labs"
     lab_dir.mkdir(exist_ok=True)
     shutil.copyfile(ROOT / "labs" / "decoder_bridge" / "decoder-bridge.html", lab_dir / "decoder-bridge.html")
+    shutil.copyfile(ROOT / "labs" / "boundary" / "one-division.html", lab_dir / "one-division.html")
     subprocess.run(
         [sys.executable, "render.py", "--output", str(lab_dir / "two-boxes.html")],
         cwd=ROOT / "labs" / "boundary", check=True,
@@ -1852,6 +1855,9 @@ def main() -> None:
     <p>Follow a single answer through a frozen decoder.
     <a href="labs/decoder-bridge.html">Swap an intermediate letter</a> between two problems,
     or <a href="labs/two-boxes.html">change one fact</a> and check whether the comparison follows.</p>
+    <h3>One division in Chapter 15</h3>
+    <p><a href="labs/one-division.html">Write a zero into two memories</a> that give the same answer.
+    How much information must you keep to answer again after the edit?</p>
 
     <h2 id="reading-tracks">Choose Your Reading Track</h2>
     <div class="track-grid">
@@ -1906,6 +1912,9 @@ def main() -> None:
     })
 
     search_docs.extend([
+        {"slug": "labs/one-division.html", "title": "What does one division buy?",
+         "subtitle": "Chapter 15 · Fourteen-bit lab",
+         "text": "Write to two memories. Compare exact linear readout, division and a sampled approximation."},
         {"slug": "labs/decoder-bridge.html", "title": "The letter in the middle",
          "subtitle": "Chapter 14 · Recorded decoder lab",
          "text": "Swap intermediate messages, reverse the lookup order and bound the probability of a correct answer."},
@@ -2036,9 +2045,9 @@ def main() -> None:
         })
 
     (SITE_DIR / "search-index.json").write_text(json.dumps(search_docs, ensure_ascii=False), encoding="utf-8")
-    total_pages = len(chapters) + len(problem_sets) + 6 + 2
+    total_pages = len(chapters) + len(problem_sets) + 6 + 3
     print(f"BUILT GNOMON STATIC GITHUB.IO SITE: {SITE_DIR}")
-    print(f"Pages: {total_pages} HTML files ({len(chapters)} ch + {len(problem_sets)} practice sets + 6 home/hubs + 2 labs) | search-index: {len(search_docs)} docs")
+    print(f"Pages: {total_pages} HTML files ({len(chapters)} ch + {len(problem_sets)} practice sets + 6 home/hubs + 3 labs) | search-index: {len(search_docs)} docs")
 
 
 if __name__ == "__main__":

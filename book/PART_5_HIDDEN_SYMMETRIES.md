@@ -9,7 +9,9 @@ Part V bridges continuous linear algebra (gauges and Schur complements) to discr
 ## Chapter 15 — Different Parameters, the Same Computation
 ### *Operator-Quotient Gauges, $\mathrm{GL}_d$ Hankel Balancing, and Exact Latent Truncation*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-15)
 
 > **TL;DR — Diagnostic Card**
 > - **Symptom.** Two real-valued networks compute the same function. Adding the same absolute perturbation to their weights gives very different output errors.
@@ -34,10 +36,10 @@ Both models lived in the same exact function-equivalence fiber, yet Network A pi
 For any bilinear bridge $Y = W_2\,\mathcal{A}(W_1 X)$, whenever an invertible matrix $M \in \mathrm{GL}_d(\mathbb{R})$ commutes with $\mathcal{A}$, replacing $(W_1, W_2) \mapsto (MW_1, W_2 M^{-1})$ leaves $Y$ mathematically identical with **zero extra FLOPs and zero extra parameters** at inference time. This is an exact **gauge symmetry**.
 
 Where do exact gauges survive inside modern Transformers?
-1. **Attention `V–O` Bridge (Full $\mathrm{GL}_{d_v}$):** Because attention computes a weighted sum $O_h \sum_i p_i(W_{V,h} x_i) = (O_h M^{-1})\sum_i p_i(M W_{V,h} x_i)$, **every** invertible $d_v \times d_v$ matrix $M$ is exact — unobstructed by RoPE, QK-Norm, GQA, or FlashAttention!
+1. **Attention `V–O` Bridge (Full $\mathrm{GL}_{d_v}$):** Because attention computes a weighted sum $O_h \sum_i p_i(W_{V,h} x_i) = (O_h M^{-1})\sum_i p_i(M W_{V,h} x_i)$, every invertible $M$ works in real arithmetic when the attention weights are unchanged. With grouped-query attention, all query heads sharing a value projection must compensate the same $M$ in their output blocks.
 2. **RMSNorm Fan-Out Positive Diagonal:** Positive diagonal scalings pushed out of RMSNorm into adjacent projections.
 3. **SwiGLU neuron permutations and scaling.** Apply the same hidden permutation to gate and up outputs and undo it on the down projection. An invertible diagonal scaling on the linear up branch can be canceled by the down projection. Arbitrary rescaling inside the nonlinear gate is a different operation.
-4. **RoPE Pair Centralizer:** Inside Rotary Position Embeddings, each 2D frequency pair commutes only with $\mathbb{R}_{>0}\cdot\mathrm{SO}(2)$ (not general $\mathrm{GL}_d$!).
+4. **RoPE pair centralizer.** For an isolated real frequency pair with a rotation angle outside $\pi\mathbb Z$, the invertible commuting maps are $\mathbb R_{>0}\cdot\mathrm{SO}(2)$. Repeated frequencies can also mix, and a scalar rotation imposes no restriction within its plane.
 
 To choose the optimal continuous coordinate system on a $\mathrm{GL}_d$ bridge, measure activation covariance $P := \mathbb{E}[v v^\top]$ and downstream output sensitivity $Q := W_2^\top \Gamma W_2$. Under $M$, they transform oppositely ($\widetilde P = M P M^\top$, $\widetilde Q = M^{-\top} Q M^{-1}$), so $\widetilde P \widetilde Q = M(PQ)M^{-1}$ preserves the **Hankel singular values** $\sigma_j := \sqrt{\lambda_j(PQ)}$.
 
@@ -45,9 +47,9 @@ To choose the optimal continuous coordinate system on a $\mathrm{GL}_d$ bridge, 
 > 1. *Global Continuous Lower Bound:* For positive definite $P,Q$ and every $M \in \mathrm{GL}_d(\mathbb{R})$, both per-channel risk $J_{\mathrm{chan}}(M) = \sum_j \widetilde P_{jj}\widetilde Q_{jj}$ and per-row risk $J_{\mathrm{row}}(M) = \frac{1}{d}\operatorname{Tr}(\widetilde P)\operatorname{Tr}(\widetilde Q)$ satisfy
 >    $$J_{\mathrm{chan}}(M),\; J_{\mathrm{row}}(M) \;\ge\; \frac{1}{d}\left(\sum_{j=1}^d \sigma_j\right)^2,$$
 >    attained by diagonalizing $P^{1/2} Q P^{1/2} = U \Sigma^2 U^\top$, setting $M_{\mathrm{bal}} := \Sigma^{1/2} U^\top P^{-1/2}$ (so $\widetilde P = \widetilde Q = \Sigma$), and then, when one exists, rotating by a normalized flat Hadamard matrix $H_d$: $M^* = H_d M_{\mathrm{bal}}$.
-> 2. *Scope of the construction.* The displayed inverse needs nonsingular covariance and the balancing transform needs positive singular values. Truncate in the balanced singular directions before any mixing. With singular data, reduce to a justified active subspace or analyze the limiting problem separately. A real flat Hadamard matrix need not exist at every width.
+> 2. *Scope of the construction.* The displayed inverse needs nonsingular covariance and the balancing transform needs positive singular values. Truncate in the balanced singular directions before any mixing. With singular data, reduce to a justified active subspace or analyze the limiting problem separately. A flat real Hadamard matrix is sufficient. At other widths an orthogonal equalizer still exists. Successive plane rotations can set one diagonal entry at a time to the mean of the remaining entries, which stays fixed throughout. For the lower bound, factor $Q^{1/2}P^{1/2}=(Q^{1/2}M^{-1})(MP^{1/2})$. Expanding into rank-one terms bounds the nuclear norm $\sum_j\sigma_j$ by $\sum_j\sqrt{\widetilde Q_{jj}\widetilde P_{jj}}$. Cauchy–Schwarz bounds its square by each of $dJ_{\mathrm{chan}}$ and $dJ_{\mathrm{row}}$.
 > 3. *Why a rotation alone can lose.* An orthogonal change preserves both traces, so the per-row risk stays at $\operatorname{Tr}(P)\operatorname{Tr}(Q)/d$. This exceeds the optimum whenever $\operatorname{Tr}(P)\operatorname{Tr}(Q)>(\sum_j\sigma_j)^2$.
-> 4. *Exact Latent Truncation (`Q.3b`):* Dropping channels $j > r$ in the balanced basis $M_{\mathrm{bal}}$ reduces stored value width $d_v \to r$ with exact downstream MSE $\mathcal{E}_{\mathrm{trunc}}(r) = \sum_{j=r+1}^d \sigma_j^2$.
+> 4. *Exact Latent Truncation (`Q.3b`):* Dropping channels $j > r$ in the balanced basis $M_{\mathrm{bal}}$ reduces stored value width $d_v \to r$ with exact mean squared error in the fixed linear output metric $Q$ (order the $\sigma_j$ from largest to smallest) $\mathcal{E}_{\mathrm{trunc}}(r) = \sum_{j=r+1}^d \sigma_j^2$.
 
 #### Two readers, one protected bank
 
@@ -91,6 +93,8 @@ The operator norm is the largest gain on a unit input. A disturbance of length $
 > F^\top F=B+(A-B)_+.
 > $$
 
+The trace minimum is the binary state-discrimination dual behind the [Holevo–Helstrom theorem](https://cs.uwaterloo.ca/~watrous/TQI/TQI.3.pdf). For $\operatorname{tr}(A+B)>0$, divide both matrices by that trace to get two weighted states, then rescale the optimum. A zero matrix can be given weight zero. If both vanish the answer is zero. We use this value to construct a bank at the minimum width and lift it to the available features.
+
 No shared eigenbasis is required. The bank itself can rotate. The formula selects a minimum-trace upper bound. It need not be smaller than every other upper bound in the positive semidefinite order.
 
 **Proof.** Put $G=F^\top F$. We need $G\succeq A,B$, where $G\succeq A$ means $v^\top Gv\ge v^\top Av$ for every $v$. This follows from the gain limits. Conversely, the inequalities make $Fv\mapsto T_i v$ well defined and bounded by $\ell_i$ on the image of $F$. Extend each map by zero on its orthogonal complement. This is the finite-dimensional [Douglas factorization argument](https://doi.org/10.1090/S0002-9939-1966-0203464-1).
@@ -125,16 +129,37 @@ Did the extra machinery help a decision? For an additive disturbance of length a
 - **Verify exact pre-quantization logit identity** (max abs error, mean KL, top-1 agreement — not just perplexity!) whenever fusing a gauge into model weights, and never accidentally untie `lm_head`.
 - *Next:* What happens when continuous weights actually meet a **discrete finite codebook**? Chapter 16 derives conditional least-squares quantization (`Q.2`) and proves why equivalent real-valued networks quantize completely differently (`Q.DISC-A`).
 
+#### Sources and contributions for Chapter 15
+
+**What we contribute.** The chapter translates balancing into a test for choosing coordinates at a transformer bridge. It pairs a placement rule for nested feature spaces with a minimum-energy construction for two readers, then shows how to lift the solution back to constrained raw features. The handwriting example reports when the tighter gain bound buys no additional certified decisions.
+
+##### Earlier and related work
+
+- [Hong Wang and Kelly Wang (2026), Complete Characterization of Gauge Symmetries in Transformer Architectures](https://proceedings.mlr.press/v282/wang26a.html). The multi-head attention result identifies changes of basis in the value and output factors. The RoPE discussion restricts query and key changes to a centralizer. Check the sharing pattern of the actual block before applying either result.
+- [C. T. Mullis and R. A. Roberts (1976), Synthesis of minimum roundoff noise fixed point digital filters](https://doi.org/10.1109/TCS.1976.1084254). The filter realization problem already optimizes sensitivity to roundoff under changes of state coordinates. This is a close antecedent to the continuous noise objective in 15.1.
+- [B. C. Moore (1981), Principal component analysis in linear systems: Controllability, observability, and model reduction](https://doi.org/10.1109/TAC.1981.1102568). Balancing two Gramians by inverse changes of coordinates supplies the construction in 15.1. The chapter uses activation and sensitivity matrices for a static bridge.
+- [Poorya Mianjy, Raman Arora and René Vidal (2018), On the Implicit Bias of Dropout](https://proceedings.mlr.press/v80/mianjy18b.html). Theorems 2.2 and 3.3 give orthogonal equalization and joint equalization for linear factors. Once the two Gramians coincide, their diagonals can be equalized in every dimension.
+- [Carl Eckart and Gale Young (1936), The Approximation of One Matrix by Another of Lower Rank](https://doi.org/10.1007/BF02288367). The singular-value tail in Q.3b is the squared Frobenius error after truncation of the weighted linear map.
+- [Philip Hall (1935), On Representatives of Subsets](https://doi.org/10.1112/jlms/s1-10.37.26). After adapting a basis to the nested intersections in 15.2, assigning basis vectors to available channels is Hall’s matching criterion for nested sets.
+- [John Watrous (2018), The Theory of Quantum Information, Chapter 3](https://cs.uwaterloo.ca/~watrous/TQI/TQI.3.pdf). Section 3.1, Theorem 3.4 and the state discrimination dual give the binary Holevo–Helstrom value. Normalize A and B by their combined trace when positive. Rescaling the dual yields the minimum trace of a common upper bound in 15.3. Douglas’s factorization theorem, cited in the text, connects the matrix bounds to reader gains.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), Gnomon Operator-Quotient Quantization & Architecture Efficiency Theory, v2](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/GNOMON_OPERATOR_QUANTIZATION_THEORY.md). The project’s working paper gives Q.3 and Q.3b and credits the digital filter and balancing literature. The chapter develops the reader placement and energy questions separately.
+- [LocalSymmetry / Gnomon (2026), Protected bank experiment](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/labs/protected_bank.py). Provides the construction for the two-reader calculation and numerical checks.
+
 ---
 
 ## Chapter 16 — Quantization Is a Discrete Decision Problem
 ### *Schur Complements, 2D Kronecker-GPTQ, Compensation-Shadow Inversion, and Why Equivalent Models Quantize Differently*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-16)
 
 > **TL;DR — Diagnostic Card**
-> - **Symptom:** Applying theoretically "lossless" Hadamard rotations or norm-folding gauges before stock `llama.cpp` IQ quantization **destroys** perplexity (`+288%` to `+1,362%`), even though the exact same idea *improved* PyTorch GPTQ (`-3.97%`).
-> - **Hidden Cause:** Discrete projection onto a fixed codebook $\mathcal{C}$ is gauge-equivariant **only** if the codebook transforms as $\mathcal{C}' = G\mathcal{C}$ (`Q.DISC-A`); meanwhile uncompensated Round-To-Nearest wastes bits on correlated layers that conditional least squares (Schur complements) absorb almost for free.
+> - **Symptom.** In these native IQ tests the largest perplexity increases occurred in variants that also added `0.778 GB`. In a separate PyTorch test, the rotated `PA-GPTQ` variant improved perplexity by `3.97%`.
+> - **Hidden Cause:** Discrete projection onto a fixed codebook $\mathcal{C}$ is gauge-equivariant **only** if the codebook transforms as $\mathcal{C}' = G\mathcal{C}$ (`Q.DISC-A`); a trace-based budget can overlook how much a later column can compensate for an earlier rounding error.
 > - **Core Law (`Q.2` & `Q.DISC-A`):** Exact 2D causal error propagation satisfies $\operatorname{Tr}(\Gamma(W-Q)H(W-Q)^\top) = \sum_{i,j}\tilde S_i S_j \delta_{ij}^2$ (Schur pivots $S_j$ measure residual variance after optimal linear prediction of centered inputs); gauge utility is strictly conditional on the discrete codebook and encoder.
 > - **5-Minute Check:** Optimize the *encoder* inside the native target codebook space first; never transplant a PyTorch rotation blindly into a fixed GGUF superblock quantizer.
 
@@ -142,7 +167,7 @@ Did the extra machinery help a decision? For an additive disturbance of length a
 
 Take centered unit-variance inputs with correlation $0.99$. Rounding $w_1$ to $q_1$ leaves $\delta_1=w_1-q_1$. Replace the second weight by $w_2+\Delta_2$. The residual is $\delta_1 x_1-\Delta_2 x_2$. Minimizing its mean square gives $\Delta_2^*=+H_{12}\delta_1/H_{22}=+0.99\delta_1$. The error drops from $\delta_1^2$ to $0.0199\delta_1^2$. Using the opposite sign would give $3.9403\delta_1^2$. That minus sign belongs to the residual weight $w_2-(w_2+\Delta_2)$.
 
-Now witness a stunning real-world failure from our `Qwen/Qwen3-4B` native GGUF quantization benchmarks (relative to untouched BF16 `A_raw`, `WT103 PPL = 14.0373`):
+The following table reports changes from the `Qwen/Qwen3-4B` quantization study. The unquantized BF16 reference had `WT103 PPL = 14.0373`. The PyTorch row has its own control. The native percentages need the original control perplexities for each format before they can be compared across formats.
 
 | Pre-Quantization Gauge Transform | Stock Native `IQ2_XS` PPL Change | Stock Native `IQ3_XXS` PPL Change | Interpretation |
 |---|---:|---:|---|
@@ -168,24 +193,45 @@ Let $\mathcal{C} \subset \mathbb{R}^n$ be a finite nonempty codebook, $M \succ 0
 *Whiteboard proof (4 lines) + 1-line Counterexample:* If $\mathcal{C}' = G\mathcal{C}$, distances match identically: $(Gw - Gc)^\top M'(Gw - Gc) = (w - c)^\top M(w - c)$. Conversely, evaluating at every $w \in \mathcal{C}$ forces unique zero-distance minimizer $Gw \in \mathcal{C}'$, and for each $c'\in\mathcal C'$ the input $G^{-1}c'$ forces the reverse inclusion. Hence $\mathcal C'=G\mathcal C$. $\square$
 **One-dimensional counterexample:** On $\mathcal{C} = \{-1, 0, 1\}$, $Q(0.4) = 0$, yet scaling by $G = 2$ gives $Q(2 \cdot 0.4)/2 = Q(0.8)/2 = \mathbf{0.5 \neq 0}$!
 
-In stock `llama.cpp`, `IQ2_XS` uses fixed 256-weight superblocks, shared FP16 scales, and discrete vector lattice grids — **$\mathcal{C}$ stays fixed while $G$ rotates $W$!** Meanwhile diagonal `imatrix` statistics are blind to rotated correlations. The lesson is sharp: **gauge utility is conditional on the discrete codebook and encoder.**
+In the [llama.cpp block layout](https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-common.h), `IQ2_XS` uses 256-weight blocks with a shared half-precision scale, packed subscales and discrete vector codes — **$\mathcal{C}$ stays fixed while $G$ rotates $W$!** Meanwhile diagonal `imatrix` statistics are blind to rotated correlations. The lesson is sharp: **gauge utility is conditional on the discrete codebook and encoder.**
 
 ##### 2. 2D Kronecker-GPTQ & Compensation-Shadow Inversion (`Q.2`, `Q.2b`, `Q.8`)
+
+[Chen, Hoefler and Alistarh](https://arxiv.org/abs/2607.27042) give a two-sided adaptive rounding algorithm. The calculation below tracks the loss in this chapter’s metric and its consequences for allocating precision.
 Take positive definite $H$ and $\Gamma$. With inverse Cholesky factors $U^\top U = H^{-1}$ (input columns) and $V^\top V = \Gamma^{-1}$ (output rows), conditional Schur variances $S_j = U_{jj}^{-2}$ and $\tilde S_i = V_{ii}^{-2}$ yield:
-1. **Exact 2D Causal Kronecker-GPTQ (`Q.2`, `[FORMALIZED]`):** Propagating both column errors rightward and row errors downward obeys $W - Q = V^\top E U$ and
+1. **Exact 2D Causal Kronecker-GPTQ (`Q.2`):** Take $U,V$ upper triangular. Let $\delta_{ij}$ be the current entry minus its quantized value immediately before feedback and set $E_{ij}=\delta_{ij}/(V_{ii}U_{jj})$. Propagating entry errors rightward and row residuals downward gives $W - Q = V^\top E U$ and
    $$\operatorname{Tr}\!\bigl(\Gamma(W - Q)H(W - Q)^\top\bigr) = \sum_{i=1}^m \sum_{j=1}^n \tilde S_i\, S_j\, \delta_{ij}^2$$
-   identically for ANY rounding grid (`1.26e-14` relative error in FP64, cutting loss `56%` below 1D-GPTQ and `84%` below RTN).
-2. **Compensation-Shadow Inversion (`Q.2b`, `[FORMALIZED]`):** Because $\sum_j H_{jj} = \operatorname{Tr}(H)$ while $\prod_j S_j = \det(H)$, strongly correlated/spiky layers have $\sum S_j \ll \operatorname{Tr}(H)$ (GPTQ absorbs their rounding error almost for free!), whereas isotropic high-entropy layers have $S_j = H_{jj}$ (uncompensable!). Naive RTN/`imatrix` bit allocation prices $\operatorname{Tr}(H)$, wasting bits on spiky layers and suffering **`4.50×` worse** actual GPTQ error at matched `2.50 bpw`.
-3. **Balanced-GMD (`Q.8`, `[FORMALIZED]`):** Equalizing conditional pivots via Geometric-Mean Decomposition (`R_GMD`) improves the continuous compensated surrogate floor from arithmetic mean to geometric mean by $(\mathrm{AM}(\sigma)/\mathrm{GM}(\sigma))^2$ — though again, discrete shared-scale codebooks must be tested directly on actual packed error!
+   for every rounding grid under this feedback rule. Across 15 synthetic matrix pairs of size `24 × 32` at 3 bits the maximum relative discrepancy was `1.26e-14` in FP64. Reported quadratic loss fell `56%` against 1D GPTQ and `84%` against RTN.
+2. **Compensation-Shadow Inversion (`Q.2b`).** Each Schur pivot satisfies $0<S_j\le H_{jj}$. A small product $\prod_j S_j=\det H$ alone gives no large reduction in their sum. Even a highly unequal diagonal $H$ has $\sum_j S_j=\operatorname{Tr}H$. In the Q.2b example, pricing by trace instead of the compensated pivots gave **`4.50×` higher** GPTQ error at matched `2.50 bpw`.
+3. **Geometric mean decomposition (`Q.8`).** For the surrogate $J_{\mathrm{comp}}=\operatorname{Tr}(\widetilde Q)\sum_j S_j(\widetilde P)/d$, equal pivots and a scalar $\widetilde Q$ attain $d\det(PQ)^{1/d}$. Take $M=R_{\mathrm{GMD}}Q^{1/2}$ with the pivot order chosen accordingly. The ratio of the marginal floor to this compensated floor is $(\mathrm{AM}(\sigma)/\mathrm{GM}(\sigma))^2$. Rotating an already balanced pair equalizes pivots but generally leaves $\widetilde Q$ nonscalar.
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Explains *both* why conditional least squares slashes quantization distortion AND why real-arithmetic gauges fail when mismatched to fixed discrete vector codebooks.
-- **Limitations & Failure Boundaries:** (1) `Q.2` is exact for the *local quadratic surrogate* $\operatorname{Tr}(\Gamma E H E^\top)$, NOT exact for end-to-end model KL! (2) Even continuous post-quantization ridge repair (`PA-AM` on SwiGLU `down_proj`) regressed slightly (`0.35524 → 0.39048` on `V`) once projected back onto discrete 2-bit GGML codebooks.
+- **Limitations & Failure Boundaries:** (1) `Q.2` is exact for the *local quadratic surrogate* $\operatorname{Tr}(\Gamma(W-Q)H(W-Q)^\top)$, NOT exact for end-to-end model KL! (2) Even continuous post-quantization ridge repair (`PA-AM` on SwiGLU `down_proj`) regressed slightly (`0.35524 → 0.39048` on `V`) once projected back onto discrete 2-bit GGML codebooks.
 
 #### Practitioner Checklist & Next Bridge
 - **Keep the original BF16 parameterization as your default starting point for stock native GGUF quantization**; optimize the *encoder* inside the native codebook space first.
 - **Price compensated bit allocation by post-compensation Schur residual, never raw `Tr(H)`.**
 - *Next:* What happens when you build the optimal native-codebook Hessian-compensated encoder (`encE`) — it cuts local reconstruction error by **52.7%** across every tensor — and **explodes full-model KL by `+18.4%`**? Chapter 17 solves the crime scene.
+
+#### Sources and contributions for Chapter 16
+
+**What we contribute.** The chapter uses a codebook transport test to diagnose why an exact real change of coordinates can alter discrete rounding. It connects the project’s two-sided residual calculation and allocation reversal to concrete tests of the encoder and file format.
+
+##### Earlier and related work
+
+- [Elias Frantar, Saleh Ashkboos, Torsten Hoefler and Dan Alistarh (2023), GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers](https://arxiv.org/abs/2210.17323). The sequential compensation update and inverse Cholesky implementation supply the one-sided construction. The preprint appeared in 2022.
+- [Jerry Chee, Yaohui Cai, Volodymyr Kuleshov and Christopher De Sa (2023), QuIP: 2-Bit Quantization of Large Language Models With Guarantees](https://arxiv.org/abs/2307.13304). LDLQ connects triangular error feedback to the factorization pivots. Incoherence processing also precedes the coordinate experiments here.
+- [Ji Lin et al. (2023), AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration](https://arxiv.org/abs/2306.00978). Activation-aware channel scaling motivates the F2 comparator. F2 is a local variant of that idea.
+- [Saleh Ashkboos et al. (2024), QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs](https://arxiv.org/abs/2404.00456). QuaRot uses compensating rotations and Hadamard transforms in transformers. Its quantization pipeline differs from the native GGUF tests.
+- [Albert Tseng, Zhaofeng Sun and Christopher De Sa (2025), Model-Preserving Adaptive Rounding](https://arxiv.org/abs/2505.22988). YAQA adapts rounding to Kronecker factors of a layer Hessian for full-model KL. This precedes Q.2’s use of curvature on both sides of a weight matrix.
+- [Jiale Chen, Torsten Hoefler and Dan Alistarh (2026), GPTQ-2D: Cubic-Time Two-Sided Adaptive Rounding](https://arxiv.org/abs/2607.27042). The preprint describes two-sided triangular rounding for separable curvature. Its stated scope overlaps Q.2 directly. An equation-by-equation comparison remains open.
+- [Yi Jiang, William W. Hager and Jian Li (2005), The geometric mean decomposition](https://doi.org/10.1016/j.laa.2004.09.018). The equal-diagonal triangular factorization supplies the constructive step in Q.8. The Schur pivots are squared diagonal factors in the corresponding order.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), Gnomon Operator-Quotient Quantization & Architecture Efficiency Theory, v2](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/GNOMON_OPERATOR_QUANTIZATION_THEORY.md). Q.2 gives the normalized innovation identity and the 15-matrix check. Q.2b reports the allocation reversal. Q.8 separates a balanced rotation from the full optimizing change of coordinates. The companion results table reports the PyTorch comparison.
+- [LocalSymmetry / Gnomon (2026), Quantization and calibration study plan](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/PREREGISTRATION_GQQ_AND_GQA_EB.md). Read the dated amendment alongside the original hypotheses. The summary comparisons of native file formats still need encoder versions and run-level denominators.
 
 ---
 
@@ -194,10 +240,12 @@ Take positive definite $H$ and $\Gamma$. With inverse Cholesky factors $U^\top U
 
 > **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]` · `[FAILED GATE]`
 
+[Sources and contributions](#sources-and-contributions-for-chapter-17)
+
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** A native Hessian-compensated `IQ2_XS` quantizer cuts calibration reconstruction error by **$-52.7\%$** (all `252/252` tensors) and unseen validation reconstruction error by **$-46.9\%$**, **yet blows up full-model validation KL by $+18.4\%$ and perplexity from `20.82 → 32.55`!**
 > - **Hidden Cause:** Token position $t = 0$ (the attention sink) accounted for only $13/32{,}768 = 0.04\%$ of calibration tokens AND had $10\times$ smaller RMS — receiving just **`0.0004%` of unweighted $H_0$'s trace** while holding massive downstream attention influence amplified by per-head RMSNorm ($1/r(k)$).
-> - **Core Law (`Q.2-SINK`, `Q.RD`, `Q.KL-FLIP`):** Reweighting strata by trace-normalized downstream sensitivity ($\omega_g^\star = L_g / \sum L_j$) rescues `attn_k` with **zero extra data** and slashes matched-byte KL by **`21%–38%`**; simultaneously, `Q.RD` ($L(\widehat a) \le \min L + 2\epsilon$) explains why noisy MILP reallocation regresses, and `Q.KL-FLIP` proves why lower KL never automatically guarantees higher multiple-choice accuracy.
+> - **Core law (`Q.2-SINK`, `Q.RD`, `Q.KL-FLIP`).** Using the same calibration tokens, the project tested a fixed three-stratum mixture with diagonal shrinkage. Mean KL fell `21%–38%` against four byte-matched stock files. One comparison failed the decision guardrail. Theorems 17.1–17.3 explain what the surrogate can certify and where additional measurements are needed.
 > - **5-Minute Check:** Isolate failing projections via single-suffix swaps, stratify calibration Hessians by prefix position ($t = 0$, $t = 1..3$, body), and always track **both** KL and downstream decision margins (`MMLU-Pro`).
 
 #### Opening Failure & Intuition
@@ -219,30 +267,30 @@ Single-suffix causal swaps isolated the culprit to **one single tensor family (`
 
 Layer microscopy (`L = 32..35`) revealed the exact crime scene. On tokens $t > 0$, `encE` beat stock `L` cleanly (`pre_relErr 0.233 → 0.179`, `postNorm_cos 0.9697 → 0.9820`). **At token $t = 0$ (the attention-sink token)**, there were only `13` sequence starts out of `32,768` calibration tokens (`0.04%`) AND `t = 0` had $\sim 10\times$ smaller RMS:
 $$\frac{13 \times (0.1)^2}{32{,}755 + 13 \times (0.1)^2} \;\approx\; 3.97 \times 10^{-6} \;=\; \mathbf{0.0004\%\text{ of }\operatorname{Tr}(H_0)!!}$$
-*(Precision note: `t = 0` contributed `0.0004%` of $H_0$'s trace — do not sloppily call that a literal mathematical nullspace!)* Because `t = 0` barely registered in $H_0$, the encoder happily sacrificed `K(t = 0)` to shave tiny error off the other `99.96%` of tokens, spiking `K(t = 0)` error `2.3×` (`postNorm_cos 0.982 → 0.849`). Because *every downstream token* $t = 1 \dots T-1$ attends heavily to `K(t = 0)` — amplified by per-head `k_norm` — corrupting that `0.0004%`-energy direction poisoned the entire sequence!
+The estimated trace share of `0.0004%` is small and positive. At sequence starts, post-normalization cosine fell from `0.982` to `0.849`. A key at that position can affect many later outputs when those queries give it substantial attention.
 
 <!-- FIG:fig06_attention_sink -->
 
 #### Exact Mathematics Built From Basics
 
 ##### 1. Downstream Pullback & Attention-Key Sensitivity (`Q.2-PULLBACK`)
-For teacher probabilities $p_u = \operatorname{softmax}(z_u(W))$ and perturbation $e = \operatorname{vec}(E)$ with Fisher matrix $F_u = \operatorname{diag}(p_u) - p_u p_u^\top$, second-order Taylor expansion gives:
+For teacher probabilities $p_u = \operatorname{softmax}(z_u(W))$ and perturbation $e = \operatorname{vec}(E)$ with Fisher matrix $F_u = \operatorname{diag}(p_u) - p_u p_u^\top$, assume locally bounded third derivatives. The second-order Taylor expansion then gives
 $$\sum_u w_u D_{\mathrm{KL}}\bigl(p_u \,\|\, \operatorname{softmax}(z_u(W+E))\bigr) = \frac{1}{2} e^\top \left(\sum_u w_u J_u^\top F_u J_u\right) e + O(\|e\|^3), \qquad J_u e = \sum_t B_{ut} E x_t.$$
 For a single attention head $o_u = \sum_{t \le u} \alpha_{ut} v_t$, differentiating with respect to key $k_t$ gives the exact identity:
 $$\frac{\partial o_u}{\partial k_t} = \frac{\alpha_{ut}}{\sqrt{d}}(v_t - o_u) q_u^\top.$$
-Now recall **Chapter 10's RMSNorm Jacobian** $DN(k) = \frac{I}{r(k)} - \frac{kk^\top}{d r(k)^3}$: tangential key errors get multiplied by **$1/r(k)$**! Put both equations together: when token $t = 0$ has tiny pre-norm RMS $r(k_0)$ (so $0.0004\%$ of $H_0$'s trace!) AND receives large attention mass $\alpha_{u,0}$ across hundreds of later positions $u \ge 1$ with $v_0 \neq o_u$, its downstream leverage is enormous despite vanishingly small input energy!
+Chapter 10 gives the RMSNorm derivative $DN(k)=I/r(k)-kk^\top/(d\,r(k)^3)$ before any learned gains. A tangential perturbation scales by $1/r(k)$. The trace share above measures the input $x_0$, whereas this amplification depends on the projected key $k_0$. Assess them separately. A large downstream effect also requires a perturbation that changes the query score and a value different from $o_u$.
 
 ##### 2. Stratified Trace-Normalized Curvature (`Q.2-SINK-A/B`)
-Partition calibration tokens into strata $g$ (here: body, $t = 0$ starts, and $t = 1..3$ early prefixes — sliced from the **exact same 32,768 tokens `C`**, zero new data!), compute $H_g = \frac{1}{N_g}\sum_{t \in g} x_t x_t^\top$, and trace-normalize each stratum to reference trace $\tau = \operatorname{Tr}(H_{\mathrm{body}})$:
+Partition calibration tokens into strata $g$ (here: body, $t = 0$ starts, and $t = 1..3$ early prefixes — sliced from the **exact same 32,768 tokens `C`**, zero new data!), compute $H_g = \frac{1}{N_g}\sum_{t \in g} x_t x_t^\top$, and assume $\operatorname{Tr}(H_g)>0$, $\omega_g>0$ and $\sum_g\omega_g=1$. Normalize each stratum to reference trace $\tau = \operatorname{Tr}(H_{\mathrm{body}})$:
 $$H_\omega := \sum_g \omega_g \frac{\tau}{\operatorname{Tr}(H_g)} H_g \quad \Longrightarrow \quad \operatorname{Tr}(E H_\omega E^\top) = \sum_g \omega_g \tau \frac{\sum_{t \in g}\|Ex_t\|^2}{\sum_{t \in g}\|x_t\|^2}.$$
 **`Q.2-SINK-A` (Trace Conservation):** $H_\omega$ preserves $\operatorname{Tr}(H_\omega) = \tau$ and measures a weighted sum of **stratum-relative reconstruction errors**!
 
 > **Theorem 17.1 (Downstream Response Certificate — `Q.2-SINK-B`).** *If the linearized downstream response splits by stratum as $Ae = \sum_g A_g e$ with $\|A_g e\| \le L_g \sqrt{h_g(e)}$, then by Cauchy–Schwarz,*
 > $$\|Ae\|^2 \;\le\; \left(\sum_g \frac{L_g^2}{\omega_g}\right)\left(\sum_g \omega_g h_g(e)\right),$$
-> *whose prefactor is uniquely minimized at $\omega_g^\star = L_g / \sum_j L_j$ (value $(\sum_g L_g)^2$).*
+> *whose prefactor, for every $L_g>0$, is uniquely minimized at $\omega_g^\star = L_g / \sum_j L_j$ (value $(\sum_g L_g)^2$).*
 
 In our fixed `Gnomon v2.1` intervention (weights `(0.65, 0.25, 0.10)` + fixed-intensity `80%/20%` diagonal shrinkage $H_{\mathrm{reg}} = 0.80 H_{\mathrm{sink}} + 0.20\operatorname{diag}(H_{\mathrm{sink}})$ — an empirical surrogate inspired by `Q.2-SINK-B`, not a claim that `(0.65, 0.25, 0.10)` is universally optimal!):
-- Testing ONLY `attn_k` flipped `+26.52%` disaster immediately to **`-15.90%` `V` KL** (`0.46670` vs. `0.55493`, `-6.46%` WT103)!
+- Testing ONLY `attn_k` flipped an increase of `26.52%` on `V_short` to a decrease of `15.90%` on `V` (`0.46670` vs. `0.55493`, `-6.46%` WT103)!
 - Applied uniformly across all 36 layers, `Block-256 + Rank-32` Nyström Woodbury recovered **`88.59%`** of Full-H's validation KL improvement (`(0.55493 - 0.35524)/(0.55493 - 0.32951)`) at `8.9×–33.8×` smaller metric memory.
 
 ##### 3. Locked 100K 5-Domain Certification — Wins AND Honest Failure Boundaries (`Qwen/Qwen3-4B`)
@@ -261,6 +309,8 @@ Evaluated on untouched `100,000` next-token positions (`T`: code, math, multilin
 ##### 4. Two Essential Failure Laws Every Practitioner Must Know
 
 **Why can lower KL accompany lower accuracy?** In row 4 (`IQ3_XXS` against stock `L`), mean KL fell 25.10% across five domains and the `WT103` perplexity fell 3.71%. Yet `MMLU-Pro` lost 3.6 percentage points. There were 30 gains and 48 losses with a two-sided sign test giving $p=0.0535$. This failed the study's preregistered guardrail.
+
+The tie distribution below appears in [Jain et al., Appendix D](https://proceedings.mlr.press/v151/anand-jain22a/anand-jain22a.pdf#page=25). We use it to check when a lower average KL can still hide a changed answer.
 
 > **Theorem 17.2 (Exact KL Threshold to Flip an Argmax — `Q.KL-FLIP`).** Let $p$ be a positive distribution with unique leader $p_1$ and runner-up $p_2$. The smallest forward KL that allows any competitor to tie or beat the leader is
 >
@@ -333,17 +383,37 @@ assert unweighted[-1] < 0.001 and abs(rescued[-1] - y[-1]) < 0.005
 - **Beat the uniform encoder first before trusting cross-tensor MILP reallocation.**
 - *Next:* In Chapter 17, one corrupted key was reused across *hundreds of tokens*. What happens when a **looped Transformer** reuses the *same weight matrix* across **multiple recurrent depth passes**? Chapter 18 uncovers the exact same shared-use algebra (`Q.JOINT`) — and shows how to turn coherent error into destructive cancellation at equal bytes.
 
+#### Sources and contributions for Chapter 17
+
+**What we contribute.** The project isolates a key-projection failure and tests a three-stratum, trace-normalized calibration rule with diagonal shrinkage. The chapter reports matched-byte comparisons alongside a decision guardrail that failed despite lower KL and a separate allocation experiment that regressed.
+
+##### Earlier and related work
+
+- [Guangxuan Xiao et al. (2024), Efficient Streaming Language Models with Attention Sinks](https://arxiv.org/abs/2309.17453). The initial tokens attracting substantial attention are the attention-sink phenomenon. The paper studies streaming inference. How much leverage a particular key has depends on the head and the input.
+- [Yi-Lin Sung, Prateek Yadav, Jialu Li, Jaehong Yoon and Mohit Bansal (2025), RSQ: Learning from Important Tokens Leads to Better Quantized LLMs](https://arxiv.org/abs/2503.01820). RSQ scales tokens by importance before forming second-order GPTQ statistics. Its attention-based rule is a direct predecessor to reweighting calibration curvature. Here the rule uses three position strata and normalizes each trace.
+- [Yongkang Yang et al. (2026), Round the Sink, Not the Basis: Learned Sink Rounding for Low-Bit LLM Quantization](https://arxiv.org/abs/2612.21533). The December 14 preprint describes learning rounding offsets for the attention sink. It addresses the same vulnerable position with a different intervention.
+- [Jerzy Neyman (1934), On the Two Different Aspects of the Representative Method: The Method of Stratified Sampling and the Method of Purposive Selection](https://doi.org/10.1111/j.2397-2335.1934.tb04184.x). The proportional allocation in Theorem 17.1 has the same optimization form as optimal allocation in stratified sampling. Here the coefficients bound downstream responses and the variables are metric weights.
+- [Shubham Anand Jain et al. (2022), PAC Mode Estimation using PPR Martingale Confidence Sequences](https://proceedings.mlr.press/v151/anand-jain22a/anand-jain22a.pdf#page=25). Appendix D opens with the exact alternative distribution for Theorem 17.2. Average the two leading masses and leave every other mass unchanged. The authors distinguish the tied boundary from a strict change of mode in the lower bound of Shah et al. (2020).
+- [Shai Shalev-Shwartz and Shai Ben-David (2014), Understanding Machine Learning: From Theory to Algorithms](https://doi.org/10.1017/CBO9781107298019). Lemma 4.2 gives the standard uniform-error argument for an empirical minimizer. Theorem 17.3 uses the same two error terms for a surrogate on a byte-constrained set.
+- [Yubo Wang et al. (2024), MMLU-Pro: A More Robust and Challenging Multi-Task Language Understanding Benchmark](https://arxiv.org/abs/2406.01574). This is the benchmark source. The sampled questions, win and loss counts, decision margins and pass criteria belong to the project’s evaluation.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon Research Series (2026), Hidden Information, public evidence register](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/docs/evidence.json). Claims Q-SINK-IQ2XXS-001 through Q-SINK-IQ3XXS-004-FAIL document the four stock comparisons. Q-RD-MILP-005-FAIL records the 4B allocation regression. These entries are project summaries of the historical evaluation.
+
 ---
 
 ## Chapter 18 — When a Transformer Thinks Twice
 ### *Looped Spherical Geometry, Coherent Perturbation Resonance, Equal-Storage Paired Codebooks, Finite Optimal Depth, and Channel vs. Reasoning*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]` · `[FAILED GATE]` · `[OPEN]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]` · `[FAILED GATE]` · `[OPEN]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-18)
 
 > **TL;DR — Diagnostic Card**
-> - **Symptom:** Repeating a shared Transformer block $T$ times improves observability on paper, yet (a) tied weight quantization errors accumulate **coherently** ($\mathcal{R}_4 = 2.55\times$ worse than independent noise!), (b) deeper looping peaks early and then degrades, and (c) opening a cross-token sidecar channel does not automatically teach multi-hop reasoning.
+> - **Symptom:** Repeating a shared Transformer block $T$ times improves observability on paper, yet (a) tied weight quantization errors accumulate **coherently** (the measured ratios were 2.548 for tied errors and 1.023 for independent passes, a factor of 2.49), (b) deeper looping peaks early and then degrades, and (c) opening a cross-token sidecar channel does not automatically teach multi-hop reasoning.
 > - **Hidden Cause:** Shared perturbations obey `Q.JOINT` / `L.4` ($\|\sum J_s e\|^2 \in [0, T\sum\|J_s e\|^2]$), compulsory recurrent drift imposes a finite optimal depth $T^\star(\sigma)$ (`U.L4-B`), and a communication channel is distinct from a learned reasoning circuit.
-> - **Core Law (`U.L3` & `U.L4`):** Decoding ONE 4-bit index stream through alternating paired tables $(c^A_{q_i}, c^B_{q_i})$ strictly reduces error iff $D_\perp^\top r \neq 0$ (verified at exact equal bytes on `Qwen3.8-27B` `M_9`); meanwhile linear observability can grow monotonically while total risk turns upward past $T^\star(\sigma)$.
+> - **Core law (`U.L3` and `U.L4`).** For fixed indices and unrestricted real tables, the optimum of the linearized least-squares problem improves strictly iff $D_\perp^\top r\ne 0$. The equal-byte `M_9` comparison tests particular implementations. A separate model shows why adding observations can improve observability while total risk rises.
 > - **5-Minute Check:** Test equal-storage baselines (`TIED_RTN4`, `TIED_FIT16`), verify `T=1` containment bit-for-bit, and ablate any new recurrent channel to verify the model actually *uses* it!
 
 #### Opening Failure & Intuition
@@ -360,16 +430,16 @@ Yet the moment you actually loop a quantized middle block $T$ times, **three sur
 #### Exact Mathematics Built From Basics
 
 ##### 1. Coherent Perturbation Resonance (`L.4 / Q.10`) — Same Algebra as Chapter 17!
-When a shared weight perturbation $e$ acts across $T$ loop passes, the linearized output shift is $\delta y_T = \sum_{s=1}^T J_s e =: \sum_{s=1}^T v_s$. Define the **coherence ratio** $\mathcal{R}_T := \|\sum_s v_s\|^2 / \sum_s \|v_s\|^2$:
+When a shared weight perturbation $e$ acts across $T$ loop passes, the linearized output shift is $\delta y_T = \sum_{s=1}^T J_s e =: \sum_{s=1}^T v_s$. When at least one $v_s$ is nonzero, define the **coherence ratio** $\mathcal{R}_T := \|\sum_s v_s\|^2 / \sum_s \|v_s\|^2$:
 $$\mathcal{R}_T = 1 + \frac{2\sum_{s < t}\langle v_s, v_t\rangle}{\sum_s \|v_s\|^2} \;\in\; [0, T].$$
 *(Precision note: $\mathcal{R}_T > 1$ is the **positive-resonance regime**, not a universal law — $\mathcal{R}_T = 0$ is exact destructive cancellation, $0 < \mathcal{R}_T < 1$ is net cancellation, $\mathcal{R}_T = T$ is perfect alignment!)* Notice this is **literally `Q.JOINT`** from Chapter 17, with pass index $s$ playing the role of token index $t$!
 
 ##### 2. Equal-Index Paired Codebooks (`U.L3-A/B`)
-Can we turn positive resonance ($\mathcal{R}_T > 1$) into **destructive cancellation ($\mathcal{R}_T < 1$) at the EXACT SAME storage budget**? Store ONE 4-bit index $q_i \in \{0, \dots, 15\}$ per weight, decoded on odd passes via $c^A_{q_i} = \mu_{q_i} + v_{q_i}$ and on even passes via $c^B_{q_i} = \mu_{q_i} - v_{q_i}$!
+Can alternating tables turn positive resonance into cancellation while retaining the same index stream? The toy calculation counts the indices. A total-byte comparison must count the decoder tables and metadata too. Store ONE 4-bit index $q_i \in \{0, \dots, 15\}$ per weight, decoded on odd passes via $c^A_{q_i} = \mu_{q_i} + v_{q_i}$ and on even passes via $c^B_{q_i} = \mu_{q_i} - v_{q_i}$!
 
 > **Theorem 18.1 (Paired Codebook Classification & 17-Weight Witness — `U.L3-A/B`).**
-> 1. *Exact Classification:* For fixed index assignment $q$ and linearized objective $L_q(\mu, v) = \|Z_q\mu + D_q v - y\|^2$ (tied subclass $v = 0$), let $r = (I - P_Z)y$ and $D_\perp = (I - P_Z)D_q$. Then $L_{\mathrm{tied}}^\star(q) - L_{\mathrm{paired}}^\star(q) = \|P_{D_\perp} r\|^2$, strictly positive **iff** $D_\perp^\top r \neq 0$. Swapping tables ($v \mapsto -v$) isolates the cross-term via $L(1) - L(-1) = 4\langle r_0, Dv\rangle$.
-> 2. *17-Weight 16-Level Witness (`[FORMALIZED]`):* Take targets $w_i = i$ ($i = 0, \dots, 16$) with pass weights $a_0 = \frac{3}{4}, a_1 = \frac{1}{4}, a_i = \frac{1}{2}$ ($i \ge 2$) and effective value $\widehat w_i = a_i c^A_{q_i} + (1 - a_i)c^B_{q_i}$. Any 16-level tied table must collide two integers, forcing $R_{\mathrm{tied}}^\star = \frac{1}{2}$ ($\mathcal{R}_4 = 3.2$). Giving $w_0, w_1$ the same index with $c^A = -\frac{1}{2}, c^B = +\frac{3}{2}$ recovers $\frac{3}{4}(-\frac{1}{2}) + \frac{1}{4}(\frac{3}{2}) = 0$ and $\frac{1}{4}(-\frac{1}{2}) + \frac{3}{4}(\frac{3}{2}) = 1$ with **$R_{\mathrm{paired}}^\star = 0$**!
+> 1. *Exact Classification:* For fixed index assignment $q$ and linearized objective $L_q(\mu, v) = \|Z_q\mu + D_q v - y\|^2$ (tied subclass $v = 0$), let $r = (I - P_Z)y$ and $D_\perp = (I - P_Z)D_q$. Then $L_{\mathrm{tied}}^\star(q) - L_{\mathrm{paired}}^\star(q) = \|P_{D_\perp} r\|^2$, strictly positive **iff** $D_\perp^\top r \neq 0$. This is [partial regression](https://doi.org/10.1080/01621459.1963.10480682) on $D_\perp$. For the swap check, hold $\mu$ fixed and write $r_0=Z_q\mu-y$, $D=D_q$ and $L(t)=L_q(\mu,tv)$. Swapping tables isolates the cross-term via $L(1) - L(-1) = 4\langle r_0, Dv\rangle$.
+> 2. *17-Weight 16-Level Witness:* Take targets $w_i = i$ ($i = 0, \dots, 16$) with pass weights $a_0 = \frac{3}{4}, a_1 = \frac{1}{4}, a_i = \frac{1}{2}$ ($i \ge 2$) and effective value $\widehat w_i = a_i c^A_{q_i} + (1 - a_i)c^B_{q_i}$. Any 16-level tied table must collide two integers, forcing $R_{\mathrm{tied}}^\star = \frac{1}{2}$ when two adjacent targets share their midpoint and the other targets are exact. For the collision of 0 and 1 in Lab 2, splitting $a_i$ equally across the two odd passes and $1-a_i$ equally across the two even passes gives $\mathcal{R}_4=3.2$. Giving $w_0, w_1$ the same index with $c^A = -\frac{1}{2}, c^B = +\frac{3}{2}$ recovers $\frac{3}{4}(-\frac{1}{2}) + \frac{1}{4}(\frac{3}{2}) = 0$ and $\frac{1}{4}(-\frac{1}{2}) + \frac{3}{4}(\frac{3}{2}) = 1$ with **$R_{\mathrm{paired}}^\star = 0$**!
 
 **Live `Qwen/Qwen3.8-27B` Equal-Storage Showdown (`M_9 down_proj`, `356.5M` weights, 24 completely unseen WT103 blocks `[100,124)`):**
 Every single arm serialized to the **exact same `183,828,768` bytes** (`4.125 bpw` Track A, AND `64/64` audited pages passed literal `4.000 bpw` Kraft `{3,4,5}`-bit packing with `0.0` bitwise roundtrip error!):
@@ -379,9 +449,9 @@ Every single arm serialized to the **exact same `183,828,768` bytes** (`4.125 bp
 ##### 3. Why Deeper Loops Eventually Hurt: Finite Optimal Horizon (`U.L4-A/B`)
 In a linear system $x_{s+1} = Ax_s, y_s = Cx_s$, stacking observations $\mathcal{O}_T = [C; CA; \dots; CA^{T-1}]$ monotonically shrinks the unobservable kernel ($\ker\mathcal{O}_{T+1} \subseteq \ker\mathcal{O}_T$, stabilizing at the Krylov plateau). **Yet adding passes can STILL hurt prediction!**
 
-> **Theorem 18.2 (Finite Optimal Depth Under Compulsory Drift — `U.L4-B`).** *Take $A = \operatorname{diag}(\rho, 1)$ ($\rho > 1$), $C = I$, $S_T = \sum_{s=0}^{T-1}\rho^{2s}$, unit-variance observation noise (OLS estimate), plus independent compulsory recurrent drift $d_{s+1} = \rho d_s + \sigma\xi_s$ ($d_0 = 0$). Then:*
+> **Theorem 18.2 (Finite Optimal Depth Under Compulsory Drift — `U.L4-B`).** *Take $A = \operatorname{diag}(\rho, 1)$ ($\rho > 1$), $C = I$, $S_T = \sum_{s=0}^{T-1}\rho^{2s}$, and centered observation noise with identity covariance across coordinates and times. Separately let $d_{s+1}=\rho d_s+\sigma\xi_s$ with $d_0=0$ and independent centered unit-variance innovations independent of the observations. Define risk as the expected squared error of the least-squares estimate of $x_0$ from $T$ observations plus $\mathbb E[d_T^2]$. The risk and its earliest minimizing depth for $\sigma>0$ are*
 > $$R_T(\sigma) = \frac{1}{T} + \frac{1}{S_T} + \sigma^2 S_T, \qquad T^\star(\sigma) = \min\left\{T \ge 1 : \sigma^2 \ge \frac{1}{S_T S_{T+1}} + \frac{1}{T(T+1)\rho^{2T}}\right\}.$$
-> *For every $\sigma > 0$, total risk has a **finite minimum $T^\star(\sigma)$** even while $\sigma_{\min}(\mathcal{O}_T) = \sqrt{T}$ strictly increases at every step!*
+> *Subtract consecutive risks and use $S_{T+1}-S_T=\rho^{2T}$. The difference is nonnegative exactly at the displayed threshold, whose right side strictly decreases to zero. For every $\sigma > 0$, total risk has a **finite minimum $T^\star(\sigma)$** even while $\sigma_{\min}(\mathcal{O}_T) = \sqrt{T}$ strictly increases at every step!*
 
 ##### 4. Communication Channel $\neq$ Learned Reasoning Circuit (Stage 2 Honest Post-Mortem)
 On pure full-attention `Qwen/Qwen3-4B` (`layers[15:17]`, clean zero-shortcut $S_5$ register swaps after catching v1's positional leak):
@@ -435,6 +505,8 @@ assert np.array_equal(best, [20, 12, 7, 4])
 `Lab 2 | Tied: L=0.5, R4=3.2 | Paired: L=0.0, R4=0.0 | bytes=9`
 `Lab 4 | Optimal depths T*(sigma): {0.0: 20, 0.001: 12, 0.01: 7, 0.1: 4}`
 
+At zero drift, 20 is the last grid point. Risk keeps decreasing beyond it.
+
 #### When can two passes share a smaller reader?
 
 You have a cheap reader from the first pass and a second reader fitted after re-entry. Both consume the same input vector. Can the two readers share a smaller set of coordinates without sacrificing most of either map? The exact width from Chapter 15 can be discouraging. The approximate answer can be much better.
@@ -457,7 +529,7 @@ $$
 >
 > where the left side ranges over orthogonal projectors.
 
-This is a two-criterion [fair PCA](https://papers.nips.cc/paper_files/paper/2019/hash/2201611d7a08ffda97e3e8c6b667a1bc-Abstract.html) calculation applied to readers. See also [Shen, Davis, Lu and Bai on eigenvalue optimization](https://arxiv.org/abs/2503.00299).
+This is a two-criterion [fair PCA](https://papers.nips.cc/paper_files/paper/2019/hash/2201611d7a08ffda97e3e8c6b667a1bc-Abstract.html) calculation applied to readers. See also the [2025 preprint](https://arxiv.org/abs/2503.00299) and the [2026 journal article by Shen, Davis, Lu and Bai](https://doi.org/10.1007/s10543-026-01109-9).
 
 **Proof.** The smaller of two captured fractions is at most any weighted average of them. For a fixed weight $t$, the best average is the sum of the top $k$ eigenvalues. To see this, diagonalize the mixture. The projector's diagonal entries lie in $[0,1]$ and sum to $k$. Putting all the weight on the largest eigenvalues attains the bound.
 
@@ -532,10 +604,32 @@ Each reader alone can reach error $4/25$. With unrestricted energy the shared bi
 - **Always run an ablation gate (disabling the channel at test time) before claiming a recurrent sidecar drives task reasoning.**
 - *Closing question leading into Part VI:* If repeated computation can reuse a frozen KV cache across depth passes (`+0.25%` PPL on `Qwen3.8-27B`!), **how much of the original KV cache actually needs to be stored in the first place?** Part VI delivers the complete answer — and the exact irreducible floor.
 
+#### Sources and contributions for Chapter 18
+
+**What we contribute.** The chapter gives an alternating two-table construction with a shared index stream, a collision example and a table-swap diagnostic. It derives a finite stopping threshold in an explicit drift model and translates two-reader compression into a width calculation and a one-channel test with gain and energy limits. The project reports comparisons against fitted tied tables and a reasoning test that missed its target.
+
+##### Earlier and related work
+
+- [Mostafa Dehghani et al. (2019), Universal Transformers](https://arxiv.org/abs/1807.03819). Recurrence over depth using a shared transformer transformation is established architectural work. The chapter investigates errors and reader sharing when reusing a particular fitted block.
+- [Imanol Schlag, Kazuki Irie and Jürgen Schmidhuber (2021), Linear Transformers Are Secretly Fast Weight Programmers](https://proceedings.mlr.press/v139/schlag21a.html). The delta-rule update in fast-weight linear attention supplies the architectural precedent for the DeltaNet side channel. The transfer and ablation results belong to the project.
+- [Nux Li (2026), Quantizing Looped Transformers: Feedback Exposure and Calibration Blindness](https://arxiv.org/abs/2609.30820). The preprint examines propagation of quantization errors under feedback and calibration on states that miss later recurrent inputs. The alternating table construction asks a narrower question.
+- [Zhixiong Zhao et al. (2026), LoopQuant: Accurate and Efficient Post-Training Quantization for Looped Transformers](https://arxiv.org/abs/2610.16368). LoopQuant studies how activation distributions and quantization sensitivity vary across uses of shared weights. This is close prior work on quantization across passes.
+- [Ragnar Frisch and Frederick V. Waugh (1933), Partial Time Regressions as Compared with Individual Trends](https://doi.org/10.2307/1907330). Theorem 18.1 uses the Frisch–Waugh–Lovell residualization principle. Projecting off the tied design before fitting the extra columns gives the reduction in squared error.
+- [Uthaipon Tantipongpipat, Samira Samadi, Mohit Singh, Jamie H. Morgenstern and Santosh Vempala (2019), Multi-Criteria Dimensionality Reduction with Applications to Fairness](https://papers.nips.cc/paper_files/paper/2019/hash/2201611d7a08ffda97e3e8c6b667a1bc-Abstract.html). The exact two-group fair PCA result precedes 18.3. The normalized reader objectives are captured-variance criteria on two positive semidefinite matrices.
+- [Junhui Shen, Aaron Davis, Ding Lu and Zhaojun Bai (2026), Fair principal component analysis via eigenvalue optimization](https://doi.org/10.1007/s10543-026-01109-9). The published version of the linked 2025 preprint gives the eigenvalue optimization approach to two-group fair PCA. Chapter 18 applies the two-criterion method to squared relative map errors.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon Research Series (2026), Hidden Information, public evidence register](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/docs/evidence.json). LOOP-PQ4-27B-006 records file sizes, the 64-page packing audit, KL ratios against tied rounding, and the held-out loss comparison with a fitted tied table over 24 blocks. The 17-weight witness is a separate calculation.
+- [LocalSymmetry / Gnomon (2026), One-channel feasibility](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/labs/one_channel.py). Computes the joint width, error and energy constraint for two scalar readers.
+
+**Evidence limit.** The main paired comparison has a summary record. The geometry scan, sidecar ablations and archived map fits need separate run records for replication.
 
 ---
 
 ## Part V Practice Problems & Worked Solutions
+
+The exercises use the methods and sources in [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#sources-and-contributions-for-chapter-15), [Chapter 16](https://localsymmetry.github.io/hidden-information-book/ch16.html#sources-and-contributions-for-chapter-16), [Chapter 17](https://localsymmetry.github.io/hidden-information-book/ch17.html#sources-and-contributions-for-chapter-17), [Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#sources-and-contributions-for-chapter-18). The numerical examples and worked solutions are Gnomon teaching materials.
 ### *Schur Complements, Discrete Gauge Falsification, Attention Sinks, KL-Flip Margins, Paired Codebooks & Finite Horizons*
 
 These four problems bring together continuous linear algebra (`Q.2`, `Q.3`), discrete quantization realities (`Q.DISC-A`, `Q.2-SINK`, `Q.KL-FLIP`, `Q.RD`), and looped computation (`L.4`, `U.L3`, `U.L4`).
@@ -547,7 +641,7 @@ These four problems bring together continuous linear algebra (`Q.2`, `Q.3`), dis
 
 **(b) Compensation-Shadow Inversion (`Q.2b`):** Now compare Layer A ($H_A = \begin{pmatrix} 1 & 0.98 \\ 0.98 & 1 \end{pmatrix}$) against an isotropic Layer B ($H_B = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$).
 1. Compute $\operatorname{Tr}(H_A)$ and $\operatorname{Tr}(H_B)$: how does a naive RTN / `imatrix` bit allocator divide bits between them?
-2. Compute the Schur pivots $(S_1, S_2)$ and their geometric mean $\sqrt{\det(H)} = \sqrt{S_1 S_2}$ for both layers. Under optimal 2-column GPTQ error ($2\sqrt{\det(H)}\sqrt{v_1 v_2}$), how many times larger is Layer B's error than Layer A's at equal bits, and how many **extra bits per weight** ($\frac{1}{2}\log_2(\mathrm{GM}_B / \mathrm{GM}_A)$) should Layer B receive over Layer A?
+2. Compute the Schur pivots $(S_1, S_2)$ and their geometric mean $\sqrt{\det(H)} = \sqrt{S_1 S_2}$ for both layers. Assume a continuous high-rate model $v_j=c\,2^{-2b_j}$ with the same $c$ throughout, an interior optimum and freely adjustable column rates at fixed total bits. Under the optimized two-column surrogate ($2\sqrt{\det(H)}\sqrt{v_1 v_2}$), how many times larger is Layer B's error than Layer A's at equal bits, and how many **extra bits per weight** ($\frac{1}{2}\log_2(\mathrm{GM}_B / \mathrm{GM}_A)$) should Layer B receive over Layer A?
 
 <!-- SOLUTION_START: Show Worked Solution (Problem 5.1) -->
 **(a) Exact Schur Reduction at $\rho = 0.98$:**  
@@ -562,9 +656,9 @@ These four problems bring together continuous linear algebra (`Q.2`, `Q.3`), dis
    - Layer A: $(S_1, S_2) = (0.0396, 1.0000)$, $\sum S_j = 1.0396$, $\mathrm{GM}_A = \sqrt{0.0396} \approx \mathbf{0.1990}$.
    - Layer B: $(S_1, S_2) = (1.0000, 1.0000)$, $\sum S_j = 2.0000$, $\mathrm{GM}_B = \mathbf{1.0000}$.
 
-   At equal bit width, Layer B's optimal compensated GPTQ error is $1.0000 / 0.1990 \approx \mathbf{5.03\times}$ **larger** than Layer A's! To equalize marginal distortion under GPTQ, Layer B deserves
+   At equal average rate with optimized column rates, Layer B’s modeled compensated error is $1.0000 / 0.1990 \approx \mathbf{5.03\times}$ **larger** than Layer A's! To equalize marginal distortion under GPTQ, Layer B deserves
    $$\Delta b = \frac{1}{2}\log_2\!\left(\frac{1.0000}{0.1990}\right) \approx \mathbf{+1.16\text{ extra bits/weight}}$$
-   over correlated Layer A — the exact opposite of what raw variance diagnostics suggest!
+   over correlated Layer A. A trace-only rule gives both layers the same budget.
 <!-- SOLUTION_END -->
 <!-- PROBLEM_END -->
 
@@ -598,19 +692,19 @@ $$L(\widehat a) \;\le\; \widehat L(\widehat a) + \epsilon \;\le\; \widehat L(a^\
 1. Using Theorem 17.2 (`Q.KL-FLIP`), compute the **exact smallest forward KL divergence** $D_{\mathrm{KL}}(p \| q)$ that allows competitor 2 to tie or beat leader 1, and write down the exact achieving distribution $q^\star$.
 2. Compute the teacher's log-probability margin $m = \ln(p_1 / p_2)$ and use `Q.MARGIN` ($|\Delta m| \le 2\|\delta\|_\infty$) to find the smallest $\ell_\infty$ logit perturbation capable of closing that margin.
 
-**(b) When Equal-Storage Paired Codebooks Do Nothing (`U.L3-A`):** A developer implements paired codebooks $c^A_q = \mu_q + v_q,\; c^B_q = \mu_q - v_q$ on a 2-pass loop, expecting a guaranteed win over tied quantization (`TIED_FIT16`).
+**(b) When Equal-Index Paired Codebooks Do Nothing (`U.L3-A`):** A developer implements paired codebooks $c^A_q = \mu_q + v_q,\; c^B_q = \mu_q - v_q$ on a 2-pass loop, expecting a guaranteed win over tied quantization (`TIED_FIT16`).
 1. Construct a concrete scenario where **every** weight has identical sensitivity across odd and even passes ($a_i = \frac{1}{2}$ for all $i$), and show via Theorem 18.1 (`U.L3-A`, $D_\perp^\top r = 0$) that paired codebooks yield **literally zero gain** over tied quantization!
 2. Suppose instead an experiment measures $L(+v) = 1.40$ and table-swapped $L(-v) = 1.00$ (with tied $L(0) = 1.15$). Using the exact swap identity $L(1) - L(-1) = 4\langle r_0, Dv\rangle$, what sign error occurred in $v$, and what happens if you simply negate $v \mapsto -v$?
 
 <!-- SOLUTION_START: Show Worked Solution (Problem 5.3) -->
 **(a) `Q.KL-FLIP` & `Q.MARGIN`:**  
 1. The tie distribution averages the top two masses while leaving $p_3$ untouched: $q^\star = \left(\frac{0.55+0.43}{2}, \frac{0.55+0.43}{2}, 0.02\right) = \mathbf{(0.49, 0.49, 0.02)}$. By Theorem 17.2:
-   $$D_{\mathrm{KL}}(p \| q^\star) = 0.55\ln\!\left(\frac{0.55}{0.49}\right) + 0.43\ln\!\left(\frac{0.43}{0.49}\right) \approx 0.06354 - 0.05618 = \mathbf{0.007365\text{ nats}}!$$
-   Less than `0.0074` nats of KL suffices to flip the model's discrete answer!
+   $$D_{\mathrm{KL}}(p \| q^\star) = 0.55\ln\!\left(\frac{0.55}{0.49}\right) + 0.43\ln\!\left(\frac{0.43}{0.49}\right) \approx 0.063532 - 0.056167 = \mathbf{0.007365\text{ nats}}!$$
+   The displayed distribution ties the leading answers. An arbitrarily small additional transfer from the leader to its rival gives a strict flip while staying below `0.0074` nats.
 2. The teacher margin is $m = \ln(0.55 / 0.43) \approx \mathbf{0.2461\text{ nats}}$. Since $|\Delta m| \le 2\|\delta\|_\infty$, a logit perturbation of just **$\|\delta\|_\infty = m / 2 \approx \mathbf{0.1231}$** (`-0.1231` on choice 1, `+0.1231` on choice 2) closes the margin completely!
 
 **(b) Paired Codebook Null Regime & Swap Diagnostic:**  
-1. When every weight has $a_i = \frac{1}{2}$ (identical pass-1 and pass-2 Jacobians), the effective weight is $\widehat w_i = \frac{1}{2}(\mu_{q_i} + v_{q_i}) + \frac{1}{2}(\mu_{q_i} - v_{q_i}) = \mu_{q_i}$ — the differential vector $v$ cancels out of the objective identically ($D_q = 0 \implies D_\perp^\top r = 0$)! By `U.L3-A`, $L_{\mathrm{tied}}^\star - L_{\mathrm{paired}}^\star = \|P_{D_\perp} r\|^2 = \mathbf{0}$. (Paired cancellation strictly requires non-collinear pass Jacobians!)
+1. When every weight has $a_i = \frac{1}{2}$ (identical pass-1 and pass-2 Jacobians), the effective weight is $\widehat w_i = \frac{1}{2}(\mu_{q_i} + v_{q_i}) + \frac{1}{2}(\mu_{q_i} - v_{q_i}) = \mu_{q_i}$ — the differential vector $v$ cancels out of the objective identically ($D_q = 0 \implies D_\perp^\top r = 0$)! By `U.L3-A`, $L_{\mathrm{tied}}^\star - L_{\mathrm{paired}}^\star = \|P_{D_\perp} r\|^2 = \mathbf{0}$. For strict improvement the residualized differential columns must correlate with the tied residual. Non-collinearity alone is insufficient.
 2. From $L(+v) - L(-v) = 1.40 - 1.00 = +0.40 = 4\langle r_0, Dv\rangle > 0$, the differential table $v$ was applied with the **wrong sign** (resonating constructively with the tied residual $r_0$ instead of cancelling it!). Simply swapping tables ($v \mapsto -v$) drops loss immediately from `1.40` (worse than tied `1.15`!) down to **`1.00`** (strictly beating tied `1.15`!).
 <!-- SOLUTION_END -->
 <!-- PROBLEM_END -->
@@ -621,7 +715,7 @@ $$L(\widehat a) \;\le\; \widehat L(\widehat a) + \epsilon \;\le\; \widehat L(a^\
 2. Alternating destructive cancellation: $(+1, -1, +1, -1)$;
 3. Mixed resonance: $(+1, +1, -1, +1)$.
 
-**(b) Mini 3-Weight, 2-Level Paired Witness (`U.L3-B`):** You must quantize three target weights $w = (0, 1, 5)$ using only **two** 1-bit indices $q_i \in \{0, 1\}$, with odd-pass weights $a = (0.75, 0.25, 0.50)$ and effective weight $\widehat w_i = a_i c^A_{q_i} + (1 - a_i) c^B_{q_i}$. Assigning $q = (0, 0, 1)$:
+**(b) Mini 3-Weight, 2-Level Paired Witness (`U.L3-B`):** You must quantize three target weights $w = (0, 1, 5)$ using one 1-bit index per target with **two** possible values $q_i \in \{0, 1\}$, with odd-pass weights $a = (0.75, 0.25, 0.50)$ and effective weight $\widehat w_i = a_i c^A_{q_i} + (1 - a_i) c^B_{q_i}$. Assigning $q = (0, 0, 1)$:
 1. Compute the minimum squared error $L_{\mathrm{tied}}^\star = \sum_i (\widehat w_i - w_i)^2$ for ANY tied 2-level table ($c^A = c^B = \mu$).
 2. Construct the exact paired table $(c^A, c^B)$ achieving **$L_{\mathrm{paired}}^\star = 0$** using the exact same 1-bit index stream $q = (0, 0, 1)$!
 

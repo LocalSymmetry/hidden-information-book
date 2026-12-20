@@ -7,17 +7,19 @@ Part III asked what a fixed bank of neurons can *see*. Now we turn the optimizer
 ## Chapter 12 — What Neural Networks Learn First
 ### *Spectral Learning Speed, the SwiGLU Binding Leap, and Fidelity Debt*
 
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[EMPIRICAL]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-12)
 
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** Two patterns are both 100% visible to your architecture, yet gradient descent masters one in 10 steps while the other stalls indefinitely.
-> - **Hidden Cause:** Fixed-feature learning time scales inversely with probe Gram eigenvalue ($t_\epsilon = \log(1/\epsilon)/\lambda_j$), while higher-order interactions like $H_3(w_*^\top X)$ sit on flat cubic saddles unless an already-learned lower-order *parent* feature flips curvature negative.
-> - **Core Law (SwiGLU Binding Leap):** With parent alignment $\alpha = u^\top w_* > 0$, the cubic saddle of $H_3$ flips into a quadratic downward ridge with exact curvature $-6 c_2 \alpha < 0$; across $k$-step chains, effective signal decays as $\alpha_{\mathrm{eff}} = \prod_{j=1}^{k-1}\alpha_j$.
+> - **Hidden Cause:** Fixed-feature residuals decay on time scales $1/\lambda_j$ for positive eigenvalues. In our one-gate model a positive parent alignment changes the loss near $z=0$ from third order or flatter to negative quadratic curvature.
+> - **Core Law (SwiGLU Binding Leap):** With $\alpha=u^\top w_*>0$, the loss has curvature $-6c_2\alpha$ along the target geodesic at $z=0$. In a chain that transmits only a scalar fraction $\alpha_j$ per step, the retained fraction is $\prod_{j=1}^{k-1}\alpha_j$.
 > - **5-Minute Check:** Check whether target interactions have observable lower-order parents; use multiplicative gating (SwiGLU/GEGLU) when a hierarchical staircase exists, and verify parent fidelity before stacking depth.
 
 #### Opening Failure & Intuition
 
-Train a wide fixed-feature neural network by gradient descent on squared loss $\mathcal{L} = \frac{1}{2}\mathbb{E}[(f(X) - g(X))^2]$. Suppose the true target $g$ contains two completely observable components: Component 1 has normalized probe eigenvalue $\lambda_1 = 10$, and Component 2 has eigenvalue $\lambda_2 = 0.01$. Both lie outside the kernel! Yet after 1,000 steps, Component 1 sits at 99.99% accuracy while Component 2 has barely moved.
+Train a wide fixed-feature neural network by gradient descent on squared loss $\mathcal{L} = \frac{1}{2}\mathbb{E}[(f(X) - g(X))^2]$. Suppose the true target $g$ contains two completely observable components: Component 1 has normalized probe eigenvalue $\lambda_1 = 10$, and Component 2 has eigenvalue $\lambda_2 = 0.01$. Both modes have positive eigenvalues. With step size $\eta=0.001$, the residual multiplier after 1,000 steps is $(1-\eta\lambda_j)^{1000}$. The fast mode retains about 0.0043% of its initial residual and the slow mode retains 99.005%.
 
 Now switch to a *trainable* SwiGLU layer trying to learn the 3-way cubic interaction $g(X) = H_3(w_*^\top X) = (w_*^\top X)^3 - 3(w_*^\top X)$ in $d = 64$ dimensions:
 - Starting from random weights with zero parent alignment ($\alpha = 0$): **0 out of 128 runs** escape the origin.
@@ -35,78 +37,119 @@ So $\lambda_1 = 10$ vs. $\lambda_2 = 0.01$ is a literal **$1{,}000\times$ traini
 ##### 2. The SwiGLU Partial-Parent Binding Leap
 For $X \sim \mathcal{N}(0, I_d)$, target $g(X) = H_3(w_*^\top X)$, and a unit-norm SwiGLU neuron $B_{u,v}(X) = (u^\top X)\operatorname{SiLU}(v^\top X)$ with parent alignment $\alpha = u^\top w_*$, gate alignment $z = v^\top w_*$, and cross-overlap $h = u^\top v$, exact Gaussian integration yields:
 $$\mathcal{C}(u, v) = \mathbb{E}\bigl[g(X)\,B_{u,v}(X)\bigr] = 3 c_2 \alpha z^2 + D_\sigma h z^3,$$
-where for SiLU, $c_2 \approx 0.350845$ and $D_\sigma \approx -0.185206$.
+Take $u,v,w_*$ to be unit vectors, $G\sim\mathcal N(0,1)$ and $\sigma=\operatorname{SiLU}$. Three Gaussian integrations by parts along $w_*$ differentiate the linear factor either once or zero times. In the second case, integrating the remaining $u^\top X$ factor by parts gives the term containing $h$. Thus $c_2=\mathbb E[\sigma''(G)]\approx0.350845$ and $D_\sigma=\mathbb E[\sigma^{(4)}(G)]\approx-0.185206$.
 
 Evaluate the negative-correlation loss $\mathcal{J}(v) = -\mathcal{C}(u, v)$ moving away from an orthogonal start ($z = 0$) along $v(t) = v_0 \cos t + w_* \sin t$:
-- **Without a parent ($\alpha = 0$):** $\mathcal{J}(v(t)) = -D_\sigma h t^3 + O(t^4)$ — both first and second derivatives vanish at $t = 0$, trapping gradient descent on a flat **cubic saddle** with polynomial escape time $\Theta(z_0^{-1})$.
+- **Without a parent ($\alpha=0$).** Write $h_0=u^\top v_0$. Then $\mathcal J(v(t))=-D_\sigma h_0 t^3+O(t^4)$. The cubic term requires $h_0\ne0$. Along this one-dimensional path, growth from a small seed on the side $D_\sigma h_0 z_0>0$ takes time $\Theta(1/|z_0|)$ to reach a fixed small threshold. The opposite side approaches zero.
 - **With ANY imperfect parent ($\alpha > 0$):** the second derivative immediately turns strictly negative:
-  $$\left.\frac{d^2}{dt^2}\mathcal{J}(v(t))\right|_{t=0} = -6 c_2 \alpha < 0!$$
-  Escape time drops from polynomial $\Theta(z_0^{-1})$ to logarithmic $T(z_0 \to z_1) = \frac{1}{6 c_2 \alpha}\log(z_1/z_0) + O(1)$. At $\alpha = 0.7$, $-6 c_2(0.7) = -1.473551$ and $T(10^{-3}\to 0.1) = 3.125$; our preregistered $d = 64$ experiment (`PARITY-DYN-02`) measured curvature **`-1.473551`** (error `7.5e-9`) and **`128/128`** escapes at median time **`3.16`** vs. **`0/128`** at $\alpha = 0$.
+  $$\left.\frac{d^2}{dt^2}\mathcal{J}(v(t))\right|_{t=0} = -6 c_2 \alpha < 0.$$
+  With $u$ fixed, an exactly orthogonal gate remains stationary in noiseless gradient flow. For fixed $\alpha>0$ and $0<z_0<z_1$ in a sufficiently small neighborhood, the leading escape law is $T=\log(z_1/z_0)/(6c_2\alpha)+O(1)$ as $z_0\downarrow0$. At $\alpha=0.7$ the curvature is $-1.473551$. The linearized flow predicts $3.125$ time units from $10^{-3}$ to $0.1$ and our reported $d = 64$ experiment (`PARITY-DYN-02`) measured curvature **`-1.473551`** (error `7.5e-9`) and **`128/128`** escapes at median time **`3.16`** vs. **`0/128`** at $\alpha = 0$.
 
 #### When This Works — and Where It Breaks
-- **Strengths:** Explains concretely why multiplicative gating (SwiGLU/GEGLU) accelerates hierarchical compositional learning without invoking mystique.
-- **Limitations & Failure Boundaries (Fidelity Debt):** Chaining $k - 1$ imperfect parents with alignments $\alpha_1, \dots, \alpha_{k-1} \in (0, 1)$ yields effective signal $\alpha_{\mathrm{eff}} = \prod_{j=1}^{k-1}\alpha_j$ and sample complexity scaling as $\alpha_{\mathrm{eff}}^{-2}$. If each rung aligns at $0.5$, a 10-step chain loses $4^9 = 262{,}144\times$ in signal power! For unstructured $k$-way parity with no intermediate lower-order signals, the exponential Correlational Statistical Query (CSQ) wall remains unbroken.
+- **Strengths.** A fixed, positively aligned multiplier gives a direct route to faster local escape for this Gaussian cubic target.
+- **Limitations (Fidelity Debt).** Suppose each transition transmits just $\alpha_j$ times the preceding signal. Then $\alpha_{\mathrm{eff}}=\prod_{j=1}^{k-1}\alpha_j$. For a sample mean at fixed per-sample variance, matching the original signal-to-noise ratio takes $\alpha_{\mathrm{eff}}^{-2}$ times as many samples. Nine transitions at $0.5$ cost a factor of $4^9=262{,}144$. Separately, statistical-query lower bounds apply to large parity families at specified tolerances. There are only $\binom{d}{k}$ possible supports of size $k$, polynomial in $d$ for fixed $k$.
 
 #### Practitioner Checklist & Next Bridge
 - **Separate *representability* (Part III) from *learning speed* (Part IV).** An activation can represent a function and still take infeasible steps to learn it.
 - **Verify whether intermediate parent signals exist before adding multiplicative depth.**
-- *Next:* Even when two signals are both learnable, they **compete** during gradient descent — and a fast shortcut can silently starve the true mechanism.
+- *Next.* Two learnable signals can arrive at different times. We will separate this delay from a shortcut that suppresses learning of another feature.
+
+#### Sources and contributions for Chapter 12
+
+**What we contribute.** The chapter computes the Gaussian H₃ correlation of one SwiGLU unit, including the cross-overlap term. It uses the resulting curvature to predict a local escape time and compares it with the reported PARITY-DYN-02 runs.
+
+##### Earlier and related work
+
+- [Jacot, Gabriel & Hongler (2018), Neural Tangent Kernel: Convergence and Generalization in Neural Networks](https://arxiv.org/abs/1806.07572). Section 5 gives least-squares kernel flow and spectral decay. ACT.3b uses its fixed-feature case. A moving tangent kernel requires the time-dependent equation.
+- [Shazeer (2020), GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202). Defines the SwiGLU and GEGLU feed-forward variants. The Gaussian cubic target and curvature calculation are separate.
+- [Janzamin, Sedghi & Anandkumar (2014), Score Function Features for Discriminative Learning: Matrix and Tensor Framework](https://arxiv.org/abs/1412.2863). Theorem 6 gives higher-order integration by parts. For a standard Gaussian the third score in a unit direction is the probabilists’ Hermite polynomial H₃.
+- [Ben Arous, Gheissari & Jagannath (2021), Online stochastic gradient descent on non-convex losses from high-dimensional inference](https://jmlr.org/papers/v22/20-1288.html). The information exponent relates the first nonzero local term to learning times in online high-dimensional inference. The chapter instead times a specified population flow with one parent held fixed.
+- [Abbe, Boix Adserà & Misiakiewicz (2023), SGD learning on neural networks: leap complexity and saddle-to-saddle dynamics](https://proceedings.mlr.press/v195/abbe23a.html). Prior work on leap complexity, successive feature acquisition and saddle escape. Its learning guarantees depend on the target class and algorithm.
+- [Kearns (1998), Efficient Noise-Tolerant Learning from Statistical Queries](https://homepages.math.uic.edu/~lreyzin/papers/kearns98.pdf). Theorem 5 concerns learning the class of all Boolean parities through statistical queries. It does not give exponential hardness in dimension for a fixed parity degree.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), PARITY-DYN-02 outcomes](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_neural_lab.json#L483-L510). The recorded finite difference is −1.47355086. Hit fractions are 1 and 0 for a partial anchor and a frozen orthogonal parent. The median time for the first condition is 3.16.
+- [LocalSymmetry / Gnomon (2026), Neural discovery lab](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/neural_discovery_lab.py#L349-L418). The code sets dimension 64 and 128 repetitions and records the first crossing of 0.1. The result file records a protocol hash. This review did not establish when the protocol was frozen.
 
 ---
 
 ## Chapter 13 — When Learning One Pattern Prevents Learning Another
-### *Riccati Mode Starvation, Coverage vs. Weight Decay, Environment Agreement, and the `ShiftDepth` Shortcut Catch*
+### *Riccati Dynamics and Unequal Learning Times, Coverage vs. Weight Decay, Environment Agreement, and the `ShiftDepth` Shortcut Catch*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[PREREGISTERED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
+> **Badges:** `[PROVED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-13)
 
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** A wide neural network fits the training set cleanly — even achieving 100% validation accuracy — yet collapses to 0% under a slight change in task depth or deployment environment.
-> - **Hidden Cause:** Feature learning obeys logistic Riccati competition that polynomially starves weaker modes; ordinary weight decay kills weak signals outright; and fast shortcuts hijack training whenever benchmark splits share a subtle positional or environmental correlation.
-> - **Core Law (Riccati Starvation & Environment Agreement):** When strong mode $\alpha_1$ reaches half-saturation, weak mode $\alpha_2$ is starved to $c_0^{1-\alpha_2/\alpha_1}$; penalizing inter-environment residual-gradient variance against unit-normalized shortcuts lifts acquisition rate to $C_{\mathrm{env}} = 1 - \bar\rho^2 + \lambda\operatorname{Var}_\omega(\rho_e)$.
+> - **Hidden Cause:** Even independent quadratic modes can reach their targets at very different times. Weight decay can drive a weak mode to zero, and a shortcut shared by the training and validation splits can hide a failure under a change in depth.
+> - **Core Law.** At the strong mode’s halfway time, the weaker mode scales as $\Theta(c_0^{1-\alpha_2/\alpha_1})$ for fixed teacher eigenvalues. In the standardized two-feature model, the coefficient on the squared invariant residual becomes $C_{\mathrm{env}}=1-\bar\rho^2+\lambda\operatorname{Var}_\omega(\rho_e)$.
 > - **5-Minute Check:** Always include an equal-parameter baseline AND a depth/environment-shifted control (`ShiftDepth`) before celebrating 100% benchmark accuracy.
 
 #### Opening Failure & Intuition
 
-Suppose you train a 256-neuron network from perfectly isotropic random weights on a task with two genuine signals: strong $\alpha_1 = 1.0$ and weaker $\alpha_2 = 0.2$. Surely 256 neurons keep ample capacity on $\alpha_2$? **Wrong:** by the time $\alpha_1$ is half-learned, gradient flow has starved $\alpha_2$ toward zero.
+Suppose you train a 256-neuron network from perfectly isotropic random weights on a task with two genuine signals: strong $\alpha_1 = 1.0$ and weaker $\alpha_2 = 0.2$. Surely 256 neurons keep ample capacity on $\alpha_2$? By the time the stronger mode is half-learned, the weaker one can still be tiny. It grows throughout the run. Its value at this checkpoint tends to zero as the initialization scale tends to zero.
 
 Even more vividly, consider a real bug we caught in our own Stage 2 looped-Transformer benchmark (`Qwen/Qwen3-4B` register-tracking pilot, 2026):
 - In **v1** of our synthetic multi-hop register-tracking generator, both a looped model (`G3`) and an equal-parameter nonrecurrent control (`B3`) shot straight to **`100.0%` accuracy** on in-distribution validation (`confirm_id`) AND **`100.0%` accuracy** on a reformatted prompt (`shifted_format`)!
-- Yet on the preregistered **`shifted_depth`** split (changing hop count from $5 \to 7$), **BOTH models collapsed to `0.0%`!!**
-- Why? One subtle line in the data generator (`chain_vars = [vars_used[i % n_vars] ...]`) caused the target variable to inherit the *first printed digit* whenever `hops < n_vars`, and always overwrite it when `hops == n_vars`. Both networks ignored the 5-step register updates completely and memorized the 1-hop positional shortcut! Without our equal-parameter `B3` control and `ShiftDepth` anti-shortcut gate, a naive evaluation would have reported a spurious `100%` breakthrough.
+- Yet on the reported **`shifted_depth`** split (changing hop count from $5 \to 7$), **BOTH models collapsed to `0.0%`!!**
+- Why? One subtle line in the data generator (`chain_vars = [vars_used[i % n_vars] ...]`) caused the target variable to inherit the *first printed digit* whenever `hops < n_vars`, and always overwrite it when `hops == n_vars`. Both models’ scores are consistent with that shortcut. To identify the rule they used, vary the first digit while holding the correct final value fixed. Without our equal-parameter `B3` control and `ShiftDepth` anti-shortcut gate, a naive evaluation would have reported a spurious `100%` breakthrough.
 
 #### Exact Mathematics Built From Basics
 
-##### 1. The Learned-Cut Riccati Equation & Mode Starvation
-Fitting a centered quadratic teacher $Y = (X^\top D X - \operatorname{tr} D)/\sqrt{2}$ ($X \sim \mathcal{N}(0, I_d)$, eigenvalues $\alpha_1 > \alpha_2 > \dots > 0$) with learned feature Gram $C(t) = W(t)^\top W(t)$ under MSE gradient flow yields the exact matrix Riccati ODE (scalar logistic growth on each eigenmode from $C(0) = c_0 I$):
+##### 1. The Riccati Equation and Unequal Learning Times
+For $X\sim\mathcal N(0,I_d)$ and symmetric $D$ with $\alpha_1>\alpha_2>\cdots>0$, define $Y_D=(X^\top D X-\operatorname{tr}D)/\sqrt2$. Use the same formula for the student $C=W^\top W$. The Gaussian second moment gives $\mathcal L=\tfrac14\mathbb E[(Y_C-Y_D)^2]=\tfrac14\|C-D\|_F^2$, so $\dot W=W(D-C)$. Differentiating $C$ gives the matrix equation below. For $C(0)=c_0 I$ with $0<c_0<\min(\alpha_1/2,\alpha_2)$, the matrices commute and each mode follows its own logistic curve.
 $$\dot C = D C + C D - 2 C^2 \quad \Longleftrightarrow \quad \dot c_j = 2\alpha_j c_j - 2 c_j^2, \qquad c_j(t) = \frac{\alpha_j c_0}{c_0 + (\alpha_j - c_0)e^{-2\alpha_j t}}.$$
 At time $T_1 = \frac{1}{2\alpha_1}\log((\alpha_1 - c_0)/c_0)$ when dominant mode $\alpha_1$ reaches half-saturation ($c_1(T_1) = \alpha_1/2$), weaker mode $\alpha_2$ sits at:
-$$c_2(T_1) \;\approx\; c_0^{\,1 - \alpha_2/\alpha_1} \;\xrightarrow{c_0 \downarrow 0}\; 0!$$
+$$c_2(T_1)\sim \alpha_1^{\alpha_2/\alpha_1} c_0^{\,1-\alpha_2/\alpha_1}\xrightarrow{c_0\downarrow0}0.$$
 Now compare two regularizers:
 - **Ordinary weight decay** $\frac{\lambda}{2}\|W\|_F^2$ shifts every growth rate to $\alpha_j - \lambda$ — **permanently killing** every genuine mode with $\alpha_j \le \lambda$.
 - **Coverage regularization** $\frac{\gamma}{4}\|C - \tau I\|_F^2$ produces steady state $C_\infty = \frac{D + \gamma\tau I}{1 + \gamma}$, guaranteeing a strict measurement floor $\lambda_{\min}(C_\infty) \ge \frac{\gamma\tau}{1 + \gamma} > 0$ in every direction!
 
 ##### 2. Shortcut Starvation & Unit-Normalized Environment Agreement
-Suppose a fast linear shortcut $S$ correlates with true invariant feature $G$ at level $\rho_e$ inside environment $e \in \mathcal{E}$. In one environment, the shortcut starves the invariant feature by $(1 - \rho^2)$: as $|\rho| \to 1$, capture time explodes as $\Theta\bigl(\frac{1}{\epsilon(1-\rho^2)}\bigr)$.
+Let $S,G$ have mean zero and unit variance in each environment, with $\rho_e=\mathbb E_e[SG]$, and let $\bar\rho=\sum_e\omega_e\rho_e$ for nonnegative weights summing to one. For residual $r=aS-bG$, the shortcut optimum is $a=b\bar\rho$. The pooled mean square is then $b^2(1-\bar\rho^2)$. The normalized population moment $g_e=\mathbb E_e[Sr]/\mathbb E_e[S^2]=a-b\rho_e$ has variance $b^2\operatorname{Var}_\omega(\rho_e)$. Hence the minimized objective below is $b^2 C_{\mathrm{env}}/2$. The sample normalization needs a positive second moment in each environment. The same correlation formula holds exactly for samples standardized within each environment.
 
 When training spans multiple environments with *same-sign* varying correlations — e.g., $\rho_1 = +0.995$ and $\rho_2 = +0.85$ (so environment reweighting cannot cancel them!) — normalize the shortcut per environment via $P_i := S_i / \widehat{\mathbb{E}}_{e(i)}[S^2]$ so $\frac{1}{n_e}\sum_{i \in e} P_i S_i = 1$ identically in every environment, and penalize inter-environment variance of $g_e := \frac{1}{n_e}\sum_{i \in e} P_i r_{\theta, i}$:
 $$\mathcal{J}(\theta) = \frac{1}{2}\sum_e \omega_e \mathbb{E}_e[r_\theta^2] + \frac{\lambda}{2}\operatorname{Var}_\omega(g_e) \quad \Longrightarrow \quad C_{\mathrm{env}} = 1 - \bar\rho^2 + \lambda\operatorname{Var}_\omega(\rho_e).$$
-In our preregistered benchmark `SHORTCUT-CAP-03B` ($\rho = +0.995, +0.85$), both pooled ERM and balanced ERM stalled at shifted MSE **`3.7704`**, while unit-normalized environment agreement slashed shifted MSE **`28,498×`** to **`0.000132`** (`cos = 0.99999`).
+In our reported benchmark `SHORTCUT-CAP-03B` ($\rho = +0.995, +0.85$), both pooled ERM and balanced ERM stalled at shifted MSE **`3.7704`**, while unit-normalized environment agreement slashed shifted MSE **`28,498×`** to **`0.000132`** (`cos = 0.99999`).
 
 #### When This Works — and Where It Breaks
-- **Strengths:** Explains both *why* weak features vanish under gradient descent and *how* multi-environment gradient variance breaks same-sign shortcuts without discarding data.
-- **Limitations & Failure Boundaries:** (1) **Observational identifiability ceiling:** If a shortcut's correlation $\rho_e$ is *identical* across every training environment ($\operatorname{Var}_\omega(\rho_e) = 0$) and only shifts at deployment, **no purely observational method can detect it.** (2) Overshooting the coupled-Hessian step-size ceiling destabilizes environment-variance penalties.
+- **Strengths.** With unequal correlations of the same sign, the penalty increases the coefficient of the remaining invariant error even when no mixture cancels the shortcut.
+- **Limits.** Equal correlations across training environments give this penalty zero lift. Different causal models can agree on the observed training distribution, in which case distinguishing them requires additional information. A large penalty also changes the stable step-size range.
 
 #### Practitioner Checklist & Next Bridge
 - **Never trust an in-distribution 100% score without a symmetry/depth-shifted control (`ShiftDepth`) and an equal-parameter baseline.**
-- **Use coverage regularization instead of heavy weight decay when weak secondary features matter.**
-- *Next:* Once a model passes your first sanity checks, how do you run an airtight statistical and numerical audit so you never ship a false discovery? Chapter 14 is our Experimental Hygiene Checkpoint.
+- **Compare coverage and weight decay on held-out weak signals.** A positive Gram floor preserves directions, including ones that may carry only noise.
+- *Next:* Chapter 14 shows how to check a discovery for selection bias, numerical error and lost signal.
+
+#### Sources and contributions for Chapter 13
+
+**What we contribute.** The chapter evaluates a weak quadratic mode at the strong mode’s halfway point and compares the equilibria under decay and a scaled Gram penalty. It also derives a normalized shortcut coefficient for a two-feature model and reports how a changed hop count exposed a flaw in the register generator.
+
+##### Earlier and related work
+
+- [Saxe, McClelland & Ganguli (2014), Exact solutions to the nonlinear dynamics of learning in deep linear neural networks](https://arxiv.org/abs/1312.6120). Earlier sigmoidal mode acquisition and separated learning times for aligned deep linear networks.
+- [Min & Vidal (2025), Understanding Incremental Learning with Closed-form Solution to Gradient Flow on Overparamerterized Matrix Factorization](https://arxiv.org/abs/2508.20344). Section II, equations (2)–(3) and Proposition 1 give this precise symmetric factorization flow and a more general solution. Set their U equal to our transposed W and their Y equal to D.
+- [Liu Ziyin, Xu, Poggio & Chuang (2026 preprint), Neural Quadratic Forms: A Unified Minimal Model for Sudden Learning and Scaling Laws](https://arxiv.org/abs/2608.13335). Theorems 6–7 give logistic learning for orthogonal features and Riccati dynamics in an isotropic quadratic model. Compare the normalization of time.
+- [Pezeshki et al. (2021), Gradient Starvation: A Learning Proclivity in Neural Networks](https://proceedings.neurips.cc/paper/2021/hash/0987b8b338d6c90bbedd8631bc499221-Abstract.html). Analyzes suppression of features in cross-entropy training. The uncoupled quadratic modes here demonstrate delay without cross-mode inhibition.
+- [Bansal, Chen & Wang (2018), Can We Gain More from Orthogonality Regularizations in Training Deep CNNs?](https://arxiv.org/abs/1810.09102). Section 3.1 reviews the soft orthogonality penalty. Coverage uses a scaled identity as its Gram target.
+- [Koyama & Yamaguchi (2020), When is invariance useful in an Out-of-Distribution Generalization problem?](https://arxiv.org/abs/2008.01883). Inter Gradient Alignment penalizes dispersion of domain gradients. The chapter specializes this idea to a scalar residual moment normalized separately in each environment.
+- [Ramé, Dancette & Cord (2022), Fishr: Invariant Gradient Variances for Out-of-Distribution Generalization](https://proceedings.mlr.press/v162/rame22a.html). Fishr aligns variances of per-example gradients across domains. This chapter takes the variance across domain means, a different statistic.
+- [Qwen Team (2025), Qwen3-4B model card](https://huggingface.co/Qwen/Qwen3-4B). Source of the pilot backbone. The register generator, controls and reported split scores are the authors’ own.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), SHORTCUT-CAP-03](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_neural_lab.json#L693-L825). Case 3B records the two ordinary arms at 3.770439 and the normalized arm at 0.000132305 shifted MSE. The large ratio is specific to this synthetic setup. The register study requires a separate run record.
 
 ---
 
 ## Chapter 14 — How to Know Whether a Hidden Signal Is Real
 ### *Empirical Whitening, Dense-Signal Floors, the Four-Certificate Gate, Denominator Traps, and BF16 Precision Audits*
 
-> **Badges:** `[PROVED]` · `[PREREGISTERED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
+> **Badges:** `[PROVED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-14)
 
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** A freshly discovered feature or causal-intervention metric shows an exciting effect ($p < 10^{-6}$ or a large interaction term), yet fails to replicate in deployment or vanishes under higher precision.
@@ -116,21 +159,21 @@ In our preregistered benchmark `SHORTCUT-CAP-03B` ($\rho = +0.995, +0.85$), both
 
 #### Opening Failure & Intuition
 
-Four real illusions — every single one caught directly in our own preregistered audits — show how easily smart engineers fool themselves:
+Four cases from the project show how a measurement can give a misleading answer.
 
 1. **Row-splitting instead of entity-splitting (`40.6×` illusion):** Splitting child transactions instead of parent customers on pure noise (`REL-PARENT-06`) produced a fake validation MSE of **`0.0246`** vs. true unseen-parent MSE **`1.000`**!
 2. **Mandatory low-rank distillation (`95%` signal loss):** On a genuinely *dense* isotropic quadratic signal $Y = (\|Z\|^2 - d)/\sqrt{2d}$ ($d = 40$, `NEURAL-DISTILL-04`), Eckart–Young proves **every rank-$r$ distilled formula loses at least $1 - r/d$ variance**: forcing rank-2 distillation crashed $R^2$ from **`0.9974 → 0.0478`**, throwing away a real discovery!
-3. **The Wrong-Denominator Trap (`2,040` vs. `4,096`):** In our early GGUF calibration probes, nominal calibration logs reported `4,096` input tokens across 8 windows of length 512. Auditing exact top-1 agreement fractions (`1797/2040 = 88.088%`, `1821/2040 = 89.265%`) revealed that `llama-perplexity` scored only the second half of each window: **`8 × 255 = 2,040` scored positions** — meaning `P99` KL was controlled by just **~20 extreme tokens** across only **8 independent context windows**!
-4. **The `BF16` Sub-ULP Precision Illusion (`~450×`–`~890×` fake signal!):** During our 3-way factorial causal-cut experiment on `Qwen/Qwen3.8-27B` (`EXT-13`), evaluating a small single-token perturbation ($\sim 0.004$/element) across a `104 × 5120` suffix in raw `BF16` — where 1 ULP near unity is **`~0.0078125`** — caused cuBLAS GEMM tiling differences alone to produce `‖mlp_u - mlp_s‖ = 0.677` on identical inputs! That noise spuriously inflated our sanity gate (`Gate 3 = 1.34`) and faked a massive non-additive interaction (`I = 1.34`). Switching the 4-layer measured core to **FP32** (keeping exact BF16 prefix states) immediately dropped `Gate 3` **`~450×`** on `M_9` (`1.34 → 0.0030`) and **`~890×`** on `M_8` (`1.34 → 0.0015`), and collapsed the fake interaction to `8.3 × 10⁻⁶`!
+3. **The Wrong-Denominator Trap (`2,040` vs. `4,096`):** In our early GGUF calibration probes, nominal calibration logs reported `4,096` input tokens across 8 windows of length 512. Auditing exact top-1 agreement fractions (`1797/2040 = 88.088%`, `1821/2040 = 89.265%`) revealed that `llama-perplexity` scored only the second half of each window: **`8 × 255 = 2,040` scored positions** — meaning `P99` KL was controlled by just **~20 extreme tokens** across only **8 context windows**. Treat the windows as independent only if their sampling supports it.
+4. **The `BF16` Sub-ULP Precision Illusion (`~450×`–`~890×` fake signal!):** During our 3-way factorial causal-cut experiment on `Qwen/Qwen3.8-27B` (`EXT-13`), evaluating a small single-token perturbation ($\sim 0.004$/element) across a `104 × 5120` suffix in raw `BF16` — where 1 ULP near unity is **`~0.0078125`** — gave `‖mlp_u - mlp_s‖ = 0.677` in a zero-perturbation comparison. Changes in reduction order are a possible source of the discrepancy. See [PyTorch’s numerical accuracy notes](https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html). That noise spuriously inflated our sanity gate (`Gate 3 = 1.34`) and faked a massive non-additive interaction (`I = 1.34`). Switching the 4-layer measured core to **FP32** (keeping exact BF16 prefix states) immediately dropped `Gate 3` **`~450×`** on `M_9` (`1.34 → 0.0030`) and **`~890×`** on `M_8` (`1.34 → 0.0015`), and collapsed the fake interaction to `8.3 × 10⁻⁶`!
 
 #### Exact Mathematics Built From Basics
 
 ##### The Four-Certificate Discovery Protocol
-To certify any hidden-information discovery with **zero post-selection penalty** (`Theorem 4.4`), separate exploration from confirmation cleanly:
+Freeze the candidate list and the analysis before examining independent confirmation data. Conditional on discovery, the confirmation tests then address a fixed list. Correct for the claims tested on confirmation, regardless of how many models were tried on discovery.
 
 1. **Quarantine at the True Deployment Unit BEFORE Looking:** Partition entities (customers, documents, subjects — NEVER child rows!) into **Discovery**, **Confirmation** (multi-environment), and **Untouched Shifted Deployment**.
-2. **Search Freely Inside Discovery Only:** Run arbitrary nonconvex training, Discovery-only empirical whitening $\widehat W = \widehat\Sigma^{-1/2}$ (removing covariance conditioning dependence), cross-fitted baseline subtraction $Y - F(B)$ (second-order product bias $\le \|F - f_0\|_2 \|H - h_0\|_2$), and symbolic distillation. Freeze a small slate of $Q$ candidates — **keeping both distilled probes AND undistilled neural models eligible** so dense signals survive!
-3. **Audit Frozen Candidates Across Four Independent Gates:**
+2. **Search inside Discovery.** Fit whitening on training folds, using $\widehat\Sigma^{-1/2}$ on supported directions and regularizing small eigenvalues if necessary. For a cross-fitted residual product $(Y-F(B))(A-H(B))$, let $A$ be the probe and set $f_0=\mathbb E[Y\mid B]$, $h_0=\mathbb E[A\mid B]$. Conditional on independent fitted functions, the change in expectation from replacing the true means is $\mathbb E[(F-f_0)(H-h_0)]$, bounded in magnitude by $\|F-f_0\|_2\|H-h_0\|_2$. Freeze a slate of $Q$ candidates, keeping dense models eligible alongside distilled probes.
+3. **Audit Frozen Candidates Across Four Gates:**
    - **Gate I (Matched-Baseline Novelty):** Test residual prediction on matched-baseline pairs ($B_1 = B_2$, where baseline underfitting cancels identically).
    - **Gate II (Directional Concordance).** For independent Bernoulli comparisons sharing one success probability, require a one-sided Clopper–Pearson lower bound above 50%, adjusted for the frozen candidate count. For overlapping pairs use the independent entities and a justified randomization or clustered analysis. Define the treatment of ties in advance.
    - **Gate III (Cross-Environment Stability):** Confirm consistent direction across distinct environments.
@@ -271,6 +314,8 @@ Take $q=(0.54,0.06,0.36,0.04)$ and divide it into consecutive pairs. Each winner
 
 Here $q$ is any positive comparison distribution on a finite answer set, and $p$ is the new distribution. Write $D$ for KL divergence in nats. To translate the calculation into excess training loss, use the supervised target for $q$ in $D(q\Vert p)$, or the optimal tilted policy for $q$ in $\beta D(p\Vert q)$. Using the old model for $q$ instead measures change from that model.
 
+For one group and one rival, the forward calculation is the mode-estimation boundary in [Jain et al., Appendix D](https://proceedings.mlr.press/v151/anand-jain22a/anand-jain22a.pdf#page=25). Here we ask how far several ranks can move at once, and in either direction of KL.
+
 > **Theorem 14.1 · The cost of losing a rank.** Select disjoint groups of answers. In each selected group, let $a$ be its unique winner under $q$. Specify how many other entries $k$ must reach or exceed $p_a$, with $1\le k<|g|$. The value of $k$ can differ by group. Minimize over positive distributions satisfying all these demands.
 >
 > Sort each group's rivals from largest to smallest under $q$. Pool the winner with rival $k$. Visit rivals $k-1,k-2,\ldots,1$ in that order. Add a rival if its original probability lies below the current pool mean, recompute the mean and continue. Otherwise stop. Compute the pools separately for the two directions.
@@ -325,6 +370,8 @@ Ask for $2+3$. The options are 4, 5 and 6. The first set of scores is $(6,-4,-2)
 
 Put the second scores back in the original **answer** order before comparing anything. We get $x=(6,-4,-2)$ and $y=(0,8,-8)$. Their average $(3,2,-5)$ still selects 4. We have a second measurement. What exactly did it reveal?
 
+The identification step is a [connected block design](https://webspace.maths.qmul.ac.uk/p.j.cameron/design/encyc/topics/bd.pdf#page=4). Remove the mean from each presentation and join every answer to each position it occupies. A cyclic shift makes one connected cycle. The question we pursue is how much error reaches a specified pair of answers.
+
 > **Theorem 14.2 · Two orders and the price of noise.** Index $k\ge 2$ choices around a circle. Suppose the score is a content value $f_i$ plus a position effect $b_j$ plus a constant shared by that presentation. Score once in the original order and once with choice $i$ moved to position $i-1$ modulo $k$. Two such passes determine every difference $f_i-f_j$.
 >
 > If each of the $2k$ reported scores has an arbitrary error of magnitude at most $\varepsilon$, the reconstruction below has sharp worst-case error
@@ -359,7 +406,7 @@ In the $x$ row, the coefficient is $-1+h/k$ on the $h$ indices obtained by repla
 
 ##### When reward encourages a position effect
 
-For two options, write the logit advantage of the correct answer in the two orders as $s+b$ and $s-b$. A strict win in both requires $s>|b|$. An order-averaged win requires only $s>0$. A change from $(s,b)=(1,2)$ to $(1,0)$ repairs the first measure while leaving the second unchanged.
+[Zeng et al., §4.1.2](https://openreview.net/notes/edits/attachment?id=VJ78wIm5pm&name=pdf) use this binary cancellation in pairwise ranking. For two options, write the logit advantage of the correct answer in the two orders as $s+b$ and $s-b$. A strict win in both requires $s>|b|$. An order-averaged win requires only $s>0$. A change from $(s,b)=(1,2)$ to $(1,0)$ repairs the first measure while leaving the second unchanged.
 
 Let $p$ and $q$ be the two probabilities of choosing correctly, obtained by applying the logistic function to these margins. For two independent choices use the reward
 
@@ -380,23 +427,54 @@ If the content margin is negative, the ordinary mean reward can rise as the mode
 
 #### When This Works — and Where It Breaks
 - **Strengths.** Explicit splits, a frozen candidate list and numerical controls make leakage and false discoveries easier to detect. A failed gate can reflect low power or an inadequate reader.
-- **Limitations & Failure Boundaries:** (1) Strict sample splitting reduces training data available to Discovery; on tiny datasets ($N < 200$), cross-fitting helps estimation but cannot manufacture independent confirmation environments. (2) A passed statistical gate ($p < 0.05$) proves stability on the *tested* distribution, never universal generalization beyond it.
+- **Limitations & Failure Boundaries:** (1) Strict sample splitting reduces training data available to Discovery; on tiny datasets ($N < 200$), cross-fitting helps estimation but cannot manufacture independent confirmation environments. (2) A small adjusted $p$-value supplies evidence against the specified null under the sampling assumptions. Assess stability with effect estimates, uncertainty intervals and replication across environments.
 
 #### Practitioner Checklist & Next Bridge
 - For a grouped answer, report group mass, conditional choices and the information needed to reconstruct the old answer.
 - **Split at the entity/document level; log exact scored denominators; name every paired test.**
-- **Add a zero-perturbation precision control (`Gate 3`) whenever measuring small mechanistic effects in `BF16`/`FP16`.**
+- **Add a zero-perturbation precision control (the precision audit’s `Gate 3`, distinct from Gate III above) whenever measuring small mechanistic effects in `BF16`/`FP16`.**
 - *Next:* Armed with Part IV's experimental hygiene, we pivot in **Part V** from *finding* hidden information to **reshaping and compressing trained neural networks** — uncovering hidden coordinate symmetries, the `0.0004%` attention-sink quantization trap, and what happens when a Transformer loops over its own weights.
 
+#### Sources and contributions for Chapter 14
+
+**What we contribute.** Theorem 14.1 combines rival selection, separate arithmetic and geometric pools, global normalization and a correction for fixed group masses. Theorem 14.2 gives a two-pass reconstruction for a single cycle and the sharp error for each specified contrast, followed by a binary reward calculation. The book also contributes the four-gate workflow, the swapped-rate example and the digit and ink experiments, including failed predictions.
+
+##### Earlier and related work
+
+- [Eckart & Young (1936), The Approximation of One Matrix by Another of Lower Rank](https://doi.org/10.1007/BF02288367). Best low-rank approximation in Frobenius norm. The Gaussian quadratic variance identity turns the discarded squared singular values into Problem 4.4’s prediction error.
+- [Clopper & Pearson (1934), The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial](https://doi.org/10.1093/biomet/26.4.404). Gate II uses a one-sided exact binomial limit with a separate Bonferroni adjustment. Shared-entity comparisons need their own dependence analysis.
+- [Chernozhukov et al. (2018), Double/debiased machine learning for treatment and structural parameters](https://doi.org/10.1111/ectj.12097). Orthogonal scores and cross-fitting explain the product of nuisance errors under suitable conditions. A single residual alone can have first-order bias.
+- [Rafailov et al. (2023), Direct Preference Optimization: Your Language Model Is Secretly a Reward Model](https://arxiv.org/abs/2305.18290). Equations 4–5 connect the reference-weighted exponential tilt and the implied reward. The chapter compares unrestricted optima and makes no empirical claim about an RLHF run.
+- [Du, Hu & Lee (2018), Algorithmic Regularization in Learning Deep Homogeneous Models: Layers are Automatically Balanced](https://papers.nips.cc/paper_files/paper/2018/hash/fe131d7f5a6b38b23cc967316c13dae2-Abstract.html). The scalar balance invariant follows after rescaling the factors by their learning rates. The finite-step swap argument uses a separate symmetry.
+- [Jeffrey (1988), Conditioning, kinematics, and exchangeability](https://www.cambridge.org/core/books/abs/probability-and-the-art-of-judgment/conditioning-kinematics-and-exchangeability-1988/E06836F98796C52E0F49B0CB20868840). Probability kinematics revises partition masses while retaining within-group conditionals. The frozen reader implements this update.
+- [Barlow & Brunk (1972), The Isotonic Regression Problem and Its Dual](https://doi.org/10.1080/01621459.1972.10481216). Order-constrained fitting and dual optimality are antecedents of Theorem 14.1. The chapter selects the rivals and solves two KL objectives on a probability simplex.
+- [Li et al. (2019), Certified Adversarial Robustness with Additive Noise](https://proceedings.neurips.cc/paper_files/paper/2019/file/335cd1b90bfa4ee70b39d08a4ae0cf2d-Paper.pdf). Lemma 1 gives a Rényi bound for changing the winner. In the order-one limit it recovers the reverse KL cost for a single group and one challenger.
+- [Jochmans & Weidner (2019), Fixed-Effect Regressions on Network Data](https://arxiv.org/abs/1608.01532). Connectedness identifies additive effects up to normalization. Once the presentation offset is removed, two orderings form a bipartite design with one connected component per permutation cycle.
+- [Chujie Zheng et al. (2024), Large Language Models Are Not Robust Multiple Choice Selectors](https://arxiv.org/abs/2309.03882). PriDe separates option content and identifier priors in log probabilities. Its estimation scheme includes the full set of cyclic shifts.
+- [Zeng et al. (2026), LLM-RankFusion: Mitigating Intrinsic Inconsistency in LLM-based Ranking](https://openreview.net/notes/edits/attachment?id=VJ78wIm5pm&name=pdf). Section 4.1.2, pp. 6–7 averages log-odds from swapped presentations to cancel additive position bias. This is exactly the two-choice case of Theorem 14.2.
+- [Jinquan Zheng et al. (2026), Mitigating Selection Bias in Large Language Models via Permutation-Aware GRPO](https://aclanthology.org/2026.acl-long.1621/). Section 3 combines accuracy and consistency across permutations. The binary derivative here uses a different reward, paying for two independent correct choices.
+- [M. C. Chakrabarti (1963), On the C-matrix in design of experiments, via Peter J. Cameron, Block designs](https://webspace.maths.qmul.ac.uk/p.j.cameron/design/encyc/topics/bd.pdf#page=4). Cameron’s Theorem 1 attributes the connected-design criterion to Chakrabarti. Treat contents as treatments and positions as blocks after removing presentation offsets. The cycle identifies every contrast.
+- [Shubham Anand Jain et al. (2022), PAC Mode Estimation using PPR Martingale Confidence Sequences](https://proceedings.mlr.press/v151/anand-jain22a/anand-jain22a.pdf#page=25). Appendix D gives the forward KL boundary in the one-group, one-rival case. Theorem 14.1 also considers multiple prescribed ranks, reverse KL and fixed group masses.
+- [Kaynak & Alpaydin (1998), Optical Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits). The book’s handwriting studies re-split the 1,797 examples distributed with scikit-learn. These experiments use a different sample from the MNIST study in Chapter 3.
+- [scikit-learn contributors, load_digits](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html). Documents the 8 × 8 images and their source in the UCI test subset.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), Rank calculations](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/labs/rank_cost.py). Numerical tests of the two KL directions, with the hypotheses in the chapter.
+- [LocalSymmetry / Gnomon (2026), Cyclic score recovery](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/labs/cyclic_readout.py). Checks the error bound, sharpness witnesses and the binary reward derivative.
+- [LocalSymmetry / Gnomon (2026), Digit study by seed](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/labs/digits_results.json). The same test split is reused across seeds. This file records the project’s runs.
+- [LocalSymmetry / Gnomon (2026), NEURAL-DISTILL-04](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_neural_lab.json#L2314-L2350). The dense experiment reports shifted centered R² of 0.99741 and 0.04783. The full and rank-two fits here are numerical illustrations of the population bound. The earlier model-precision audits still need run-level records.
 
 ---
 
 ## Part IV Practice Problems & Worked Solutions
-### *Riccati Mode Starvation, SwiGLU Saddles, Experimental Hygiene Clinics, and Dense-Signal Walls*
+
+The exercises use the methods and sources in [Chapter 12](https://localsymmetry.github.io/hidden-information-book/ch12.html#sources-and-contributions-for-chapter-12), [Chapter 13](https://localsymmetry.github.io/hidden-information-book/ch13.html#sources-and-contributions-for-chapter-13), [Chapter 14](https://localsymmetry.github.io/hidden-information-book/ch14.html#sources-and-contributions-for-chapter-14). The numerical examples and worked solutions are Gnomon teaching materials.
+### *Riccati Dynamics and Unequal Learning Times, SwiGLU Saddles, Experimental Hygiene Clinics, and Dense-Signal Walls*
 
 These four exercises test both the exact differential equations of neural feature learning (Chapters 12–13) and the statistical/numerical forensics needed to prevent false discoveries (Chapter 14).
 
-<!-- PROBLEM_START: 4.1 | ★ Computation | Riccati Mode Starvation & Coverage Regularization Floor -->
+<!-- PROBLEM_START: 4.1 | ★ Computation | Riccati Dynamics and Unequal Learning Times & Coverage Regularization Floor -->
 Two orthogonal quadratic modes with teacher eigenvalues $\alpha_1 = 1.0$ and $\alpha_2 = 0.25$ start from identical tiny initialization $c_1(0) = c_2(0) = c_0 = 10^{-4}$ under the Chapter 13 matrix Riccati gradient flow $\dot c_j = 2\alpha_j c_j - 2 c_j^2$, whose exact solution is
 $$c_j(t) = \frac{\alpha_j c_0}{c_0 + (\alpha_j - c_0)e^{-2\alpha_j t}}.$$
 
@@ -440,54 +518,54 @@ At $\alpha = 0.7$ with $c_2 = 0.350845$: $\mathcal{J}''(0) = -6(0.350845)(0.7) =
 
 **(b) 6-Step Fidelity Debt:**  
 $$\alpha_{\mathrm{eff}} = 0.7^6 = \mathbf{0.117649} \quad \Longrightarrow \quad \alpha_{\mathrm{eff}}^{-2} = 0.7^{-12} \approx \mathbf{72.25\times}$$
-increase in sample complexity (and if each rung drops to $0.5$, 6 rungs cost $4^6 = 4{,}096\times$!).
+increase in samples at fixed variance and fixed signal-to-noise ratio (and if each rung drops to $0.5$, 6 rungs cost $4^6 = 4{,}096\times$!).
 
 **(c) Unit Normalization & Same-Sign Boost:**  
 Because $\widehat{\mathbb{E}}_e[S^2] = \frac{1}{n_e}\sum_{i\in e} S_i^2$ is constant within environment $e$:
 $$\frac{1}{n_e}\sum_{i \in e} P_i S_i = \frac{1}{\widehat{\mathbb{E}}_e[S^2]}\left(\frac{1}{n_e}\sum_{i\in e} S_i^2\right) = \mathbf{1}.$$
 For $\rho_1 = 0.99, \rho_2 = 0.80$ with $\omega = (0.5, 0.5)$: $\bar\rho = 0.895$ and $\operatorname{Var}_\omega(\rho_e) = \frac{1}{4}(0.99 - 0.80)^2 = \frac{0.0361}{4} = \mathbf{0.009025}$.
 - At $\lambda = 0$ (ERM): $C_{\mathrm{env}}(0) = 1 - 0.895^2 = \mathbf{0.198975}$.
-- At $\lambda = 100$: $C_{\mathrm{env}}(100) = 0.198975 + 100(0.009025) = \mathbf{1.101475}$ — a **`5.54×` speedup** without discarding a single training example!
+- At $\lambda = 100$: $C_{\mathrm{env}}(100) = 0.198975 + 100(0.009025) = \mathbf{1.101475}$ — a **`5.54×` increase in the coefficient** at the same sample size.
 <!-- SOLUTION_END -->
 <!-- PROBLEM_END -->
 
 <!-- PROBLEM_START: 4.3 | ★★★ Debugging Clinic | Forensic Hygiene Clinic: Three Silent Mirages -->
 A lab notebook claims three discoveries. Diagnose the **exact quantitative failure** behind each one:
 
-**(a) The Denominator Mirage:** A quantized LLM evaluation runs `8` context windows of `512` tokens (`4,096` input tokens total) using a perplexity harness that scores only the second half of each window (`255` next-token predictions per window). The report claims `"P99 KL over 4,096 tokens"` with standard errors computed as if all `4,096` tokens were independent. What is the **actual scored denominator**, how many individual tokens control `P99`, and what is the true independent clustering unit for bootstrap confidence intervals?
+**(a) The Denominator Mirage:** A quantized LLM evaluation runs `8` context windows of `512` tokens (`4,096` input tokens total) using a perplexity harness that scores only the second half of each window (`255` next-token predictions per window). The report claims `"P99 KL over 4,096 tokens"` with standard errors computed as if all `4,096` tokens were independent. What is the **actual scored denominator**, how many individual tokens control `P99`, and what sampling assumptions would justify a window-level bootstrap?
 
-**(b) The `BF16` Sub-ULP Mirage:** `BF16` stores `1` sign bit, `8` exponent bits, and **`7` explicit mantissa bits**, so the unit in the last place for $x \in [2^k, 2^{k+1})$ is $\operatorname{ULP}_{\mathrm{BF16}}(x) = 2^{k - 7}$. Compute exact $\operatorname{ULP}_{\mathrm{BF16}}$ at $x = 1.0$ and $x = 4.0$, and compare both to a mechanistic suffix perturbation of magnitude `0.004`. Why does measuring that perturbation in raw `BF16` produce fake non-additive interaction terms?
+**(b) The `BF16` Sub-ULP Mirage:** `BF16` stores `1` sign bit, `8` exponent bits, and **`7` explicit mantissa bits**, so the unit in the last place for $x \in [2^k, 2^{k+1})$ is $\operatorname{ULP}_{\mathrm{BF16}}(x) = 2^{k - 7}$. Compute exact $\operatorname{ULP}_{\mathrm{BF16}}$ at $x = 1.0$ and $x = 4.0$, and compare both to a mechanistic suffix perturbation of magnitude `0.004`. How could rounding affect a non-additivity measurement? Illustrate with a positive perturbation at each value under round-to-nearest.
 
-**(c) The Unidentifiable Shortcut:** An engineer runs unit-normalized environment agreement (`C_env`) across three hospitals where a spurious scanner artifact correlates identically with disease ($\rho_1 = \rho_2 = \rho_3 = +0.95$), then deploys at Hospital 4 where $\rho_4 = -0.95$. Why does **even `C_env` fail** here?
+**(c) The Unidentifiable Shortcut:** An engineer runs unit-normalized environment agreement (`C_env`) across three hospitals where a spurious scanner artifact correlates identically with disease ($\rho_1 = \rho_2 = \rho_3 = +0.95$), then deploys at Hospital 4 where $\rho_4 = -0.95$. How much does the environment penalty add to $C_{\mathrm{env}}$? What can you infer about deployment?
 
 <!-- SOLUTION_START: Show Worked Solution (Problem 4.3) -->
 **(a) Exact Denominator & Clustering Audit:**  
-- Actual scored positions: $8 \times 255 = \mathbf{2{,}040}$ (literally half the claimed `4,096`!).
+- Actual scored positions: $8 \times 255 = \mathbf{2{,}040}$ (eight fewer than half the claimed `4,096`).
 - Extreme `P99` tail count: $0.01 \times 2{,}040 = \mathbf{20.4}$ tokens (just ~20 positions!).
-- True clustering unit: tokens inside the same 512-token window are strongly autocorrelated, so the independent clustering unit is the **`8` context windows** (block/sequence bootstrap, NEVER i.i.d. token bootstrap!).
+- If the eight windows are independent samples, resample whole windows and treat uncertainty estimates from eight clusters cautiously. If windows share documents, resample independent documents or the higher-level sampling unit.
 
 **(b) Exact `BF16` ULP Calculation:**  
 - At $x = 1.0 = 2^0$: $\operatorname{ULP}_{\mathrm{BF16}}(1.0) = 2^{-7} = \frac{1}{128} = \mathbf{0.0078125}$.
 - At $x = 4.0 = 2^2$: $\operatorname{ULP}_{\mathrm{BF16}}(4.0) = 2^{2 - 7} = 2^{-5} = \frac{1}{32} = \mathbf{0.03125}$.
 
-A `0.004` perturbation is only **`51.2%` of a single BF16 ULP at $1.0$** (and just `12.8%` of 1 ULP at $4.0$)! Below 1 ULP, tiny GEMM tiling/accumulation differences overwhelm the physical signal and break linearity — fabricating huge fake factorial interaction terms (`Gate 3 = 1.34` in Ch. 14!). Running the measured core in **FP32** ($\operatorname{ULP}_{\mathrm{FP32}}(1.0) = 2^{-23} \approx 1.19\times 10^{-7}$) resolves the `0.004` signal with $> 30{,}000\times$ headroom.
+A positive perturbation of $0.004$ is 51.2% of the upward spacing at $1$ and 12.8% at $4$. In BF16, rounding to nearest gives $1.004\mapsto1.0078125$ and $4.004\mapsto4$. Unequal rounding errors can survive subtraction in an interaction contrast. Run a zero-perturbation control and repeat the measured computation in FP32, where the upward spacing at $1$ is $2^{-23}$.
 
 **(c) Observational Identifiability Ceiling:**  
-Because $\rho_1 = \rho_2 = \rho_3 = 0.95$, the inter-environment variance is **$\operatorname{Var}_\omega(\rho_e) = 0$**! Hence $C_{\mathrm{env}} = 1 - 0.95^2 + \lambda(0) = 0.0975$ gets **zero lift** from the penalty. When a shortcut has identical correlation across every training environment and shifts only at deployment, **no purely observational algorithm** can distinguish it from a causal feature; you need an explicit intervention, domain metadata, or a shifted validation environment.
+Because $\rho_1 = \rho_2 = \rho_3 = 0.95$, the inter-environment variance is **$\operatorname{Var}_\omega(\rho_e) = 0$**! Hence $C_{\mathrm{env}} = 1 - 0.95^2 + \lambda(0) = 0.0975$ gets **zero lift** from the penalty. This statistic supplies no warning of the sign reversal. Other measured variables or assumptions might still identify the shortcut. A shifted validation environment could reveal the reversal directly.
 <!-- SOLUTION_END -->
 <!-- PROBLEM_END -->
 
 <!-- PROBLEM_START: 4.4 | ★★★★ Systems Challenge | Dense-Signal Distillation Wall & Entity-Split 4-Gate Protocol -->
-**(a) The Dense-Signal Distillation Wall:** Suppose true data follow an isotropic quadratic signal $Y = \frac{\|Z\|^2 - d}{\sqrt{2d}}$ with $Z \sim \mathcal{N}(0, I_d)$ in dimension $d = 30$ (so $\operatorname{Var}(Y) = 1$, symmetric coefficient matrix $A = \frac{1}{\sqrt{2d}} I_{30}$). A team insists on distilling every discovered neural signal into a rank-$r = 3$ quadratic formula $\widehat Y = \frac{Z^\top B Z - \operatorname{tr}(B)}{\sqrt{2}}$ ($\operatorname{rank}(B) \le 3$) before certifying it. Using the Eckart–Young theorem ($\|A - B\|_F^2 \ge \sum_{j > r}\sigma_j(A)^2$), prove the **exact minimum variance lost** ($1 - r/d$) and the **maximum possible $R^2$** any rank-3 formula can achieve.
+**(a) The Dense-Signal Distillation Wall:** Suppose true data follow an isotropic quadratic signal $Y = \frac{\|Z\|^2 - d}{\sqrt{2d}}$ with $Z \sim \mathcal{N}(0, I_d)$ in dimension $d = 30$ (so $\operatorname{Var}(Y) = 1$, symmetric coefficient matrix $A = \frac{1}{\sqrt{2d}} I_{30}$). A team insists on distilling every discovered neural signal into a rank-$r = 3$ quadratic formula $\widehat Y = Z^\top B Z - \operatorname{tr}(B)$ ($B=B^\top$, $\operatorname{rank}(B) \le 3$) before certifying it. Using the Eckart–Young theorem ($\|A - B\|_F^2 \ge \sum_{j > r}\sigma_j(A)^2$), prove the **exact minimum variance lost** ($1 - r/d$) and the **maximum possible $R^2$** any rank-3 formula can achieve.
 
-**(b) Zero-Post-Selection Audit Protocol:** You are auditing a fraud-risk feature discovery pipeline on a dataset of `10,000` customers (`250,000` transactions) across `4` regional banks. After exploring freely on Discovery, you freeze $Q = 5$ candidate models (including both distilled probes and an undistilled dense MLP) and require Family-Wise Error Rate $\alpha = 0.05$ across Gate II. Specify: (1) the exact entity-split partition rule, (2) the Bonferroni per-candidate significance level $\alpha / Q$, and (3) how keeping the undistilled dense candidate eligible prevents the trap from part (a).
+**(b) Independent Confirmation Protocol.** You are auditing a fraud-risk feature discovery pipeline on a dataset of `10,000` customers (`250,000` transactions) across `4` regional banks. After exploring freely on Discovery, you freeze $Q = 5$ candidate models (including both distilled probes and an undistilled dense MLP) and require Family-Wise Error Rate $\alpha = 0.05$ across Gate II. Specify: (1) the exact entity-split partition rule, (2) the Bonferroni per-candidate significance level $\alpha / Q$, and (3) how keeping the undistilled dense candidate eligible prevents the trap from part (a).
 
 <!-- SOLUTION_START: Show Worked Solution (Problem 4.4) -->
 **(a) Exact Eckart–Young Variance Floor:**  
 For $Z \sim \mathcal{N}(0, I_d)$ and any symmetric matrix $M$, $\operatorname{Var}(Z^\top M Z) = 2\|M\|_F^2$. Writing the true signal as $Y = Z^\top A Z - \operatorname{tr}(A)$ with $A = \frac{1}{\sqrt{2d}} I_d$, its singular values are all equal: $\sigma_1 = \dots = \sigma_d = \frac{1}{\sqrt{2d}}$, so $\operatorname{Var}(Y) = 2\|A\|_F^2 = 2\cdot d\cdot \frac{1}{2d} = 1$.  
 For any symmetric rank-$r$ approximation $B$, Eckart–Young gives:
 $$\operatorname{MSE}(Y, \widehat Y) = 2\|A - B\|_F^2 \;\ge\; 2\sum_{j = r+1}^d \sigma_j(A)^2 = 2(d - r)\frac{1}{2d} = \mathbf{1 - \frac{r}{d}}.$$
-At $d = 30, r = 3$: **at least $1 - 3/30 = \mathbf{90.0\%}$ of variance is irreversibly lost**, capping *every* rank-3 distilled formula at **$R^2 \le \mathbf{0.100}$**!
+Equality is attained by $B=P/\sqrt{2d}$ for any rank-$r$ orthogonal projector $P$. At $d = 30, r = 3$, **at least $1 - 3/30 = \mathbf{90.0\%}$ of variance is irreversibly lost**, capping *every* rank-3 distilled formula at **$R^2 \le \mathbf{0.100}$**!
 
 **(b) Four-gate protocol**  
 1. **Entity-level quarantine BEFORE looking:** Split strictly by **`customer_id`** (never transaction rows!) AND hold out at least one regional bank as the untouched shifted deployment split (e.g., 60% of customers across Banks 1–3 for Discovery; 40% across Banks 1–3 for multi-environment Confirmation; Bank 4 untouched for Gate IV).

@@ -40,7 +40,7 @@
 <div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="sources.html">Sources &amp; Contributions</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
       </div>
     </aside>
 
@@ -58,7 +58,7 @@
           <p class="mast-desc">A free, practitioner-first mathematical guide assuming strictly <strong>linear algebra, calculus, probability, and statistics</strong> — from SQL fibers and fault-tolerant probes to the General Activation Structure Theorem, attention-sink quantization, looped computation, and Transformer KV-cache compression.</p>
           <div class="badge-bar">
             <span class="badge badge-note">21 CHAPTERS · 6 PARTS</span>
-            <span class="badge badge-note">LEAN 4.33 VERIFIED CORES</span>
+            <span class="badge badge-note">SELECTED LEAN PROOFS</span>
             <span class="badge badge-note">24 PRACTICE PROBLEMS</span>
             <span class="badge badge-note">NEGATIVE RESULTS FIRST</span>
           </div>
@@ -225,7 +225,7 @@
       <a class="track-card" href="ch07.html">
         <div class="track-tag">Track 2 · Deep Learning</div>
         <h4>Activations &amp; Training</h4>
-        <p>Chapters 1, 4, 6–14. Master ReLU vs. Sigmoid vs. GELU vs. SwiGLU, outlier dominance, Riccati starvation, and 4-gate certification.</p>
+        <p>Chapters 1, 4, 6–14. Master ReLU vs. Sigmoid vs. GELU vs. SwiGLU, outlier dominance, Riccati dynamics, and 4-gate certification.</p>
       </a>
       <a class="track-card" href="ch15.html">
         <div class="track-tag">Track 3 · LLM Systems</div>
@@ -240,6 +240,7 @@
     </div>
 
     <h2 id="preface-why-this-book-exists">Preface: Why This Book Exists</h2>
+<p>Each chapter closes with sources and an account of what we contribute. The <a href="sources.html">chapter guide</a> separates established results, our examples and experiments, and mathematical questions of priority. Appendix E names the formal steps.</p>
 <p>If you work as a data scientist, machine learning engineer, or applied statistician, you already know enough mathematics to understand the deepest mechanisms of modern AI. You know how to multiply matrices, check rank, and read a singular value decomposition. You know derivatives, Taylor approximations, and gradient descent. You know expectations, variance, covariance, ridge regression, and hypothesis testing.</p>
 <p>Yet when a real system fails on Tuesday afternoon — a SQL dashboard hides a fraud ring, a design matrix blows up under measurement noise, ReLU stalls while Sigmoid flies, a 2-bit quantizer cuts calibration loss in half while wrecking perplexity, a looped Transformer peaks at depth 2, or a KV cache runs out of GPU memory — the literature fragments into six mutually incomprehensible dialects. Database theorists talk about functional dependencies and joins. Coding theorists talk about Hamming balls and proximity gaps. Deep-learning theorists talk about Hermite polynomials and neural tangent kernels. Systems engineers talk about Hadamard rotations, GPTQ, attention sinks, and FlashAttention.</p>
 <p><strong>This book rests on one thesis: all of these failures are instances of the same underlying problem, and four undergraduate tools — linear algebra, calculus, probability, and statistics — are enough to master every single one of them.</strong></p>
@@ -269,7 +270,7 @@
       <pre><code>@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd (Public Open-Web Edition)},
+  edition   = {2nd, revision 2.1.1},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}

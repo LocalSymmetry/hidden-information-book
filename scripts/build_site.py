@@ -90,11 +90,14 @@ def _inline_md(text: str) -> str:
     text = html.escape(text)
     text = text.replace("\x01DOLLAR\x01", "&#36;")
 
+    # Use local links when the printed manuscript cites the web edition.
+    text = text.replace("](https://localsymmetry.github.io/hidden-information-book/", "](")
+
     # 5. Links [label](url)
     def repl_link(m: re.Match) -> str:
         lbl, url = m.group(1), m.group(2)
         ext = ' target="_blank" rel="noopener"' if url.startswith("http") else ""
-        return f'<a href="{url}"{ext}>{lbl}</a>'
+        return stash(f'<a href="{url}"{ext}>{lbl}</a>')
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", repl_link, text)
 
     # 6. Bold & italic (non-greedy outer bold first so **... *italic* ...** parses cleanly!)
@@ -103,7 +106,7 @@ def _inline_md(text: str) -> str:
     text = re.sub(r"(?<!\*)\*([^*\n]+?)\*(?!\*)", r"<em>\1</em>", text)
 
     # 7. Restore stashed tokens
-    for i, val in enumerate(tokens):
+    for i, val in reversed(list(enumerate(tokens))):
         text = text.replace(f"\x00TOK{i}\x00", val)
     return text
 
@@ -595,7 +598,7 @@ def build_theorems_md() -> str:
 
 > **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]`
 
-Every headline result in *Hidden Information* is listed below with its exact mathematical scope and formal verification boundary. **A formalized algebraic core proves an exact statement under stated hypotheses; it does not certify empirical neural-network assumptions outside Lean.**
+This selection links the main claims to their evidence. A formal badge covers the named step only. Read [Appendix E](appendix.html#appendix-e-what-the-lean-files-establish) for the declaration and [Sources and contributions](sources.html) for the earlier literature.
 
 ---
 
@@ -603,43 +606,40 @@ Every headline result in *Hidden Information* is listed below with its exact mat
 
 | ID | Result Name | Chapter | Status | Formal / Verification Artifact | Honest Scope Boundary |
 |---|---|---|---|---|---|
-| **`U.1-R`** | Exact Recoverability (`E_M ⊆ E_T`) & First-Loss Breakpoint | Ch. 1 | `[PROVED]` `[FORMALIZED]` | `Filtered.lean` | Exact collisions; continuous near-collisions need `U.2-L` |
+| **`U.1-R`** | Exact Recoverability (`E_M ⊆ E_T`) & First-Loss Breakpoint | Ch. 1 | `[PROVED]` | Factorization and nested fibers on paper | Exact collisions; continuous near-collisions need `U.2-L` |
 | **`U.2-R`** | Robust Fiber Obstruction (`≥ ½ d_Y` floor) | Ch. 1, 5 | `[PROVED]` | Elementary triangle inequality | Universal lower bound; not always tight in high-D |
 | **`U.2`** | Transportation Cycles (`rank(P_I C P_J)`), Temporal $R_{\mathrm{ord}}$, Post-Pooling Floor, Shannon Supermodularity | Ch. 2–4 | `[PROVED]` `[NUMERICALLY CHECKED]` | Labs A–B, `REL-NEURAL-05` | Nonnegativity/FDs can shrink continuous cycle space |
-| **`CODE.U1`** | Exact Fault-Tolerant Probe Classification (`d_T ≥ 2t + s + 1`) | Ch. 5 | `[PROVED]` `[FORMALIZED]` | `Signs.lean` (`[18,13,3]_2`), `Recovery.lean` (11 axiom-free), Lab C | Discrete alphabets; > t faults can mis-correct |
+| **`CODE.U1`** | Exact Fault-Tolerant Probe Classification (`d_T ≥ 2t + s + 1`) | Ch. 5 | `[PROVED]` | `Signs.lean` for the example, `Recovery.lean` for deletion, Lab C | Discrete alphabets; > t faults can mis-correct |
 | **`CODE.U2-A`** | Joint Agreement Union Bound & Proximity-Gap Meaning | Ch. 5 | `[PROVED]` | Union bound | Plain-language bridge; specialized RS proofs live in research archive |
 | **`CODE.U3-A`** | Factorial-Free Hasse Derivatives (`D^[j] f`, mod-2 $X^2$) | Ch. 5 | `[PROVED]` | Binomial identity | Elementary identity, not a proximity-gap security proof |
-| **`U.2-L`** | Linear Target-Recovery Minimax (`R_ε* = ε ||B A⁺||_2`) | Ch. 6 | `[PROVED]` | Exact 5-line proof | Unrestricted $x$, bounded $\ell_2$ noise |
-| **`U.5`** | Saturated-Core Target-Specific Stable Dilworth (`q_*(b; ℓ)`, `30→35→40`) | Ch. 6 | `[PROVED]` `[FORMALIZED]` `[EMPIRICAL]` | `Budget.lean`, `Price.lean`, `Superposition.lean` (17 decls), Lab D | Exact $1/\chi^2_{r+1}$ assumes Gaussian measurement rows |
+| **`U.2-L`** | Linear Target-Recovery Minimax (`R_ε* = ε ‖B A⁺‖_2`) | Ch. 6 | `[PROVED]` | Exact 5-line proof | Unrestricted $x$, bounded $\ell_2$ noise |
+| **`U.5`** | Gaussian family cut budgets, target stability and 30/35/40 example | Ch. 6 | Project result · `[EMPIRICAL]` | Gnomon treatises §3.2 and §2.3, Lab D | Independent nondegenerate Gaussian rows. Positive private cuts only. Partition formula assumes essential families. |
 | **`ACT.1`** | Exact Activation Quotient (Parity Decoupling & Finite Ridge Cancellation) | Ch. 7–8 | `[PROVED]` `[FORMALIZED]` | `ActivationStructure.lean` (`silent_parity_decouple`) | Finite set $V$, unrestricted weights $w \in \mathbb{R}^d$ |
-| **`ACT.1g+`** | One-Sided Smooth-at-Zero Dilation Rigidity (`ACT.ORDINARY`) | Ch. 8 | `[PROVED]` `[FORMALIZED]` | `ActivationStructure.lean` (4 contraction lemmas) + FP64 | Requires complete expansion at $0^+$; fails for log-periodic `ACT.1d/1e` |
+| **`ACT.1g+`** | One-Sided Smooth-at-Zero Dilation Rigidity (`ACT.ORDINARY`) | Ch. 8 | `[PROVED]` `[FORMALIZED]` | `ActivationStructure.lean` (contraction steps) and FP64 | Requires complete expansion at $0^+$; fails for log-periodic `ACT.1d/1e` |
 | **`ACT.2a–2g`** | Affine Lift, Gating Pullback (`P ↔ D`), Deep Bias-Free ReLU Ray Wall | Ch. 9 | `[PROVED]` `[FORMALIZED]` | `ActivationStructure.lean` (`silent_gate_iff`, `pos_homog_ray_blind`) | Homogeneity stops when biases or RMSNorm enter |
-| **`ACT.3–4`** | Normalized Probe Gram $C_\phi$, 3-Pt Identities, `199×` Outlier Dominance, Small-Bias $\Theta(b)$, Radon/Hermite/Walsh | Ch. 10–11 | `[PROVED]` `[FORMALIZED]` `[NUMERICALLY CHECKED]` | `ActivationStructure.lean` (`three_point_identities`), Lab E | No globally dominant activation; requires pairing to data geometry |
-| **`U.6`** | Fixed-Feature Spectral Speed, SwiGLU Binding Leap (`-6c_2 α`), Riccati Starvation, Unit-Norm Env Agreement, 4-Gate FWER | Ch. 12–14 | `[PROVED]` `[EMPIRICAL]` | `PARITY-DYN-02`, `SHORTCUT-CAP-03B`, `NEURAL-DISTILL-04` | Fidelity debt $\alpha_{\mathrm{eff}}^{-2}$; zero-variance shortcuts unidentifiable |
+| **`ACT.3–4`** | Normalized Probe Gram $C_\phi$, 3-Pt Identities, `199×` Limiting Squared-Correlation Ratio, Small-Bias $\Theta(b)$, Radon/Hermite/Walsh | Ch. 10–11 | `[PROVED]` `[FORMALIZED]` `[NUMERICALLY CHECKED]` | `ActivationStructure.lean` (`three_point_identities`), Lab E | No globally dominant activation; requires pairing to data geometry |
+| **`U.6`** | Fixed features, gated correlation, independent logistic modes, environment agreement and screening | Ch. 12–14 | `[PROVED]` `[EMPIRICAL]` | See the source notes in Chapters 12–14 for Riccati and leap precedents | Fidelity debt $\alpha_{\mathrm{eff}}^{-2}$; the agreement penalty vanishes for constant correlations |
 | **`RANK.1`** | Exact KL cost of losing specified ranks in disjoint groups | Ch. 14, Theorem 14.1 | `[PROVED]` `[NUMERICALLY CHECKED]` | Rival exchange and pooling | Positive finite distributions, ties count |
 | **`ORDER.1`** | Two orders and the sharp error in a score difference | Ch. 14, Theorem 14.2 | `[PROVED]` `[NUMERICALLY CHECKED]` | Integrate cyclic differences | Additive content and position, bounded errors |
 | **`READ.1`** | Exact placement of nested feature banks and hard anchors | Ch. 15, Theorem 15.2 | `[PROVED]` | Adapted row basis and allocation | Simultaneous linear access on fixed examples |
 | **`READ.2`** | Minimum energy under two bounded readouts | Ch. 15, Theorem 15.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Positive spectral part and shortest lift | Shared free space and charged raw bank |
 | **`READ.3`** | Best worst-reader relative error at fixed width | Ch. 18, Theorem 18.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Two-criterion fair PCA | Two readers, no simultaneous power cap |
 | **`READ.4`** | Exact one-channel feasibility with two error tolerances | Ch. 18, Theorem 18.4 | `[PROVED]` `[NUMERICALLY CHECKED]` | Angular intervals and a bounded scalar fit | Two scalar score rows with a common energy budget |
-| **`Q.3 / Q.3b`** | Optimal $\mathrm{GL}_d$ Hankel Balancing ($H_d M_{\mathrm{bal}}$) & Latent Truncation ($\sum_{j>r}\sigma_j^2$) | Ch. 15, 20 | `[PROVED]` `[FORMALIZED]` | `OperatorQuotientV2.lean` | Continuous surrogate; verify discrete codebooks separately (`Q.DISC-A`) |
-| **`Q.2 / Q.2b / Q.8`** | 2D Kronecker-GPTQ Schur Exactness, Compensation-Shadow Inversion, Balanced-GMD | Ch. 16 | `[PROVED]` `[FORMALIZED]` `[NUMERICALLY CHECKED]` | `OperatorQuotientV2.lean` (`1.26e-14` FP64) | Exact for local quadratic surrogate, not end-to-end model KL |
+| **`Q.3 / Q.3b`** | Optimal $\mathrm{GL}_d$ Hankel Balancing ($H_d M_{\mathrm{bal}}$) & Latent Truncation ($\sum_{j>r}\sigma_j^2$) | Ch. 15, 20 | `[PROVED]` | Paper derivation and related ridge identity in `OperatorQuotientV2.lean` | Continuous surrogate; verify discrete codebooks separately (`Q.DISC-A`) |
+| **`Q.2 / Q.2b / Q.8`** | 2D Kronecker-GPTQ Schur Exactness, Compensation-Shadow Inversion, Geometric Mean Decomposition | Ch. 16 | `[PROVED]` `[NUMERICALLY CHECKED]` | `OperatorQuotientV2.lean` for Q.2 and 2D GMD only | Exact for local quadratic surrogate, not end-to-end model KL |
 | **`Q.DISC-A`** | Gauge-Equivariant Discrete Projection (`iff C' = G C`) | Ch. 16 | `[PROVED]` `[COUNTEREXAMPLE]` | Exact 4-line proof + 1D counterexample $Q(0.8)/2 \neq Q(0.4)$ | Explains stock native GGML gauge failures vs. PyTorch |
-| **`Q.2-PULLBACK / SINK`** | Downstream KL Pullback, Attention-Key Derivative, Trace-Normalized Stratum Weights ($\omega_g^* = L_g / \sum L_j$) | Ch. 17 | `[PROVED]` `[EMPIRICAL]` | Lab F + `Qwen3-4B` v2.1 `100K` `T` certification | `(0.65, 0.25, 0.10)` is an empirical surrogate, not universal optimum |
+| **`Q.2-PULLBACK / SINK`** | Downstream KL Pullback, Attention-Key Derivative, Trace-Normalized Stratum Weights ($\omega_g^* = L_g / \sum L_j$) | Ch. 17 | `[PROVED]` `[EMPIRICAL]` | Lab F + `Qwen3-4B` v2.1 reported comparisons | `(0.65, 0.25, 0.10)` is an empirical surrogate, not universal optimum |
 | **`Q.MARGIN / Q.KL-FLIP / Q.RD`** | Option-Margin Bound, Exact Argmax-Flip KL Threshold, Uniform Surrogate Regret (`+2ε`) | Ch. 17 | `[PROVED]` `[NUMERICALLY CHECKED]` | `verify_edition2_labs.py` (`0.00253` nats flip example) | Explains `IQ3_XXS` `-3.6 pp` failure & MILP `+9.16%` regression |
-| **`L.1–L.5 / Q.10`** | Spherical Step, Disjoint-Memory Obstruction, $\chi_{\mathrm{key}}$, Coherent Perturbation $\mathcal{R}_T \in [0, T]$, 2D Stability | Ch. 18 | `[PROVED]` `[FORMALIZED]` `[EMPIRICAL]` | `RecurrentDepthTheorems.lean` (24 Lean 4.33 decls) | $\mathcal{R}_T > 1$ is the positive-resonance regime, not universal |
-| **`S.1–S.6 / U.L1–U.L4`** | Observability Filtration, Frozen-KV Cut (`U.L2`), Paired Codebook 17-Wt Witness (`U.L3`), Finite Horizon $T^\star(\sigma)$ (`U.L4`) | Ch. 18, 20 | `[PROVED]` `[FORMALIZED]` `[EMPIRICAL]` | `RunStructure.lean` (18) + `UniversalLooper` (49 decls), Labs G–H | Stage 3 tested `M_9 down_proj`; Stage 2 reasoning remains `[OPEN]` |
-| **`KV.U1-E / KV.U1`** | Exponential-Ratio Equality, Sharp TV Chord (`KV.U1a+`), Cubic `MOM.3` ($1/(36\sqrt{3})$), `PA-AM`, Coupled EB, 4-Axis Composition | Ch. 19–21 | `[PROVED]` `[FORMALIZED]` `[EMPIRICAL]` | `ActivationStructure.lean` + `MomentMatchedAttention.lean`, Lab I | Architectural seams apply for RoPE, GQA, QK-Norm, causal masks |
-| **`KV.U2 / KV.U2-R`** | Metric Covering Floor, $K\log_2 A$ Passkey Floor, Rank-Limited Output Floor (`≥ n - r`), Calibration-Nullspace Minimax | Ch. 21 | `[PROVED]` `[FORMALIZED]` `[NUMERICALLY CHECKED]` | `ActivationStructure.lean` + Lab I (`0.8648` exact) | Natural-Context Low-Complexity Hypothesis remains `[OPEN / EMPIRICAL]` |
+| **`L.1–L.5 / Q.10`** | Spherical Step, Disjoint-Memory Obstruction, $\chi_{\mathrm{key}}$, Coherent Perturbation $\mathcal{R}_T \in [0, T]$, 2D Stability | Ch. 18 | `[PROVED]` `[EMPIRICAL]` | Written derivations and project experiments | $\mathcal{R}_T > 1$ is the positive-resonance regime, not universal |
+| **`S.1–S.6 / U.L1–U.L4`** | Observability Filtration, Frozen-KV Cut (`U.L2`), Paired Codebook 17-Wt Witness (`U.L3`), Finite Horizon $T^\star(\sigma)$ (`U.L4`) | Ch. 18, 20 | `[PROVED]` `[EMPIRICAL]` | Worked construction and Labs G–H | Stage 3 tested `M_9 down_proj`; Stage 2 reasoning remains `[OPEN]` |
+| **`KV.U1-E / KV.U1`** | Exponential-Ratio Equality, Sharp TV Chord (`KV.U1a+`), Cubic `MOM.3` ($1/(36\sqrt{3})$), `PA-AM`, Coupled EB, 4-Axis Composition | Ch. 19–21 | `[PROVED]` `[FORMALIZED]` `[EMPIRICAL]` | TV, cubic and composition steps in the book Lean file, Lab I | Architectural seams apply for RoPE, GQA, QK-Norm, causal masks |
+| **`KV.U2 / KV.U2-R`** | Metric Covering Floor, $K\log_2 A$ Passkey Floor, Rank-Limited Output Floor (`≥ n - r`), Calibration-Nullspace Minimax | Ch. 21 | `[PROVED]` `[FORMALIZED]` `[NUMERICALLY CHECKED]` | `calibration_nullspace_minimax` and Lab I (0.8648 rounded) | Natural-Context Low-Complexity Hypothesis remains `[OPEN / EMPIRICAL]` |
 
 ---
 
-## 2. Lean 4.33 Machine-Verification Summary
+## 2. What was verified
 
-All cited Lean 4.33 modules compiled with **`0` errors, `0` warnings, `0` `sorry`**, and strictly standard axioms (`[propext, Classical.choice, Quot.sound]`, or axiom-free where noted):
-- `Vor.Gnomon.ActivationStructure` (`22` declarations): parity decoupling, origin visibility, flat dilation contraction, multiplicative gating pullback, deep bias-free ReLU ray blindness, 3-point exact identities, 4-axis KV error composition, support deletion, calibration-nullspace minimax, sharp TV chord, and `MOM.3` cubic peak.
-- `Vor.Gnomon.RecurrentDepthTheorems` (`24` decls), `Vor.Gnomon.RunStructure` (`18` decls), and `Vor.Gnomon.UniversalLooper` (`49` decls across `LoopShortcut`, `LateWriteSidecar`, `PairedQuantization`, `ObservabilityHorizon`) = **`91` recurrent-depth declarations**.
-- `Kernels.lean` (`17` decls), `Signs.lean` (`[18,13,3]_2`), `Recovery.lean` (`11` **axiom-free** decls), `Budget.lean`, `Price.lean`, `Superposition.lean` (`17` decls), `OperatorQuotientV2.lean`, `MomentMatchedAttention.lean`.
+The book’s Lean file has 26 theorem statements and 22 recorded axiom checks. [Appendix E](appendix.html#appendix-e-what-the-lean-files-establish) links to the source, the original build log and specific declarations in the companion archive. Only those statements inherit the formal evidence. Coverage varies by result.
 
 ---
 
@@ -650,7 +650,7 @@ All cited Lean 4.33 modules compiled with **`0` errors, `0` warnings, `0` `sorry
 | **State geometry** | Real vector spaces | Finite alphabets | Structured families over a specified field/domain |
 | **Typical discrepancy** | Euclidean, KL, task margin | Hamming distance | Agreement or proximity event |
 | **Failure mechanism** | Amplification or distortion | Intersecting corruption balls | Lack of a common structured explanation |
-| **Recovery guarantee** | Often approximate ($\varepsilon\|BA^\dagger\|_2$) | Exact ($d_T \ge 2t + s + 1$) | Probabilistic under explicit hypotheses |
+| **Recovery guarantee** | Often approximate ($\varepsilon\lVert BA^\dagger\rVert_2$) | Exact ($d_T \ge 2t + s + 1$) | Probabilistic under explicit hypotheses |
 | **What does NOT equate** | Singular values $\neq$ Hamming distance; KL $\neq$ decision margin; Hasse derivative $\neq$ Hessian; observable rank $\neq$ learned reasoning | — | — |
 """
 
@@ -835,7 +835,7 @@ def build_evidence_md_and_json() -> tuple[str, dict]:
                 "guardrails_pass": None,
                 "baseline_parity": {"planned_nll_tolerance": 0.001, "runner_tolerance": 0.01,
                     "observed_abs_nll_difference": 0.0027229786, "met_planned_tolerance": False},
-                "analysis": "Paired two-sided Wilcoxon signed-rank on 24 document losses. Prior exposure. QuALITY questions nested within 20 articles.",
+                "analysis": "Paired two-sided Wilcoxon signed-rank on 24 document losses. Prior exposure. QuALITY has 179 questions in 20 records from 12 distinct articles. Treat question-level p-values as descriptive.",
                 "prefix_slots": [352, 240, 184],
                 "scored_transitions_per_continuation": 127,
             },
@@ -870,6 +870,8 @@ def build_evidence_md_and_json() -> tuple[str, dict]:
 ### *Exact Byte Budgets, Splits, Paired Statistical Tests, and Guardrail Verdicts*
 
 > **Badges:** `[PREREGISTERED]` · `[EMPIRICAL]` · `[FAILED GATE]`
+
+These are project reports. Preregistration status follows the experiment records. Linked plans and subsequent amendments appear in the [chapter source notes](sources.html). Some historical runs have summary evidence only.
 
 Read each entry with its own study design and status. The [structured manifest](evidence.json) separates prior experiments, historical reanalysis and new checks.
 
@@ -919,10 +921,12 @@ Read each entry with its own study design and status. The [structured manifest](
 
 ## 3. KV-Cache Compaction & Hybrid Causal Cuts (`Qwen3-4B` & `Qwen3.8-27B`)
 
-| Claim ID | Model & Task | Key Verified Numbers | Paired Significance |
+The Attention Matching baseline is the project’s PG2 run. QuALITY question-level tests are descriptive because questions share articles. For uncertainty, resample distinct articles. See [Chapter 20](ch20.html#sources-and-contributions-for-chapter-20) for the methods and project records.
+
+| Claim ID | Model & Task | Reported results | Paired Significance |
 |---|---|---|---|
 | `KV-EB-VFREEZE-007` | `Qwen3-4B` `WikiText-103/test` (`4× / 8× / 16×`) | PPL **`11.34 / 11.52 / 12.08`** vs `PA-AM` `12.10/12.61/13.06` & `TopK` `11.76/12.28/12.91` | Beats `PA-AM` `23/24`, `24/24`, `21/24` ($p \le 1.67\times 10^{-6}$) |
-| `KV-QUALITY-007b` | `Qwen3-4B` NYU `QuALITY` (`179` MCQs, `10×` prefill) | MIT AM `35.20%` → `PA-AM` `57.54%` → **`eb_coupled_del_vfreeze` `59.22%`** (Full KV `67.60%`) | `PA-AM` vs MIT AM $+22.34$ pp ($p = 4.71\times 10^{-6}$) |
+| `KV-QUALITY-007b` | `Qwen3-4B` NYU `QuALITY` (179 questions, 20 records, 12 distinct articles, `10×` prefill) | Gnomon PG2 run of AM `35.20%` → `PA-AM` `57.54%` → **`eb_coupled_del_vfreeze` `59.22%`** (Full KV `67.60%`) | `PA-AM` vs PG2 $+22.34$ pp ($p = 4.71\times 10^{-6}$) |
 | `KV-HYBRID-CUT-008` | `Qwen3.8-27B` `3:1` Hybrid Causal Cut (`cut=24`, FP32 core) | Live `M_9`: **`83.9% D / 16.1% K`** (`M_8`: `78.3% D / 21.5% K`); Frozen `t=2` KV: **`99.99% D / 0.00% K`** at `+0.00247` nats (`+0.25%` PPL) | `D > K` `20/24` (`M_9`), `22/24` (`M_8`); `Gate 3 ≤ 0.0030` |
 
 **Scope of KV-EB-VFREEZE-007 and the 59.22% result.** These were previously inspected panels. The p-values for the perplexity comparisons use two-sided paired Wilcoxon signed-rank tests on 24 document losses. A baseline injection check recorded a 0.002723 nats difference, above the planned 0.001 threshold and below the implemented 0.01 threshold. The combined method used another injection path. See [Chapter 20](ch20.html) for the scoring units and interpretation.
@@ -969,6 +973,7 @@ def build_sidebar_html(chapters: list[dict], problem_sets: list[dict], active_sl
 
     hubs = [
         ("appendix.html", "Appendix · Toolkit & Glossary"),
+        ("sources.html", "Sources & Contributions"),
         ("theorems.html", "Formal Theorem & Lean Index"),
         ("negative-results.html", "Negative Results & Failed Gates"),
         ("evidence.html", "Empirical Evidence Ledger"),
@@ -1683,7 +1688,7 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd (Public Open-Web Edition)},
+  edition   = {2nd, revision 2.1.1},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -1694,8 +1699,8 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can See — and What They Cannot"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.0"
-date-released: "2026-12-19"
+version: "2.1.1"
+date-released: "2026-12-20"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:
   - hidden information
@@ -1734,6 +1739,7 @@ def main() -> None:
         linear_seq.append((ps["slug"], ps["title"]))
     linear_seq.extend([
         ("appendix.html", "Appendix — Toolkit & Glossary"),
+        ("sources.html", "Sources & Contributions"),
         ("theorems.html", "Formal Theorem & Lean Index"),
         ("negative-results.html", "Negative Results & Failed Gates"),
         ("evidence.html", "Empirical Evidence Ledger"),
@@ -1765,7 +1771,7 @@ def main() -> None:
           <p class="mast-desc">A free, practitioner-first mathematical guide assuming strictly <strong>linear algebra, calculus, probability, and statistics</strong> — from SQL fibers and fault-tolerant probes to the General Activation Structure Theorem, attention-sink quantization, looped computation, and Transformer KV-cache compression.</p>
           <div class="badge-bar">
             <span class="badge {NOTE_BADGE}">21 CHAPTERS · 6 PARTS</span>
-            <span class="badge {NOTE_BADGE}">LEAN 4.33 VERIFIED CORES</span>
+            <span class="badge {NOTE_BADGE}">SELECTED LEAN PROOFS</span>
             <span class="badge {NOTE_BADGE}">24 PRACTICE PROBLEMS</span>
             <span class="badge {NOTE_BADGE}">NEGATIVE RESULTS FIRST</span>
           </div>
@@ -1792,7 +1798,7 @@ def main() -> None:
       <a class="track-card" href="ch07.html">
         <div class="track-tag">Track 2 · Deep Learning</div>
         <h4>Activations &amp; Training</h4>
-        <p>Chapters 1, 4, 6–14. Master ReLU vs. Sigmoid vs. GELU vs. SwiGLU, outlier dominance, Riccati starvation, and 4-gate certification.</p>
+        <p>Chapters 1, 4, 6–14. Master ReLU vs. Sigmoid vs. GELU vs. SwiGLU, outlier dominance, Riccati dynamics, and 4-gate certification.</p>
       </a>
       <a class="track-card" href="ch15.html">
         <div class="track-tag">Track 3 · LLM Systems</div>
@@ -1911,7 +1917,7 @@ def main() -> None:
             "text": strip_plain_text(ps["body_md"]),
         })
 
-    # 4. Build 4 Reference Hubs (Appendix, Theorems, Negative Results, Evidence)
+    # 4. Build 5 Reference Hubs (Appendix, Sources, Theorems, Negative Results, Evidence)
     app_md = (BOOK_DIR / "APPENDIX_TOOLKIT_AND_GLOSSARY.md").read_text(encoding="utf-8")
     thm_md = build_theorems_md()
     neg_md = build_negative_results_md()
@@ -1920,6 +1926,7 @@ def main() -> None:
 
     hubs = [
         ("appendix.html", "Appendix — Toolkit & Glossary", app_md),
+        ("sources.html", "Sources & Contributions", (BOOK_DIR / "SOURCES.md").read_text(encoding="utf-8")),
         ("theorems.html", "Formal Theorem & Lean Index", thm_md),
         ("negative-results.html", "Negative Results & Failed Gates", neg_md),
         ("evidence.html", "Empirical Evidence Ledger", ev_md),
@@ -1946,9 +1953,9 @@ def main() -> None:
         })
 
     (SITE_DIR / "search-index.json").write_text(json.dumps(search_docs, ensure_ascii=False), encoding="utf-8")
-    total_pages = len(chapters) + len(problem_sets) + 5
+    total_pages = len(chapters) + len(problem_sets) + 6
     print(f"BUILT GNOMON STATIC GITHUB.IO SITE: {SITE_DIR}")
-    print(f"Pages: {total_pages} HTML files ({len(chapters)} ch + {len(problem_sets)} practice sets + 5 home/hubs) | search-index: {len(search_docs)} docs")
+    print(f"Pages: {total_pages} HTML files ({len(chapters)} ch + {len(problem_sets)} practice sets + 6 home/hubs) | search-index: {len(search_docs)} docs")
 
 
 if __name__ == "__main__":

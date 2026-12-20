@@ -9,11 +9,13 @@ Everything we built across Parts I through V — observation fibers, fault-toler
 
 > **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]`
 
+[Sources and contributions](#sources-and-contributions-for-chapter-19)
+
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** A 32-layer Transformer serving one 32K-token conversation eats `4.00 GiB` of GPU VRAM in KV cache alone — and fixed-key Softmax has zero algebraic kernel, making the cache *look* incompressible!
-> - **Hidden Cause:** Softmax is an exponential activation probe running in reverse (stored keys/values = dataset; future queries = probes). Real attention heads split cleanly by their shift-invariant logit span $R_g(\delta)$ into **smooth averaging heads** (low-rank moment collapse) and **tropical needle heads** (sparse extreme-point retrieval).
-> - **Core Law (`KV.U1-E`, `MMA.2/2c`, `KV.U1b+`):** Exact output equality depends on preserving the *ratio* $N(q)/D(q)$ on query subspace $S$; smooth heads collapse into $b = 1 + \operatorname{rank}(C_g)$ curvature-calibrated virtual slots with sharp cubic log-mass error $\frac{R_g^3 + \widehat R_g^3}{36\sqrt{3}}$, while tropical heads obey exact support deletion $\|F - F_S\|_2 \le D_V\tau(q)$.
-> - **5-Minute Check:** Compute median prefix logit span $R_g(\delta_{\mathrm{pref}})$ per head (zero extra forward passes!) to route smooth heads ($R_g \le 8$) vs. tropical needle heads ($R_g > 8$).
+> - **Hidden Cause:** Softmax is an exponential activation probe running in reverse (stored keys/values = dataset; future queries = probes). A small logit span $R_g(\delta)$ controls a local approximation. A large span prompts a check for concentrated attention.
+> - **Core Law (`KV.U1-E`, `MMA.2/2c`, `KV.U1b+`)** Exact equality compares $N(q)/D(q)$ on the query domain. On unrestricted virtual slots, $1+\operatorname{rank}(C_g)$ slots suffice for first-order matching. A cubic log-mass bound also requires matching the key covariance. Deleting mass $\tau$ changes the response by at most $D_V\tau$.
+> - **5-Minute Check** Try the study’s median prefix span cutoff of 8. Validate it on the intended workload against retained mass and output error.
 
 #### Opening Failure & Intuition
 
@@ -21,7 +23,7 @@ A 32-layer Transformer with $H_{\mathrm{KV}} = 8$ KV heads, $d_k = d_v = 128$, a
 $$B_0 = 32 \times 8 \times 32{,}768 \times (128 + 128) \times 2\text{ bytes} = \mathbf{4.00\text{ GiB}} \quad \text{(for one conversation!)}.$$
 Look at a single causal attention head over cached triples $C = \{(k_i, v_i, a_i)\}_{i=1}^L$ ($a_i > 0$):
 $$N(q) = \sum_{i=1}^L a_i e^{q^\top k_i} v_i, \qquad D(q) = \sum_{i=1}^L a_i e^{q^\top k_i}, \qquad F_C(q) = \frac{N(q)}{D(q)} = \sum_{i=1}^L p_i(q) v_i.$$
-Through Part III's lens, **the KV cache IS the dataset and every future query $q$ IS an exponential activation probe!** By Chapter 8 (`ACT.MASTER`), $\exp$ is DIP in both channels, so if keys are fixed and queries range over all of $\mathbb{R}^{d_k}$, $F_v(q) = F_{\widehat v}(q)\ \forall q \iff v_i = \widehat v_i\ \forall i$.
+The stored keys and values form the dataset, and future queries probe it. Fix the keys and positive masses. On an open set in $S$, equality of outputs identifies $\sum_{i:P_S k_i=u}a_i v_i$ at each projected key $u$. It identifies the individual values when those projected keys are distinct. Problem 6.2 shows the repeated-key case.
 
 Yet remember **Chapter 1**: we do not need to preserve raw rows — we only need to preserve the **future-query response function** $q \mapsto F_C(q)$ on the actual future-query support $Q$ within error tolerance $\epsilon$, and we are allowed to form **virtual slots** $(\widehat a_j, \widehat k_j, \widehat v_j)$!
 
@@ -40,81 +42,128 @@ When do two different KV caches $(a_i, k_i, v_i)$ and $(\widehat a_j, \widehat k
 *(Architectural seams: affine query offsets absorb into $a_i$; GQA must satisfy all query heads sharing a KV head; RoPE requires position-adjusted effective keys; QK-Norm spherical queries can break the open-subspace hypothesis; distinct causal masks change active sets!)*
 
 ##### 2. Smooth Moment Collapse vs. Tropical Needles (`MMA.2/2c`, `KV.U1a+/b+`)
-Around an anchor query $q_0$ ($q = q_0 + \delta$), shifting every key by a constant leaves Softmax invariant. The exact **shift-invariant sensitivity ruler** of token group $g$ is its **logit span** $R_g(\delta) := \max_{i\in g}\delta^\top k_i - \min_{i\in g}\delta^\top k_i$. Exact exponential-family calculus gives $\nabla\log Z(q_0) = \mu_k$, $\nabla^2\log Z(q_0) = H_{kk}$, $\nabla F(q_0) = C_{vk} = \operatorname{Cov}_{p(q_0)}(v, k)$, and optimal multiplicative stability (`KV.U1a+`, `[FORMALIZED]` `tv_chord_bound`) gives $\operatorname{TV}(p, \widehat p) \le \tanh(R_e / 4)$!
+Around an anchor query $q_0$ ($q = q_0 + \delta$), shifting every key by a constant leaves Softmax invariant. The exact **shift-invariant sensitivity ruler** of token group $g$ is its **logit span** $R_g(\delta) := \max_{i\in g}\delta^\top k_i - \min_{i\in g}\delta^\top k_i$. Exact exponential-family calculus gives $\nabla\log Z(q_0) = \mu_k$, $\nabla^2\log Z(q_0) = H_{kk}$, $\nabla F(q_0) = C_{vk} = \operatorname{Cov}_{p(q_0)}(v, k)$, and Cohen and Fausti’s sharp Hilbert-metric bound (`KV.U1a+`, `tv_chord_bound`) with $R_e$ the oscillation of the additive logit perturbation and TV equal to half the $L^1$ distance gives $\operatorname{TV}(p, \widehat p) \le \tanh(R_e / 4)$!
 
 1. **Regime 1 — Smooth-Kernel Heads ($R_g(\delta)$ Small, Axis I):** Softmax acts like a low-order Taylor series:
    $$\|F_g(q_0 + \delta) - \mu_{v,g} - C_g\delta\|_2 \le \frac{D_g R_g(\delta)^2}{8}.$$
-   Matching $(Z_0, \mu_k, \mu_v, C_g)$ requires and is achieved by exactly **$b = 1 + \operatorname{rank}(C_g)$** virtual simplex slots (`MMA.2`, `[FORMALIZED]`) — collapsing `120` 3D tokens into **`4` slots (`30×`)** with exact `< 1e-12` first-order match and pure quadratic error (`slope 1.992`).
-   - *Gauge trap (`MMA.2c`):* Uncalibrated $(B_k, B_v)$ gauge scaling inflates $\log\widehat Z$ (`38.8×` error at $\alpha = 0.05$); matching fourth-moment curvature $\rho_Z^* = \mathbb{E}[(\delta^\top H\delta)(k^\top\delta)^2]/\mathbb{E}[(k^\top\delta)^4]$ restores stability.
-   - *Sharp cubic certificate (`MOM.3` + `KV.U1b+`, `[FORMALIZED]` `cubic_peak`):* Matching key covariance $\widehat H_g = H_g$ drops log-mass error to third order with exact universal constant $|A_g - \widehat A_g| \le \frac{R_g^3 + \widehat R_g^3}{36\sqrt{3}} \approx 0.01604(R_g^3 + \widehat R_g^3)$.
-2. **Regime 2 — Tropical Needle Heads ($R_g(\delta) \gg 8$, Axis II):** In RoPE induction and exact-copy heads (e.g., `Pythia-160M` L10, $R_g \approx 27.0$), Softmax enters the tropical max-limit where one passkey needle grabs nearly all mass. Merging needles into smooth slots fails badly (live `GPT-2` L5/L10 single-anchor `MMA` degraded `-105%` to `-3935%`, confirming the `MMA.6` boundary!). Instead, retain the sparse needle set $S$ verbatim under the exact **Support Deletion Law** (`[FORMALIZED]` `support_deletion_bound`):
+   For unrestricted virtual keys, values and positive masses, matching $(Z_0,\mu_k,\mu_v,C_g)$ takes exactly **$1+\operatorname{rank}(C_g)$** slots (`MMA.2`). Centering $b$ slots leaves rank at most $b-1$. Conversely, factor $C_g=AB^\top$ and apply $A$ and $B$ to the same centered isotropic simplex, add the two means and give each slot equal mass at the anchor. Ying et al. use this simplex construction for selected key directions in MoMA-S (Proposition 3). Here the rank counts the full output Jacobian.
+   - *Gauge choice (`MMA.2c`)* In the rank-one model $\widehat H=\rho kk^\top$, the least-squares fit to directional curvature is $\rho_Z^*=\mathbb E[(\delta^\top H\delta)(k^\top\delta)^2]/\mathbb E[(k^\top\delta)^4]$ when the denominator is positive. The residual can be nonzero.
+   - *Cubic certificate (`MOM.3` and `KV.U1b+`)* If anchor mass, key mean and key covariance all agree, the group log masses satisfy $|A_g-\widehat A_g|\le (R_g^3+\widehat R_g^3)/(36\sqrt3)$. The third derivative along the perturbation is a signed third central moment. Its sharp range bound is $R^3/(6\sqrt3)$ for each distribution before applying Taylor’s theorem.
+2. **Regime 2 — Concentrated attention (Axis II)** A large span can coexist with many tied leaders. Inspect the mass on a proposed retained set $S$ and its nonempty complement $D$. Writing the full output as the mixture of the two conditional means gives the **support deletion law** (`support_deletion_bound`).
    $$\|F(q) - F_S(q)\|_2 = \tau(q)\|F_D(q) - F_S(q)\|_2 \le D_V\tau(q), \qquad \tau(q) := \sum_{i \notin S} p_i(q).$$
 
-In preregistered confirmation (`LLM-GAUGE-12`), routing heads by $R_g(\delta_{\mathrm{pref}}) > 8$ (`RG-PA-NBAC`) passed **6/6 gates** across `GPT-2` and `Pythia-160M`, ran **`6.81×–10.99×` faster** than cross-validation routing, and cut `GPT-2 16×` $\Delta\mathrm{PPL}$ by **`31.1%`**.
+Gnomon reports six of six preregistered checks passed on 18 validation articles (`LLM-GAUGE-12`). The geometric router alone ran **6.81×** faster on GPT-2 and **10.99×** faster on Pythia-160M than two-fold causal validation. In a separate all-layer GPT-2 test at 16× middle-cache compression, `RG-PA-NBAC` reduced excess perplexity over full attention from 6.534 for TopK-RMS to 4.501, a 31.1% reduction.
 
 #### When This Works — and Where It Breaks
-- **Strengths:** Explains from first principles why smooth heads compress via low-rank virtual slots while tropical heads require sparse needle retention, with zero extra forward passes needed to distinguish them.
+- **Strengths.** Prefix spans can screen for local approximation error without an extra forward pass. Test sparse retention directly whenever that bound is loose.
 - **Limitations & Failure Boundaries:** Single-anchor `MMA` fails sharply on deep tropical heads (`GPT-2` L5/L10), and `KV.U1-E` exact cancellation applies only over the supported query subspace $S$.
 
 #### Practitioner Checklist & Next Bridge
 - **Measure prefix logit span $R_g(\delta_{\mathrm{pref}})$ per head before choosing a compression mechanism.**
 - *Next:* When you retain a sparse subset of tokens and fit recalibration biases/values on calibration queries, how do you avoid silently destroying unseen future questions — and how do channel truncation and hybrid recurrent layers stack on top?
 
+#### Sources and contributions for Chapter 19
+
+**What we contribute.** The chapter characterizes equality by projected sums of key pairs and separates two matching targets. The Gnomon analysis gives the minimum slot count for the complete first-order response via cross-covariance rank, then fits curvature within a rank-one factorization.
+
+##### Earlier and related work
+
+- [Wainwright & Jordan (2008), Graphical Models, Exponential Families, and Variational Inference](https://www.cs.columbia.edu/~blei/fogm/2025F/readings/WainwrightJordan2008.pdf#page=62). Proposition 3.1 gives the log-partition derivatives. Adding a value statistic and taking the mixed derivative gives the attention Jacobian.
+- [Cohen & Fausti (2023, revised 2024), Hyperbolic contractivity and the Hilbert metric on probability measures](https://arxiv.org/abs/2309.02413). Theorem 5.1 and Corollary 5.2.1 give the sharp Hilbert-to-variation bound. With TV equal to half the L1 distance, the log-likelihood ratio oscillation R gives tanh(R/4).
+- [Sharma, Devi, Kapoor, Ram & Barnett (2009), A brief note on some bounds connecting lower order moments for random variables defined on a finite interval](https://www.researchtrend.net/ijtas/tas12/20%20R%20SHARMA.pdf). Corollary 1, equation (9), bounds the signed third central moment given mean and variance. Optimizing over feasible moments and including the two-point endpoint law yields the range-cubed bound. Taylor’s factor 1/6 gives the log-mass remainder.
+- [Julier & Uhlmann (2002), Reduced sigma point filters for the propagation of means and covariances through nonlinear transformations](https://doi.org/10.1109/ACC.2002.1023128). The reduced sigma-point construction predates virtual KV slots. A centered simplex in r dimensions realizes isotropic covariance using r + 1 points.
+- [Li, Li & Lan (2026), MomentKV: Closing the Directional Gap in KV Cache Eviction for Long-Context Inference](https://arxiv.org/abs/2606.01563). MomentKV stores the evicted count, key and value means and value–key covariance to repair attention. This is direct precedent for moment summaries of a discarded tail.
+- [Ying et al. (2026), MoMA: Query-Anchored Moment Merging for Reusable Video KV Caches](https://arxiv.org/html/2612.24377v1). The 15 December preprint gives equal-key merging in Proposition 1. Equation (7), Proposition 3 and Appendix A.8 give r + 1 regular-simplex slots with logit biases matching anchor mass, means, projected key covariance and output Jacobian. Their r counts selected key directions.
+- [Usami, Hara, Tsuboi & Matsuda (2026), Exact Fusion of Softmax Attention Heads Can Require Exponentially Many Atoms](https://arxiv.org/abs/2611.02943). The exact fusion problem also compares normalized exponential sums on an open query set. Its atom-count obstruction concerns fusing heads. Theorem 19.1 compares two fixed caches by grouping projected key sums.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), Gauge-Calibrated and Prior-Anchored Attention Compaction: Rank Barriers, Nullspace Collapse, and Zero-Cost Regime Routing in Transformer KV Caches](https://github.com/LocalSymmetry/gnomon-public/tree/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/gauge-calibrated-kv-compaction). The 18 December working draft supplies MMA.2, MMA.2b–c, MMA.8 and the LLM-GAUGE-12 and all-layer comparisons. MomentMatchedAttention.lean checks the rank obstruction, simplex identities given their inputs and gauge identities. The curvature argument is in the manuscript.
+
 ---
 
 ## Chapter 20 — What a Transformer Actually Needs to Remember
 ### *Prior-Anchored Dual-Ridge, GQA Empirical Bayes, Deletion + Value-Freeze, `V–O` Rank, and Hybrid $3:1$ Recurrent Causal Cuts*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-20)
 
 > **TL;DR — Diagnostic Card**
-> - **Symptom:** Zero-centered KV recalibration (standard Attention Matching) exploded RoPE `Pythia-160M` to `228.9M` PPL and crashed `Qwen3-4B` `QuALITY` QA to `35.20%`, while modern GQA + QK-Norm broke shared-bias compaction.
-> - **Hidden Cause:** Zero-centered ridge drives every unprobed direction in $\ker(X)$ to **zero** (silently erasing kept tokens!), and forcing $G = 4$ distinct GQA query heads to share one scalar bias causes cross-head conflict.
-> - **Core Law (`KV.U1e–g`, `Q.5`, `S.5`):** Anchor dual-ridge to unmodified tokens ($\Theta_{\mathrm{prior}} = (\mathbf{1}, V_{\mathrm{sel}})$) so $P_{\ker X}\widehat\Theta = P_{\ker X}\Theta_{\mathrm{prior}}$; add `1.56%` coupled Empirical-Bayes per-query-head $\beta^{(g)}$ + frozen values; compress channels via `V–O` SVD (protecting keys over values); and replace smooth layers with $O(1)$ hybrid recurrent state.
-> - **5-Minute Check:** Never fit KV values/biases with zero-centered least squares; on GQA models, compare against `eb_coupled_del_vfreeze` and inspect `k_proj / v_proj` quantization sensitivity separately.
+> - **Symptom** Gnomon’s PG2 reproduction reached 228.9 million perplexity on Pythia-160M at 4× and 63/179 on the Qwen3-4B QuALITY pilot at 10× context prefill.
+> - **Hidden Cause** An unconstrained minimum-norm fit discards components in $\ker X$. A shared bias can also force distinct query heads to compromise. Test both mechanisms separately.
+> - **Core Law (`KV.U1e–g`, `Q.5`, `S.5`)** Center the unconstrained fit on retained masses and values to preserve its nullspace component. Test coupled per-head biases, frozen values, channel reduction and recurrent state separately.
+> - **5-Minute Check** Compare the centered fit with zero-centered ridge and simple TopK. For GQA, add `eb_coupled_del_vfreeze` and vary key and value precision separately.
 
 #### Opening Failure & Intuition
 
 Three real deployment puzzles stand between Chapter 19's theory and radical real-world KV reduction:
-1. Why did Attention Matching (`arXiv:2602.16284`) blow up `Pythia-160M` to **`228.9 million` PPL** and cut `Qwen3-4B` `QuALITY` to **`35.20%`**?
-2. Why did modern **GQA (`32Q:8KV`) + QK-Norm** defeat shared-bias compaction?
+1. Why did Gnomon’s PG2 reproduction of Attention Matching (Zweiger et al., `arXiv:2602.16284`) reach such high perplexity on Pythia-160M?
+2. When do separate biases help four query heads sharing one KV head?
 3. How much long-range communication actually flows through Full-Attention KV vs. $O(1)$ recurrent state in a modern hybrid LLM like `Qwen/Qwen3.8-27B`?
 
 #### Exact Mathematics Built From Basics
 
 ##### 1. Prior-Anchored Dual-Ridge (`PA-AM`, `KV.U1e`)
-Attention Matching fits mass multipliers $B = e^\beta$ and values $V'$ from calibration queries ($X\Theta \approx Y$). Whenever an unseen user question attends to a retained token unspanned by calibration queries ($u \in \ker X$), minimum-norm least squares or zero-centered ridge gives **$P_{\ker X}\Theta_0 = 0$**, silently erasing retained tokens!
+Zweiger et al. fit mass multipliers $B=e^\beta$ by nonnegative least squares and then fit values $V'$ by least squares. For a fixed unconstrained linear fit $X\Theta\approx Y$, a minimum-norm solution or zero-centered ridge gives $P_{\ker X}\Theta_0=0$. A calibration null direction is a combination of retained slots. It can be a single slot if the corresponding column is zero.
 
-The 1-line fix shrinks toward the unmodified retained cache $\Theta_{\mathrm{prior}} = (\mathbf{1}, V_{\mathrm{sel}})$:
+For $\lambda>0$, Gnomon applies standard centered ridge with the unmodified retained cache as its prior $\Theta_{\mathrm{prior}} = (\mathbf{1}, V_{\mathrm{sel}})$:
 $$\widehat\Theta = \Theta_{\mathrm{prior}} + X^\top(X X^\top + \lambda I)^{-1}(Y - X\Theta_{\mathrm{prior}}) \quad \Longrightarrow \quad P_{\ker X}\widehat\Theta = P_{\ker X}\Theta_{\mathrm{prior}}!$$
-A query vector in $\ker X$ retains its prior linear prediction exactly. A new mixture can also have a component in the fitted row space. Problem 6.2 illustrates the difference. In the reported comparison, `PA-AM` ran `2.5×–3.9×` faster, eliminated `Pythia-160M`'s `228.9M` collapse (`9/9` wins on `WikiText-103/test`), and jumped `Qwen3-4B` `QuALITY 10× prefill` from **`35.20% → 57.54%`** (`+22.34 pp`, $p = 4.71 \times 10^{-6}$).
+A feature row in $\ker X$ retains its prior linear prediction exactly. A fresh mixture may also project onto the row space, as Problem 6.2 shows. The identity holds before any clipping of mass multipliers. Gnomon’s implementation clips them, so verify the final prediction separately.
+
+Gnomon reports lower perplexity for `PA-AM` than for its PG2 and zero-centered ridge arms in all nine WikiText-103 model-by-ratio cells. Reported compaction speedups over the reproduction were 2.5×–3.9× on WikiText-103 and 1.5×–1.7× on QuALITY. At 10× QuALITY context prefill on Qwen3-4B, PG2 scored 63/179, PA-AM 103/179 and TopK 100/179. TopK compacted about 2.34× faster than PA-AM in that cell.
 
 ##### 2. Coupled Hierarchical Empirical Bayes + Deletion + Value-Freeze (`Q.5` & `exp_b2_del_vfreeze`)
-On `Qwen3-4B` (`32Q:8KV` GQA + QK-Norm), giving each of the $G = 4$ query heads its own scalar bias $\beta^{(g)}$ costs just $4/(128 + 128) = \mathbf{1.56\%}$ slot overhead. Shrink each head toward the pooled shared estimate $\widehat B_{\mathrm{shared}}$ (not $0$ or $\mathbf{1}$!):
+On `Qwen3-4B` (`32Q:8KV` GQA + QK-Norm), giving each of the $G = 4$ query heads its own scalar bias $\beta^{(g)}$ costs just $4/(128 + 128) = \mathbf{1.56\%}$ slot overhead. The 1.56% uses four FP16 biases against 256 FP16 key and value coordinates per slot. Conditional on the jointly fitted shared center $\widehat B_{\mathrm{shared}}$, each head has the update
 $$\widehat B^{(g)} = \widehat B_{\mathrm{shared}} + M^{(g)\top}\bigl(M^{(g)} M^{(g)\top} + \lambda_h I\bigr)^{-1}\bigl(\mathbf{1} - M^{(g)}\widehat B_{\mathrm{shared}}\bigr),$$
-paired with gauge-invariant single-deletion needle selection and **frozen original values** $V_{\mathrm{sel}}$ (`eb_coupled_del_vfreeze`). On the historical `Qwen/Qwen3-4B` `WikiText-103/test` panel, this gave the lowest perplexity among the compared arms at all three middle-cache ratios. The following p-values use paired two-sided Wilcoxon signed-rank tests on 24 document losses.
+which Gnomon tested with single-deletion selection and **frozen original values** $V_{\mathrm{sel}}$ (`eb_coupled_del_vfreeze`). On the historical `Qwen/Qwen3-4B` `WikiText-103/test` panel, this gave the lowest perplexity among the compared arms at all three middle-cache ratios. The following p-values use paired two-sided Wilcoxon signed-rank tests on 24 document losses.
 - **`4×`:** PPL **`11.3444`** (beat `PA-AM` `23/24`, $p = 2.38\times 10^{-7}$; beat `TopK` `21/24`, $p = 5.33\times 10^{-5}$),
 - **`8×`:** PPL **`11.5235`** (beat `PA-AM` `24/24`, $p = 1.19\times 10^{-7}$; beat `TopK` `21/24`, $p = 3.93\times 10^{-6}$),
 - **`16×`:** PPL **`12.0751`** (beat `PA-AM` `21/24`, $p = 1.67\times 10^{-6}$; beat `TopK` `19/24`, $p = 5.33\times 10^{-5}$),
-On the historical QuALITY panel, the 10× prefill result was **106/179 (59.22%)**. The questions came from 20 articles. Resample articles for uncertainty.
+On the historical QuALITY panel, the 10× prefill result was **106/179 (59.22%)**. The first 20 development records cover only 12 distinct articles. Treat question-level tests as descriptive and resample whole articles for uncertainty.
 
 **How to read the ratios.** A 1,024-slot prefix always keeps 8 initial and 120 recent tokens. Compressing only the middle by 4, 8 or 16 leaves 352, 240 or 184 total slots. Effective slot compression is therefore 2.91×, 4.27× or 5.57×. Byte accounting must include metadata. Each 128-token continuation contributed 127 scored transitions.
 
 **Evidence boundary.** These panels had been inspected previously. The original Qwen baseline recorded a no-change injection discrepancy of 0.002723 nats in negative log likelihood. It missed the planned 0.001 threshold but passed the runner's 0.01 check. The combined comparison reused baseline results with a different injection path. The discrepancy is a reason to replay both paths at matched precision. Its value cannot simply be subtracted from an effect estimate.
 
 ##### 3. Axis III (`V–O` Rank & Key Protection) and Axis IV (Hybrid $3:1$ Recurrent Causal Cuts)
-- **Channel Truncation & Asymmetric Quantization (`KV.U1f`, `Q.3b`, `Q.6`):** Using Chapter 15's `V–O` gauge, weighted SVD on $O\Sigma_h^{1/2}$ compresses stored value width $d_v \to r_v$ with exact MSE $\sum_{j>r_v}\sigma_j(O\Sigma_h^{1/2})^2$. Meanwhile key-value quantization obeys $\|F - \widehat F\|_2 \le D_V\tanh(\frac{1}{4}\operatorname{osc}_i(q^\top\Delta k_i + \Delta\log a_i)) + \sum_i \widehat p_i \|\Delta v_i\|_2$: because key errors sit *inside `exp`*, under `8×` compaction `k_proj / v_proj` sensitivity jumped from `3.25× → 9.26×` — **always protect keys at higher precision than values!**
-- **Bounded-Logit Recurrent State (`KV.U1g++`) & Live Hybrid $3:1$ Causal-Cut Law (`EXT-13/14B`, `S.5`):** For bounded logits $|q^\top k_i| \le B$, degree-$m$ Taylor moments compress $L$ tokens into length-independent additive state (`1,000` tokens $\to$ `14` scalars, max error `4.52e-8` in FP64 with exact `KV.U1g++` envelope `3.4×–4.5×` tighter than generic bounds!). In real `Qwen/Qwen3.8-27B` (`3:1` GatedDeltaNet : FullAttn), our FP32-core 3-way factorial causal-cut dissection across `cut = 24` proved:
-  - **Live `T = 1` (`long_suffix [64..127]`):** **`78–84%`** of long-range causal transport ALREADY flows additively through the $O(1)$-memory GatedDeltaNet recurrent matrices (`M_9`: $\phi_D = 0.839, \phi_K = 0.161, \phi_C = 0.000$; `M_8`: $\phi_D = 0.783, \phi_K = 0.215$).
-  - **Frozen Full-Attn KV at `t = 2` (`EXT-14B`):** Shifts the causal cut cleanly to **`99.99% D / 0.00% K / 0.01% C`** (`Gate 3 max = 0.0027`, interaction `1.9e-5`), costing only **`+0.00247 nats` (`+0.25%` PPL)** across `T = 3` passes!
+- **Channel Truncation & Asymmetric Quantization (`KV.U1f`, `Q.3b`, `Q.6`):** Using Chapter 15's `V–O` gauge, weighted SVD on $O\Sigma_h^{1/2}$ compresses stored value width $d_v \to r_v$ with exact MSE $\sum_{j>r_v}\sigma_j(O\Sigma_h^{1/2})^2$. Meanwhile key-value quantization obeys $\|F - \widehat F\|_2 \le D_V\tanh(\frac{1}{4}\operatorname{osc}_i(q^\top\Delta k_i + \Delta\log a_i)) + \sum_i \widehat p_i \|\Delta v_i\|_2$: a common logit shift cancels, while value errors may dominate for other inputs. Compare bit allocations at equal packed bytes on the intended workload.
+- **Bounded-logit recurrence and a hybrid intervention (`KV.U1g++`, `EXT-13/14B`, `S.5`).** For fixed dimension, degree and bounded logits, a polynomial kernel admits a finite additive feature state, provided the approximate normalizer stays positive. Its dimension can grow rapidly with degree. Gnomon separately reports a three-way intervention on Qwen3.8-27B at cut 24 using FP32 computations on 24 WikiText-103 blocks. The percentages below describe the chosen intervention and attribution rule.
+  - **Live `T = 1` (`long_suffix [64..127]`):** the GatedDeltaNet matrices received **78–84%** of the measured attribution (`M_9`: $\phi_D = 0.839, \phi_K = 0.161, \phi_C = 0.000$; `M_8`: $\phi_D = 0.783, \phi_K = 0.215$).
+  - **Frozen Full-Attn KV at `t = 2` (`EXT-14B`):** The reported attribution under that freeze was **`99.99% D / 0.00% K / 0.01% C`** (`Gate 3 max = 0.0027`, interaction `1.9e-5`), costing only **`+0.00247 nats` (`+0.25%` PPL)** across `T = 3` passes!
 
 #### When This Works — and Where It Breaks
 - **Strengths.** The four interventions act on different parts of the system. Test them together because preserving the nullspace alone cannot protect every new query.
 - **Limitations & Failure Boundaries:** (1) `PA-AM` only protects unseen queries to the extent that the unmodified retained prior $(\mathbf{1}, V_{\mathrm{sel}})$ is good (`KV.U2d`). (2) An $O(1)$-in-sequence-length recurrent state is **not zero memory** and cannot replace Full Attention on arbitrary dense passkey retrieval (proved next in Chapter 21!).
 
 #### Practitioner Checklist & Next Bridge
-- **Anchor every KV recalibration to $(\mathbf{1}, V_{\mathrm{sel}})$, use coupled EB per-head $\beta^{(g)}$ + frozen values on GQA, and quantize values more aggressively than keys.**
+- **Compare PA-AM and TopK at matched storage. On GQA, test coupled head biases and frozen values, then vary key and value precision independently.**
 - *Next:* Put all four axes together with honest packed-byte accounting — and prove the exact mathematical floor where compression MUST stop.
+
+#### Sources and contributions for Chapter 20
+
+**What we contribute.** Gnomon uses retained masses and values as the center for two calibration fits, then tests a coupled per-query-head bias estimate with deletion-based selection and frozen values. The book connects these specific choices to a projection identity and records where a simple selector is competitive.
+
+##### Earlier and related work
+
+- [Zweiger, Fu, Guo & Kim (2026), Fast KV Compaction via Attention Matching](https://arxiv.org/abs/2602.16284). Pages 3–4 separate nonnegative least squares for attention mass from least squares for values. The Gnomon PG2 implementation and its zero-centered ridge ablation have separate results.
+- [Rasmussen & Williams (2006), Gaussian Processes for Machine Learning](https://gaussianprocess.org/gpml/chapters/RW2.pdf). Chapter 2, equation (2.38), gives the nonzero-mean update. A linear kernel recovers the prior-centered dual ridge formula. Orthogonal projection gives its nullspace identity.
+- [Lianjun Liu et al. (2026), KVSlimmer: Theoretical Insights and Practical Optimizations for Asymmetric KV Merging](https://arxiv.org/abs/2603.00907). Earlier asymmetric KV merging with Hessian-based closed-form optimization. The paper motivates separate treatment of keys and values.
+- [Jiang & Jin (2026), KVSculpt: KV Cache Compression as Distillation](https://arxiv.org/abs/2603.27819). Alternates continuous optimization of compressed keys and least-squares fitting of values, with adaptive budgets. This is a close alternative to fitting selected entries.
+- [Zirui Liu et al. (2024), KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache](https://arxiv.org/abs/2402.02750). KIVI quantizes keys per channel and values per token. Asymmetric grouping and assigning more bits to keys are distinct design decisions.
+- [Yang, Kautz & Hatamizadeh (2024), Gated Delta Networks: Improving Mamba2 with Delta Rule](https://arxiv.org/abs/2412.06464). Source for the gated delta rule and hybrid recurrent architectures. The particular cross-layer intervention percentages are local measurements.
+- [Pang et al. (2022), QuALITY: Question Answering with Long Input Texts, Yes!](https://aclanthology.org/2022.naacl-main.391/). Introduces the long-document comprehension dataset. The first 20 development records and the prefill conditions are project choices.
+- [Merity et al. (2016 preprint), Pointer Sentinel Mixture Models](https://arxiv.org/abs/1609.07843). Introduces WikiText. The sampled blocks and compaction comparisons are from Gnomon.
+- [Biderman et al. (2023), Pythia: A Suite for Analyzing Large Language Models Across Training and Scaling](https://arxiv.org/abs/2304.01373). Pythia supplies the checkpoint used in the PG2 reproduction. The measured failure belongs to that run.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), Gauge-Calibrated and Prior-Anchored Attention Compaction: Rank Barriers, Nullspace Collapse, and Zero-Cost Regime Routing in Transformer KV Caches](https://github.com/LocalSymmetry/gnomon-public/tree/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/gauge-calibrated-kv-compaction). Theorem MMA.10b, the PA-AM implementation in e2e_kv_engine.py and the three benchmark result files document the selected-entry prior, PG2 reproduction, WikiText-103 comparison and QuALITY development pilot.
+- [LocalSymmetry / Gnomon (2026), Gnomon Operator-Quotient Gauge Theory for Sub-4-Bit Quantization and Coupled EB-GQA KV Compaction](https://github.com/LocalSymmetry/gnomon-public/tree/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization). Q.5 and Experiments B and B2 document the coupled bias fit, deletion score, frozen values and Qwen3-4B panels. The 106/179 figure here refers to B2 context prefill at 10×. A separate weight-quantization arm has the same count.
+- [LocalSymmetry / Gnomon (2026), QuALITY pilot records](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/gauge-calibrated-kv-compaction/results/results_qwen3_4b_quality_record.json). This record links questions to articles. Repeated articles reduce 20 records to 12 distinct article identifiers.
+- [LocalSymmetry / Gnomon (2026), End-to-end study plan](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/gauge-calibrated-kv-compaction/PREREGISTRATION_E2E_RECORD.md). Describes the earlier QuALITY panel and eligibility rules. Reuse of the panel in a later comparison limits confirmatory interpretation.
+- [LocalSymmetry / Gnomon (2026), Coupled bias study and amendment](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/PREREGISTRATION_GQQ_AND_GQA_EB.md). Amendment 1 corrects the four-cell baseline. Treat the later deletion and frozen-value variant as a follow-up. A single cell cannot verify the prespecified four-cell criterion.
+- [LocalSymmetry / Gnomon (2026), Experiment B2 results](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/results/results_exp_b2_del_vfreeze_qwen3_4b.json#L109-L124). The context-prefill result is 106 correct at 10×. The same file reports the other conditions and block-level perplexities.
 
 ---
 
@@ -123,32 +172,34 @@ On the historical QuALITY panel, the 10× prefill result was **106/179 (59.22%)*
 
 > **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[OPEN]`
 
+[Sources and contributions](#sources-and-contributions-for-chapter-21)
+
 > **TL;DR — Diagnostic Card**
-> - **Symptom:** Aggressive KV compression benchmarks boast "$100\times$ lossless compression" while omitting metadata bytes or failing catastrophically on dense multi-passkey lookup tasks.
-> - **Hidden Cause:** Every approximation stage composes additively by the triangle inequality (`KV.U1`), auxiliary storage counts in real VRAM, and $K$ independent orthogonal passkeys impose unbreakable bit-packing ($K\log_2 A$) and rank ($b \ge K$, Eckart–Young floor `KV.U2-R`) limits!
-> - **Core Law (`KV.U1` & `KV.U2`):** The intrinsic memory complexity of attention is **not** sequence length $L$, it is $O(K_{\mathrm{needle}} + r_{\mathrm{smooth}})$ — small on natural text, linear ($K = L$) on dense random dictionaries.
+> - **Symptom** A headline compression ratio can omit metadata or obscure poor performance on multi-passkey queries.
+> - **Hidden Cause** The triangle inequality lets us add stagewise upper bounds. Independent symbols impose a bit floor, while orthonormal value rows impose a rank floor on a fixed linear readout.
+> - **Core Law (`KV.U1` and `KV.U2`)** For a specified set of future queries, count distinguishable responses. A useful working estimate counts retained needles plus the slots needed for the smooth groups. Tests must establish its accuracy on the chosen workload.
 > - **5-Minute Check:** Compute full packed VRAM including biases/scales/indices/recurrent states, and test your compressed cache on an explicit multi-needle retrieval stress test alongside perplexity.
 
 #### Opening Failure & Intuition
 
-Can we *always* eliminate a Transformer's KV cache down to constant $O(1)$ memory regardless of the task? **No — and anyone promising universal lossless $100\times$ KV compression is fighting information theory and linear algebra.** Yet on real language, code, and documents, we routinely cut KV memory by $10\times$–$85\times+$ with minimal fidelity loss. Chapter 21 draws the exact boundary separating what can safely be discarded from what no algorithm on earth can ever remove.
+Can a fixed number of bits serve every future query at every context length? A family that encodes independent retrievable symbols rules this out. To see what a particular compression plan might save, we first calculate a hypothetical memory budget. Task quality requires a separate measurement.
 
 #### Exact Mathematics Built From Basics
 
 ##### 1. Master Four-Axis Certificate & Honest Packed Memory Accounting (`KV.U1`)
 Composing deletion ($F_0 \to F_1$), smooth virtual collapse ($F_1 \to F_2$), recalibration ($F_2 \to F_3$), channel truncation ($F_3 \to F_4$), quantization ($F_4 \to F_5$), and architectural state replacement ($F_5 \to F_6$) obeys, with **zero statistical independence assumptions** (`[FORMALIZED]` `four_axis_error_composition`):
 $$\|F_0(q) - F_6(q)\|_2 \le D_V\tau(q) + D_V\tanh\!\left(\frac{\operatorname{osc}_g\Delta_g(q)}{4}\right) + \sum_g \widehat\pi_g(q)e_g(q) + E_{\mathrm{fit}} + E_{\mathrm{channel}} + E_{\mathrm{quant}} + E_{\mathrm{arch}}.$$
-True packed compression ratio MUST charge **every auxiliary byte** (biases $\beta^{(g)}$, scales, indices, recurrent states, calibration metadata):
+Evaluate the six errors on the same query in a common output norm. Here $\Delta_g$ is the group log-mass error, $e_g$ bounds the conditional group response error and $\widehat\pi_g$ is the new group probability. Each remaining $E$ bounds the change between consecutive systems. Sum over all retained layer–head pairs $h$, express every term in bytes, and include biases, scales, indices, recurrent state and resident metadata.
 $$\mathcal{R} = \frac{D H_{\mathrm{KV}} L (d_k b_k^{(0)} + d_v b_v^{(0)})}{\sum_h m_h (d'_{k,h} b'_{k,h} + r_{v,h} b'_{v,h}) + B_{\mathrm{masses}} + B_{\mathrm{metadata}} + B_{\mathrm{recurrent}} + B_{\mathrm{aux}}}.$$
-Returning to Chapter 19's `4,096 MiB` example (`32` layers, `8` KV heads, `32K` tokens, `d=128`, FP16):
+Consider this hypothetical packing plan for Chapter 19’s `4,096 MiB` example (`32` layers, `8` KV heads, `32K` tokens, `d=128`, FP16):
 - Hybrid/layer sharing (`32 → 16` Full-Attn layers, `2×`) + token compaction (`32,768 → 2,048` slots, `16×`) + key-protected channel compression (`d_k=128` at `8-bit`, `r_v=64` at `4-bit`, `3.2×` $\implies 40\text{ MiB}$) + **`8 MiB` honest overhead** $= \mathbf{48\text{ MiB}} \implies \mathbf{85.33\times}$ total reduction! *(This budget illustrates how four modest, realistic reductions compound — actual task quality at any target ratio must always be verified empirically!)*
 
 ##### 2. The Exact Irreducibility Atlas (`KV.U2` & `KV.U2-R`)
 > **Theorem 21.1 (Exact KV Irreducibility Atlas — `KV.U2`, `KV.U2-R`).**
-> 1. **Universal Metric-Covering Floor (`KV.U2a`):** Reproducing every response $F_C \in \mathcal{F}_Q$ within worst-case error $\epsilon$ requires at least $B_{\min}(\epsilon) = \lceil\log_2 N_{\mathrm{ext}}(\epsilon, \mathcal{F}_Q)\rceil$ bits (exact iff!).
-> 2. **Independent Passkey Packing Floor (`KV.U2b`):** For $K$ orthogonal keys $k_i = e_i$ queried at $q_j = s e_j$ with $A$-ary independent values of separation $\Delta$, diameter $D$, and leakage $\tau = (K-1)/(e^s+K-1)$, **no architecture** (attention, recurrent, or arbitrary nonlinear compressor) achieving error $\epsilon < \frac{1}{2}(\Delta - 2D\tau)$ can use fewer than **$B \ge K\log_2 A$ bits**!
-> 3. **Rank-Limited Output & Orthogonal-Needle Floor (`KV.U2-R` / `KV.U2c`):** Any $b$-slot attention cache produces output matrix $\widehat Y = \widehat A \widehat V$ of rank at most $b$, so $\|Y - \widehat Y\|_F^2 \ge \sum_{j > b}\sigma_j(Y)^2$ (`≥ n - b` for $Y = I_n$). For $K$ orthogonal passkeys with $P = \operatorname{softmax}(s I_K)$ (singular values $\{1, \lambda, \dots, \lambda\}$, $\lambda = \frac{e^s - 1}{e^s + K - 1}$), exact recall requires $b \ge K$, and any $b < K$ suffers unbreakable RMS error $\ge \lambda\sqrt{(K - b)/K}$ (at $K = 32, s = 10, b = 8$: **`0.8648`** exact!). Similarly, any differentiable recurrent sidecar transcript of dimension $r$ caps cross-cut Jacobian rank at $\le r$ (`U.L2-A`).
-> 4. **Calibration-Nullspace Minimax Floor (`KV.U2d`, `[FORMALIZED]`):** On unprobed directions $X U = 0$, no calibration-only fit beats worst-case error $\|x^\top U\|$.
+> 1. **Metric covering (`KV.U2a`)** For deterministic fixed-length codes with arbitrary reconstruction functions, the minimum number of bits is $\lceil\log_2 N_{\rm ext}(\epsilon,\mathcal F_Q)\rceil$. Here $N_{\rm ext}$ is the size of a smallest external cover in uniform response error on $Q$. Each codeword supplies one center, and an index into such a cover suffices. A restricted decoder may require more.
+> 2. **Independent Passkey Packing Floor (`KV.U2b`):** For $K$ orthogonal keys $k_i = e_i$ queried at $q_j = s e_j$ with $A$-ary independent values of separation $\Delta$, diameter $D$, and leakage $\tau = (K-1)/(e^s+K-1)$, a deterministic compressor whose entire input-dependent state is charged to $B$ bits and whose worst-case error is $\epsilon < \frac{1}{2}(\Delta - 2D\tau)$ must satisfy $B\ge\lceil K\log_2 A\rceil$. Two assignments differing at one key have responses at least $\Delta-2D\tau$ apart there, so all $A^K$ assignments need distinct states.
+> 3. **Fixed value readout (`KV.U2-R` and `KV.U2c`)** Stack the responses of a single head at the test queries. If $\widehat Y=\widehat A\widehat V$ uses the same $b$ value rows for every query, then $\|\widehat Y-Y\|_F^2\ge\sum_{j>b}\sigma_j(Y)^2$ by Eckart–Young. Take $K$ orthogonal keys, logits $sI_K$ with $s>0$, and orthonormal value rows $VV^\top=I_K$. Then $Y=\operatorname{softmax}(sI_K)V$ has singular values $1,\lambda,\ldots,\lambda$, where $\lambda=(e^s-1)/(e^s+K-1)$. Exact equality requires $b\ge K$. For $b<K$, RMS Euclidean error per query is at least $\lambda\sqrt{(K-b)/K}$, about 0.8648 when $K=32,s=10,b=8$. A separate chain-rule bound limits the cross-cut Jacobian rank to $r$ if all dependence factors differentiably through an $r$-dimensional transcript (`U.L2-A`).
+> 4. **Calibration nullspace (`KV.U2d`)** Suppose both $\Theta+U$ and $\Theta-U$ are admissible and $XU=0$. A fit using only the common calibration data cannot distinguish them. At feature row $x^\top$ the predictions differ by $2\|x^\top U\|$, so the worst error is at least $\|x^\top U\|$.
 
 #### Worked Example & Executable Python Lab (Smooth Collapse `120 → 4` vs. Needle Floor `32 → 8`)
 
@@ -184,15 +235,15 @@ assert err_smooth < 0.005 and abs(rms_floor - 0.8648) < 0.001
 
 #### The Natural-Context Hypothesis & Grand Synthesis
 
-Put `KV.U1` and `KV.U2` side by side to read the exact answer to our book's journey:
-- **Sequence length $L$ is NOT the intrinsic complexity of Transformer memory.** The intrinsic complexity is **$O(K_{\mathrm{needle}} + r_{\mathrm{smooth}})$**, where $K_{\mathrm{needle}}$ counts indispensable high-margin associative needles and $r_{\mathrm{smooth}} = G + \sum_g r_g$ measures smooth background rank.
-- **`[OPEN / EMPIRICAL]` Natural-Context Low-Complexity Hypothesis:** Real language, code, and structured documents satisfy $K_{\mathrm{needle}} + r_{\mathrm{smooth}} \ll L$ across almost all heads and layers — explaining why radical combined KV reductions succeed on natural contexts while hitting the exact linear floor on dense random-passkey lookup!
+The two results suggest a model of when compression may work.
+- **A candidate slot budget.** Keep $K_{\mathrm{needle}}$ selected tokens and use $r_{\mathrm{smooth}}=G+\sum_g\operatorname{rank}(C_g)$ slots for $G$ smooth groups. This counts a first-order construction. Uniform accuracy over future queries, extra curvature slots and the number of bytes per slot still require separate checks.
+- **[OPEN] Natural-context hypothesis.** For which models, workloads and tolerances can we find such a partition with $K_{\mathrm{needle}}+r_{\mathrm{smooth}}\ll L$ and small held-out error? Compare natural prompts with dense retrieval tasks at equal measured storage.
 
 Look back to **Chapter 1** one final time:
 - **Chapter 1 (SQL):** A summary table is lossless iff every distinction needed by future business reports survives ($E_M \subseteq E_T$).
 - **Chapter 5 (Coded Probes):** A measurement bank is fault-tolerant iff target-distinct signatures stay separated by $d_T \ge 2t + s + 1$.
 - **Chapter 8 (Activations):** A neuron layer sees the exact parity-dilation quotient of its activation ($\ker\mathcal{O}_\phi$).
-- **Chapter 17–18 (Quantization & Loops):** A compressed or looped network preserves accuracy iff its discrete encoder weights downstream-sensitive strata (`0.0004%` attention sinks!) and cancels shared-use coherent errors (`PQ4`).
+- **Chapters 17–18 (Quantization and loops).** Downstream sensitivity and coherent error across repeated uses guide what to measure when allocating precision.
 - **Chapter 21 (KV Caches):** A compressed KV cache is faithful iff it preserves the future-query response function on $Q$ up to tolerance $\epsilon$, respecting the exact needle floor.
 
 > **The goal is not to store everything. It is to preserve every distinction the future computation will need — and to know which distinctions cannot be discarded.**
@@ -202,10 +253,26 @@ Look back to **Chapter 1** one final time:
 - **Evaluate BOTH smooth fidelity (multi-domain KL, perplexity, CVaR95) AND sharp retrieval / decision tasks (long-context QA, multi-needle recall, discrete answer margins).**
 - **Keep retrieval heads uncompressed when your workload is dense passkey/dictionary lookup ($K_{\mathrm{needle}} \approx L$).**
 
+#### Sources and contributions for Chapter 21
+
+**What we contribute.** The chapter puts the response-covering, bit-counting and rank tests side by side, with an explicit softmax spectrum for orthonormal values. It pairs these tests with a reproducible 120-to-4 example and a byte ledger for hypothetical hybrid caches.
+
+##### Earlier and related work
+
+- [Kolmogorov & Tikhomirov (1959), ε-entropy and ε-capacity of sets in function spaces](https://www.mathnet.ru/eng/rm7289). The covering and packing framework underlies KV.U2a–b. This chapter uses an external cover in the sup norm and allows arbitrary reconstruction functions for the exact fixed-length coding formula.
+- [Eckart & Young (1936), The Approximation of One Matrix by Another of Lower Rank](https://doi.org/10.1007/BF02288367). The Frobenius error of rank-b approximation gives the singular-value tail in KV.U2-R and the weighted value-channel calculation in Chapter 20. The orthogonal example substitutes a particular response matrix.
+- [Haris & Onak (2025), Compression Barriers in Autoregressive Transformers](https://proceedings.mlr.press/v291/haris25a.html). The COLT paper proves worst-case attention memory lower bounds via communication complexity, including linear dependence on context length in its high-dimensional regime. The chapter’s finite alphabet argument uses a simpler deterministic retrieval family.
+- [Chen et al. (2026), Towards Tight Bounds for Streaming Attention](https://arxiv.org/abs/2606.07205). This preprint addresses precision-dependent streaming approximation with upper and lower bounds. It provides context for the limits of an informal slot-count model.
+- [Katharopoulos, Vyas, Pappas & Fleuret (2020), Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention](https://arxiv.org/abs/2006.16236). The autoregressive feature-map recurrence precedes the additive state in Chapter 20 and the state accounting in Problem 6.4. State dimension and storage precision still matter.
+- [Su et al. (2021), RoFormer: Enhanced Transformer with Rotary Position Embedding](https://arxiv.org/abs/2104.09864). Problem 6.3(b) uses the position-dependent query and key rotations in RoPE. Equality must be checked after the rotations.
+- [Ainslie et al. (2023), GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints](https://arxiv.org/abs/2305.13245). Chapters 19–20 and Problem 6.3(b) rely on multiple query heads sharing key and value projections. Four query heads per KV head is a configuration choice.
+- [Henry, Dachapally, Pawar & Chen (2020), Query-Key Normalization for Transformers](https://aclanthology.org/2020.findings-emnlp.379/). The original method normalizes queries and keys in the Euclidean norm. Problem 6.3(b) discusses the idealized fixed-radius domain. Implementations with learned scales or stabilizing offsets can differ.
 
 ---
 
 ## Part VI Practice Problems & Worked Solutions
+
+The exercises use the methods and sources in [Chapter 19](https://localsymmetry.github.io/hidden-information-book/ch19.html#sources-and-contributions-for-chapter-19), [Chapter 20](https://localsymmetry.github.io/hidden-information-book/ch20.html#sources-and-contributions-for-chapter-20), [Chapter 21](https://localsymmetry.github.io/hidden-information-book/ch21.html#sources-and-contributions-for-chapter-21). The numerical examples and worked solutions are Gnomon teaching materials.
 ### *Logit Spans, Prior-Anchored Dual-Ridge, Orthogonal-Needle Floors, and Honest Packed-VRAM Audits*
 
 These four culminating problems unite the entire book's arc — from exact exponential quotients and ridge nullspaces to honest GPU byte accounting and the unbreakable passkey floor.
@@ -216,8 +283,8 @@ Compare two attention heads under query perturbation $\delta$:
 - **Head B (Tropical Induction Needle):** shift-invariant logit span $R_g = 24.0$.
 
 **(a)** Compute the sharp multiplicative TV stability bound $\tanh(R_g / 4)$ (`KV.U1a+`) for both heads.  
-**(b)** Assuming matched second-moment key covariance ($\widehat R_g = R_g$), compute the exact cubic log-mass error certificate $\frac{R_g^3 + \widehat R_g^3}{36\sqrt{3}}$ (`MOM.3` / `KV.U1b+`) for both heads.  
-**(c)** How many virtual simplex slots $b = 1 + \operatorname{rank}(C_g)$ (`MMA.2`) does Head A require to reproduce its `512`-token group to first order, and why does your calculation in (b) immediately explain why Head B must be routed to sparse needle retention (`Axis II`) instead?
+**(b)** Assuming matched anchor mass, key mean and key covariance, and separately assuming equal spans $\widehat R_g=R_g$, compute the exact cubic log-mass error certificate $\frac{R_g^3 + \widehat R_g^3}{36\sqrt{3}}$ (`MOM.3` / `KV.U1b+`) for both heads.  
+**(c)** How many virtual simplex slots $b = 1 + \operatorname{rank}(C_g)$ (`MMA.2`) does Head A require to reproduce its `512`-token group to first order, and what can the bound in (b) tell you about routing Head B?
 
 <!-- SOLUTION_START: Show Worked Solution (Problem 6.1) -->
 **(a) Sharp TV Stability Bounds ($\tanh(R_g/4)$):**  
@@ -229,7 +296,7 @@ Compare two attention heads under query perturbation $\delta$:
 - **Head B ($R_g = 24.0$):** $\frac{24^3}{18\sqrt{3}} = \frac{13{,}824}{31.1769} \approx \mathbf{443.41}$ (a **$27{,}000\times$ explosion** in log-mass uncertainty!).
 
 **(c) Routing Verdict:**  
-Head A needs just **$b = 1 + 5 = \mathbf{6}$ virtual slots** (an **`85.3×` slot reduction** from `512 → 6`!) with tiny third-order error (`0.0164`). Head B's huge span ($R_g = 24 > 8$) places it squarely in the tropical extreme-point regime where Taylor moment matching blows up — confirming Chapter 19's `R_g > 8` routing law (`Axis II` verbatim needle retention).
+Head A needs **six slots** for the first-order target, an 85.3× reduction in slot count. The 0.0164 certificate also requires the conditions in (b). For example, a key covariance of rank seven cannot be matched by six slots. Head B’s bound is inconclusive. Measure the mass retained by a sparse subset before choosing a route.
 <!-- SOLUTION_END -->
 <!-- PROBLEM_END -->
 
@@ -256,8 +323,8 @@ $$a_1 \widehat a (v_1 - \widehat v) + a_2 \widehat a (v_2 - \widehat v) = 2(5)(1
 <!-- PROBLEM_END -->
 
 <!-- PROBLEM_START: 6.3 | ★★★ Debugging Clinic | The Unbreakable Orthogonal-Needle Floor (`KV.U2-R`) & Architectural Seams -->
-**(a) Exact Passkey Rank & Bit Floors (`KV.U2b` & `KV.U2-R`):** A prompt hides $K = 64$ independent random passkeys, each drawn from an alphabet of $A = 1{,}024$ symbols, encoded in orthogonal keys $k_i = e_i$ and queried at logit sharpness $s = 12$. A vendor claims their universal $b = 16$-slot KV compressor reproduces all 64 passkey queries with RMS error `< 0.10`.
-1. Using `KV.U2-R` (Theorem 21.1), compute $\lambda = \frac{e^s - 1}{e^s + K - 1}$ and the **exact unbreakable RMS error floor** $\lambda\sqrt{\frac{K - b}{K}}$ for compressing $K = 64 \to b = 16$ slots. Can *any* 16-slot attention cache meet `< 0.10`?
+**(a) Two passkey tests (`KV.U2b` and `KV.U2-R`)** Use $K=64$ orthogonal keys $k_i=e_i$ and queries $q_i=12e_i$. For the rank test take $V=I_{64}$ and a single fixed $b=16$ value-row readout. A vendor claims RMS Euclidean error per query below 0.10. For the separate bit test let each value vary independently over a fixed alphabet of $A=1{,}024$ symbols. Require confusion-free recovery on every assignment from the stored bits and query alone.
+1. Using `KV.U2-R` (Theorem 21.1), compute $\lambda = \frac{e^s - 1}{e^s + K - 1}$ and the **Eckart–Young lower bound on RMS error** $\lambda\sqrt{\frac{K - b}{K}}$ for compressing $K = 64 \to b = 16$ slots. Can *any* 16-slot attention cache meet `< 0.10`?
 2. Using `KV.U2b`, compute the absolute minimum number of bits $K \log_2 A$ required by *any* architecture (attention, recurrent, or nonlinear) to store the 64 passkeys without confusion.
 
 **(b) Architectural Seams Audit (`KV.U1-E`):** Identify specifically how **each** of three modern Transformer design choices constrains exact key-value merging from Theorem 19.1: *(1) RoPE*, *(2) GQA*, and *(3) QK-Norm*.
@@ -266,8 +333,8 @@ $$a_1 \widehat a (v_1 - \widehat v) + a_2 \widehat a (v_2 - \widehat v) = 2(5)(1
 **(a) Unbreakable Orthogonal-Needle Floors:**  
 1. Since $e^{12} \approx 162{,}754.79$:
    $$\lambda = \frac{e^{12} - 1}{e^{12} + 63} \approx \mathbf{0.999607}, \qquad \sqrt{\frac{K - b}{K}} = \sqrt{\frac{64 - 16}{64}} = \sqrt{\frac{3}{4}} \approx \mathbf{0.866025}.$$
-   Multiplying gives the exact Eckart–Young RMS floor:
-   $$\mathrm{RMS}_{\min} = 0.999607 \times 0.866025 = \mathbf{0.8657} \;\gg\; 0.10!$$
+   Multiplication gives the following lower bound on RMS error.
+   $$\mathrm{RMS}_{\min}\ge\lambda\sqrt{3/4}\approx 0.999607\times 0.866025 = \mathbf{0.8657} \;\gg\; 0.10!$$
    The vendor's `< 0.10` claim is **mathematically impossible** — no 16-slot linear value readout can represent 48 discarded orthogonal singular directions ($\sigma_j \approx 0.9996$).
 2. By `KV.U2b`, storing 64 independent passkeys from $A = 1{,}024 = 2^{10}$ distinct values requires at least
    $$B_{\min} = 64 \times \log_2(1024) = 64 \times 10 = \mathbf{640\text{ bits}}$$
@@ -276,7 +343,7 @@ $$a_1 \widehat a (v_1 - \widehat v) + a_2 \widehat a (v_2 - \widehat v) = 2(5)(1
 **(b) Three Architectural Seams:**  
 1. **RoPE (Rotary Position Embeddings):** Applies position-dependent rotations $R(t)$ to keys and queries, so effective inner products depend on relative displacement $t_q - t_k$; merging keys across different positions $t_1 \neq t_2$ must respect rotated effective keys rather than raw static vectors.
 2. **GQA (Grouped-Query Attention):** Multiple query heads ($G = 4$) read the same KV head with different query distributions, so exact merging must hold simultaneously across all $G$ query heads (and motivates Chapter 20's per-query-head Empirical-Bayes biases $\beta^{(g)}$!).
-3. **QK-Norm:** Projects queries onto a sphere $\|q\|_2 = \text{const}$ rather than an open linear subspace $S$, breaking `KV.U1-E`'s open-subspace linear independence hypothesis (two exponentials can behave identically on a sphere only up to spherical-harmonic constraints!).
+3. **QK-Norm.** Exact Euclidean normalization can constrain queries to a sphere of positive radius. The open-set argument of Theorem 19.1 then needs a separate justification. For two individual exponentials, agreement on the entire sphere already forces their effective keys to be identical because the sphere spans the ambient space.
 <!-- SOLUTION_END -->
 <!-- PROBLEM_END -->
 
@@ -284,13 +351,13 @@ $$a_1 \widehat a (v_1 - \widehat v) + a_2 \widehat a (v_2 - \widehat v) = 2(5)(1
 You are budgeting KV-cache memory for a single $L = 65{,}536$-token session on a `48`-layer Transformer with $H_{\mathrm{KV}} = 8$ KV heads, GQA group size $G = 4$ (`32` query heads), head dimension $d_k = d_v = 128$, and FP16 (`2` bytes/element) baseline storage.
 
 **(a) Baseline FP16 VRAM:** Compute exact baseline KV memory $B_0$ in MiB and GiB.  
-**(b) Core Compacted KV Payload (Axes I–IV):** Now combine four realistic architectural & compression choices:
+**(b) Core Compacted KV Payload (Axes I–IV):** Use the following hypothetical design:
 - **Axis IV (3:1 Hybrid):** `36` layers use $O(1)$ GatedDeltaNet recurrent state; only `12` layers keep Full-Attention KV caches.
 - **Axes I & II (`8×` Token Compaction):** Retain $m = 8{,}192$ slots per KV head across the `12` Full-Attention layers.
 - **Axis III (Key-Protected Channels):** Store keys at full $d_k = 128$ in **8-bit** (`1 byte`), and `V–O`-truncated values at $r_v = 64$ in **4-bit** (`0.5 bytes`).
 
 Compute the core compacted KV payload $B_{\mathrm{core}}$ in MiB and the **naive** headline ratio $B_0 / B_{\mathrm{core}}$.  
-**(c) Honest Packed VRAM Audit (Chapter 21 Equation):** Now charge **every auxiliary byte**:
+**(c) Honest Packed VRAM Audit (Chapter 21 Equation):** Assume the following are the only additional resident bytes. This example has no separate positional indices, padding or workspace.
 1. Coupled Empirical-Bayes per-query-head FP16 biases $\beta^{(g)}$ (`G = 4` FP16 values $= 8$ bytes/slot; verify this equals `1.5625%` of a baseline `512`-byte FP16 slot!);
 2. Per-slot quantization scales (`1` FP16 K-scale $+$ `1` FP16 V-scale $= 4$ bytes/slot);
 3. Fixed $O(1)$ recurrent state across all `36` DeltaNet layers $= 12.0\text{ MiB}$.

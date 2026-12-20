@@ -172,7 +172,7 @@
         "observed_abs_nll_difference": 0.0027229786,
         "met_planned_tolerance": false
       },
-      "analysis": "Paired two-sided Wilcoxon signed-rank on 24 document losses. Prior exposure. QuALITY questions nested within 20 articles.",
+      "analysis": "Paired two-sided Wilcoxon signed-rank on 24 document losses. Prior exposure. QuALITY has 179 questions in 20 records from 12 distinct articles. Treat question-level p-values as descriptive.",
       "prefix_slots": [
         352,
         240,

@@ -27,17 +27,17 @@ This reference appendix supports all 21 chapters so that a practitioner armed wi
 |---|---|---|
 | **Fiber** $M^{-1}(y)$ | Bucket of all distinct raw realities producing the exact same summary $y$. | Ch. 1 |
 | **Quotient** $\mathcal{A}/E_M$ | The simplified world obtained by gluing every fiber into a single point. | Ch. 1, 8 |
-| **Transportation cycle** | Alternating $+1, -1, +1, -1$ rectangle in a table that leaves all row/column sums untouched. | Ch. 2 |
-| **Double centering** $P_I C P_J$ | Subtracting row means and column means to strip away purely additive effects. | Ch. 2, 18 |
+| **Transportation cycle** | Alternating signs on an even cycle of the row–column graph preserve every margin. A rectangle is the shortest case. | Ch. 2 |
+| **Double centering** $P_I C P_J$ | Subtract the row and column means, then add the grand mean back once. | Ch. 2, 18 |
 | **Walsh basis** $\chi_S(X)$ | Orthogonal products of binary $\pm 1$ features exposing hidden interactions (XOR, parity). | Ch. 4, 11 |
 | **Proximity-gap guarantee** | Theorem separating common structured agreement from bounded random-probe false positives. | Ch. 5 |
 | **Hasse derivative** $D^{[j]}f$ | Coefficient of $T^j$ in $f(X+T)$ — agrees with $f^{(j)}/j!$ over $\mathbb{R}$, survives mod-2 arithmetic! | Ch. 5 |
-| **Saturated core** $S_*$ | Bottleneck subset maximizing excess rows minus subspace dimension ($b(S) - \dim W(S)$). | Ch. 6 |
+| **Saturated core** $S_*$ | Inclusion-maximal subset maximizing excess rows minus subspace dimension ($b(S) - \dim W(S)$). | Ch. 6 |
 | **DIP** | *Dilation-Independent modulo Polynomials* — stretched copies $f(rs)$ never collapse to a polynomial. | Ch. 8 |
 | **Euler–Cauchy module** | Finite-dimensional stretch space spanned by power/log-power curves $s^\lambda(\log s)^k$. | Ch. 8 |
 | **Radon curvature transfer** | Twice integrating by parts: $\int \phi\,d\nu_w = \int H_w(s)\phi''(s)\,ds$. | Ch. 11 |
 | **Hermite polynomials** $\operatorname{He}_k$ | Orthogonal polynomials under the standard normal bell curve. | Ch. 11 |
-| **Riccati ODE** | Matrix differential equation $\dot C = DC + CD - 2C^2$ governing logistic feature competition. | Ch. 13 |
+| **Riccati ODE** | Matrix differential equation $\dot C = DC + CD - 2C^2$ giving independent logistic modes from isotropic initialization in the stated model. | Ch. 13 |
 | **Gauge symmetry** | Coordinate change $(W_1, W_2) \mapsto (MW_1, W_2 M^{-1})$ preserving exact real-arithmetic output. | Ch. 15 |
 | **Hankel singular values** $\sigma_j$ | Square roots of eigenvalues of $PQ$ — gauge-invariant importance of each internal channel. | Ch. 15 |
 | **Schur complement** $S_j$ | Residual variance after optimal linear prediction for centered inputs. For jointly Gaussian inputs this equals the conditional variance. In general the conditional mean may be nonlinear. | Ch. 16 |
@@ -58,7 +58,7 @@ Every embedded Python snippet in this book is mechanically executed during build
 | **Lab A** | Ch. 1 | Automatic First-Loss Breakpoint collision finder (`{(2, 1010, 1): [0, 1]}`) |
 | **Lab B** | Ch. 2 | Double-centering attribution audit (`rank(P C P, tol=1e-10)` = `0` vs `1`) |
 | **Lab C** | Ch. 5 | `[18,13,3]_2` (19 1-error patterns) & `[36,13,6]_2` (667 2-error patterns) fault-tolerant probe banks |
-| **Lab D** | Ch. 6 | Gaussian surplus cliff ($r = 0$ Cauchy explosion vs. $r \ge 2$ finite variance) |
+| **Lab D** | Ch. 6 | Gaussian surplus cliff ($r = 0$ Cauchy explosion vs. $r \ge 2$ finite second moment of the amplification factor) |
 | **Lab E** | Ch. 11 | 3-point activation dominance (`1.0000` peaks) & 8-row cube (`ReLU 0`, `tanh` cubic, `SwiGLU` quadratic) |
 | **Lab F** | Ch. 17 | The `0.0004%` attention-sink quantization disaster (`0.9849 → 0.0004`) & trace-normalized rescue (`0.9885`) |
 | **Lab G** | Ch. 18 | 17-weight 16-level equal-index paired codebook (`T=0.5, R4=3.2 → P=0.0, R4=0.0`, 9 bytes) |
@@ -71,10 +71,10 @@ Every embedded Python snippet in this book is mechanically executed during build
 
 ### D.1 Fixed Evidence Vocabulary
 - **`[PROVED]`** — Complete mathematical argument under explicit stated hypotheses.
-- **`[FORMALIZED]`** — Linked Lean 4.33 declaration built with `0` errors, `0` warnings, `0` `sorry`, strictly standard axioms (`[propext, Classical.choice, Quot.sound]`). *Never implies the surrounding empirical system satisfies the algebraic hypotheses!*
+- **`[FORMALIZED]`** — A specified mathematical step has a Lean declaration. See Appendix E for its hypotheses, the recorded checks and what remains on paper.
 - **`[NUMERICALLY CHECKED]`** — Deterministic FP64 or exact integer test verified by automated script.
-- **`[PREREGISTERED]`** — Hypotheses, splits, budgets, and kill-switches frozen before inspecting locked test data.
-- **`[EMPIRICAL]`** — Observed result on real datasets or pretrained LLMs with named comparators and statistical tests.
+- **`[PREREGISTERED]`** — The study reports a plan fixed before evaluation. Check the linked plan, its date and any subsequent deviations. The badge records the study’s account of timing.
+- **`[EMPIRICAL]`** — A measured outcome for a stated setup. A project result and a replication by another group carry different evidence.
 - **`[COUNTEREXAMPLE]`** — Explicit construction refuting a tempting universal generalization.
 - **`[FAILED GATE]`** — Prespecified success criterion NOT met — reported prominently alongside wins!
 - **`[OPEN]`** — Unresolved mathematical or empirical question requiring future confirmation.
@@ -85,19 +85,30 @@ Every embedded Python snippet in this book is mechanically executed during build
 | **State geometry** | Real vector spaces | Finite alphabets | Structured families over a specified field/domain |
 | **Typical discrepancy** | Euclidean, KL, task margin | Hamming distance | Agreement or proximity event |
 | **Failure mechanism** | Singular-value amplification / distortion | Intersecting corruption balls | Lack of a common structured explanation |
-| **Recovery guarantee** | Usually approximate ($\varepsilon\|BA^\dagger\|_2$) | Exact ($d_T \ge 2t + s + 1$) | Probabilistic under explicit hypotheses |
+| **Recovery guarantee** | Usually approximate ($\varepsilon\lVert BA^\dagger\rVert_2$) | Exact ($d_T \ge 2t + s + 1$) | Probabilistic under explicit hypotheses |
 | **What does NOT equate** | Singular values $\neq$ Hamming distance; small KL $\neq$ margin/coding cert; Hasse derivative $\neq$ Hessian; observable rank $\neq$ learned reasoning | — | — |
 
 ---
 
-## Appendix E — Formal Theorem Index & Lean 4.33 Correspondence
+## Appendix E — What the Lean files establish
 
-| Family | Key Results | Primary Proof / Formalization Artifact | Scope Boundary Outside Lean |
-|---|---|---|---|
-| **`U.1–U.2` & `U.1-R/2-R/2-L`** | Fiber-kernel, First-Loss Breakpoint, Two-Fiber Sandwich, Linear Minimax $\varepsilon\|BA^\dagger\|_2$ | Companion monograph + `Filtered.lean` (`LocalSymmetry/gnomon-public`) | Continuous noise laws & empirical shift benchmarks |
-| **`CODE.U1–U3`** | $d_T \ge 2t+s+1$, `[18,13,3]_2`, 2-error deletion equivalence, joint agreement, Hasse derivatives | `Signs.lean`, `Recovery.lean` (11 axiom-free decls), Lab C | Specialized finite-field proximity-gap research lives in separate archive |
-| **`ACT.MASTER` I–III** | Parity decoupling, One-Sided Dilation Rigidity, gating pullback, deep ReLU ray wall, 3-pt identities | `Vor.Gnomon.ActivationStructure` (22 Lean 4.33 decls) + `Kernels.lean` (17 decls) | Finite ridge cancellation (`ACT.1a`), Euler–Cauchy ODE (`ACT.1c`), Radon (`ACT.3d`) proved on paper + FP64 |
-| **`U.5–U.6`** | Saturated-core $q_*(b;\ell)$, Stable Dilworth `30→35→40`, Riccati ODE, SwiGLU leap, 4-Gate FWER | `Budget.lean`, `Price.lean`, `Superposition.lean` (17 decls) + empirical suite | Dynamic gradient-flow ODEs & empirical confirmation runs |
-| **`U.7` & `Q.*`** | 2D Kron-GPTQ (`Q.2`), `GL_d` balancing (`Q.3/Q.8`), `Q.DISC-A`, `Q.2-SINK`, `Q.KL-FLIP`, `Q.RD` | `OperatorQuotientV2.lean` + `audit_round3.py` + `Qwen3-4B` v2.1 suite | Native discrete GGML codebooks & LLM benchmarks (incl. `IQ3_XXS` failed gate!) |
-| **`L.*` & `U.L1–U.L4`** | Spherical decomposition, `L.4/Q.10` resonance, `U.L2` causal cut, `U.L3` 17-wt paired codebook, `U.L4` horizon | `RecurrentDepthTheorems.lean` (24), `RunStructure.lean` (18), `UniversalLooper` (49 decls = 91 total!) | Full-model multi-layer deployment & open `ADCL` capability experiment |
-| **`KV.U1–KV.U2`** | `KV.U1-E`, sharp `KV.U1a+`/`MOM.3`/`KV.U1g++`, `PA-AM`, coupled EB, 4-axis composition, needle floors | `MomentMatchedAttention.lean` + `ActivationStructure.lean` + `Qwen3-4B`/`27B` suites | Natural-Context Low-Complexity Hypothesis remains `[OPEN / EMPIRICAL]` |
+Use the declaration name to inspect its assumptions. A badge at a chapter opening means that at least one step in the chapter has a formal counterpart. The surrounding proof, data and implementation each need their own checks.
+
+The book’s [Lean source](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/formal/ActivationStructure.lean) contains 26 theorem statements. The [recorded build log](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/formal/ActivationStructure_lean.log) reports axioms for 22 declarations. The counts answer different questions. The links below point to the reviewed versions. This index reports a source inspection and the existing build record. A fresh build of the whole companion archive remains outstanding.
+
+### Recovery and measurement design
+
+- **Chapter 1.** The general factorization and collision argument is on paper. [`Filtered.lean` · `first_detection`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/invisible-tensors/Filtered.lean#L83) treats the related case of a tensor filtration.
+- **Chapter 5.** [`Signs.lean` · `decode`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/nonlinear-kernels/Signs.lean#L155) and `unique` concern a particular signed-query construction. [`Recovery.lean` · `deletion_iff_unique`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/Recovery.lean#L299) and `four_iff_two` relate deletion and uniqueness for scalar recovery. The general distance argument and the Hasse derivative identity appear in the text.
+- **Chapter 6.** [`Budget.lean` · `minimax`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/nonlinear-kernels/Budget.lean#L425) and [`Price.lean` · `partition_price`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/legal-probes/Price.lean#L159) give combinatorial budget arguments. [`Superposition.lean` · `bank_erasure_cert_30`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/Superposition.lean#L626) and the 34- and 44-row certificates concern erasure constraints. The Gaussian moment law and the 30/35/40-row experiment require separate arguments.
+
+### Activations and learning
+
+- **Chapters 7–11.** [`Kernels.lean` · `silu_kernel`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/nonlinear-kernels/Kernels.lean#L119) and the sigmoid, tanh and gated results in the same file address particular families. The book file contains `silent_parity_decouple`, `origin_vanish_of_antipodal_sum`, `largest_dilation_eventually_nonzero`, `flat_dilation_contraction_zero`, `silent_gate_iff`, `pos_homog_ray_blind` and `three_point_identities`. The smoothness reduction, general ridge argument and Fourier analysis still require the written proofs.
+- **Chapters 12–14.** The [pooling calculation](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/labs/CorePool.lean) covers the multiplier step of Theorem 14.1. The learning dynamics, rank selection, cyclic error bound and intervention studies have separate evidence.
+
+### Quantization, recurrence and attention
+
+- **Chapters 15–17.** [`OperatorQuotientV2.lean` · `asymmetric_pa_kronecker_gptq_2d_exact_loss`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/lean/OperatorQuotientV2.lean#L199) addresses the quadratic identity. The same file gives a compensated risk bound, a **two-dimensional** orthogonal GMD construction and a ridge balancing identity. Global codebook behavior and end-to-end losses need empirical checks.
+- **Chapter 18.** For the recurrent-depth and paired-codebook claims we rely on the printed arguments and Labs G–H. The reviewed public trees did not supply the cited recurrent-depth modules.
+- **Chapters 19–21.** [`MomentMatchedAttention.lean` · `mma_virtual_slot_lower_bound`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/gauge-calibrated-kv-compaction/lean/MomentMatchedAttention.lean#L142) bounds the slot count. The subsequent simplex identities assume specified moment conditions. [`OperatorQuotientV2.lean` · `coupled_eb_gqa_elimination`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/lean/OperatorQuotientV2.lean#L917) treats a calibration step. The book file includes `tv_chord_bound`, `cubic_peak`, `calibration_nullspace_minimax` and `four_axis_error_composition`. Real-model outcomes remain empirical.

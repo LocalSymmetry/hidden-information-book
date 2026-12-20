@@ -63,11 +63,11 @@ A practitioner-first mathematical guide assuming strictly **linear algebra, calc
   - **Ch. 7:** ReLU, Sigmoid, and the Shapes They Can Detect *(Parity Channels, Unoriented Lines, Antipodal Pairs)*
   - **Ch. 8:** A General Theory of What an Activation Can See *(`ACT.MASTER` Part I, Four Radial Regimes, One-Sided Smooth Rigidity `ACT.1g+`, Log-Periodic Counterexamples)*
   - **Ch. 9:** What Biases and Gates Change *(Affine Lifting, Gating Pullback $P \leftrightarrow D$, Deep Bias-Free ReLU Ray Wall)*
-  - **Ch. 10:** Why a Tiny Direction Can Dominate a Network *(Normalized Probe Gain, `199×` Outlier Dominance, Small-Bias Collapse, RMSNorm Jacobian $DN(k)$)*
+  - **Ch. 10:** Why a Tiny Direction Can Dominate a Network *(Normalized Probe Gain, Limiting `199×` Squared-Correlation Ratio, Small-Bias Collapse, RMSNorm Jacobian $DN(k)$)*
   - **Ch. 11:** Curvature, Frequencies, and Hidden Interactions *(Radon Curvature Transfer $\int H_w \phi''$, Hermite Spectra, Walsh Finite Differences)*
 - **[Part IV — How Neural Networks Learn Hidden Information](book/PART_4_NEURAL_LEARNING.md)**
   - **Ch. 12:** What Neural Networks Learn First *(Spectral Learning Speed, SwiGLU Binding Leap, Fidelity Debt)*
-  - **Ch. 13:** When Learning One Pattern Prevents Learning Another *(Riccati Mode Starvation, Coverage vs. Weight Decay, Environment Agreement, `ShiftDepth` Shortcut Catch)*
+  - **Ch. 13:** When Learning One Pattern Prevents Learning Another *(Riccati Dynamics and Unequal Learning Times, Coverage vs. Weight Decay, Environment Agreement, `ShiftDepth` Shortcut Catch)*
   - **Ch. 14:** How to Know Whether a Hidden Signal Is Real *(Empirical Whitening, Dense-Signal Floors, Four-Certificate Gate, Denominator Traps, `BF16` Precision Audits)*
 - **[Part V — How to Change a Neural Network Without Losing What Matters](book/PART_5_HIDDEN_SYMMETRIES.md)**
   - **Ch. 15:** Different Parameters, the Same Computation *(Operator-Quotient Gauges, $\mathrm{GL}_d$ Hankel Balancing, Latent Truncation)*
@@ -84,13 +84,15 @@ A practitioner-first mathematical guide assuming strictly **linear algebra, calc
 
 ## Epistemic Standards & Negative Results First
 
-Every claim carries explicit evidence tags (`[PROVED]`, `[FORMALIZED]`, `[NUMERICALLY CHECKED]`, `[PREREGISTERED]`, `[EMPIRICAL]`, `[COUNTEREXAMPLE]`, `[FAILED GATE]`, `[OPEN]`), and failed preregistered gates appear alongside wins — including:
+The chapters use evidence tags (`[PROVED]`, `[FORMALIZED]`, `[NUMERICALLY CHECKED]`, `[PREREGISTERED]`, `[EMPIRICAL]`, `[COUNTEREXAMPLE]`, `[FAILED GATE]`, `[OPEN]`), and failed preregistered gates appear alongside wins — including:
 - `IQ3_XXS` reducing 5-domain KL by **`-25.10%`** while failing our `MMLU-Pro` guardrail (`-3.6 pp`, two-sided sign test `p = 0.0535`) — diagnosed via `Q.KL-FLIP`.
 - Probe-calibrated `Gnomon-RD` MILP reallocation increasing held-out KL **`+9.16%`** vs. a stronger uniform native encoder at exact matched bytes — diagnosed via `Q.RD`.
 - Stock native GGML pre-quantization gauges degrading perplexity (`+288%` to `+1,362%`) even where PyTorch compensated GPTQ improved (`-3.97%`) — classified via `Q.DISC-A`.
 - Looped Stage 2 `O(1)` sidecar reopening the causal cut (`0.0 → 0.496`) while test-time ablation did not reduce task accuracy (`23.4%` vs. `21.1%`) — proving *communication channel $\neq$ learned reasoning circuit*.
 
-See the structured evidence manifest in [`docs/evidence.json`](docs/evidence.json) and the formal Lean 4.33 algebraic backbone in [`formal/ActivationStructure.lean`](formal/ActivationStructure.lean) ([axiom-audit build log](formal/ActivationStructure_lean.log): `22` declarations, `0` warnings, `0` `sorry`, strictly `[propext, Classical.choice, Quot.sound]`).
+See the [chapter sources and contributions](https://localsymmetry.github.io/hidden-information-book/sources.html), the [evidence manifest](docs/evidence.json) and [Appendix E](https://localsymmetry.github.io/hidden-information-book/appendix.html#appendix-e-what-the-lean-files-establish). The [Lean file](formal/ActivationStructure.lean) contains 26 theorem statements. Its [build log](formal/ActivationStructure_lean.log) reports axioms for 22 declarations.
+
+After editing the chapter sources run `python scripts/assemble_book.py` and `python scripts/build_site.py` from the repository root.
 
 ---
 
@@ -99,7 +101,7 @@ See the structured evidence manifest in [`docs/evidence.json`](docs/evidence.jso
 ```text
 hidden-information-book/
 ├── book/        # Complete Markdown manuscript (8 modular parts + assembled single file)
-├── docs/        # Ready-to-publish static GitHub Pages web book (32 HTML pages, 10 Gnomon SVGs, 24 problems)
+├── docs/        # Ready-to-publish static GitHub Pages web book (33 HTML pages, 10 Gnomon SVGs, 24 problems)
 ├── labs/        # Deterministic pure-Python/NumPy verification scripts + 24-problem answer checker (< 5s)
 ├── formal/      # Machine-checked Lean 4.33 core + build/axiom log
 ├── scripts/     # Reproducible static-site generator (rebuilds docs/ from book/)

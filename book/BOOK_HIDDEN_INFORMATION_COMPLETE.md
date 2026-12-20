@@ -9,6 +9,8 @@
 
 ## Preface: Why This Book Exists
 
+Each chapter closes with sources and an account of what we contribute. The [chapter guide](https://localsymmetry.github.io/hidden-information-book/sources.html) separates established results, our examples and experiments, and mathematical questions of priority. Appendix E names the formal steps.
+
 If you work as a data scientist, machine learning engineer, or applied statistician, you already know enough mathematics to understand the deepest mechanisms of modern AI. You know how to multiply matrices, check rank, and read a singular value decomposition. You know derivatives, Taylor approximations, and gradient descent. You know expectations, variance, covariance, ridge regression, and hypothesis testing.
 
 Yet when a real system fails on Tuesday afternoon — a SQL dashboard hides a fraud ring, a design matrix blows up under measurement noise, ReLU stalls while Sigmoid flies, a 2-bit quantizer cuts calibration loss in half while wrecking perplexity, a looped Transformer peaks at depth 2, or a KV cache runs out of GPU memory — the literature fragments into six mutually incomprehensible dialects. Database theorists talk about functional dependencies and joins. Coding theorists talk about Hamming balls and proximity gaps. Deep-learning theorists talk about Hermite polynomials and neural tangent kernels. Systems engineers talk about Hadamard rotations, GPTQ, attention sinks, and FlashAttention.
@@ -87,7 +89,7 @@ We refuse to blur algebraic theorems, formal proof checks, toy simulations, and 
   - **Chapter 11:** Curvature, Frequencies, and Hidden Interactions *(Radon Curvature Transfer, Hermite Spectra, and Walsh Finite Differences)*
 - **Part IV — How Neural Networks Learn Hidden Information**
   - **Chapter 12:** What Neural Networks Learn First *(Spectral Learning Speed, SwiGLU Binding Leap, and Fidelity Debt)*
-  - **Chapter 13:** When Learning One Pattern Prevents Learning Another *(Riccati Mode Starvation, Coverage vs. Weight Decay, Environment Agreement, and the `ShiftDepth` Shortcut Catch)*
+  - **Chapter 13:** When Learning One Pattern Prevents Learning Another *(Riccati Dynamics and Unequal Learning Times, Coverage vs. Weight Decay, Environment Agreement, and the `ShiftDepth` Shortcut Catch)*
   - **Chapter 14:** How to Know Whether a Hidden Signal Is Real *(Empirical Whitening, Dense-Signal Floors, the Four-Certificate Gate, Denominator Traps, and BF16 Precision Audits)*
 - **Part V — How to Change a Neural Network Without Losing What Matters**
   - **Chapter 15:** Different Parameters, the Same Computation *(Operator-Quotient Gauges, $\mathrm{GL}_d$ Hankel Balancing, and Exact Latent Truncation)*
@@ -111,7 +113,9 @@ Before we touch a single neural network or Transformer layer, we start in the pl
 ## Chapter 1 — Where Information First Disappears
 ### *Fibers, Quotients, Exact Recoverability, and the First-Loss Breakpoint*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-1)
 
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** A strong classifier or regressor stalls near chance accuracy on clean data, and swapping in a deeper model changes nothing.
@@ -156,7 +160,7 @@ Write $(x, x') \in E_M$ when $M(x) = M(x')$, and $(x, x') \in E_T$ when $T(x) = 
 > **Theorem 1.1 (Exact Recoverability & Robust Fiber Obstruction — `U.1-R`, `U.2-R`).**
 > 1. *(Exact Recovery):* For nonempty $\mathcal{Z}$, there exists a decoder $D : \mathcal{Y} \to \mathcal{Z}$ with $D(M(x)) = T(x)$ for all $x \in \mathcal{A}$ **if and only if** every fiber is target-pure:
 >    $$M(x) = M(x') \implies T(x) = T(x') \qquad (E_M \subseteq E_T).$$
->    For linear maps $M(x) = A x$ and $T(x) = B x$, this reduces to $\ker(A) \subseteq \ker(B)$.
+>    For linear maps $M(x)=Ax$ and $T(x)=Bx$ restricted to admissible states $\mathcal A$, the condition is $(\mathcal A-\mathcal A)\cap\ker A\subseteq\ker B$. On the full vector space this becomes $\ker A\subseteq\ker B$.
 > 2. *(Robust Fiber Obstruction):* If observations are imperfect — state $x$ may produce any reading inside an uncertainty set $\mathcal{B}(x) \subseteq \mathcal{Y}$ — and two states have overlapping uncertainty sets $\mathcal{B}(x) \cap \mathcal{B}(x') \neq \varnothing$, then **every** decoder $D$ suffers worst-case error at least
 >    $$\sup_{u \in \mathcal{A},\, z \in \mathcal{B}(u)} d_{\mathcal{Z}}\bigl(D(z), T(u)\bigr) \;\ge\; \frac{1}{2}\,d_{\mathcal{Z}}\bigl(T(x), T(x')\bigr).$$
 
@@ -166,7 +170,9 @@ Real pipelines chain multiple steps: $\mathcal{A}_0 \xrightarrow{M_1} \mathcal{A
 
 > **Theorem 1.2 (First-Loss Breakpoint).** *If $T$ is recoverable from raw data $\mathcal{A}_0$ but not from final features $M(\mathcal{A}_0)$, there exists a **unique earliest stage** $i_* \in \{1, \dots, L\}$ where recoverability breaks, witnessed by two reachable intermediate states $U, U' \in \mathcal{A}_{i_*-1}$ satisfying $M_{i_*}(U) = M_{i_*}(U')$ while $T_{i_*-1}(U) \neq T_{i_*-1}(U')$.*
 
-Any repair MUST inject a missing pre-loss statistic (here `SUM(CASE WHEN merchant_tier = 'high_risk' THEN amount ELSE 0 END)`) **strictly upstream of $i_*$**.
+*Proof.* Equal outputs of a prefix remain equal after any further deterministic stage. The first failing prefix therefore has two raw witnesses whose previous outputs are still distinct and determine distinct targets. Define $T_{i_*-1}$ on those reachable outputs by their raw targets. This proves the claim.
+
+A repair must distinguish the witnesses. Change the rollup while individual rows are available, for example by adding `SUM(CASE WHEN merchant_tier = 'high_risk' THEN amount ELSE 0 END)`, or supply an independent measurement downstream.
 
 #### Worked Example & Executable Python Lab
 
@@ -199,12 +205,27 @@ assert collisions == {(2, 1010, 1): [0, 1]}
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Completely model-agnostic — rules out doomed downstream modeling before spending a dollar on GPU training, and pinpoints the exact ETL stage responsible.
-- **Limitations & Failure Boundaries:** (1) On continuous floating-point features, exact collisions $M(x) = M(x')$ rarely occur in finite samples; near-collisions still explode error (addressed by `U.2-L` in Chapter 6). (2) Half the diameter in `U.2-R` is a universal lower bound, not always the exact minimax error in multidimensional target spaces. (3) Label noise in real datasets can mimic fiber collisions; verify collisions against upstream ground truth or deterministic business rules.
+- **Limitations & Failure Boundaries:** (1) On continuous floating-point features, exact collisions $M(x) = M(x')$ rarely occur in finite samples; near-collisions with widely separated targets can force error for decoders with a fixed Lipschitz bound (addressed by `U.2-L` in Chapter 6). (2) Half the diameter in `U.2-R` is a universal lower bound, not always the exact minimax error in multidimensional target spaces. (3) Label noise in real datasets can mimic fiber collisions; verify collisions against upstream ground truth or deterministic business rules.
 
 #### Practitioner Checklist & Next Bridge
 - **Audit the feature vector for exact or near-exact collision witnesses before tuning models.**
-- **Trace the witness upstream stage by stage to locate $i_*$, and add the binding feature *before* $i_*$.**
+- **Trace a conflicting pair to its first merger.** This gives an upper bound on the pipeline’s first loss. Check earlier prefixes for other conflicting pairs before declaring the global breakpoint.
 - *Next:* Even when every single number in a report is mathematically valid, relational `JOIN`s and marginal rollups quietly create invisible collision cycles — the subject of Chapter 2.
+
+#### Sources and contributions for Chapter 1
+
+**What we contribute.** The chapter turns view determinacy into a debugging procedure. It traces conflicting customer summaries back to a specific rollup and demonstrates a one-column repair on the two histories.
+
+##### Earlier and related work
+
+- [Cornell Math 4330 (2013), Universal Mapping Properties](https://pi.math.cornell.edu/~kassabov/math4330.fall19/cornell-only/Universal.pdf#page=2). Theorem 1 gives the quotient property behind Theorem 1.1(1). Identify the quotient by equal measurements with the image of the measurement map. A decoder is unique there, with arbitrary extension elsewhere.
+- [Stéphane Grumbach and Leonardo Tininini (2003), On the Content of Materialized Aggregate Views](https://www.sciencedirect.com/science/article/pii/S0022000002000338). Their notion of subsumption asks whether materialized views contain enough information to answer a query. The bank rollup is a counterexample to subsumption.
+- [Alan Nash, Luc Segoufin and Victor Vianu (2010), Views and Queries: Determinacy and Rewriting](https://doi.org/10.1145/1806907.1806913). Section 1 states the same equal-views-imply-equal-answers criterion as U.1-R for databases. Expressibility of a rewriting in a particular language is a further question.
+- [David N. C. Tse, Munther A. Dahleh and John N. Tsitsiklis (1993), Optimal Asymptotic Identification Under Bounded Disturbances](https://www.mit.edu/~jnt/Papers/J043-93-tse-ident.pdf#page=4). Section III uses the classical radius-of-information bound by half the diameter under bounded disturbances. Theorem 1.1(2) applies its two-point triangle-inequality argument to overlapping observation sets. Problem 1.1 attains the bound on the real line.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), From Hidden-Information Recovery to Invariant Statistical Discovery](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/neural-signal-discovery-and-info-theory/treatises/SIGNAL_THEORY_DATA_MODELING.md#L47-L56). Section 1.1 already names the First-Loss Breakpoint and gives its reachable-state witness. This is a source within the project.
 
 ---
 
@@ -213,10 +234,12 @@ assert collisions == {(2, 1010, 1): [0, 1]}
 
 > **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]`
 
+[Sources and contributions](#sources-and-contributions-for-chapter-2)
+
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** Revenue totals multiply inexplicably after a SQL `JOIN`, or a warehouse rollup preserves every marginal total yet cannot answer a cross-entity attribution query.
 > - **Hidden Cause:** Many-to-many join fanout duplicates rows; marginalization hides alternating $+1/-1$ *transportation cycles*; `COALESCE(x, 0)` merges absent, unknown, and zero into one fiber.
-> - **Core Law (Double-Centering Rank):** Given only row and column sums of an association matrix $X$, a linear query $\langle C, X\rangle$ survives marginalization **if and only if** $C$ is purely additive; otherwise exact recovery requires $r_{\min} = \operatorname{rank}(P_I C P_J)$ pre-pooling bindings.
+> - **Core Law (Double-Centering Rank):** On unrestricted real tables, row and column sums determine $\langle C,X\rangle$ exactly when $C$ is additive. The minimum number of extra fixed bilinear sums is $\operatorname{rank}(P_I C P_J)$.
 > - **5-Minute Check:** Verify row-count invariants across every `JOIN`, check `matrix_rank(P @ C @ P, tol=1e-10)` on marginal rollups, and emit two provenance bits `(b_match, b_null)` from every `LEFT JOIN`.
 
 #### Opening Failure & Intuition
@@ -230,7 +253,7 @@ LEFT JOIN support_tickets t ON o.customer_id = t.customer_id
 GROUP BY o.customer_id;
 ```
 
-Customer `#107` placed **3 orders** of \$100 each (true revenue: **\$300**) and filed **4 support tickets**. Because SQL computes the Cartesian product within each `customer_id`, the query reports customer `#107`'s revenue as **\$1,200** — four times reality, without a single corrupted cell in either source table! Worse, for customer `#108` (zero tickets), `LEFT JOIN` fills `ticket_status` with `NULL`, merging them into the exact same fiber as customer `#109` (who filed a ticket whose status happened to be `NULL`).
+Customer `#107` placed **3 orders** of \$100 each (true revenue: **\$300**) and filed **4 support tickets**. Because SQL computes the Cartesian product within each `customer_id`, the query reports customer `#107`'s revenue as **\$1,200** — four times reality, without a single corrupted cell in either source table! With non-null ticket IDs the query also reports **12** tickets. It distinguishes no match from a ticket with a missing status because the latter still has an ID. If you kept only `t.ticket_status`, both situations would show `NULL`.
 
 #### Exact Mathematics Built From Basics
 
@@ -240,17 +263,21 @@ Compare two $2 \times 2$ association tables:
 $$X_1 = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \qquad X_2 = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad Z := X_1 - X_2 = \begin{pmatrix} +1 & -1 \\ -1 & +1 \end{pmatrix}.$$
 Both tables have identical row sums $(1,1)^\top$ and identical column sums $(1,1)^\top$ ($Z\mathbf{1} = 0$, $Z^\top\mathbf{1} = 0$). Adding or subtracting a **transportation cycle** $Z$ leaves every marginal untouched, yet shifts the interaction query $a^\top X b$ by $a^\top Z b = (a_1 - a_2)(b_1 - b_2)$. With $a = b = (100, 1)^\top$, $a^\top X_1 b = 10{,}001$ while $a^\top X_2 b = 200$ — a **$50\times$ swing** invisible to every marginal summary.
 
-> **Theorem 2.1 (Transportation-Cycle Attribution & Minimal Binding Rank).** *Given only row and column sums $M(X) = (X\mathbf{1}, X^\top\mathbf{1})$, a linear query $\langle C, X\rangle = \sum_{i,j} C_{ij} x_{ij}$ survives marginalization iff $\langle C, Z\rangle = 0$ for every feasible alternating cycle $Z$. When all $2\times 2$ switches are feasible, $\langle C, X\rangle$ survives **iff** $C_{ij} = \alpha_i + \beta_j$ is purely additive. Over continuous zero-margin variations, recovering a non-additive target $C$ requires exactly*
+> **Theorem 2.1 (Transportation-Cycle Attribution & Minimal Binding Rank).** *For integer tables subject only to cellwise interval bounds, given row and column sums $M(X) = (X\mathbf{1}, X^\top\mathbf{1})$, a linear query $\langle C, X\rangle = \sum_{i,j} C_{ij} x_{ij}$ survives marginalization iff $\langle C, Z\rangle = 0$ for every feasible alternating cycle $Z$. When all $2\times 2$ switches are feasible, $\langle C, X\rangle$ survives **iff** $C_{ij} = \alpha_i + \beta_j$ is purely additive. On the separate domain of unrestricted real tables, recovering the query with fixed probes $a^\top X b$ in addition to the margins requires exactly*
 > $$r_{\min} = \operatorname{rank}(P_I C P_J)$$
 > *pre-aggregation bilinear bindings, where $P_I = I - \frac{1}{|I|}\mathbf{1}\mathbf{1}^\top$ centers rows and $P_J$ centers columns.*
+
+*Why the cycle test works.* Orient positive entries of the difference of two feasible tables from rows to columns, negative entries in reverse, with multiplicity equal to the absolute difference. Every vertex is balanced. Remove directed cycles one at a time. Each move takes cells toward the second table, so every intermediate table stays in bounds. A query constant on these moves is constant across the fiber. Conversely, any feasible move changing the query witnesses failure. Vanishing rectangle contrasts give $C_{ij}=C_{i1}+C_{1j}-C_{11}$.
+
+*Why the rank is minimal.* On the real zero-margin subspace, Theorem 1.1 forces the query to vanish on the common kernel of the probes. Hence its restriction lies in their linear span. Double centering projects onto that subspace and sends each $ab^\top$ to a matrix of rank at most one. Thus $k$ probes give centered rank at most $k$. Conversely, factor $P_I C P_J$ into a sum of rank-one terms and measure each term. The remaining additive part follows from the margins.
 
 *(Foreshadowing: This exact double-centering operator $P_I D P_J$ reappears in Part VI when testing whether static key biases can represent cross-loop Transformer attention!)*
 
 Two schema controls also reshape fibers dramatically:
-1. **Functional Dependencies (FDs) shrink fibers:** If the schema guarantees $X \to Y$ (constant $Y$ within each $X$ group), knowing $(n_x = 2, \sum y = 2)$ forces every row to equal $1$, collapsing the fiber $\{(0,2),(1,1),(2,0)\}$ to a unique point.
-2. **Typed Missingness separates three states:** `COALESCE(x, 0)` merges $\{0, \bot\}$. In a `LEFT JOIN`, preserving `absent child` vs. `present child with NULL value` vs. `present child with value 0` requires two indicator bits $(b_{\mathrm{match}}, b_{\mathrm{null}})$.
+1. **Functional Dependencies (FDs) shrink fibers:** If the schema guarantees $X \to Y$ (constant $Y$ within each $X$ group), for nonnegative integer $y$, knowing $(n_x = 2, \sum y = 2)$ forces every row to equal $1$, collapsing the fiber $\{(0,2),(1,1),(2,0)\}$ to a unique point.
+2. **Typed Missingness separates three states.** [`COALESCE(x, 0)`](https://www.postgresql.org/docs/18/functions-conditional.html) merges $\{0,\bot\}$. If unmatched, matched with a missing value and matched with a literal zero all receive the same cleaned value, distinguishing the three requires at least two fixed binary flags. Use a match flag and a matched-but-null flag, or one three-valued category.
 
-> **Sidebar — Local Consistency vs. Joint Consistency:** Transportation cycles are a universal mathematical pattern, not just a SQL quirk. In statistical tables, graph reconstruction, and finite-field coding problems (such as cubic configurations over $\mathbb{F}_{97}$), a collection of local marginal summaries can satisfy every pairwise and short-cycle consistency check while still hiding multiple globally inconsistent tables — a theme we revisit from the measurement-reliability angle in Chapter 5.
+> **Sidebar — Local Consistency vs. Joint Consistency.** Specify three fair binary variables in pairs. The first pair always satisfies $A=B$, the second $B=C$, the third $C\ne A$. Every pair gives the same marginal on each shared variable. No joint law can satisfy all three constraints. This is the extension problem studied by Vorob’ev. In the transportation example two joint tables exist, and the question is whether they agree on the query.
 
 #### Worked Example & Executable Python Lab
 
@@ -282,6 +309,23 @@ assert r_add == 0 and r_prod == 1
 - **Emit explicit `(b_match, b_null)` flags from every `LEFT JOIN`** instead of silently coalescing missingness to zero.
 - *Next:* What happens when you summarize *events over time* — and why can keeping *more* information actually make a deployed model worse? Chapter 3 resolves the paradox.
 
+#### Sources and contributions for Chapter 2
+
+**What we contribute.** The chapter connects a target query’s interaction matrix to a warehouse design choice. With unrestricted real variation and fixed rank-one measurements, the centered rank counts how many extra sums must survive the rollup. The cycle witness and NumPy example make that count testable.
+
+##### Earlier and related work
+
+- [Persi Diaconis and Bernd Sturmfels (1998), Algebraic Algorithms for Sampling from Conditional Distributions](https://www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Diaconis/Diaconis8.pdf#page=16). Remark 3.4 describes rectangular moves, alternating bipartite cycles and forced zeros in two-way tables. Theorem 2.1 tests the query on these moves.
+- [Fabio Rapallo and Ruriko Yoshida (2010), Markov Bases and Subbases for Bounded Contingency Tables](https://www.ism.ac.jp/editsec/aism/62/0785.pdf). For two-way tables with positive cell bounds, basic moves connect the fixed-margin tables. Structural zeros can require larger moves.
+- [Harry F. Gollob (1968), A Statistical Model Which Combines Features of Factor Analytic and Analysis of Variance Techniques](https://hdl.handle.net/2027.42/45727). Additive row and column effects plus a factorized interaction provide the statistical precedent. Theorem 2.1 interprets the rank of the centered interaction as a minimum measurement count.
+- [William W. Armstrong (1974), Dependency Structures of Data Base Relationships](https://apollo.inf.upol.cz/~urbanec/teaching/2021/data2/files/armstrong.pdf). Functional dependence fixes the dependent attributes within a group. The two-row example uses the observed sum to solve for that common value.
+- [PostgreSQL Global Development Group, PostgreSQL 18, Table Expressions](https://www.postgresql.org/docs/18/queries-table-expressions.html). Section 7.2.1.1 explains join multiplicity and null padding of unmatched rows. Section 9.18.2 describes the first-non-null rule used in Problem 1.4.
+- [N. N. Vorob’ev (1962), Consistent Families of Measures and Their Extensions](https://www.mathnet.ru/php/archive.phtml?jrnid=tvp&option_lang=eng&paperid=4710&wshow=paper). The sidebar illustrates the extension problem for consistent marginals. Existence of a joint distribution is a separate question from uniqueness or constancy of a query across feasible tables.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), From Hidden-Information Recovery to Invariant Statistical Discovery](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/neural-signal-discovery-and-info-theory/treatises/SIGNAL_THEORY_DATA_MODELING.md#L58-L71). Sections 1.2–1.3 state the project’s rank interpretation, its domain restriction and the database examples.
+
 ---
 
 ## Chapter 3 — Why Timing Is Information
@@ -289,9 +333,11 @@ assert r_add == 0 and r_prod == 1
 
 > **Badges:** `[PROVED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
 
+[Sources and contributions](#sources-and-contributions-for-chapter-3)
+
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** (a) Deep models trained on user averages miss obvious sequence patterns like deposit-before-withdrawal; OR (b) adding richer positional features improves clean validation yet collapses under tiny real-world shifts.
-> - **Hidden Cause:** Mean pooling is statistically independent of centered sequence structure (destroying order forever), while unrestrained features leak *nuisance* transformations into the model.
+> - **Hidden Cause:** Raw means erase permutations. For i.i.d. Gaussian events at fixed length the mean is also independent of the centered data. Conversely, a predictor may rely on irrelevant changes to its inputs.
 > - **Core Law (Two-Fiber Sandwich):** A representation $M$ must simultaneously merge nuisances and separate targets: $E_N \subseteq E_M \subseteq E_T$.
 > - **5-Minute Check:** Compute pre-pooling antisymmetric bindings $R_{\mathrm{ord}}$ for order-sensitive events, AND run a synthetic nuisance-perturbation test (e.g., prefix insertion, 1-pixel shift, row shuffle) before shipping.
 
@@ -303,12 +349,12 @@ Compare two bank accounts over one week:
 
 Any feature store that averages or sums transactions into a "bag of events" maps both accounts to the **exact same vector**.
 
-Now look at the opposite failure from real text and vision benchmarks (`TREC`, `Banking77`, `MNIST`):
-- On **TREC** question classification (`N = 500`), a representation recovering full word-position information slightly edged bag-of-words on clean test data (`424` vs. `421`, $p = 0.76$). Then we prepended the single polite word **`"please"`** to every test question. Bag-of-words barely moved (`421 → 419`). The richer position-preserving model **collapsed from `424 → 222`**!
-- On **Banking77** (`N = 3,080`), full position recovery (`2,150`) lost by **`-4.74 pp`** to simple bag-of-words (`2,296`, $p = 1.85 \times 10^{-14}$).
-- On **MNIST**, shifting test digits by **1 pixel** completely erased the clean accuracy gain (`926` base vs. `925` full out of `1,000`).
+We tested position features on three established datasets. The datasets come from [Li and Roth (2002), TREC question classification](https://aclanthology.org/C02-1150/), [Casanueva et al. (2020), Banking77](https://aclanthology.org/2020.nlp4convai-1.5/) and [LeCun et al. (1998), MNIST](https://doi.org/10.1109/5.726791). The comparisons below come from our IWSP field runs. Both text fits used 2,048 training examples. Reported $p$-values are two-sided exact paired tests on discordant clean predictions.
+- On **TREC** question classification (`N = 500`), the position model scored three more correct answers than bag-of-words on clean test data (`424` vs. `421`, $p = 0.76$). Then we prepended the single polite word **`"please"`** to every test question. Bag-of-words barely moved (`421 → 419`). The richer position-preserving model **collapsed from `424 → 222`**!
+- On **Banking77** (`N = 3,080`), the primary training prefix covered only 17 of 77 intents. In the balanced secondary run the position model scored `2,150` correct versus `2,296` for bag-of-words, a deficit of 4.74 percentage points ($p = 1.85 \times 10^{-14}$).
+- On the same **1,000 MNIST digits**, the base and full models scored `927` and `934` correct before a one-pixel shift, then `926` and `925` after it.
 
-Chapter 1 warned that *losing* information breaks models. Chapter 3 proves that *keeping the wrong information* breaks models just as badly.
+A richer representation can always be ignored. A fitted predictor that relies on its extra coordinates can lose accuracy when those coordinates change.
 
 
 > *Figure 3.1 — The Two-Fiber Inclusion Sandwich (`E_N <= E_M <= E_T`): eliminating blindness without opening nuisance leakage (`TREC 'please' shift: 424 -> 222 vs. bag 421 -> 419`).* *(Interactive SVG rendered in the web edition.)*
@@ -318,16 +364,16 @@ Chapter 1 warned that *losing* information breaks models. Chapter 3 proves that 
 
 First, how do we capture sequence order cheaply without storing raw timestamps or leaking disk row order? For timestamp-sorted events $(a_1, b_1), \dots, (a_n, b_n)$ (say deposits and withdrawals), define the **antisymmetric temporal binding**:
 $$R_{\mathrm{ord}} := \sum_{1 \le i < j \le n} (a_i b_j - b_i a_j) = \sum_{j=1}^n \left[\left(\sum_{i < j} a_i\right) b_j - \left(\sum_{i < j} b_i\right) a_j\right].$$
-It computes in $O(n)$ via running prefix sums, is **invariant** to physical row storage order on disk (nuisance), and **flips sign** under time reversal ($+\$22.5\text{M}$ for Account 1 vs. $-\$22.5\text{M}$ for Account 2).
+Sum both channels within each tied timestamp before using the prefix formula. With timestamps already sorted, one pass takes $O(n)$ time and constant working space. Physical row order is immaterial and reversing time flips the sign. With deposits and withdrawals as positive channel magnitudes, the two accounts give $+22{,}500{,}000$ and $-22{,}500{,}000$ in dollars squared.
 
 Can a neural network trained *after* mean-pooling $\bar z = \frac{1}{L}\sum_{i=1}^L z_i$ ever recover within-entity lags or covariances?
 
-> **Theorem 3.1 (Relational Post-Pooling Impossibility).** *Let an entity have $L$ i.i.d. Gaussian events $z_1, \dots, z_L \sim \mathcal{N}(0, I_d)$ stacked as $Z \in \mathbb{R}^{L \times d}$, and let $Y = g(H_L Z) + \varepsilon$ depend only on the centered event matrix $H_L Z$ (where $H_L = I_L - \frac{1}{L}\mathbf{1}\mathbf{1}^\top$). Because the sample mean $\bar z$ of Gaussian vectors is statistically independent of $H_L Z$, $\mathbb{E}[Y \mid L, \bar z] = \mathbb{E}[Y]$ identically. Therefore **every** post-pooling predictor $f(L, \bar z)$ suffers MSE*
+> **Theorem 3.1 (Relational Post-Pooling Impossibility).** *Conditional on length $L\ge 1$, let $Z$ have independent $\mathcal N(0,I_d)$ rows. Let $H_L=I_L-\mathbf1\mathbf1^\top/L$ and $Y=g(H_LZ)+\varepsilon$ be square-integrable with $\mathbb E[\varepsilon\mid Z,L]=0$. The mean and centered rows are orthogonal Gaussian projections, hence independent conditional on $L$. Thus $\mathbb E[Y\mid L,\bar z]=\mathbb E[Y\mid L]$. The minimum MSE from $(L,\bar z)$ is $\mathbb E[\operatorname{Var}(Y\mid L)]$. For fixed length or a conditional mean constant across lengths, every such predictor satisfies*
 > $$\mathbb{E}\bigl[(Y - f(L, \bar z))^2\bigr] \;\ge\; \operatorname{Var}(Y).$$
 
-In our preregistered benchmark `REL-NEURAL-05` (theoretical variance floor `2.01`), a post-pooling SiLU MLP stuck at **`MSE = 2.0425`** (zero signal recovered), while a low-rank pre-pooling bilinear/lag binding reached **`MSE = 0.00019`** and generalized across unseen sequence lengths.
+In `REL-NEURAL-05`, the shifted-length test reports **2.04254 MSE against the noisy response** for the post-pooling model, near its theoretical floor of **2.01**. The pre-pooling model reports **0.000192 MSE against the clean signal**. These scores use different targets. A direct comparison requires scoring both models against the same target.
 
-Now resolve the `"please"` shift paradox. Every modeling problem has **two** equivalence relations: the **target equivalence** $E_T$ (same answer) and the **nuisance equivalence** $E_N$ (irrelevant transformations like prepending `"please"`, shifting by 1 pixel, or shuffling disk order). Compare your representation $M$ against both:
+For a chosen target let $E_T$ mean equal answers. Let $E_N$ be the equivalence relation generated by the input changes we want to ignore. Verify that these changes preserve the target. If $E_N$ contains a pair outside $E_T$, simultaneous invariance and exact recovery are impossible. Compare $M$ against both relations.
 - **Blindness:** $\mathcal{B}(M, T) := E_M \setminus E_T$ (signal you lost).
 - **Nuisance leakage:** $\mathcal{L}(M, \mathcal{N}) := E_N \setminus E_M$ (irrelevant detail you kept).
 
@@ -335,21 +381,39 @@ Now resolve the `"please"` shift paradox. Every modeling problem has **two** equ
 > $$E_N \;\subseteq\; E_M \;\subseteq\; E_T.$$
 > *Under a distribution shift $Q$, augmenting predictor $h_0$ with extra feature term $g$ strictly **worsens** deployed squared risk whenever $2\mathbb{E}_Q[r_0 g] < \mathbb{E}_Q[g^2]$ (where $r_0 = Y - h_0$).*
 
-On TREC, prepending `"please"` shifted every token index $i \mapsto i + 1$. Bag-of-words obeyed $E_N \subseteq E_M$ (`421 → 419`); full position recovery violated $E_N \subseteq E_M$, so its extra positional variance overwhelmed its tiny clean gain (`424 → 222`).
+Expanding $(r_0-g)^2-r_0^2$ gives the stated criterion exactly for finite squared risks. TREC uses classification accuracy, so the experiment illustrates sensitivity to a shift. Prepending `"please"` changes the word multiset as well as the positions. Even bag-of-words changed from `421` to `419` correct, ruling out exact invariance of the frozen pipeline. The position model changed from `424` to `222`.
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Turns vague advice about "overfitting" or "domain shift" into an auditable two-sided specification ($E_N \subseteq E_M \subseteq E_T$).
-- **Limitations & Failure Boundaries:** (1) Theorem 3.1 relies on Gaussian independence between mean and centered residuals; for bounded or skewed non-Gaussian distributions (e.g., binary counts), the sample mean can leak weak side information about variance — though it still destroys exact order. (2) Real nuisances (like `"please"` prefixes or image crops) form non-invertible *semigroups* rather than clean equivalence classes; invariance then becomes a shortest-path metric tolerance rather than exact equality.
+- **Limitations & Failure Boundaries.** For two binary observations the mean determines their absolute difference exactly, yet leaves the order of unequal values ambiguous. For non-invertible transformations one can still require equality along every allowed transformation, which extends to its equivalence closure. Approximate invariance is a separate modeling choice.
 
 #### Practitioner Checklist & Next Bridge
 - **Write down your nuisance list $\mathcal{N}$ before engineering features** and test invariance explicitly (`"please"` test, shift test, permutation test).
 - **Bind temporal order and within-entity interactions *before* pooling** (`R_ord`, lag covariances, or pre-pooling attention — which Transformer attention in Part VI will revisit at scale!).
 - *Next:* Part I treated information as yes-or-no (present or erased). Part II asks the hard operational question: when information *does* survive, can you actually recover it reliably in the presence of hidden interactions, corrupted sensors, and measurement noise?
 
+#### Sources and contributions for Chapter 3
+
+**What we contribute.** The chapter pairs a one-pass order statistic with a test for information erased by pooling. It reports the project’s particular length-shift and classification experiments and gives a worked example in which a positively correlated feature raises deployed squared error.
+
+##### Earlier and related work
+
+- [Joscha Diehl, Kurusch Ebrahimi-Fard and Nikolas Tapia (2019), Time-Warping Invariants of Multidimensional Time Series](https://www.wias-berlin.de/preprint/2603/wias_preprints_2603.pdf#page=12). Definition 3.1 gives the iterated-sums signature. Treat the events as increments of a cumulative two-channel path. Subtracting the level-two coordinate for channel order 21 from coordinate 12 gives exactly the chapter’s temporal statistic, including the prefix-sum computation in Problem 1.4.
+- [MIT 18.443 (2006), Statistics for Applications, Lecture 5](https://ocw.mit.edu/courses/18-443-statistics-for-applications-fall-2006/feeae6a2dbc7f6b055f4ff2216f7f96c_lecture5.pdf#page=3). Equations (5.0.1)–(5.0.2) split a Gaussian sample into independent mean and orthogonal coordinates. Apply that argument in every event channel and use optimality of the conditional mean under squared loss to obtain Theorem 3.1.
+- [Yann Dubois, Benjamin Bloem-Reddy, Karen Ullrich and Chris J. Maddison (2021), Lossy Compression for Lossless Prediction](https://arxiv.org/abs/2106.10800). An antecedent for preserving predictive information under invariances. Their objective covers a family of invariant tasks. Theorem 3.2 fixes one deterministic target and checks two inclusions.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), From Hidden-Information Recovery to Invariant Statistical Discovery](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/neural-signal-discovery-and-info-theory/treatises/SIGNAL_THEORY_DATA_MODELING.md#L89-L111). Sections 2.1–2.2 give the project’s nuisance and target conditions and the squared-risk comparison. The latter follows by expanding the square for two fixed predictors.
+- [LocalSymmetry / Gnomon (2026), Neural discovery lab results](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_neural_lab.json#L2520-L2545). REL-NEURAL-05, shifted lengths. The post-pooling error uses the noisy response. The pre-pooling error uses the clean signal. The run records iteration limits for the optimizers.
+- [LocalSymmetry / Gnomon (2026), IWSP field results](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/weight-space-programming-and-iwsp/iwsp-field/results.json). The rows mnist_64, trec and banking77_balanced report the counts for this project’s classifiers and perturbations. The paired tests on text compare clean predictions.
+- [LocalSymmetry / Gnomon (2026), Coverage Fix and Finite-Count Test](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/weight-space-programming-and-iwsp/iwsp-field/ADDENDUM.md). The primary Banking77 training prefix covered 17 of 77 labels. The authors specified a balanced secondary sample before fitting or scoring Banking77.
 
 ---
 
 ## Part I Practice Problems & Worked Solutions
+
+The exercises use the methods and sources in [Chapter 1](https://localsymmetry.github.io/hidden-information-book/ch01.html#sources-and-contributions-for-chapter-1), [Chapter 2](https://localsymmetry.github.io/hidden-information-book/ch02.html#sources-and-contributions-for-chapter-2), [Chapter 3](https://localsymmetry.github.io/hidden-information-book/ch03.html#sources-and-contributions-for-chapter-3). The numerical examples and worked solutions are Gnomon teaching materials.
 ### *Fibers, Transportation Cycles, Distribution-Shift Paradoxes, and Temporal Binding*
 
 Work through these four graded problems before advancing to Part II. Every calculation requires only elementary algebra, matrix multiplication, and basic probability — and every numerical answer is self-contained.
@@ -362,12 +426,12 @@ A fraud pipeline processes raw customer transaction logs through three stages:
   - Customer $x_A$ (true risk score $T(x_A) = 80$): `($1,200, high_risk)` and `($200, low_risk)`.
   - Customer $x_B$ (true risk score $T(x_B) = 20$): `($200, high_risk)` and `($1,200, low_risk)`.
 - **Stage $M_1$ (SQL rollup):** `GROUP BY customer_id` outputting `(n_txns, sum_amount, n_high_risk)`.
-- **Stage $M_2$ (Feature scaling):** Standardizes each column of $M_1$ to zero mean and unit variance.
+- **Stage $M_2$ (Feature scaling):** Applies a fixed standardization fitted on a larger sample with positive variance in each column.
 - **Stage $M_3$ (Model):** A 200-tree gradient booster trained on $M_2$ to minimize worst-case absolute error $|D(y) - T(x)|$.
 
 **(a)** Compute $M_1(x_A)$ and $M_1(x_B)$ and identify the exact **First-Loss Breakpoint** $i_*$.  
 **(b)** Apply Theorem 1.1 (`U.2-R`) to compute the **exact worst-case absolute error lower bound** on $\{x_A, x_B\}$ for *any* downstream decoder $D$, and find the unique constant prediction $\hat z^\star$ that attains this minimax floor.  
-**(c)** Write a minimal one-line SQL aggregation expression added strictly *before* stage $i_*$ that makes the fiber target-pure and collapses worst-case error to `0`.
+**(c)** Write a minimal one-line SQL aggregation expression added inside the rollup at stage $i_*$ that makes the fiber target-pure and collapses worst-case error to `0`.
 
 <details>
 <summary><strong>Show Worked Solution (Problem 1.1)</strong></summary>
@@ -375,7 +439,7 @@ A fraud pipeline processes raw customer transaction logs through three stages:
 **(a) First-Loss Breakpoint:**  
 At stage $M_1$, both customers collapse to the identical tuple:
 $$M_1(x_A) = (2,\; 1400,\; 1) = M_1(x_B).$$
-Because $T(x_A) = 80 \neq 20 = T(x_B)$, the pair $(x_A, x_B)$ is a collision witness of $M_1$ ($E_{M_1} \not\subseteq E_T$), whereas raw transactions separate them cleanly. Thus the First-Loss Breakpoint is **$i_* = M_1$** (no downstream scaler $M_2$ or model $M_3$ can undo it).
+Because $T(x_A) = 80 \neq 20 = T(x_B)$, the pair $(x_A, x_B)$ is a collision witness of $M_1$ ($E_{M_1} \not\subseteq E_T$), whereas raw transactions separate them cleanly. Thus the First-Loss Breakpoint is **$i_* = 1$ (stage $M_1$)** (no downstream scaler $M_2$ or model $M_3$ can undo it).
 
 **(b) Exact Minimax Floor (`U.2-R`):**  
 Because both states map to the same observation $y = (2, 1400, 1)$, any decoder $D$ must output a single number $\hat z = D(y)$ for both. By Theorem 1.1 (`U.2-R`):
@@ -419,7 +483,7 @@ Take the corner cycle
 $$\Delta = \begin{pmatrix} +1 & 0 & -1 \\ 0 & 0 & 0 \\ -1 & 0 & +1 \end{pmatrix}.$$
 All row and column sums of $\Delta$ vanish, so replacing table $W$ by $W + t\Delta$ leaves every row and column marginal identical. Computing inner products:
 $$\langle C_1, \Delta \rangle = 5 - 10 - 4 + 9 = \mathbf{0}, \qquad \langle C_2, \Delta \rangle = 5 - 10 - 4 + 12 = \mathbf{3} \neq 0.$$
-Thus any marginal rollup is provably blind to $\langle C_2, W\rangle$ by arbitrary multiples of $3$.
+For a nonnegative witness take $W$ to be the negative part of $\Delta$, so $W+\Delta$ is its positive part. Their margins agree and their query values differ by $3$. Scaling both tables scales the gap and the margins together.
 </details>
 
 
@@ -427,11 +491,11 @@ Thus any marginal rollup is provably blind to $\langle C_2, W\rangle$ by arbitra
 
 A colleague claims two things: *(i) "Adding a feature that cuts clean MSE in half cannot hurt under shift as long as the feature stays positively correlated with the residual,"* and *(ii) "By Theorem 3.1, mean pooling always renders within-group differences statistically independent of the mean."* Refute **both** claims concretely:
 
-**(a) Shifted Risk Degradation:** Suppose $Y = 2Z + \eta$ where $Z$ and $\eta$ are independent mean-zero variables with $\mathbb{E}[Z^2] = \mathbb{E}[\eta^2] = 1$. On clean training distribution $P$, we observe invariant feature $Z$ plus an extra feature $S = \eta + \xi$ ($\xi$ independent, $\mathbb{E}[\xi^2] = 1$).
+**(a) Shifted Risk Degradation:** Suppose $Y = 2Z + \eta$ where $Z$ and $\eta$ are independent mean-zero variables with $\mathbb{E}[Z^2] = \mathbb{E}[\eta^2] = 1$. On clean training distribution $P$, we observe invariant feature $Z$ plus an extra feature $S = \eta + \xi$ ($\xi$ centered and independent of $(Z,\eta)$, $\mathbb{E}[\xi^2] = 1$).
 1. Compute the clean MSE of the invariant predictor $f_0(Z) = 2Z$ and the full OLS predictor $f_1(Z, S) = 2Z + g(S)$.
-2. Now evaluate **both** frozen predictors under a shifted test distribution $Q$ where $S = 0.2\,\eta + \xi_Q$ with $\mathbb{E}_Q[\xi_Q^2] = 1.96$ (note that $S$ is still *positively* correlated with $\eta$!). Using Theorem 3.2's exact criterion $\operatorname{MSE}_Q(f_1) - \operatorname{MSE}_Q(f_0) = \mathbb{E}_Q[g^2] - 2\mathbb{E}_Q[r_0 g]$, compute $\operatorname{MSE}_Q(f_1)$ and explain why $f_1$ loses to $f_0$.
+2. Now evaluate **both** frozen predictors under a shifted test distribution $Q$ preserving the joint law of $(Z,\eta)$, with $\xi_Q$ centered and independent of that pair, where $S = 0.2\,\eta + \xi_Q$ with $\mathbb{E}_Q[\xi_Q^2] = 1.96$ (note that $S$ is still *positively* correlated with $\eta$!). Using Theorem 3.2's exact criterion $\operatorname{MSE}_Q(f_1) - \operatorname{MSE}_Q(f_0) = \mathbb{E}_Q[g^2] - 2\mathbb{E}_Q[r_0 g]$, compute $\operatorname{MSE}_Q(f_1)$ and explain why $f_1$ loses to $f_0$.
 
-**(b) Non-Gaussian Mean-Pooling Trap:** Let $X_1, X_2 \in \{0, 1\}$ be binary readings pooled to their mean $\bar X = (X_1 + X_2)/2$. Show that **Gaussian independence fails** ($\bar X$ deterministically reveals the magnitude $|X_1 - X_2|$!), yet prove that the signed order $T(X_1, X_2) = X_1 - X_2$ still suffers an exact fiber collision at $\bar X = \frac{1}{2}$.
+**(b) Non-Gaussian Mean-Pooling Trap:** Let $X_1, X_2 \in \{0, 1\}$ be independent fair binary readings pooled to their mean $\bar X = (X_1 + X_2)/2$. Show that **Gaussian independence fails** ($\bar X$ deterministically reveals the magnitude $|X_1 - X_2|$!), yet prove that the signed order $T(X_1, X_2) = X_1 - X_2$ still suffers an exact fiber collision at $\bar X = \frac{1}{2}$.
 
 <details>
 <summary><strong>Show Worked Solution (Problem 1.3)</strong></summary>
@@ -467,7 +531,7 @@ Recall the antisymmetric temporal binding statistic $R_{\mathrm{ord}} := \sum_{t
 
 **(a)** Compute $R_{\mathrm{ord}}(A)$ and $R_{\mathrm{ord}}(B)$ directly, and write the exact **$O(n)$ streaming prefix-sum algorithm** that computes $R_{\mathrm{ord}}$ in a single pass over timestamp-sorted events (verifying step-by-step that it gives the exact same value on Sequence A).  
 **(b)** Prove in 3 lines that $R_{\mathrm{ord}}$ is strictly **invariant** to physical disk row order (nuisance $E_N$) while **negating** under exact time reversal ($t_i \mapsto -t_i$).  
-**(c)** Suppose Sequence A's risk table is attached via a `LEFT JOIN` on `merchant_id`, where downstream analytics previously ran `COALESCE(risk_score, 0)`. Design a minimal **3-column typed projection** `(b_match, b_null_val, score_clean)` that makes all three distinct database states (`unmatched merchant`, `matched merchant with NULL score`, `matched merchant with score = 0`) mutually separable.
+**(c)** Suppose Sequence A's risk table is attached via a `LEFT JOIN` on `merchant_id`, where downstream analytics previously ran `COALESCE(risk_score, 0)`. Keeping a zero-filled numeric score and separate binary flags, design a minimal **3-column typed projection** `(b_match, b_null_val, score_clean)` that makes all three distinct database states (`unmatched merchant`, `matched merchant with NULL score`, `matched merchant with score = 0`) mutually separable.
 
 <details>
 <summary><strong>Show Worked Solution (Problem 1.4)</strong></summary>
@@ -522,25 +586,27 @@ In Part I, we asked a binary yes-or-no question: *does the target survive our re
 
 > **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
 
+[Sources and contributions](#sources-and-contributions-for-chapter-4)
+
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** Every single column — and every linear regression — shows zero correlation ($R^2 = 0.000$, AUC `0.500`) with your target, even though the columns jointly determine the answer with 100% certainty.
 > - **Hidden Cause:** The signal lives purely in higher-order parity interactions (like XOR $Y = X_1 X_2$), which are strictly orthogonal to all linear coordinates; meanwhile naive worst-case ambiguity counts fail to add cleanly across overlapping data sources.
-> - **Core Law:** Shannon private information $c_H(T) = H_{\mathrm{Sh}}(X \mid B, M_{-T})$ is exact supermodular (unlike worst-case Hartley max-fiber), and every function on $\{-1, +1\}^d$ decomposes orthogonally into **even** vs. **odd** Walsh products $\chi_S(X) = \prod_{i \in S} X_i$.
+> - **Core Law:** Shannon private information $c_H(T) = H_{\mathrm{Sh}}(X \mid B, M_{-T})$ is supermodular for finite states and deterministic sensors (the max-fiber measure can fail). Under the uniform law, every function on $\{-1, +1\}^d$ decomposes orthogonally into **even** vs. **odd** Walsh products $\chi_S(X) = \prod_{i \in S} X_i$.
 > - **5-Minute Check:** Never drop features solely on univariate correlation; check pairwise products and conditional entropy $H_{\mathrm{Sh}}(Y \mid X_1, X_2)$ before declaring a table signal-free.
 
 #### Opening Failure & Intuition
 
-A researcher hands you two independent binary markers $X_1, X_2 \in \{-1, +1\}$ (50/50 each) and a clinical outcome $Y = X_1 X_2$ (gene-gene epistasis / XOR). Your standard EDA script prints:
+A researcher hands you two independent binary markers $X_1, X_2 \in \{-1, +1\}$ (50/50 each) and a clinical outcome $Y = X_1 X_2$ (parity, with bit $b$ encoded as $(-1)^b$). Your standard EDA script prints:
 - `corr(X_1, Y) = 0.000`, `corr(X_2, Y) = 0.000`
 - Univariate logistic regression on $X_1$: AUC `0.500`; on $X_2$: AUC `0.500`
 - Multiple linear regression on $(X_1, X_2)$: $R^2 = 0.000$!
 
-Every individual column and every linear combination has **exact zero correlation** with $Y$, yet $(X_1, X_2)$ determine $Y$ with zero error. How do we measure the "private" information held by overlapping sensor groups — and how do we list every invisible interaction systematically?
+Every individual column and every nonconstant linear combination has **exact zero correlation** with $Y$, yet $(X_1, X_2)$ determine $Y$ with zero error. How do we measure the "private" information held by overlapping sensor groups — and how do we list every invisible interaction systematically?
 
 #### Exact Mathematics Built From Basics
 
 ##### 1. Counting Ambiguity vs. Expected Surprise: Why Shannon Beats Hartley
-Suppose a discrete state $X$ is observed through sensors $M_1, \dots, M_k$. If you lose subset $T \subseteq \{1, \dots, k\}$ and retain $M_{-T}$, there are two ways to price the **private information** visible only to $T$:
+Suppose $X$ takes finitely many values and $M_1,\dots,M_k$ are deterministic functions of $X$. Write $M_{-T}$ for the sensors retained after losing $T$. The following measures describe the **remaining uncertainty** about $X$. If the full bank leaves uncertainty, subtract the value at $T=\emptyset$ to measure the increase caused by the loss.
 1. **Worst-case max-fiber (Hartley):** $c_{\mathrm{disc}}(T) := \log_2 \max_y |\{x : M_{-T}(x) = y\}|$.
 2. **Expected surprise (Shannon conditional entropy):** $c_H(T) := H_{\mathrm{Sh}}(X \mid M_{-T}) = -\sum_{x, y} P(x, y)\log_2 P(x \mid y)$.
 
@@ -549,7 +615,7 @@ You might assume both satisfy **supermodularity** ($c(A \cup B) + c(A \cap B) \g
 - Lose $M_2$ alone: knowing $x_1 = 0$ leaves $\{(0,0), (0,1)\}$ $\implies c_{\mathrm{disc}}(\{2\}) = \log_2 2 = 1$.
 - Lose BOTH $\{1, 2\}$: the whole universe has 3 states $\implies c_{\mathrm{disc}}(\{1, 2\}) = \log_2 3 \approx 1.585 < 1 + 1 = 2$!
 
-In our `SCHEMA-CYCLE-01` audit, Hartley max-fiber violated supermodularity on **200/200** random 4-source schemas, whereas **Shannon private information $c_H(T) = H_{\mathrm{Sh}}(X \mid B, M_{-T})$ is ALWAYS supermodular** (`0/200` violations, by strong subadditivity of conditional entropy).
+With common side information $B$, the chain rule gives $c_H(T)=H(X\mid B)-H(M_{-T}\mid B)$ because the sensors are deterministic. Joint conditional entropy is submodular in the retained set. Taking complements swaps unions and intersections, and the minus sign reverses the inequality. This proves supermodularity. In our `SCHEMA-CYCLE-01` sample of 200 random supports on four bits, all 200 violated the max-fiber inequality and none violated the Shannon inequality beyond $10^{-10}$ rounding tolerance.
 
 ##### 2. Pure Interactions: The Walsh Feature Table
 Write out all $4$ rows of $(X_1, X_2) \in \{-1, +1\}^2$ alongside the constant column $1$ and product column $X_1 X_2$:
@@ -561,34 +627,53 @@ Write out all $4$ rows of $(X_1, X_2) \in \{-1, +1\}^2$ alongside the constant c
 | 3 | $+1$ | $+1$ | $-1$ | $-1$ |
 | 4 | $+1$ | $+1$ | $+1$ | $+1$ |
 
-Every distinct pair of columns has **exact dot product zero**! In $d$ dimensions, the $2^d$ subset products $\chi_S(X) := \prod_{i \in S} X_i$ form an orthonormal basis of all functions on $\{-1, +1\}^d$, expanding any target uniquely as $g(X) = \sum_S \hat g(S)\chi_S(X)$ with $\hat g(S) = \mathbb{E}[g(X)\chi_S(X)]$.
+Every distinct pair of columns has **exact dot product zero**! In $d$ dimensions, the $2^d$ subset products $\chi_S(X) := \prod_{i \in S} X_i$ form an orthonormal basis under the uniform average for all real-valued functions on $\{-1, +1\}^d$, expanding any target uniquely as $g(X) = \sum_S \hat g(S)\chi_S(X)$ with $\hat g(S) = \mathbb{E}[g(X)\chi_S(X)]$.
 
 Notice one geometric property that unlocks Part III: under global sign flip $X \mapsto -X$,
 $$\chi_S(-X) = (-1)^{|S|} \chi_S(X).$$
 - **Even-degree interactions** ($|S| = 0, 2, 4, \dots$, like $X_1 X_2$) stay **unchanged** (**even** functions).
 - **Odd-degree interactions** ($|S| = 1, 3, 5, \dots$, like $X_1 X_2 X_3$) **flip sign** (**odd** functions).
 
-In Part III, we will prove that every unbiased neural activation whose nonlinear part is purely even (ReLU, SiLU, GELU) has **exact zero** correlation with $X_1 X_2 X_3$ — forever.
+Part III shows that on the uniform sign cube, every zero-bias feature $\sigma(w^\top X)$ with $\sigma(t)=at+g(t)$ and even $g$ has zero covariance with $X_1X_2X_3$. This includes ReLU, SiLU and GELU. The same holds for linear combinations of these features in one hidden layer.
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Gives an exact orthogonal coordinate system for binary interactions and a supermodular bit-accounting law ($H_{\mathrm{Sh}}$) for overlapping data sources.
-- **Limitations & Failure Boundaries:** (1) On correlated (non-independent) binary features, the raw Walsh products $\chi_S(X)$ are no longer mutually orthogonal without orthogonalization. (2) Exhaustive Walsh enumeration scales as $2^d$, so in high dimension we rely on structured probe banks and neural feature learning (Parts III–IV).
+- **Limitations & Failure Boundaries:** (1) Under any nonuniform law on the sign cube, including independent biased bits, the raw Walsh products $\chi_S(X)$ are no longer mutually orthogonal without orthogonalization. (2) Exhaustive Walsh enumeration scales as $2^d$, so in high dimension we rely on structured probe banks and neural feature learning (Parts III–IV).
 
 #### Practitioner Checklist & Next Bridge
 - **Use Shannon conditional entropy $c_H(T)$ to budget overlapping data sources**; reserve max-fiber strictly for zero-error worst-case bounds.
 - **Never eliminate features solely on univariate correlation or linear $R^2$.**
 - *Next:* Suppose your features *do* contain the answer — what happens if one or two sensors lie, or if individual sensors agree on different rows? Chapter 5 builds fault-tolerant measurement systems from scratch.
 
+#### Sources and contributions for Chapter 4
+
+**What we contribute.** The chapter tests two ways of measuring what a missing sensor costs on the same three states. Its four-source audit and the worked parity table give readers separate checks for lost information and interactions missed by linear screening.
+
+##### Earlier and related work
+
+- [Ralph V. L. Hartley (1928), Transmission of Information](https://onlinelibrary.wiley.com/doi/10.1002/j.1538-7305.1928.tb01236.x). The logarithm of a count of possibilities. Maximizing over surviving sensor readings is an additional conditional convention.
+- [Girish N. Nair (2013), A Nonstochastic Information Theory for Communication and State Estimation](https://arxiv.org/abs/1112.3471). Equation (10) gives the worst-case conditional order-zero entropy, crediting Shingin and Ohta [8]. On a finite support it is the log of the largest fiber.
+- [Claude E. Shannon (1948), A Mathematical Theory of Communication](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf). Part I defines entropy and conditional entropy and derives the chain rule. Problem 2.1(a) averages over the retained reading.
+- [Satoru Fujishige (1978), Polymatroidal dependence structure of a set of random variables](https://www.sciencedirect.com/science/article/pii/S001999587891063X). Joint entropy is submodular as a function of the set of variables. Conditioning on common side information preserves that inequality. Subtracting the entropy of the retained sensors gives the lost-set inequality here.
+- [Joseph L. Walsh (1923), A Closed Set of Normal Orthogonal Functions](https://www.maths.ed.ac.uk/~v1ranick/papers/walsh.pdf). Historical source for the Walsh system on the interval. The finite sign-cube formulation uses products of coordinate signs.
+- [Ryan O’Donnell (2014, revised 2021), Analysis of Boolean Functions](https://arxiv.org/abs/2105.10386). Chapter 1 gives the parity basis, Fourier inversion and Parseval’s identity under the uniform measure. These are the tools used in Problem 2.1(b).
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), Signal theory laboratory results](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_signal_lab.json). SCHEMA-CYCLE-01 records the three-state example and the 200 sampled supports. The companion signal_data_lab.py specifies the generator and tolerance.
+
 ---
 
 ## Chapter 5 — Can You Trust Your Measurements?
 ### *Shadows, Fault-Tolerant Probe Banks, Joint Agreement, and Factorial-Free Derivatives*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-5)
 
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** A measurement bank with just enough sensors to identify every state silently outputs the wrong answer when a single sensor glitches — OR two models each look "90% consistent" individually yet disagree jointly.
-> - **Hidden Cause:** Minimal measurements have Hamming distance $d_T = 1$ (overlapping error balls), and individual agreement does not guarantee *common-coordinate* agreement.
+> - **Hidden Cause:** If a bank recovers a nonconstant target and deleting any one row breaks recovery, then $d_T=1$, and individual agreement does not guarantee *common-coordinate* agreement.
 > - **Core Law (`CODE.U1` & `CODE.U2-A`):** Exact recovery under $s$ known erasures and $t$ arbitrary corruptions is possible **if and only if** target-distinct codewords satisfy $d_T \ge 2t + s + 1$; individual agreements $S_1, \dots, S_m$ guarantee only $|\bigcap_i S_i| \ge n - \sum_i (n - |S_i|)$.
 > - **5-Minute Check:** Compute the minimum distance between target-distinct measurement signatures (need $\ge 3$ for 1 error, $\ge 5$ for 2 errors), and always measure **joint** agreement rather than marginal pass rates.
 
@@ -610,20 +695,20 @@ Walk through **four simple pictures** — no advanced algebra required:
 ##### 1. Exact Fault-Tolerant Probe Classification (`CODE.U1`)
 Let $F : \mathcal{A} \to \Sigma^n$ be a bank of $n$ measurements over a finite alphabet $\Sigma$, and let $T : \mathcal{A} \to \mathcal{Z}$ be the target you need to recover. Define the **target-relevant minimum Hamming distance**:
 $$d_T := \min_{T(x) \neq T(x')} d_H\bigl(F(x), F(x')\bigr),$$
-the fewest coordinates on which two target-distinct states can differ.
+the fewest coordinates on which two target-distinct states can differ. For a constant target use $d_T=+\infty$.
 
 > **Theorem 5.1 (Exact Fault-Tolerant Probe Classification — `CODE.U1`).**
-> *Exact recovery of $T(x)$ under arbitrary corruption of at most $t$ unknown measurements is possible **if and only if** $d_T \ge 2t + 1$. More generally, exact recovery under $s$ known erasures (missing sensors) and $t$ unknown corruptions is possible **if and only if***
+> *Exact recovery of $T(x)$ under arbitrary corruption of at most $t$ unknown measurements is possible **if and only if** $d_T \ge 2t + 1$. More generally, exact recovery for every pattern of up to $s$ reported erasures and up to $t$ corruptions among the remaining readings is possible **if and only if***
 > $$d_T \;\ge\; 2t + s + 1.$$
 
-*Whiteboard proof (5 lines):* This is Theorem 1.1 (`U.2-R`) in Hamming geometry! If $d_T \ge 2t + 1$, no observation can lie within radius $t$ of two target-distinct signatures by the triangle inequality, so the corruption balls $\mathcal{B}_t(x)$ are disjoint. Conversely, if $d_H(F(x), F(x')) \le 2t$, split their differing coordinates into two sets of size $\le t$ and build a hybrid vector matching $F(x)$ on one half and $F(x')$ on the other — it sits inside $\mathcal{B}_t(x) \cap \mathcal{B}_t(x')$, breaking unique recovery. Deleting $s$ known erased positions reduces distance by at most $s$, giving $d_T - s \ge 2t + 1$. $\square$
+*Proof.* Erasing at most $s$ positions reduces each distance by at most $s$. If $d_T\ge 2t+s+1$, the surviving words for different targets have disjoint radius-$t$ balls by the triangle inequality. Conversely, take two signatures for different targets at distance $d_T\le 2t+s$. Erase $\min(s,d_T)$ differing positions. Split the remaining differences into two groups of at most $t$ each and copy one signature on each group. Both targets can now explain the same reading. $\square$
 
-Look at how sharply this prices redundancy in binary probe banks (`Signs.lean` and `Recovery.lean` in our formal archive):
+The binary lab uses a shortened Hamming code and its repetition. The project’s `Signs.lean` treats a signed-query implementation of the first construction. `Recovery.lean` proves a general deletion argument for full-state recovery.
 - **1-error recovery ($t = 1$):** Requires $d_T \ge 3$. Adding just **5 coded parity checks** to 13 sign measurements produces an $[18, 13, 3]_2$ probe bank (using 18 distinct nonzero 5-bit column signatures) that corrects **every** single-probe corruption uniquely!
 - **2-error recovery ($t = 2$):** An $[18, 13, 3]_2$ code CANNOT survive 2 arbitrary errors; you strictly need $d_T \ge 5$ (for example, duplicating and consistency-checking the bank gives $n = 36, d_{\min} = 6$, verifying all $1 + 36 + \binom{36}{2} = 667$ zero-, one-, and two-error patterns with zero failures!).
 
 ##### 2. Joint Agreement and What a "Proximity Gap" Actually Means (`CODE.U2-A`)
-For $m$ measurement subsets $S_1, \dots, S_m \subseteq \{1, \dots, n\}$, taking complements and applying the union bound gives the exact elementary joint-agreement floor:
+For $m$ measurement subsets $S_1, \dots, S_m \subseteq \{1, \dots, n\}$, taking complements and applying the union bound gives the following lower bound. Take its maximum with zero for the sharp floor.
 $$\left|\bigcap_{i=1}^m S_i\right| \;\ge\; n - \sum_{i=1}^m (n - |S_i|).$$
 Now suppose instead of checking all $m$ long sensor tables individually, you test a **single random linear combination** $u_0 + \gamma u_1$ against a structured model class (like low-degree polynomials — a Reed–Solomon code). When can a single random shadow be trusted? Precisely when a **proximity-gap guarantee** holds: a theorem separating observations that share a *common structured explanation* from observations whose probability of accidentally passing the randomized test is bounded by a tiny exceptional probability. Notice the four essential words: **common, structured, specified, bounded.** Checking average marginal distance alone never buys you a proximity gap.
 
@@ -639,10 +724,10 @@ Ordinary differentiation threw the quadratic signal away by multiplying by $2 \e
 <details>
 <summary><strong>Optional Research Connection — Proximity Gaps, Hasse Jets & Honest Seams</strong></summary>
 
-In cryptographic proof systems (such as interleaved Reed–Solomon proximity gaps over prime and binary fields), verifying soundness from a single random linear probe relies on lifting evaluations into higher-order characteristic-free Hasse jets (avoiding division by $j!$, which breaks in characteristic 2) and quotienting out resolved evaluation marks.
+Hasse derivatives encode multiplicity by reading coefficients of a shifted polynomial. The calculation above establishes that identity in characteristic two. A claim about a randomized test would also need a specified code, sampling law, acceptance rule and proof of the error bound.
 
 **Honest Seam:** Do **not** conflate continuous neural approximation, fault-tolerant coding, and randomized proximity gaps!
-- Continuous recovery uses Euclidean/KL norms and singular values ($\|BA^\dagger\|_2$);
+- Chapter 6 uses Euclidean norms and singular values ($\|BA^\dagger\|_2$);
 - Fault-tolerant coding uses Hamming distance ($d_T \ge 2t + s + 1$) for exact adversarial decoding;
 - Randomized proximity gaps give *probabilistic* soundness over structured finite-field families under explicit hypotheses.
 Singular values are not Hamming distances, a Hasse derivative is not a neural-network Hessian, and an elementary distance theorem does not certify a specialized cryptographic security claim. See the full Honest Seams Table in the Appendix and `/theorems.html`.
@@ -683,25 +768,44 @@ for A, t in [(P_check, 1), (P_check2, 2)]:
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Gives exact, zero-guesswork sensor-redundancy budgets (`2t + s + 1`) and eliminates the silent trap of mistaking marginal agreement for joint consistency.
-- **Limitations & Failure Boundaries:** (1) Hard Hamming error correction requires discrete alphabets and structured linear/coded probes; real-valued continuous sensors under Gaussian noise obey singular-value conditioning instead (Chapter 6). (2) The doubled `[36, 13, 6]_2` bank above is intentionally simple for clarity rather than storage-optimal. (3) If more than $t$ sensors fail simultaneously ($> \lfloor (d_T - 1)/2 \rfloor$), nearest-codeword decoding can actively *mis-correct* to the wrong state!
+- **Limitations & Failure Boundaries:** (1) Hamming distance counts changed coordinates over any alphabet, including real readings. The proof allows nonlinear banks. Chapter 6 studies noise bounded or measured in Euclidean norm. (2) The doubled `[36, 13, 6]_2` bank above is intentionally simple for clarity rather than storage-optimal. (3) If more than $t$ sensors fail simultaneously ($> \lfloor (d_T - 1)/2 \rfloor$), nearest-codeword decoding can actively *mis-correct* to the wrong state!
 
 #### Practitioner Checklist & Next Bridge
 - **Distinguish recovery ($d_T \ge 1$) from fault tolerance ($d_T \ge 2t + s + 1$).** Budget parity/check measurements explicitly whenever upstream feeds can corrupt.
 - **Audit joint intersection $|\bigcap_i S_i|$, never just per-sensor pass rates.**
 - *Next:* Now move from discrete bit corruptions to **continuous real-valued noise**: why can an invertible matrix with zero collisions still blow up error by a factor of $15{,}000\times$?
 
+#### Sources and contributions for Chapter 5
+
+**What we contribute.** The chapter translates function correction into a test for a sensor bank and pairs it with a check of how many records all sensors accept together. The project contributes the signed-query implementation and the worked tests for the short and doubled banks.
+
+##### Earlier and related work
+
+- [Richard W. Hamming (1950), Error Detecting and Error Correcting Codes](https://zoo.cs.yale.edu/classes/cs323/doc/Hamming.pdf). Minimum distance, parity checks and single-error correction. The lab selects 18 columns of a binary Hamming check matrix and repeats each codeword for its 36-symbol example.
+- [Andreas Lenz, Rawad Bitar, Antonia Wachter-Zeh and Eitan Yaakobi (2021 preprint, 2023 journal), Function-Correcting Codes](https://arxiv.org/abs/2102.03094). Definition 1 already requires distance at least 2t + 1 only between inputs with different function values in a systematic binary code. Theorem 5.1 allows a general measurement map and adds the usual erasure argument.
+- [Maurice Fréchet (1935), Généralisation du théorème des probabilités totales](https://www.impan.pl/en/publishing-house/journals-and-series/fundamenta-mathematicae/all/25/0/93246/generalisation-du-theoreme-des-probabilites-totales). Classical bounds on joint events given their marginals. CODE.U2-A follows immediately from Boole’s union bound on the complements and the trivial lower bound zero.
+- [Irving S. Reed and Gustave Solomon (1960), Polynomial Codes Over Certain Finite Fields](https://epubs.siam.org/doi/abs/10.1137/0108018). Source of the polynomial evaluation code in the example. A randomized test needs its own probability bound.
+- [Swastik Kopparty, Shubhangi Saraf and Sergey Yekhanin (2011), High-Rate Codes with Sublinear-Time Decoding](https://www.ias.edu/sites/default/files/math/csdm/10-11/skopparty_high_rate_codes_2ith_sublinear_time_decoding.pdf). Section 3, Definition 5 gives the Hasse derivative by coefficient extraction in a formal shift. Problem 2.2(c) uses the univariate version in characteristic two.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), Signs.lean](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/nonlinear-kernels/Signs.lean). Theorems systematic, decode, unique and query_columns treat the project’s 13-bit single-mode message and 18 signed queries. They do not cover the doubled bank.
+- [LocalSymmetry / Gnomon (2026), Recovery.lean](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/Recovery.lean). IWSP.deletion_iff_unique and four_iff_two connect deletion injectivity to full-state uniqueness. The proof in the chapter applies the argument to target-distinct pairs and also allows known erasures.
+
 ---
 
 ## Chapter 6 — Why Some Recoverable Answers Are Practically Unrecoverable
 ### *Linear Minimax Recovery $\|BA^\dagger\|_2$, SVD Ellipses, Saturated-Core Stable Dilworth, and the $30 \to 35 \to 40$ Cliff*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[EMPIRICAL]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[EMPIRICAL]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-6)
 
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** Your design matrix passes `np.linalg.matrix_rank` with full rank, yet parameter estimates and test predictions swing wildly across minor data perturbations.
-> - **Hidden Cause:** Sitting at zero surplus ($n = m$) on *any* target-relevant local cut drives the smallest singular value near zero; for Gaussian probes, squared noise amplification follows $1/\chi^2_{r+1}$, whose expectation is **infinite** at $r = 0$ and $r = 1$.
-> - **Core Law (`U.2-L` & Gaussian Surplus Law):** Under bounded noise $\|\eta\|_2 \le \varepsilon$, optimal worst-case target recovery error is **exactly** $\varepsilon\|BA^\dagger\|_2$ (when $\ker A \subseteq \ker B$). Achieving finite expected MSE requires surplus $r \ge 2$ on **every** active private bottleneck.
-> - **5-Minute Check:** Compute the target-specific condition number $\kappa(A, \ell) = \|(A^\top)^\dagger \ell\|_2$ (not just rank!) and budget at least $+2$ extra measurements per private bottleneck.
+> - **Hidden Cause:** Full rank permits large noise amplification. For an independent standard Gaussian design with $r$ more rows than columns and a fixed unit target, squared amplification has law $1/\chi^2_{r+1}$. Its mean diverges at $r=0$ and $r=1$.
+> - **Core Law (`U.2-L` & Gaussian Surplus Law):** Under bounded noise $\|\eta\|_2 \le \varepsilon$, optimal worst-case target recovery error is **exactly** $\varepsilon\|BA^\dagger\|_2$ (when $\ker A \subseteq \ker B$). In the Gaussian family model below, finite second moment of the worst-deletion amplification across all unit targets requires at least two surplus rows on every positive private cut.
+> - **5-Minute Check:** First test $\ell\in\operatorname{row}(A)$. If it holds, compute $\kappa(A,\ell)=\|(A^\top)^\dagger\ell\|_2$. Otherwise the worst-case target error is unbounded.
 
 #### Opening Failure & Intuition
 
@@ -709,7 +813,7 @@ Suppose you estimate two unknowns $x = (x_1, x_2)^\top$ from two noisy measureme
 $$A_\epsilon = \begin{pmatrix} 1 & 1 \\ 1 & 1 + \epsilon \end{pmatrix}, \qquad \epsilon = 0.001.$$
 Is $A_\epsilon$ invertible? **Yes!** Its determinant is $0.001 \neq 0$, its rank is $2$, and Chapter 1's Fiber-Kernel Criterion says $x$ is 100% recoverable. Now actually invert it:
 $$A_\epsilon^{-1} = \begin{pmatrix} 1001 & -1000 \\ -1000 & 1000 \end{pmatrix}.$$
-A harmless noise $\sigma = 0.01$ blows up into standard deviation `14.14` — a **$2{,}000{,}000\times$ explosion in MSE!**
+For independent centered noise of standard deviation $\sigma=0.01$ in each reading, the error on $x_2$ has standard deviation $0.01\sqrt{1000^2+1000^2}\approx 14.14$. Its MSE is $2{,}000{,}000$ times the variance of one reading.
 
 #### Exact Mathematics Built From Basics
 
@@ -728,25 +832,28 @@ Pause and admire `U.2-L` — it is the continuous counterpart of Chapter 5's Ham
 - **$\|B A^\dagger\|_2$** tells you how **reliably** it can be recovered (for a single unit target $\ell$, $\|B A^\dagger\|_2 = \kappa(A, \ell) = \|(A^\top)^\dagger \ell\|_2$, bounded above by $1 / s_{\min}(A)$ from the SVD $A = U\Sigma V^\top$).
 
 ##### 2. The $\chi^2$ Surplus Law & the `30 → 35 → 40` Phase Transition
-When $A$ is an $n \times m$ Gaussian matrix with **surplus** $r := n - m \ge 0$, every unit target $\ell \in \mathbb{R}^m$ satisfies the exact inverse-chi-squared law:
+We now use $n$ for the number of rows and $m$ for the number of columns. For a fixed unit target $\ell\in\mathbb R^m$, let $\kappa(A,\ell)=\min_{A^\top u=\ell}\|u\|_2$, with value $+\infty$ if infeasible. With independent centered unit-variance reading errors independent of the design, $\kappa^2$ is the conditional MSE of the minimum-norm unbiased linear decoder. If $A$ has independent $N(0,1)$ entries and surplus $r=n-m\ge0$, then
 $$\kappa(A, \ell)^2 \;\overset{d}{=}\; \frac{1}{\chi^2_{r + 1}}.$$
 - **At $r = 0$ (exact square matrix):** $\mathbb{E}[\kappa] = \infty$ (Cauchy-like blowup!).
 - **At $r = 1$:** finite mean $\mathbb{E}[\kappa]$, still **infinite expected MSE** $\mathbb{E}[\kappa^2] = \infty$!
 - **At $r = 2$:** **first finite expected MSE** $\mathbb{E}[\kappa^2] = 1/(r - 1) = 1$!
 
-In a multi-source system with $k$ measurement families spanning subspaces $W_1, \dots, W_k \subseteq \mathbb{R}^m$ (row counts $b_1, \dots, b_k$) under $s$ adversarial row erasures, any subset $T$ has **private dimensions** $c(T) = \dim W(T^c)^\perp$ completely invisible to all other families. Piling a million rows onto Family A cannot save Family B's private cut! Ensuring finite $p$-th worst-deletion moment across all targets costs the **Stable Dilworth Truncation** budget:
+Let $W(S)=\sum_{j\in S}W_j$ and $b(S)=\sum_{j\in S}b_j$. The $k$ families jointly span $\mathbb R^m$. Draw all rows independently, with $b_j$ nondegenerate Gaussian draws within $W_j$. Set $c(T)=m-\dim W(T^c)$ and $r_{\min}=\min_{c(T)>0}\{b(T)-s-c(T)\}$. After up to $s$ row erasures, define $K_s(A)=\max_{|D|\le s}1/\sigma_{\min}(A_{-D})$, infinite if any surviving design lacks full column rank. For $p>0$, the Gnomon result in §3.2 of the data modeling treatise gives $\mathbb E[K_s^p]<\infty$ exactly when $b(T)\ge c(T)+s+\lfloor p\rfloor$ on **every cut with $c(T)>0$**. In an essential catalog, meaning $c(\{j\})>0$ for every family, upper Dilworth truncation gives the minimum total number of rows below. We use $p=0$ as shorthand for almost-sure identifiability after erasures.
 $$N_s^{(p)} = \max_{\text{partitions }\pi} \sum_{T \in \pi}\bigl(c(T) + s + \lfloor p \rfloor\bigr).$$
-On our audited 5-family probe bank (`even30.json`, $m = 26, s = 4, c(\{j\}) = 2$):
-- **`30` rows (`r_min = 0`):** algebraically identifiable, measured worst-deletion noise amplification **`15,930×`**!
-- **`35` rows (`r_min = 1`):** finite mean, still infinite mean-square!
-- **`40` rows (`r_min = 2`):** finite mean-square — noise amplification plummeted **$\sim 100\times$** to `91–172`!
+
+**Why exclude zero cuts?** Take two families that both span one scalar. With one erasure and a finite first moment required, three independent standard Gaussian rows suffice. Each surviving pair has inverse length with finite mean, so the maximum over the three pairs also has finite mean. Two rows leave one Gaussian after an erasure, with infinite mean inverse magnitude. Charging both singleton cuts would incorrectly demand four rows. Neither singleton has a private dimension.
+
+For the five families of `even30.json` with $m=26$, $s=4$ and $c(\{j\})=2$, the balanced allocations give three different moment regimes for $K_s$. Separately, `STABLE-CUT-04` part C measured the worst-deletion multiplier for the single target $m_{123}$. The numbers below are medians across its five paired seeds.
+- **30 rows, six per family.** At $r_{\min}=0$ the bank is identifiable almost surely, but $\mathbb E[K_s]=\infty$. The median target multiplier was 922,531.
+- **35 rows, seven per family.** At $r_{\min}=1$ the mean of $K_s$ is finite and its second moment is infinite. The median target multiplier was 61.95.
+- **40 rows, eight per family.** At $r_{\min}=2$ the second moment of $K_s$ is finite. The median target multiplier was 10.62.
 
 <details>
 <summary><strong>Saturated-Core Target-Specific Stable Dilworth (Theorem U.5) & Multi-Cut Double Descent</strong></summary>
 
-For one specific target $\ell \in \mathbb{R}^m$, define the supermodular surplus potential $F_b(S) := b(S) - \dim W(S)$ and let $S_* := \bigcup \{S : F_b(S) = \max_R F_b(R)\}$ be the unique maximal **Saturated Core** ($H_* = W(S_*)$). Then for $\ell \in H_*$, the exact critical moment exponent is:
+For a fixed nonzero target $\ell\in\mathbb R^m$, take independent nondegenerate Gaussian rows in the given families, with no deletions and $p>0$. Following Gnomon A.2–A.3, define the supermodular surplus potential $F_b(S) := b(S) - \dim W(S)$ and let $S_* := \bigcup \{S : F_b(S) = \max_R F_b(R)\}$ be the unique maximal **Saturated Core** ($H_* = W(S_*)$). Then for $\ell \in H_*$, the exact critical moment exponent is:
 $$q_*(b; \ell) := 1 + F_b(S_*) - \max_{R \subseteq S_* : \ell \notin W(R)} F_b(R), \qquad \mathbb{E}[\kappa(A, \ell)^p] < \infty \iff p < q_*(b; \ell).$$
-**Multi-Cut Double Descent consequence:** A model can have $p = 100{,}004$ parameters on $N = 104$ samples (massively overparameterized globally) and STILL hit an infinite-variance interpolation peak if one target-relevant local cut sits at $(N_2 = 4, p_2 = 4)$! Conversely, "helper" features orthogonal to $\ell$ can lift $q_*$ from $1 \to 2$ by pinning down nuisance coordinates contaminating $\ell$'s rows.
+**A local interpolation peak.** In ridgeless regression with two independent orthogonal Gaussian blocks, isotropic test inputs and positive independent noise variance, the expected prediction variances add. Take 100 samples and 100,000 features in one block, four samples and four features in the other. The square block alone makes expected prediction variance infinite. For a separate example of help from an orthogonal sensor, see Problem 2.4(a).
 </details>
 
 #### Worked Example & Executable Python Lab
@@ -769,21 +876,40 @@ for surplus in [0, 1, 2, 5, 10]:
     print(f"surplus r={surplus:2d} (n={n:2d}): median={np.median(arr):.3f} | "
           f"p99={np.percentile(arr, 99):.2f} | max={arr.max():.1f}")
 ```
-*Verified behavior:* At `r = 0`, `max` explodes into $10^5$–$10^7$; by `r = 2`, the blowup vanishes cleanly into finite variance.
+*Seeded check.* In this run of 4,000 draws per surplus, the largest $\kappa^2$ was about $2.27\times10^8$ at $r=0$ and $104.4$ at $r=2$. These are sample maxima. At $r=2$, $\kappa^2$ has finite mean and infinite variance.
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Replaces binary "full rank" checks with the exact minimax sensitivity $\|BA^\dagger\|_2$ and tells you *where* to spend extra measurements ($+2$ per private cut).
-- **Limitations & Failure Boundaries:** (1) The exact $1/\chi^2_{r+1}$ law assumes isotropic Gaussian measurement rows; heavy-tailed or strongly correlated rows change tail exponents, though the zero-surplus local-cut cliff persists. (2) Ridge regularization trades bias for variance when $\|BA^\dagger\|_2$ is huge — it controls noise amplification but cannot create zero-bias signal in $\ker(A)$.
+- **Limitations & Failure Boundaries:** (1) The exact $1/\chi^2_{r+1}$ law requires independent standard Gaussian rows for this derivation. Other row laws require separate analysis. (2) Ridge regularization trades bias for variance when $\|BA^\dagger\|_2$ is huge — it controls noise amplification but cannot create zero-bias signal in $\ker(A)$.
 
 #### Practitioner Checklist & Next Bridge
-- **Inspect target-specific $\kappa(A, \ell) = \|(A^\top)^\dagger \ell\|_2$, never just `matrix_rank(A)`.**
-- **Allocate at least $+2$ surplus measurements on every active private bottleneck**, not merely globally.
+- **Check target recoverability first.** Use $\kappa(A,\ell)=\|(A^\top)^\dagger\ell\|_2$ only when $\ell\in\operatorname{row}(A)$.
+- **For finite $\mathbb E[K_s^2]$ in the independent Gaussian family model**, budget at least $c(T)+s+2$ rows within each $T$ with $c(T)>0$.
 - *Next:* Measurement design determines what can be recovered. In Part III, we discover that **neural network activation functions are themselves geometric measurement designs** — and classify them with a single structure theorem.
 
+#### Sources and contributions for Chapter 6
+
+**What we contribute.** The chapter connects a target-specific recovery bound to sensor allocation after erasures. The Gnomon treatises supply the proposed Gaussian thresholds for overlapping families and individual targets. The paired bank experiment and the orthogonal helper calculation illustrate how an extra row can stabilize a particular answer.
+
+##### Earlier and related work
+
+- [Roger Penrose (1955), A generalized inverse for matrices](https://doi.org/10.1017/S0305004100030401). The generalized inverse and its projection identities underlie the decoder in Theorem 6.1. E. H. Moore’s earlier work is also recognized in the name Moore–Penrose inverse.
+- [Simon Foucart and Chunyang Liao (2021 preprint), Optimal Recovery from Inaccurate Data in Hilbert Spaces: Regularize, but what of the Parameter?](https://arxiv.org/abs/2111.02601). Section 1.1 places bounded observation errors and worst-case reconstruction in the optimal recovery literature. Theorem 6.1 here takes unrestricted finite-dimensional states and proves the simple case directly.
+- [John I. Marden (2015), Multivariate Statistics: Old School](https://sites.stat.washington.edu/people/mdperlma/542%20Multivariate%20Analysis%20Material/Marden%20Multivariate%20book.pdf). Proposition 8.1 gives the Schur complement of a partitioned Wishart matrix. Rotate a fixed unit target to the first axis. Removing the other m − 1 columns leaves a chi-square variable with n − m + 1 degrees of freedom whose reciprocal is squared amplification.
+- [Mikhail Belkin, Daniel Hsu and Ji Xu (2019 preprint), Two models of double descent for weak features](https://arxiv.org/abs/1903.07571). Theorem 1 gives the Gaussian regression risk singularity near interpolation. The example of independent orthogonal blocks adds the separate variance contributions.
+- [Tamás Király (2003), Edge-connectivity of undirected and directed hypergraphs](https://tkiraly.web.elte.hu/pub/tkiraly_thesis.pdf). Equation (2.10) defines upper Dilworth truncation by a maximum over partitions. Proposition 2.14 credits Lovász for its supermodularity properties. This accounts for the combinatorial operation once the cut demands are known.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), From Hidden-Information Recovery to Invariant Statistical Discovery: Extending Gnomon Signal Theory to Data Modeling & Unknown Pattern Discovery](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/neural-signal-discovery-and-info-theory/treatises/SIGNAL_THEORY_DATA_MODELING.md). Section 3.2, results 14–16, states the independent Gaussian family model, the worst-deletion moment threshold on positive private cuts and the essential-catalog budget. These are project results, with the partition step inherited from truncation theory.
+- [LocalSymmetry / Gnomon (2026), Neural Signal Discovery Theory: Why Neural Networks Work and How to Generalize Them to All Data Discovery](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/neural-signal-discovery-and-info-theory/treatises/NEURAL_SIGNAL_DISCOVERY_THEORY.md). Section 2.3, A.2–A.3, gives the saturated set and the target-specific surplus exponent for independent Gaussian rows. A.4 treats deletions separately. Use this definition of the exponent when reading the chapter.
+- [LocalSymmetry / Gnomon (2026), Signal theory laboratory results](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_signal_lab.json). STABLE-CUT-04, part C, stores five paired seed runs on the even30 families. The reported target multipliers use the field kappa_m123. A finite sample cannot establish an infinite moment.
 
 ---
 
 ## Part II Practice Problems & Worked Solutions
+
+The exercises use the methods and sources in [Chapter 4](https://localsymmetry.github.io/hidden-information-book/ch04.html#sources-and-contributions-for-chapter-4), [Chapter 5](https://localsymmetry.github.io/hidden-information-book/ch05.html#sources-and-contributions-for-chapter-5), [Chapter 6](https://localsymmetry.github.io/hidden-information-book/ch06.html#sources-and-contributions-for-chapter-6). The numerical examples and worked solutions are Gnomon teaching materials.
 ### *Private Bits, Fault-Tolerant Probes, Joint Agreement, Hasse Derivatives, and SVD Conditioning*
 
 These four problems test the boundary between *discrete exact recovery* (Chapters 4–5) and *continuous noise conditioning* (Chapter 6).
@@ -822,9 +948,9 @@ i.e., $f(X_1, X_2) = \frac{1}{4}(1 + X_1 + X_2 + X_1 X_2)$.
 
 **(a)** Let $H \in \mathbb{F}_2^{3\times 7}$ be the Hamming `[7,4,3]_2` parity-check matrix whose $j$-th column ($j = 1, \dots, 7$) is the 3-bit binary representation of $j$ with least-significant bit on top:
 $$H = \begin{pmatrix} 1 & 0 & 1 & 0 & 1 & 0 & 1 \\ 0 & 1 & 1 & 0 & 0 & 1 & 1 \\ 0 & 0 & 0 & 1 & 1 & 1 & 1 \end{pmatrix}.$$
-You receive the corrupted 7-sensor vector $y = (1, 1, 0, 1, 0, 1, 1)^\top$. Compute the syndrome $s = H y \pmod 2$, pinpoint the corrupted sensor index $j_*$, and recover the unique clean codeword $\hat c$.
+Assume at most one error. You receive the 7-sensor vector $y = (1, 1, 0, 1, 0, 1, 1)^\top$. Compute the syndrome $s = H y \pmod 2$, pinpoint the corrupted sensor index $j_*$, and recover the unique clean codeword $\hat c$.
 
-**(b)** *(Whiteboard proof, $\le 5$ lines)* Using Theorem 5.1 (`CODE.U1`), prove why a probe bank with target-relevant minimum distance $d_T = 4$ can exactly recover under $(t = 1\text{ corruption},\; s = 1\text{ known erasure})$ AND can *detect* up to $3$ corruptions, yet **cannot** uniquely recover under $t = 2$ unknown corruptions.
+**(b)** *(Whiteboard proof, $\le 5$ lines)* Using Theorem 5.1 (`CODE.U1`), prove why a probe bank with target-relevant minimum distance $d_T = 4$ can exactly recover under $(t = 1\text{ corruption},\; s = 1\text{ known erasure})$ and why at most $3$ corruptions without erasures cannot silently change the target to another valid target, yet **cannot** uniquely recover under $t = 2$ unknown corruptions.
 
 **(c)** Over $\mathbb{F}_2$, consider the polynomial $f(X) = X^4 + X^3 + X^2 + X$. Compute the ordinary calculus derivatives $f'(X)$ and $f''(X) \pmod 2$, and then compute all four factorial-free **Hasse derivatives** $D^{[1]}f, D^{[2]}f, D^{[3]}f, D^{[4]}f \pmod 2$ using $D^{[j]}f(X) = \sum_{i=j}^4 \binom{i}{j} a_i X^{i-j} \pmod 2$. Which term vanishes under *all three* of $D^{[1]}, D^{[2]}, D^{[3]}$ and is rescued only by $D^{[4]}$?
 
@@ -840,8 +966,8 @@ Multiply $H y \pmod 2$ by summing the columns where $y_j = 1$ (columns $1, 2, 4,
 Thus $s = (0, 1, 1)^\top$, which equals $0\cdot 1 + 1\cdot 2 + 1\cdot 4 = \mathbf{6}$ (column 6!). Flipping bit 6 recovers the unique clean codeword **$\hat c = (1, 1, 0, 1, 0, 0, 1)^\top$** (verify: $H \hat c \equiv (0,0,0)^\top \pmod 2$).
 
 **(b) Exact `CODE.U1` Boundary at $d_T = 4$:**  
-1. *For $(t=1, s=1)$:* $2t + s + 1 = 2(1) + 1 + 1 = 4 \le d_T$, so deleting the $1$ erased coordinate leaves distance $\ge 3$, keeping all radius-1 corruption balls disjoint (exact recovery).
-2. *3-error detection:* Changing $1, 2$, or $3$ coordinates of any valid codeword moves strictly less than $d_T = 4$, so it can never land on a target-distinct valid codeword.
+1. *For $(t=1, s=1)$:* $2t + s + 1 = 2(1) + 1 + 1 = 4 \le d_T$, so deleting the $1$ erased coordinate leaves distance $\ge 3$, keeping radius-1 corruption balls for different targets disjoint (exact recovery).
+2. *Protection against a silent target change:* Changing $1, 2$, or $3$ coordinates of any valid codeword moves strictly less than $d_T = 4$, so it can never land on a target-distinct valid codeword.
 3. *Failure at $t = 2$:* $2t + 1 = 5 > 4 = d_T$. Pick target-distinct $x, x'$ with $d_H(F(x), F(x')) = 4$; a hybrid vector matching $F(x)$ on $2$ of the $4$ differing coordinates and $F(x')$ on the other $2$ sits at distance $2$ from both, breaking unique recovery. $\square$
 
 **(c) Ordinary vs. Hasse Derivatives over $\mathbb{F}_2$:**  
@@ -886,7 +1012,7 @@ $$A = \begin{pmatrix} 1 & 1 \\ 1 & 1 + \epsilon \end{pmatrix}.$$
 1. Compute the target-specific noise amplification $\kappa(A, \ell) = \|(A^\top)^\dagger \ell\|_2$ (Theorem 6.1, `U.2-L`) for **two** unit targets: $\ell_1 = e_1 = (1, 0)^\top$ and $\ell_{\mathrm{sum}} = \frac{1}{\sqrt{2}}(1, 1)^\top$. Why is $\kappa(A, \ell_{\mathrm{sum}}) < 1$ even though $\operatorname{cond}(A) \approx 4{,}002$?
 2. **The Orthogonal Helper Miracle:** Now append ONE extra row $a_3^\top = (0, 1)$ — a sensor that measures **purely $x_2$** and has **zero inner product** with your target $\ell_1 = e_1$! Form $A_{\mathrm{new}} = \begin{pmatrix} 1 & 1 \\ 1 & 1+\epsilon \\ 0 & 1 \end{pmatrix}$, compute $\kappa(A_{\mathrm{new}}, e_1) = \sqrt{\bigl((A_{\mathrm{new}}^\top A_{\mathrm{new}})^{-1}\bigr)_{11}}$, and calculate the exact factor by which worst-case recovery error on $x_1$ drops!
 
-**(b) Multi-Cut Surplus Budget (`U.5`):** A 4-family monitoring system has private dimensions $c(\{j\}) = 3$ for each family $j \in \{1, 2, 3, 4\}$ and must survive $s = 2$ adversarial row erasures. Using Stable Dilworth Truncation $N_s^{(p)} = \max_\pi \sum_{T \in \pi}(c(T) + s + \lfloor p \rfloor)$, compute the minimum total rows across the 4 singleton cuts for: (i) algebraic identifiability ($p = 0$), (ii) finite expected error ($p = 1$), and (iii) finite expected MSE ($p = 2$).
+**(b) Multi-Cut Surplus Budget (`U.5`):** Under the independent Gaussian family model, a 4-family monitoring system has private dimensions $c(\{j\}) = 3$ for each family $j \in \{1, 2, 3, 4\}$ and must survive $s = 2$ adversarial row erasures. Using Stable Dilworth Truncation $N_s^{(p)} = \max_\pi \sum_{T \in \pi}(c(T) + s + \lfloor p \rfloor)$, compute the lower bounds on total rows imposed by the four singleton cuts for: (i) algebraic identifiability ($p = 0$), (ii) finite expected error ($p = 1$), and (iii) finite expected MSE ($p = 2$).
 
 <details>
 <summary><strong>Show Worked Solution (Problem 2.4)</strong></summary>
@@ -896,17 +1022,17 @@ $$A = \begin{pmatrix} 1 & 1 \\ 1 & 1 + \epsilon \end{pmatrix}.$$
    - For $\ell_1 = e_1$: $A^{-\top} e_1 = \frac{1}{\epsilon}\begin{pmatrix} 1+\epsilon \\ -1 \end{pmatrix} = \begin{pmatrix} 1001 \\ -1000 \end{pmatrix}$, so
      $$\kappa(A, e_1) = \sqrt{1001^2 + 1000^2} \approx \mathbf{1{,}414.92}.$$
    - For $\ell_{\mathrm{sum}} = \frac{1}{\sqrt{2}}(1, 1)^\top$: notice row 1 of $A$ is literally $(1, 1) = \sqrt{2}\,\ell_{\mathrm{sum}}^\top$, so $A^{-\top}\ell_{\mathrm{sum}} = \frac{1}{\sqrt{2}}(1, 0)^\top$ and
-     $$\kappa(A, \ell_{\mathrm{sum}}) = \frac{1}{\sqrt{2}} \approx \mathbf{0.7071} \quad (\text{2,000}\times\text{ calmer than }e_1!).$$
+     $$\kappa(A, \ell_{\mathrm{sum}}) = \frac{1}{\sqrt{2}} \approx \mathbf{0.7071} \quad (\text{about }2{,}001\times\text{ smaller than for }e_1).$$
      Global $\operatorname{cond}(A) \approx 4{,}002$ describes the worst direction, not your specific target $\ell_{\mathrm{sum}}$!
 2. *Appending the orthogonal helper $(0, 1)$:* Compute the normal matrix (letting $\epsilon \to 0$ first, then checking exact $\epsilon = 10^{-3}$):
    $$A_{\mathrm{new}}^\top A_{\mathrm{new}} \approx \begin{pmatrix} 2 & 2 \\ 2 & 3 \end{pmatrix} \;\Longrightarrow\; (A_{\mathrm{new}}^\top A_{\mathrm{new}})^{-1} \approx \frac{1}{2}\begin{pmatrix} 3 & -2 \\ -2 & 2 \end{pmatrix} = \begin{pmatrix} 1.5 & -1 \\ -1 & 1 \end{pmatrix}.$$
-   Therefore $\kappa(A_{\mathrm{new}}, e_1) \approx \sqrt{1.5} \approx \mathbf{1.2247}$ (exact at $\epsilon = 10^{-3}$: **`1.2252`**) — a **$1{,}155\times$ reduction** in worst-case recovery error for $x_1$! Physically, rows 1–2 already measured $x_1 + x_2$ cleanly; measuring the "irrelevant" orthogonal nuisance $x_2$ pins down $x_2$ so you simply subtract it from $x_1 + x_2$ without dividing by $\epsilon$.
+   Retaining $\epsilon$ gives $\kappa(A_{\mathrm{new}},e_1)=\sqrt{(3+2\epsilon+\epsilon^2)/(2+\epsilon^2)}\approx 1.225153$. At $\epsilon=10^{-3}$ the exact reduction factor is $\sqrt{2{,}002{,}001\,(2+\epsilon^2)/(3+2\epsilon+\epsilon^2)}\approx 1{,}154.89$. The third reading pins down the nuisance coordinate $x_2$.
 
 **(b) Multi-Cut Surplus Budgets:**  
-Summing over the 4 disjoint singleton private cuts ($\sum_{j=1}^4 (3 + 2 + r) = 4(5 + r)$):
-- Algebraic identifiability ($r = 0$): $4 \times 5 = \mathbf{20}$ rows ($\mathbb{E}[\kappa] = \infty$!).
-- Finite expected error ($r = 1$): $4 \times 6 = \mathbf{24}$ rows ($\mathbb{E}[\kappa^2] = \infty$!).
-- Finite expected MSE ($r = 2$): $4 \times 7 = \mathbf{28}$ rows (first stable operating point; piling all $+8$ rows into Family 1 alone would leave Families 2–4 stuck at $r = 0$!).
+Summing the four singleton requirements gives $4(3+2+r)=4(5+r)$. The counts below are lower bounds. They are exact if the balanced allocations also satisfy every larger cut. For example, they are attained for four mutually orthogonal three-dimensional families spanning $\mathbb R^{12}$.
+- Algebraic identifiability ($r=0$) requires at least $4\times5=\mathbf{20}$ rows.
+- A finite first moment of $K_s$ ($r=1$) requires at least $4\times6=\mathbf{24}$ rows.
+- A finite second moment of $K_s$ ($r=2$) requires at least $4\times7=\mathbf{28}$ rows. Allocating all eight extra rows to Family 1 leaves the other singleton requirements unsatisfied.
 </details>
 
 
@@ -927,6 +1053,8 @@ In Part III, we build the **General Activation Structure Theorem** from nothing 
 
 > **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
 
+[Sources and contributions](#sources-and-contributions-for-chapter-7)
+
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** A wide single-layer network with Sigmoid/$\tanh$ completely misses a symmetric ring pattern, while an equally wide bias-free ReLU network completely misses a radial shift along a ray.
 > - **Hidden Cause:** Subtracting $\phi(0)$ splits every activation into a constant mode, an even channel $f_+$, and an odd channel $f_-$. Sigmoid/$\tanh$ have $f_+ \equiv 0$ (blind to even shells); ReLU has homogeneous $f_+(s) = \frac{1}{2}|s|$ and linear $f_-(s) = \frac{1}{2}s$ (collapsing radii along lines and blind to higher odd moments).
@@ -937,12 +1065,12 @@ In Part III, we build the **General Activation Structure Theorem** from nothing 
 
 Imagine two datasets in $\mathbb{R}^d$ — Population A and Population B — encoded by signed masses $t_v = P_A(v) - P_B(v)$ at points $v \in V$ (equivalently $P_X(v) \cdot g(v)$ for a target residual $g$). A bias-free neuron with activation $\phi : \mathbb{R} \to \mathbb{R}$ and weight vector $w$ measures
 $$\mathcal{O}_\phi(t)(w) := \sum_{v \in V} t_v\,\phi(w^\top v).$$
-If $\mathcal{O}_\phi(t)(w) = 0$ for every $w \in \mathbb{R}^d$, then **no single-layer network of arbitrary width using $\phi$ can distinguish A from B** — the discrepancy lies in the activation kernel $K_\phi(V)$.
+If $\mathcal{O}_\phi(t)(w) = 0$ for every $w \in \mathbb{R}^d$, then **every linear readout of a zero-bias hidden layer using $\phi$ has the same expectation under A and B**. The discrepancy lies in $K_\phi(V)$. The output distributions can still differ.
 
 Test two concrete 1D discrepancies on $V = \{-2, -1, 0, +1, +2\}$ (and $\{1, 2, 3\}$):
 1. **Symmetric Radial Ring:** $t = (+1, -2, +2, -2, +1)$ on $\{-2, -1, 0, 1, 2\}$ ($t_v = t_{-v}$).
-   - **$\tanh(wx)$ and Sigmoid $\sigma(wx)$** return **exact `0`** for every $w \in \mathbb{R}$ because antipodal pairs cancel identically!
-   - **SiLU** returns $\approx 0.562 \neq 0$ at $w = 1$ — seeing the ring immediately.
+   - **$\tanh(wx)$ and Sigmoid $\sigma(wx)$** return **exact zero** for every $w$. Antipodal pairs cancel the odd parts, and the ring has zero total mass, cancelling the sigmoid constant.
+   - **SiLU** returns $2\tanh(1)-2\tanh(1/2)\approx 0.598954$ at $w=1$, detecting the ring.
 2. **One-Line Radial Balance:** $t = (+1, -2, +1)$ on $\{+1, +2, +3\}$.
    - **ReLU $\max(wx, 0)$** gives $w(1 - 4 + 3) = 0$ for $w > 0$ and $0$ for $w \le 0$ — **exact `0`** for every $w \in \mathbb{R}$!
    - **Sigmoid, $\tanh$, and SiLU** all detect it immediately (e.g., $\operatorname{SiLU}(w) - 2\operatorname{SiLU}(2w) + \operatorname{SiLU}(3w) = \frac{1}{2}w^2 + O(w^4)$).
@@ -957,7 +1085,7 @@ Center the constant at the origin $c := \phi(0)$ and split $\phi$ uniquely into 
 $$\phi(s) = c + f_+(s) + f_-(s), \qquad f_+(s) := \frac{\phi(s) + \phi(-s)}{2} - c, \qquad f_-(s) := \frac{\phi(s) - \phi(-s)}{2}.$$
 Inspect the major activations right away:
 - **ReLU:** $0 + \frac{1}{2}|s| + \frac{1}{2}s$. Its odd part is purely linear ($\implies$ sees only global mean $M_1 = \sum_v t_v v$, blind to all higher odd terms like $X_1 X_2 X_3$). Its even part is positively homogeneous ($|rs| = r|s|$ for $r > 0$), collapsing every point along an unoriented line $L$ into one sum $R_L := \sum_{v \in L}\|v\|t_v$.
-- **$\tanh$ / Sigmoid:** $f_+(s) \equiv 0$, while $f_-(s)$ is smooth and nonpolynomial ($\tanh(2s) \neq 2\tanh(s)$). Every antipodal sum $P_v = t_v + t_{-v}$ vanishes; every antipodal difference $D_v = t_v - t_{-v}$ at every distinct radius is separated! Sigmoid additionally has $c = \frac{1}{2} \neq 0$, measuring $M_0 = \sum_v t_v$.
+- **$\tanh$ / Sigmoid:** $f_+(s) \equiv 0$, while $f_-(s)$ is smooth and nonpolynomial ($\tanh(2s) \neq 2\tanh(s)$). The odd part ignores every antipodal sum $P_v = t_v + t_{-v}$. Every antipodal difference $D_v = t_v - t_{-v}$ at every distinct radius is separated! Sigmoid additionally has $c = \frac{1}{2} \neq 0$, measuring $M_0 = \sum_v t_v$.
 - **SiLU / GELU / Softplus:** Odd part is purely linear ($\frac{1}{2}s \implies M_1 = 0$), while even part is smooth and nonpolynomial ($\implies$ separates every $P_v$ at every radius). Softplus has $c = \log 2 \neq 0$ (seeing origin mass $t_0$); SiLU and GELU have $c = 0$ (leaving $t_0$ invisible).
 
 #### When This Works — and Where It Breaks
@@ -968,6 +1096,18 @@ Inspect the major activations right away:
 - **Remember the three geometric quotients:** unoriented lines (ReLU even), oriented rays (deep bias-free ReLU), and radius-resolved antipodal pairs $\{v, -v\}$ (Sigmoid/$\tanh$ odd, SiLU/GELU even).
 - *Next:* Can we classify **every** continuous activation $\phi \in C(\mathbb{R})$ — including $\mathrm{ReLU}^k$, ELU, HardSwish, $\sin$, compact bumps, and exotic curves — with one single structure theorem? Chapter 8 proves it.
 
+#### Sources and contributions for Chapter 7
+
+**What we contribute.** We put these restrictions in the same signed-mass test. The ring and the balanced ray let a reader check separately which antipodal sums, differences and radial moments a neuron can see.
+
+##### Earlier and related work
+
+- [Héctor J. Sussmann (1992), Uniqueness of the weights for minimal feedforward nets with a given input-output map](https://doi.org/10.1016/S0893-6080%2805%2980037-1). The main theorem identifies irreducible single-hidden-layer tanh networks up to sign changes and permutations. Reading the signed input points as neuron weights gives the antecedent for tanh contrasts. The logistic case follows by centering and rescaling.
+- [Yedi Zhang, Andrew Saxe and Peter E. Latham (2025), When Are Bias-Free ReLU Networks Effectively Linear Networks?](https://arxiv.org/abs/2406.12615). Theorem 1 and Corollary 2 give the linear-plus-even restriction for a bias-free ReLU network with one hidden layer. Applied to a signed contrast, the odd part measures its first moment.
+- [Jamie Simon (2025), A complete characterization of the expressivity of shallow, bias-free ReLU networks](https://jamiesimon.io/blog/the-expressivity-of-shallow-relu-nets/). This expository note gives the converse in uniform approximation on the sphere. It explains why an even angular signal can survive while radial information is lost.
+- [Dan Hendrycks and Kevin Gimpel (2016), Gaussian Error Linear Units (GELUs)](https://arxiv.org/abs/1606.08415). Section 2 gives the Gaussian CDF and sigmoid gates defining GELU and SiLU. Their parity decompositions here follow by reflection.
+- [Elfwing, Uchibe & Doya (2017 preprint), Sigmoid-Weighted Linear Units for Neural Network Function Approximation in Reinforcement Learning](https://arxiv.org/abs/1702.03118). Defines the sigmoid-weighted linear unit. The signed-mass examples here use that activation.
+
 ---
 
 ## Chapter 8 — A General Theory of What an Activation Can See
@@ -975,10 +1115,12 @@ Inspect the major activations right away:
 
 > **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
 
+[Sources and contributions](#sources-and-contributions-for-chapter-8)
+
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** Ad-hoc activation proofs break down whenever a new activation appears ($\mathrm{ReLU}^k$, ELU, HardSwish, $\sin$, $e^{-1/s^2}$), or a tempting folklore rule ("infinite-dimensional span means full separation") turns out to be false.
 > - **Hidden Cause:** Different lines can only interact via polynomials; along a single line, nonpolynomial curves fall into four distinct radial dilation regimes — including sneaky log-periodic curves with infinite span that still collapse selected radii!
-> - **Core Law (`ACT.1` & `ACT.1g+`):** For any continuous activation $C^\infty$ on $[0, \delta)$ (covering every ordinary activation in deep learning!), each parity channel on $s \ge 0$ is **either** a global polynomial (retaining exact power moments) **or** automatically **DIP** (separating every distinct radius on every line).
+> - **Core Law (`ACT.1` & `ACT.1g+`):** If both centered parity profiles admit complete integer-power expansions at $0^+$ (for instance, if the activation is smooth up to zero separately from both sides), each parity channel on $s \ge 0$ is **either** a global polynomial (retaining exact power moments) **or** automatically **DIP** (separating every distinct radius on every line).
 > - **5-Minute Check:** Write $f_+(s)$ and $f_-(s)$ for $s \ge 0$. Is it a polynomial on $[0, \infty)$? If not (and smooth at $0^+$), that parity channel separates every radius automatically!
 
 #### Opening Failure & Intuition
@@ -987,7 +1129,7 @@ You might guess that once a centered parity curve $f(s)$ has an infinite-dimensi
 $$f(s) = |s|^{1.3}\exp\bigl(\cos(2\pi\log_2 |s|)\bigr) \quad (s \neq 0), \qquad f(0) = 0.$$
 Its dilations span an **infinite-dimensional** space, yet substituting $2s$ shifts $\log_2|s|$ by $+1$, leaving $\cos(2\pi\log_2|s|)$ unchanged:
 $$f(2s) = 2^{1.3} f(s) \qquad \forall s \in \mathbb{R}!$$
-Putting mass $+2^{1.3}$ at $r = 1$ and $-1$ at $r = 2$ gives **exact zero** (`1.60e-15` in FP64)! Even subtler (`ACT.1e`): adding a base-2 and base-3 log-periodic wave $f = f_2 + f_3$ ($p \neq q$) has **zero** pairwise symmetries $f(as) = cf(s)$, yet still obeys a 4-radius collision $(D_2 - 2^p I)(D_3 - 3^q I)f = 0$ (`1.52e-15`)! No finite smoothness $C^K(\mathbb{R})$ rules this out (`ACT.1l`).
+Putting mass $+2^{1.3}$ at $r = 1$ and $-1$ at $r = 2$ gives **exact zero** (`1.60e-15` in FP64)! Even subtler (`ACT.1e`): adding a base-2 and base-3 log-periodic wave $f = f_2 + f_3$ ($p \neq q$) has no nontrivial positive rescaling symmetry $f(as) = cf(s)$ with $a>0$, $a\ne 1$, yet still obeys a 4-radius collision $(D_2 - 2^p I)(D_3 - 3^q I)f = 0$ (`1.52e-15`)! No finite smoothness $C^K(\mathbb{R})$ rules this out (`ACT.1l`).
 
 #### Exact Mathematics Built From Basics
 
@@ -1003,7 +1145,7 @@ Let the nonzero points of $V \subset \mathbb{R}^d$ lie on $q$ distinct unoriente
 
 Call a centered parity channel $f$ **DIP (Dilation-Independent modulo Polynomials)** if $\sum_i a_i f(r_i s) \in \mathcal{P}$ ($0 < r_1 < \dots < r_m$) forces all $a_i = 0$. Every continuous parity channel falls into **Four Exact Regimes**:
 1. **Polynomial** ($f(s) = \sum_{j \in J} c_j s^j$) $\implies$ imposes global tensor moments $M_j = 0$.
-2. **Finite-Dimensional Nonpolynomial Dilation Module (`ACT.1c`):** $\dim\operatorname{span}\{f(r\cdot)\} < \infty \iff f(s) = \sum_\lambda s^\lambda P_\lambda(\log s)$ on $s > 0$ ($\operatorname{Re}\lambda > 0$). Retains finitely many radial power/log-power moments per line.
+2. **Finite-Dimensional Nonpolynomial Dilation Module (`ACT.1c`):** $\dim\operatorname{span}\{f(r\cdot)\} < \infty \iff f(s) = \sum_\lambda s^\lambda P_\lambda(\log s)$ on $s > 0$ ($\operatorname{Re}\lambda > 0$). Match the ordinary polynomial terms of the correct parity globally. The remaining terms impose finitely many power and log-power moments per line.
 3. **Infinite-Dimensional with Finite Dilation Relations (`ACT.1d/1e`):** Log-periodic obstructions like $|s|^p e^{\cos(2\pi\log_2|s|)}$.
 4. **DIP:** Separates every finite set of distinct positive radii cleanly!
 
@@ -1025,8 +1167,8 @@ Assume $\sum_{i=1}^m a_i f(r_i s) = P(s)$ on $s \ge 0$ with $0 < r_1 < \dots < r
 | Activation | Even ($s \ge 0$) | Odd ($s \ge 0$) | Exact Zero-Bias Kernel | Favored Geometry | Exact Blind Spot |
 |---|---|---|---|---|---|
 | **Identity** | $0$ | $s$ | $M_1 = 0$ | Global linear trends | All nonlinearities |
-| **ReLU / LeakyReLU** | $\propto s$ | $\propto s$ | All $R_L^{(1)} = 0, M_1 = 0$ | One-sided directional spread & hinges | Higher odd moments; within-line radii |
-| **$\mathrm{ReLU}^k$ ($k \ge 1$)** | $\frac{1}{2}s^k$ | $\frac{1}{2}s^k$ | $M_k = 0$ + opp.-parity $R_L^{(k)} = 0$ | Degree-$k$ directional spread | Collapses within-line radii to 1 moment |
+| **ReLU / LeakyReLU** ($0\le\alpha<1$ for the negative slope) | $\propto s$ | $\propto s$ | All $R_L^{(1)} = 0, M_1 = 0$ | One-sided directional spread & hinges | Higher odd moments; within-line radii |
+| **$\mathrm{ReLU}^k$ (integer $k \ge 1$)** | $\frac{1}{2}s^k$ | $\frac{1}{2}s^k$ | $M_k = 0$ + opp.-parity $R_L^{(k)} = 0$ | Degree-$k$ directional spread | Collapses within-line radii to 1 moment |
 | **$\tanh$ / $\sin$** | $0$ | DIP | All $D_v = 0$ | Antipodal contrasts & outlier immunity | All even/radial shells at $b = 0$ |
 | **Sigmoid / HardSigmoid** | $0$ (centered) | DIP | All $D_v = 0, M_0 = 0$ | Antipodal contrasts + global mean | Centered even shells at $b = 0$ |
 | **SiLU / GELU / HardSwish** | DIP | $\frac{1}{2}s$ | All $P_v = 0, M_1 = 0$ | Smooth even shells + linear pass-through | Nonlinear odd channel; origin $t_0$ |
@@ -1043,6 +1185,19 @@ Assume $\sum_{i=1}^m a_i f(r_i s) = P(s)$ on $s \ge 0$ with $0 < r_1 < \dots < r
 - **Classify any candidate activation in 10 seconds:** check $\phi(0)$, then check whether $f_+(s)$ and $f_-(s)$ are global polynomials on $s \ge 0$.
 - *Next:* Real neural networks have **biases**, **multiplicative gates**, and **depth**. Chapter 9 shows exactly which blind spots those levers remove — and one astonishing blind spot that even 1,000 layers of bias-free ReLU can *never* repair.
 
+#### Sources and contributions for Chapter 8
+
+**What we contribute.** We organize the finite-set kernel by parity, radius and the tensor moments that can cancel across lines. Theorem 8.2 gives a useful further test. One nontrivial relation among positive dilates modulo polynomials forces a continuous profile with a full integer-power expansion at zero to be polynomial everywhere on the half-line.
+
+##### Earlier and related work
+
+- [Martin D. Buhmann and Allan Pinkus (1999), Identifying Linear Combinations of Ridge Functions](https://doi.org/10.1006/aama.1998.0623). The uniqueness argument for sums of ridge functions gives the polynomial ambiguity behind ACT.1a. Here the directions are input lines and the variable is the neuron weight.
+- [Allan Pinkus (2013), Smoothness and uniqueness in ridge function representation](https://doi.org/10.1016/j.indag.2012.10.004). Proposition 3.1 gives the precise degree bound q − 2 for a vanishing sum in q pairwise nonparallel directions. Theorem 8.1 applies it separately to the two parities and writes the remaining polynomial cancellation as tensor equations.
+- [P. M. Anselone and J. Korevaar (1964), Translation invariant subspaces of finite dimension](https://doi.org/10.1090/S0002-9939-1964-0169048-7). Their classification by exponential polynomials becomes the finite dilation-span classification in ACT.1c under s = exp(x). One finite relation between translates need not imply finite-dimensional span.
+- [Didier Sornette (1998), Discrete scale invariance and complex dimensions](https://arxiv.org/abs/cond-mat/9707012). The review explains log-periodic modulation of power laws under discrete rescaling. ACT.1e and Exercise 3.1 turn that known symmetry into explicit invisible signed contrasts.
+- [Luís Carvalho, João L. Costa, José Mourão and Gonçalo Oliveira (2024), The Positivity of the Neural Tangent Kernel](https://arxiv.org/abs/2404.12928). Theorems 2–5 use finite differences and obtain strict positivity without biases under a nonproportionality hypothesis. The same-line radial relations treated here fall outside that hypothesis.
+- [Leyang Zhang, Yaoyu Zhang and Tao Luo (2023), Geometry and Local Recovery of Global Minima of Two-layer Neural Networks at Overparameterization](https://arxiv.org/abs/2309.00508). The analytic activation assumptions and associated neuron independence argument already exploit infinitely many nonzero Taylor coefficients of both parities. Theorem 8.2 treats a single half-line profile with a full asymptotic expansion and also handles flat remainders.
+
 ---
 
 ## Chapter 9 — What Biases and Gates Change
@@ -1050,10 +1205,12 @@ Assume $\sum_{i=1}^m a_i f(r_i s) = P(s)$ on $s \ge 0$ with $0 < r_1 < \dots < r
 
 > **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
 
+[Sources and contributions](#sources-and-contributions-for-chapter-9)
+
 > **TL;DR — Diagnostic Card**
-> - **Symptom:** Adding a learnable bias eliminates every nonpolynomial activation's kernel, adding a SwiGLU gate suddenly unlocks odd 3-way interactions, yet stacking 100 bias-free ReLU layers STILL cannot distinguish $(2v, -1)$ from $(v, +2)$.
+> - **Symptom:** Adding a learnable bias eliminates every continuous nonpolynomial activation's kernel, adding a SwiGLU gate suddenly unlocks odd 3-way interactions, yet stacking 100 bias-free ReLU layers STILL cannot detect the contrast $2F(v)-F(2v)$.
 > - **Hidden Cause:** Variable bias lifts every point onto its own line $(v, 1) \in \mathbb{R}^{d+1}$; multiplicative gating pulls back masses via $g \odot t$ (flipping $P \leftrightarrow D$); and bias-free ReLU remains positively homogeneous at *every* depth.
-> - **Core Law (`ACT.2a–2g`):** Variable bias kills $K_\phi$ for all nonpolynomial $\phi$; linear gating swaps $P \leftrightarrow D, M_j \mapsto M_{j+1}$; arbitrary-depth bias-free ReLU is forever stuck at the oriented-ray quotient, while depth-2 bias-free SiLU/GELU separates every nonzero point.
+> - **Core Law (`ACT.2a–2g`):** Variable bias kills $K_\phi$ for all continuous nonpolynomial $\phi$; linear gating swaps $P \leftrightarrow D, M_j \mapsto M_{j+1}$; arbitrary-depth bias-free ReLU is forever stuck at the oriented-ray quotient, while depth-2 bias-free SiLU/GELU separates every nonzero point.
 > - **5-Minute Check:** Never assume deep bias-free ReLU networks can separate radial shells along the same ray; include explicit biases, normalization, or non-homogeneous activations (SiLU/GELU/SwiGLU).
 
 #### Opening Failure & Intuition
@@ -1062,22 +1219,34 @@ If zero-bias ReLU collapses lines, Sigmoid misses even shells, and SiLU misses o
 
 #### Exact Mathematics Built From Basics
 
-1. **Variable Bias as Affine Lifting (`ACT.2a`):** Rewrite $w^\top v + b = \widetilde w^\top \widetilde v$ with $\widetilde w = (w, b)$ and $\widetilde v = (v, 1) \in \mathbb{R}^{d+1}$. Can two distinct points $(v_1, 1)$ and $(v_2, 1)$ lie on the same line through the origin in $\mathbb{R}^{d+1}$? No: $(v_2, 1) = \lambda(v_1, 1) \implies \lambda = 1 \implies v_2 = v_1$. Thus every distinct point gets its own private line, and Theorem 8.1 immediately forces $K_{\phi(\cdot + b)}(V) = \{0\}$ for every continuous nonpolynomial $\phi$!
-   - *Single Fixed Offset Trap (`ACT.2b`):* Fixing one constant $b$ replaces $\phi(s)$ by $\psi_b(s) = \phi(s+b)$, separating all points iff $\phi(b) \neq 0$ and both parity channels of $\psi_b$ are DIP. For $\sin(s + b) = \sin b\cos s + \cos b\sin s$, choosing $b = \pi/2$ kills the odd channel (rank drops `7 → 4` on $\{-3,\dots,3\}$), and $b = \pi$ kills the even channel (rank `3`).
+1. **Variable Bias as Affine Lifting (`ACT.2a`):** Rewrite $w^\top v + b = \widetilde w^\top \widetilde v$ with $\widetilde w = (w, b)$ and $\widetilde v = (v, 1) \in \mathbb{R}^{d+1}$. Can two distinct points $(v_1, 1)$ and $(v_2, 1)$ lie on the same line through the origin in $\mathbb{R}^{d+1}$? No: $(v_2, 1) = \lambda(v_1, 1) \implies \lambda = 1 \implies v_2 = v_1$. Thus every distinct point gets its own private line, and Theorem 8.1 immediately forces $\bigcap_{b\in\mathbb R}K_{\phi(\cdot+b)}(V)=\{0\}$ for every continuous nonpolynomial $\phi$!
+   - *Single Fixed Offset Trap (`ACT.2b`):* Fixing one constant $b$ replaces $\phi(s)$ by $\psi_b(s) = \phi(s+b)$, giving a trivial kernel on **every finite set, including sets containing the origin**, iff $\phi(b) \neq 0$ and both parity channels of $\psi_b$ are DIP. For necessity, a nontrivial dilate relation yielding a polynomial can be turned into a zero relation. Apply $\prod_{j=0}^{m}(D_2-2^j I)$ for a polynomial of degree at most $m$, where $D_2 h(s)=h(2s)$. The largest surviving dilation has a unique nonzero coefficient. Place the resulting masses on opposite rays with the chosen parity. A single prescribed set may require less. For $\sin(s + b) = \sin b\cos s + \cos b\sin s$, choosing $b = \pi/2$ kills the odd channel (rank drops `7 → 4` on $\{-3,\dots,3\}$), and $b = \pi$ kills the even channel (rank `3`).
 2. **Multiplicative Gating as Parity-Flipping Pullback (`ACT.2c–2d`, `[FORMALIZED]` `silent_gate_iff`):**
    $$\sum_v t_v\bigl(g(v)\phi(w^\top v)\bigr) = \sum_v \bigl(g(v)t_v\bigr)\phi(w^\top v).$$
-   When $g_u(v) = u^\top v$ is odd, $P_v(g_u \odot t) = (u^\top v)(t_v - t_{-v}) = (u^\top v)D_v(t)$ and $M_1(g_u \odot t) = M_2(t) u$: linear gating performs the exact swap **$P \leftrightarrow D,\; M_j \mapsto M_{j+1}$**, turning SiLU's $(P = 0, M_1 = 0)$ into SwiGLU's $(D = 0, M_2 = 0)$! Adjoining just ONE generic multiplier with $g(v) \neq g(-v)$ (`antipodal_complement_sum/diff`) resolves every nonzero point via a $2 \times 2$ invertible system.
+   For $g_u(v)=u^\top v$, the gated signal has $P_v(g_u\odot t)=(u^\top v)D_v(t)$ and $M_1(g_u\odot t)=M_2(t)u$. With **all** $u$ available, SwiGLU is silent precisely when $D_v=0$ for every nonzero pair and $M_2=0$. With **one** fixed $u$, only the displayed products have to vanish. Adjoin one gated family to the ungated SiLU probes with $g(v)\ne g(-v)$ on every nonzero pair. Then $P_v(t)=P_v(g\odot t)=0$ gives an invertible two-by-two system on each pair.
 3. **The Deep Bias-Free ReLU Ray Wall (`ACT.2f–2g`, `[FORMALIZED]` `pos_homog_comp`, `pos_homog_ray_blind`):**
-   Because $\operatorname{ReLU}(cx) = c\operatorname{ReLU}(x)$ for all $c \ge 0$, **every bias-free ReLU network of arbitrary width and arbitrary depth remains positively homogeneous**: $F(rv) = r F(v)$ ($r \ge 0$). Depth 2 separates opposite rays $+\theta$ vs. $-\theta$, **yet even at depth 1,000**, any ray-balanced pair like $t_v = +2, t_{2v} = -1$ produces **exact `0.0`** (`0.0` across 5 random layers in FP64)! By contrast, **two hidden layers of bias-free SiLU or GELU** separate every nonzero point (`ACT.2g`).
+   Because $\operatorname{ReLU}(cx) = c\operatorname{ReLU}(x)$ for all $c \ge 0$, **every bias-free ReLU network of arbitrary width and arbitrary depth remains positively homogeneous**: $F(rv) = r F(v)$ ($r \ge 0$). Two hidden layers allow independent values on distinct unit directions. At every depth, any ray-balanced pair like $t_v = +2, t_{2v} = -1$ produces **exact `0.0`** (`0.0` across 5 random layers in FP64)! By contrast, **two hidden layers of bias-free SiLU or GELU** separate every nonzero point (`ACT.2g`). To see this, choose $w$ with distinct nonzero projections $p_v=w^\top v$ on the nonzero inputs. The first layer returns $(\phi(p_v),\phi(-p_v))$. The coordinate difference equals $p_v$, and the sum is strictly positive. These vectors are distinct, nonzero and never antipodes, so the second layer separates the masses by Chapter 7.
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Gives exact architectural separation rules for biases, gates, and depth without hand-waving.
-- **Limitations & Failure Boundaries:** Homogeneity arguments stop working the instant you add nonzero biases, residual LayerNorm/RMSNorm (which projects onto a sphere of radius $\sqrt{d}$!), or non-homogeneous activations. Even more crucially: Chapter 9 proves *algebraic* zero kernel with variable bias — it does **NOT** prove statistical efficiency! That gap is Chapter 10.
+- **Limitations & Failure Boundaries:** Check homogeneity again after adding biases, normalization or other activations. The sphere of radius $\sqrt d$ describes the normalized vector before any learned affine map, at zero stabilizer and nonzero denominator. A residual sum need not lie on that sphere. A trivial kernel alone gives no sample guarantee.
 
 #### Practitioner Checklist & Next Bridge
 - **Use SwiGLU/GEGLU when you want odd/higher-order interaction visibility without sacrificing smooth gradients.**
 - **Never expect bias-free ReLU depth to fix within-ray radial blindness.**
-- *Next:* If variable bias gives *every* nonpolynomial activation zero kernel, why do ReLU, Sigmoid, GELU, and SwiGLU still differ by factors of **$199\times$** in real statistical sample efficiency? Chapter 10 closes the gap — and derives the exact **RMSNorm Jacobian** that unlocks Chapter 17's attention-sink rescue!
+- *Next:* How large is the signal from one visible contrast? Chapter 10 compares squared correlations and derives the RMSNorm Jacobian used in Chapter 17.
+
+#### Sources and contributions for Chapter 9
+
+**What we contribute.** We use signed masses to compare a fixed shift with variable bias and a fixed gate with an entire family of linear gates. Pairing a first-layer feature with its reflected feature also gives a short separation proof for two bias-free SiLU or GELU layers.
+
+##### Earlier and related work
+
+- [Moshe Leshno, Vladimir Ya. Lin, Allan Pinkus and Shimon Schocken (1993), Multilayer feedforward networks with a nonpolynomial activation function can approximate any function](https://doi.org/10.1016/S0893-6080%2805%2980131-5). The main density theorem with variable thresholds implies separation on any finite set for continuous nonpolynomial activations. With only finitely many points, a dense linear subspace of the response vectors already spans the whole space.
+- [Luís Carvalho, João L. Costa, José Mourão and Gonçalo Oliveira (2024), The Positivity of the Neural Tangent Kernel](https://arxiv.org/abs/2404.12928). The discussion after Theorem 2 explicitly appends a constant coordinate to make distinct inputs nonproportional. This is the lifting used in ACT.2a. A fixed offset gives a different family of probes.
+- [Yann N. Dauphin, Angela Fan, Michael Auli and David Grangier (2017), Language Modeling with Gated Convolutional Networks](https://proceedings.mlr.press/v70/dauphin17a.html). Section 2 introduces the gated linear unit as a product of two branches. The multiplication of the signed masses by a fixed gate is the dual description of that operation.
+- [Noam Shazeer (2020), GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202). The GLU variants include GEGLU and SwiGLU. The chapter analyzes their bias-free form with independently variable linear projections.
+- [Stefan Bamberger, Reinhard Heckel and Felix Krahmer (2023), Approximating Positive Homogeneous Functions with Scale Invariant Neural Networks](https://arxiv.org/abs/2308.02836). Theorem 2.5 covers the approximation of continuous positively homogeneous functions with at least two hidden layers, including bias-free ReLU. On a finite set this gives separation between distinct oriented rays subject to the homogeneity constraint.
 
 ---
 
@@ -1086,17 +1255,19 @@ If zero-bias ReLU collapses lines, Sigmoid misses even shells, and SiLU misses o
 
 > **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
 
+[Sources and contributions](#sources-and-contributions-for-chapter-10)
+
 > **TL;DR — Diagnostic Card**
-> - **Symptom:** Even with biases enabled (zero algebraic kernel!), ReLU needs $199\times$ more samples than $\tanh$ under 1% radial outliers, tiny biases suffer silent grid collapse, and tiny-RMS tokens suddenly control downstream attention after RMSNorm.
+> - **Symptom:** In a symmetric mixture with 1% outliers, the ratio of squared correlations for a steep $\tanh$ probe and a ReLU probe approaches 199 in a joint limit. Small positive biases can lose rank on a weight grid. Small-RMS keys can amplify tangential errors.
 > - **Hidden Cause:** Statistical SNR is governed by the **variance-normalized probe Gram** $C_\phi$ (not binary rank); unbounded ReLU lets 1% outliers hijack variance; tiny bias $b$ leaves a $\Theta(b)$ rarity bottleneck; and RMSNorm amplifies tangential perturbations by $1/r(k)$ while crushing radial changes!
-> - **Core Law (`ACT.3a–3j` & RMSNorm Jacobian):** $\mathrm{SNR}_\omega^2 = \frac{n\theta^2}{\sigma^2}\langle g, C_\phi g\rangle$; small-bias conditioning decays as $s_{\min} = \Theta(b^{3/2})$ raw and $\lambda_{\min}(C_b) = \Theta(b)$ normalized; $DN(k) = \frac{I}{r(k)} - \frac{kk^\top}{d r(k)^3}$.
+> - **Core Law (`ACT.3a–3j` & RMSNorm Jacobian):** $\mathbb{E}_{\omega\sim\mu}\mathrm{SNR}_\omega^2 = \frac{n\theta^2}{\sigma^2}\langle g, C_\phi g\rangle$; in the seven-point continuum example, small-bias conditioning decays as $s_{\min} = \Theta(b^{3/2})$ raw and $\lambda_{\min}(C_b) = \Theta(b)$ normalized; $DN(k) = \frac{I}{r(k)} - \frac{kk^\top}{d r(k)^3}$.
 > - **5-Minute Check:** Check input outlier tails before using unbounded activations, never rely on tiny near-zero biases for radial separation, and inspect *post-RMSNorm cosine error* rather than raw pre-norm MSE alone.
 
 #### Opening Failure & Intuition
 
-Every PyTorch layer has a learnable bias. So a sharp practitioner asks: *"If ReLU + bias and Sigmoid + bias both have zero kernel (Chapter 9), why do they still behave totally differently on real data?"*
+If both ReLU and sigmoid have trivial kernels with freely varying biases, why might a particular probe work much better on a given dataset?
 
-Because **algebraic visibility ($\lambda > 0$) tells you whether an infinite sample suffices; normalized probe gain ($\lambda$ magnitude) tells you how many samples you actually need!**
+Algebraic visibility asks whether some probe responds. Normalized gain measures how much of a particular contrast a chosen probe captures. A sample interpretation requires a noise model and a statistic.
 
 
 > *Figure 10.1 — Why Tiny Directions Dominate: `199x` outlier variance hijack on ReLU vs. bounded tanh, `Theta(b)` small-bias rarity decay, and RMSNorm `1/r(k)` tangential amplification.* *(Interactive SVG rendered in the web edition.)*
@@ -1105,7 +1276,7 @@ Because **algebraic visibility ($\lambda > 0$) tells you whether an infinite sam
 #### Exact Mathematics Built From Basics
 
 ##### 1. Normalized Probe Gain $C_\phi$ & Three-Point Dominance (`ACT.3a`, `ACT.4a`)
-For unit-variance centered target $g(X)$ under $Y = \theta g(X) + \varepsilon$ ($\operatorname{Var}(\varepsilon) = \sigma^2$), standardize neuron $h_\omega(X) = \phi(w^\top X + b)$ into $a_\omega(X) := (h_\omega - \mathbb{E}h_\omega)/\sqrt{\operatorname{Var}(h_\omega)}$. Its squared Pearson correlation is $G_\omega(g) = \langle g, a_\omega\rangle^2$, giving $\mathrm{SNR}_\omega^2 = \frac{n\theta^2}{\sigma^2} G_\omega(g)$ and expected probe gain $\mathbb{E}_\mu[G_\omega(g)] = \langle g, C_\phi g\rangle$ with Gram operator $C_\phi = \mathbb{E}_\mu[a_\omega \otimes a_\omega]$.
+Fix $n$ design points and use the empirical inner product $\langle u,v\rangle=n^{-1}\sum_i u_i v_i$. Center $g$ and scale it to unit variance. In $Y_i=\theta g_i+\varepsilon_i$, take conditionally independent mean-zero errors of variance $\sigma^2$. Center each nonconstant $h_\omega(X)=\phi(w^\top X+b)$ and divide by its standard deviation to get $a_\omega$. For a probe fixed independently of the errors, $\langle a_\omega,Y\rangle$ has variance $\sigma^2/n$ and squared signal-to-noise ratio $n\theta^2G_\omega(g)/\sigma^2$, where $G_\omega(g)=\langle g,a_\omega\rangle^2$. Averaging over probes gives $\mathbb E_\mu G_\omega(g)=\langle g,C_\phi g\rangle$ with $C_\phi=\mathbb E_\mu[a_\omega\otimes a_\omega]$. The following population correlations use the stated input laws instead of empirical averages.
 
 On the simplest possible dataset $X \sim \operatorname{Unif}\{-1, 0, +1\}$, with odd slope $A = \frac{h(1) - h(-1)}{2}$ and even bend $B = \frac{h(1)+h(-1)}{2} - h(0)$, exact arithmetic (`[FORMALIZED]` `three_point_identities`) gives $\rho_{\mathrm{odd}}^2 = \frac{3A^2}{3A^2+B^2}$, $\rho_{\mathrm{even}}^2 = \frac{B^2}{3A^2+B^2}$, $\rho_{\mathrm{right}}^2 = \frac{(3A+B)^2}{4(3A^2+B^2)}$:
 
@@ -1121,11 +1292,13 @@ On the simplest possible dataset $X \sim \operatorname{Unif}\{-1, 0, +1\}$, with
 Three different activations score $R^2 = 1.0000$ on three different geometries on the exact same 3 points!
 
 ##### 2. Sharp $199\times$ Outlier Dominance & Small-Bias Collapse (`ACT.4`, `ACT.3h–3j`)
-- **Outliers:** Let symmetric $X$ have $|X| = 1$ with probability $1 - \eta = 0.99$ and extreme outlier $|X| = R \to \infty$ with probability $\eta = 0.01$, with antipodal target $g(X) = \operatorname{sign}(X)$. Unbounded ReLU's variance is hijacked by the 1% outliers: $\rho_{\mathrm{ReLU}}^2 \to \frac{\eta}{2-\eta} \approx 0.005025$, whereas saturating $\tanh(aX)$ reaches $\rho^2 \to 1.0000$ — an exact **$\frac{2-\eta}{\eta} = 199\times$** sample-efficiency advantage!
-- **Small-Bias Conditioning:** On $V = \{-3, \dots, 3\}$, even though any $b > 0$ gives ReLU full algebraic rank 7, raw conditioning collapses as $s_{\min}(A_b) = \Theta(b^{3/2})$ (measured FP64 slope `1.4986`), and variance normalization removes amplitude cost but **never** threshold rarity cost: $\lambda_{\min}(C_b|_{\mathbf{1}^\perp}) = \Theta(b)$ (measured slope `0.9837`). On a finite neuron weight grid of step $\Delta$, every $0 < b \le \Delta$ suffers **exact rank collapse `7 → 5`**!
+- **Outliers:** For symmetric $X$ with $|X|=1$ with probability $1-\eta$ and $|X|=R$ with probability $\eta=0.01$, take $g(X)=\operatorname{sign}(X)$. Write $m_j=\mathbb E|X|^j$. Then $\rho_{\rm ReLU}^2=m_1^2/(2m_2-m_1^2)\to\eta/(2-\eta)$ as $R\to\infty$. For $\tanh(aX)$, $\rho^2=(\mathbb E\tanh(a|X|))^2/\mathbb E[\tanh^2(a|X|)]$. As both $R$ and $a$ tend to infinity, the ratio of these squared correlations approaches $(2-\eta)/\eta=199$. This compares two probes on a specified target.
+- **Small-bias conditioning:** Give $V=\{-3,\dots,3\}$ and $w\in[-1,1]$ their uniform laws. Let $A_bt(w)=\sum_{x\in V}t_x(wx+b)_+$ and form $C_b$ from the features centered and standardized over $V$, ignoring $w=0$ of measure zero. As $b\downarrow0$, $s_{\min}(A_b)=\Theta(b^{3/2})$ and $\lambda_{\min}(C_b|_{\mathbf1^\perp})=\Theta(b)$.
+   - **Lower bounds:** Substitute $w=bt$ on $|w|\le2b$. The seven profiles $(1+tx)_+$ are independent on $[-2,2]$ because the six nonconstant ones have distinct interior kinks and the seventh is constant. Their Gram matrix is positive definite. The raw squared gain therefore has a lower bound of order $b^3$ from amplitude $b$ and interval width $4b$. Standardization cancels the amplitude and the centered features span the contrast space, giving a lower bound of order $b$ there.
+   - **Upper bounds:** For $|w|\ge b$ the feature lies in the span of $x_+,(-x)_+,\mathbf1_{x\ge0},\mathbf1_{x\le0}$. Choose a unit contrast orthogonal to these four vectors and the constant. Only $|w|<b$ contributes, with amplitude $O(b)$ raw and $O(1)$ standardized. This proves both rates. On a symmetric grid of step $\Delta$ containing zero and at least two positive weights, $0<b\le\Delta$ leaves exactly those four independent directions and the constant, hence raw rank five.
 
 ##### 3. RMS Normalization and Angular Sensitivity (Direct Bridge to Chapter 17!)
-Modern Transformers (Qwen, Llama, Gemma) place **RMSNorm** directly on hidden states — and per-head **QK-Norm** directly on attention keys $k$:
+Qwen3 uses QK-Norm in addition to pre-normalization. For a head that normalizes its key $k$ by stabilized RMS, first omit the learned gain and write
 $$N(k) := \frac{k}{r(k)}, \qquad r(k) := \sqrt{\|k\|_2^2 / d + \epsilon}.$$
 Differentiate $N(k)$ directly using the product and chain rules:
 $$DN(k) = \frac{I}{r(k)} - \frac{k k^\top}{d\,r(k)^3}.$$
@@ -1133,16 +1306,28 @@ Test its action on two orthogonal perturbation directions:
 - **Tangential perturbation ($h \perp k$):** $DN(k)h = \mathbf{\frac{h}{r(k)}}$! A token whose pre-norm RMS $r(k)$ is $10\times$ smaller has its directional perturbations **amplified $10\times$**!
 - **Radial perturbation (parallel to $k$):** $DN(k)k = \frac{\epsilon}{r(k)^3} k \to \mathbf{0}$ as $\epsilon \to 0$: radial scale changes vanish while angular changes survive!
 
-Remember that formula — in **Chapter 17**, this exact $1/r(k)$ amplification turns a `0.0004%`-energy attention-sink token into a full-model quantization catastrophe!
+With a learned gain vector $\gamma$, the Jacobian becomes $\operatorname{diag}(\gamma)DN(k)$. Chapter 17 tests the downstream effect in a particular model. Its measured trace share and loss change require data beyond this local derivative.
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Bridges algebraic rank cleanly to finite-sample SNR, outlier robustness, bias conditioning, and RMSNorm amplification.
-- **Limitations & Failure Boundaries:** No single activation dominates globally (`ACT.MASTER` boundary): if the true target *is* proportional to magnitude $|X|$ rather than $\operatorname{sign}(X)$, $\tanh$ saturation destroys the signal and ReLU wins! Likewise, RMSNorm amplification cuts both ways — it rescues tiny-RMS signals from vanishing, while also amplifying quantization noise on tiny-RMS keys.
+- **Limitations & Failure Boundaries:** No single activation dominates globally (`ACT.MASTER` boundary): if the true target *is* proportional to magnitude $|X|$ rather than $\operatorname{sign}(X)$, odd $\tanh$ has zero correlation on a symmetric input law, while ReLU can respond. Likewise, RMSNorm amplification cuts both ways — it rescues tiny-RMS signals from vanishing, while also amplifying quantization noise on tiny-RMS keys.
 
 #### Practitioner Checklist & Next Bridge
 - **Pair activation choice to tail geometry** (bounded activations or normalization for outlier-contaminated sign contrasts; hinges for one-sided magnitude signals).
 - **Inspect post-RMSNorm cosine error alongside raw MSE** whenever analyzing normalized layers.
 - *Next:* Chapter 11 finishes Part III with the exact calculus identity showing *how* an activation's second derivative $\phi''$ acts as a threshold filter, linking Radon curvature, Hermite spectra, and Walsh finite differences.
+
+#### Sources and contributions for Chapter 10
+
+**What we contribute.** We compare the same probes on three-point targets and a symmetric outlier mixture, then contrast continuous weights with a finite grid in a seven-point ReLU example. These calculations distinguish a weak but visible contrast from a contrast lost by discretization.
+
+##### Earlier and related work
+
+- [Francis Bach (2017), On the Equivalence between Kernel Quadrature Rules and Random Feature Expansions](https://jmlr.org/papers/v18/15-178.html). Section 2, especially the integral-operator factorization on page 5, gives the operator construction for random features. The chapter applies it to centered, variance-normalized scalar probes.
+- [Biao Zhang and Rico Sennrich (2019), Root Mean Square Layer Normalization](https://arxiv.org/abs/1910.07467). The RMSNorm definition and its gradient analysis precede this exercise. The displayed Jacobian differentiates the stabilized map before the learned gain.
+- [Alex Henry, Prudhvi Raj Dachapally, Shubham Pawar and Yuxuan Chen (2020), Query-Key Normalization for Transformers](https://arxiv.org/abs/2010.04245). The attention modification normalizes queries and keys by their Euclidean lengths with a learned logit scale. It provides context for angular sensitivity. Its scaling differs from the stabilized RMS map in Exercise 3.4.
+- [Mostafa Dehghani et al. (2023), Scaling Vision Transformers to 22 Billion Parameters](https://arxiv.org/abs/2302.05442). The query-key normalization intervention uses LayerNorm for training stability. An RMS-only Jacobian applies to architectures that specifically use RMS normalization.
+- [Qwen Team (2025), Qwen3 Technical Report](https://arxiv.org/abs/2505.09388). Section 2 describes Qwen3 pre-normalization and QK-Norm. The trace share and quantization effects in Chapter 17 belong to the book’s own experiment.
 
 ---
 
@@ -1151,28 +1336,32 @@ Remember that formula — in **Chapter 17**, this exact $1/r(k)$ amplification t
 
 > **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]`
 
+[Sources and contributions](#sources-and-contributions-for-chapter-11)
+
 > **TL;DR — Diagnostic Card**
-> - **Symptom:** Folklore claims "ReLU detects skewness," yet unbiased ReLU returns exact zero on symmetric odd third moments, while SwiGLU detects 3-way binary parity quadratically faster than $\tanh$.
-> - **Hidden Cause:** Integrating by parts twice reveals that any neuron's nonlinear response is the average of ReLU threshold cuts weighted by its second derivative $\phi''$; on Gaussian/binary inputs, Hermite and Walsh expansions separate degrees cleanly.
+> - **Symptom:** Zero-bias ReLU misses odd contrasts orthogonal to linear functions. On three-bit parity, one parent-gated probe has a quadratic raw coefficient in the input scale, while the specified $\tanh$ probe has a cubic coefficient.
+> - **Hidden Cause:** Once a discrepancy annihilates constant and linear functions, its response is a signed integral of hinge responses against curvature. Gaussian and uniform binary inputs also admit orthogonal degree expansions.
 > - **Core Law (`ACT.3d–3f`):** $\int \phi(z)\,d\nu_w(z) = \int H_w(s)\,\phi''(s)\,ds$; Gaussian modes scale by $c_k = \mathbb{E}[\phi^{(k)}(Z)]/\sqrt{k!}$; binary cube correlations follow iterated finite differences $\prod_{i\in S}\delta_{w_i}\phi$.
 > - **5-Minute Check:** Inspect $\phi''(s)$ (even vs. odd, localized vs. global) to know immediately which thresholds and parity orders an activation sees.
 
 #### Opening Failure & Intuition
 
-Why does ReLU excel at sharp piecewise boundaries, GELU smooth them cleanly, Sigmoid isolate opposite signs, and SwiGLU beat $\tanh$ on 3-way binary interactions $X_1 X_2 X_3$? One elementary integration-by-parts identity answers all four questions at once.
+Which threshold responses does a smooth activation combine? Which parity orders survive on Gaussian input or on a uniform cube? These questions use different representations of the same probe.
 
 #### Exact Mathematics Built From Basics
 
-1. **Activation Curvature $\phi''$ as a Threshold Filter (`ACT.3d`):** Project a zero-mean, zero-linear discrepancy onto direction $w$ ($z = w^\top x$, signed measure $\nu_w$) and define the ReLU hinge sweep $H_w(s) := \int (z - s)_+\,d\nu_w(z)$ (so $H_w'' = \nu_w$). Integrating by parts twice yields:
-   $$\int \phi(z)\,d\nu_w(z) = \int H_w(s)\,\phi''(s)\,ds.$$
-   - **ReLU:** $\phi'' = \delta_0$ (unit spike at threshold $0$; shifted ReLU puts the spike at $-b$). *Precision fix:* Zero-bias ReLU is 100% blind to centered odd third moments; it detects **one-sided directional spread and threshold imbalance**, while *shifted* ReLU localizes asymmetric tails!
+1. **Activation curvature as a threshold filter** (`ACT.3d`): Let $\nu_w$ be a compactly supported signed measure on the projection $z=w^\top x$ with $\int d\nu_w=\int z\,d\nu_w=0$. Its hinge sweep $H_w(s)=\int(z-s)_+\,d\nu_w(z)$ has compact support and $H_w''=\nu_w$. The order-two Peano kernel formula gives, for continuous $\phi$ with locally finite signed second derivative,
+   $$\int\phi(z)\,d\nu_w(z)=\int H_w(s)\,d\phi'(s).$$
+   Here $d\phi'$ is the distributional second derivative, equal to $\phi''(s)\,ds$ for smooth activations.
+   - **ReLU:** Curvature is a unit atom at zero, shifted to $-b$ by an offset $b$. A zero-bias ReLU is blind to an odd signed contrast with zero first moment because $\operatorname{ReLU}(z)=(z+|z|)/2$. A skewed distribution can also change $\mathbb E|Z|$, so skewness alone does not determine this response.
    - **Softplus:** $\phi'' = \sigma'(s) > 0$ (bell-shaped positive hinge average).
-   - **Sigmoid / $\tanh$:** $\phi''$ is **odd** (subtracts negative-side hinges from positive-side hinges, isolating antipodes).
+   - **Sigmoid / $\tanh$:** The second derivative is odd, with positive curvature on the negative half-line and negative curvature on the positive half-line.
    - **GELU:** $\phi''(s) = (2 - s^2)\varphi(s)$ (even Gaussian-weighted curvature, FP64-verified to `3.43e-9`).
    - **Exponential:** $\phi''(s) = e^s$ (exponentially focuses on the largest positive projections — foreshadowing Chapter 19!).
 2. **Gaussian Hermite & Binary Walsh Spectra (`ACT.3e–3f`):**
-   - For $X \sim \mathcal{N}(0, I_d)$ and $\|w\| = 1$, $\mathbb{E}[g(X)\phi(w^\top X)] = \sum_{k=0}^\infty c_k \mathbb{E}[g(X)\operatorname{He}_k(w^\top X)]$ with $c_k = \mathbb{E}[\phi^{(k)}(Z)]/\sqrt{k!}$. ReLU has $c_{2m+1} = 0$ ($m \ge 1$) and slow algebraic even decay $|c_{2m}| \asymp m^{-5/4}$ (`< 6e-17` FP64 error); Sigmoid/$\tanh$ has every even $c_{2m} = 0$ and every odd $c_{2m+1} \neq 0$.
-   - On binary cubes $X \in \{-1, +1\}^d$, $\mathbb{E}[\chi_S(X)\phi(b + w^\top X)] = \mathbb{E}_{X_{S^c}}[\prod_{i \in S}\delta_{w_i}\phi(b + \sum_{j \notin S} w_j X_j)]$ where $\delta_a f(z) = \frac{1}{2}(f(z+a)-f(z-a))$. On $g = X_1 X_2 X_3$ at $b = 0$: unbiased ReLU/SiLU give `0.0`, $\tanh(a(X_1+X_2+X_3)) = -2a^3 + O(a^5)$ (**cubic**, slope `2.998`), whereas parent-gated SwiGLU $X_1\operatorname{SiLU}(a(X_2+X_3)) = \frac{a}{2}\tanh(a) = +\frac{1}{2}a^2 + O(a^4)$ (**quadratic**, slope `2.000`)!
+   - For $X\sim\mathcal N(0,I_d)$, $\|w\|=1$, and square-integrable target and probe, put $Z=w^\top X$ and $h_k=\operatorname{He}_k/\sqrt{k!}$ using probabilists’ Hermite polynomials. Then $\mathbb E[g(X)\phi(Z)]=\sum_{k\ge0}c_k\mathbb E[g(X)h_k(Z)]$ with $c_k=\mathbb E[\phi(Z)h_k(Z)]$. Gaussian integration by parts gives $c_k=\mathbb E[\phi^{(k)}(Z)]/\sqrt{k!}$ when justified. For ReLU, $c_{2m+1}=0$ for $m\ge1$ and $|c_{2m}|\asymp m^{-5/4}$.
+   - For sigmoid and $\tanh$, all positive even orders vanish. The constant coefficient is $1/2$ for sigmoid and zero for $\tanh$. Every odd order survives. Indeed, with $\widehat f(\xi)=\int e^{-i\xi x}f(x)\,dx$, substituting $u=\sigma(x)$ gives $\widehat{\sigma'}(\xi)=\int_0^1u^{-i\xi}(1-u)^{i\xi}\,du=|\Gamma(1+i\xi)|^2>0$. Hence $\mathbb E[\sigma^{(2m+1)}(Z)]=(-1)^m(2\pi)^{-1}\int \xi^{2m}\widehat{\sigma'}(\xi)e^{-\xi^2/2}\,d\xi\ne0$. The same argument applies to $\tanh x=2\sigma(2x)-1$.
+   - On the **uniform** binary cube, $\mathbb E[\chi_S(X)\phi(b+w^\top X)]=\mathbb E_{X_{S^c}}[(\prod_{i\in S}\delta_{w_i})\phi(b+\sum_{j\notin S}w_jX_j)]$ with $\delta_a f(z)=(f(z+a)-f(z-a))/2$. For $g=X_1X_2X_3$ and $T=X_1+X_2+X_3$, the raw coefficients of $\operatorname{ReLU}(aT)$ and $\operatorname{SiLU}(aT)$ vanish. Direct averaging gives $\mathbb E[g\tanh(aT)]=(\tanh(3a)-3\tanh a)/4=-2a^3+O(a^5)$ and $\mathbb E[gX_1\operatorname{SiLU}(a(X_2+X_3))]=(a/2)\tanh(a)=a^2/2+O(a^4)$. The parent multiplier $X_1$ stays at unit scale.
 
 #### Worked Example & Executable Python Lab
 
@@ -1200,16 +1389,30 @@ assert abs(c_relu) < 1e-15 and abs(c_swig) > 10 * abs(c_tanh)
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Connects curvature, Hermite frequencies, and Walsh finite differences through one unifying elementary lens.
-- **Limitations & Failure Boundaries:** Exact Radon integration requires compact support (or sufficient tail decay) and locally finite $\phi''$; Hermite orthogonality assumes isotropic Gaussian inputs (non-Gaussian or heavy-tailed inputs couple degrees, requiring empirical whitening as in Chapter 14).
+- **Limitations & Failure Boundaries:** The hinge argument needs the stated support or suitable tail control. The Hermite argument uses a standard Gaussian projection. Whitening sets second moments but does not generally restore Gaussian orthogonality.
 
 #### Practitioner Checklist & Next Bridge
 - **Match $\phi''$ to your residual geometry** (localized kink vs. odd contrast vs. smooth even bell vs. multiplicative gate).
 - *Next:* Part III mapped what a static bank of neurons can see. **Part IV** turns on gradient descent and shows what networks actually *learn* first — and how to prove your discovery is real.
 
+#### Sources and contributions for Chapter 11
+
+**What we contribute.** We use the hinge, Hermite and Walsh representations to ask which contrast a probe can detect. In the eight-row example, multiplying by a known parent variable changes the leading power of the raw parity coefficient from cubic for tanh to quadratic for the specified gated probe.
+
+##### Earlier and related work
+
+- [Giuseppe Peano (1913), Resto nelle formule di quadratura espresso con un integrale definito](https://dolecki.perso.math.cnrs.fr/dolecki_greco_pro_Peano_II.pdf). Peano’s order-two kernel formula is the hinge integral in ACT.3d after the signed functional annihilates constants and linear terms. The link points to the historical account by Dolecki and Greco, page 12 and reference 48, which identifies the original, pp. 562–569.
+- [Amit Daniely, Roy Frostig and Yoram Singer (2016), Toward Deeper Understanding of Neural Networks: The Power of Initialization and a Dual View on Expressivity](https://arxiv.org/abs/1602.05897). The normalized Hermite discussion on page 15 gives the orthonormal convention for Gaussian activation expansions. Correlating with a target keeps the signed coefficients. A dual kernel uses their squares.
+- [Surbhi Goel, Sushrut Karmalkar and Adam Klivans (2019), Time/Accuracy Tradeoffs for Learning a ReLU with respect to Gaussian Marginals](https://arxiv.org/abs/1911.01462). Claim 1 computes the univariate ReLU Hermite coefficients. The odd orders above one vanish.
+- [Surbhi Goel, Aravind Gollakota, Zhihan Jin, Sushrut Karmalkar and Adam Klivans (2020), Superpolynomial Lower Bounds for Learning One-Layer Neural Networks using Gradient Descent](https://arxiv.org/abs/2006.12011). Lemma A.2 reproduces the ReLU expansion. Remark A.11 explicitly leaves nonvanishing of every odd sigmoid coefficient unproved there. The Fourier calculation in the chapter supplies a separate justification.
+- [Mo Zhou and Rong Ge (2024), How does Gradient Descent Learn Features – A Local Analysis for Regularized Two-Layer Neural Networks](https://proceedings.neurips.cc/paper_files/paper/2024/file/527d9d8f89aec80d634e366a97f49ba8-Paper-Conference.pdf). Lemma A.1 gives the explicit ReLU coefficients and Stirling estimate. The exponent −5/4 concerns the nonzero even subsequence under orthonormal normalization.
+- [Ryan O’Donnell (2014, revised 2021), Analysis of Boolean Functions](https://arxiv.org/abs/2105.10386). Definition 2.16 and Proposition 2.19 give the discrete derivative and its Fourier action. Iterating and averaging on the uniform cube yields the Walsh finite-difference formula used here.
 
 ---
 
 ## Part III Practice Problems & Worked Solutions
+
+The exercises use the methods and sources in [Chapter 7](https://localsymmetry.github.io/hidden-information-book/ch07.html#sources-and-contributions-for-chapter-7), [Chapter 8](https://localsymmetry.github.io/hidden-information-book/ch08.html#sources-and-contributions-for-chapter-8), [Chapter 9](https://localsymmetry.github.io/hidden-information-book/ch09.html#sources-and-contributions-for-chapter-9), [Chapter 10](https://localsymmetry.github.io/hidden-information-book/ch10.html#sources-and-contributions-for-chapter-10), [Chapter 11](https://localsymmetry.github.io/hidden-information-book/ch11.html#sources-and-contributions-for-chapter-11). The numerical examples and worked solutions are Gnomon teaching materials.
 ### *Activation Classification (`ACT.1g+`), Gating Pullback, Heavy-Tail Reversals, and RMSNorm Amplification*
 
 These four problems exercise the full General Activation Structure Theorem (`ACT.MASTER`, Chapters 7–11) — from zero-bias exact kernels to statistical reversals and differential geometry.
@@ -1221,7 +1424,7 @@ Using the parity decomposition $\phi^\pm(s) = \frac{1}{2}(\phi(s) \pm \phi(-s))$
 1. $\phi_1(s) = \operatorname{ReLU}(s)^2 = \max(0, s)^2$,
 2. $\phi_2(s) = \log(1 + e^s) - \log 2$ (centered Softplus),
 3. $\phi_3(s) = \operatorname{ELU}(s) = \begin{cases} s, & s \ge 0 \\ e^s - 1, & s < 0 \end{cases}$,
-4. $\phi_4(s) = |s|^{1.5}\exp\!\bigl(\sin(2\pi\log_3 |s|)\bigr)$ (continuous log-periodic).
+4. $\phi_4(s) = |s|^{1.5}\exp\!\bigl(\sin(2\pi\log_3 |s|)\bigr)$ for $s\ne0$, with $\phi_4(0)=0$.
 
 For each activation, state what survives in the even and odd channels, and for $\phi_1$ and $\phi_4$ write down an **explicit nonzero finite-support collision measure $c$** sitting in $\ker\mathcal{O}_\phi$.
 
@@ -1245,12 +1448,13 @@ For each activation, state what survives in the even and odd channels, and for $
    - Purely even ($\phi_4^- = 0$), continuous, with infinite-dimensional dilation span — yet NOT smooth at $0^+$, so `ACT.1g+` does not apply.
    - Because $\log_3|3s| = \log_3|s| + 1$ shifts $\sin$ by a full $2\pi$ period, $\phi_4(3s) = 3^{1.5}\phi_4(s) = 3\sqrt{3}\,\phi_4(s)$ identically!
    - *Explicit 2-point collision:* $c(v) = 3\sqrt{3},\; c(3v) = -1$ gives $3\sqrt{3}\,\phi_4(w^\top v) - \phi_4(3 w^\top v) \equiv \mathbf{0}$ for every $w \in \mathbb{R}^d$.
+   - *Full kernel:* The origin is free. On each line with unit representative $u$, group positive radii by $r\sim r'$ when $r/r'=3^j$ for some integer $j$. In each class $B$ require $\sum_{r\in B}r^{3/2}(c(ru)+c(-ru))=0$, taking missing masses as zero. Indeed, every line profile scales by $3^{3/2}$ under tripling, so the only possible polynomial profile is zero. In $\log_3 s$, the remaining translates have distinct phases modulo one. Every Fourier coefficient of $\exp(\sin(2\pi x))$ is nonzero, since a shift turns sine into cosine and the product $\exp(e^{2\pi i x}/2)\exp(e^{-2\pi i x}/2)$ has strictly positive coefficients. The first as many modes as there are classes give an invertible Vandermonde system.
 </details>
 
 
 #### Problem 3.2 (★★ Whiteboard Proof) — SwiGLU Pullback & Deep Bias-Free ReLU Ray Wall
 
-**(a)** *(Whiteboard proof, $\le 5$ lines)* Let $g_u(x) := u^\top x$ be a linear gate and $t : V \to \mathbb{R}$ any signal on a symmetric finite set $V$. Recall $P_v(h) := h(v) + h(-v)$ (antipodal sum) and $D_v(h) := h(v) - h(-v)$ (antipodal difference). Prove the **Gating Pullback Identities** (`ACT.2b`):
+**(a)** *(Whiteboard proof, $\le 5$ lines)* Let $g_u(x) := u^\top x$ be a linear gate and $t : V \to \mathbb{R}$ any signal on a symmetric finite set $V$. Recall $P_v(h) := h(v) + h(-v)$ (antipodal sum) and $D_v(h) := h(v) - h(-v)$ (antipodal difference). Prove the **Gating Pullback Identities** (`ACT.2c–2d`):
 $$P_v(g_u \odot t) = (u^\top v)\,D_v(t), \qquad D_v(g_u \odot t) = (u^\top v)\,P_v(t),$$
 and explain in one sentence why multiplying SiLU by a linear gate (SwiGLU) lets it detect odd antipodal signals that bare SiLU misses.
 
@@ -1277,7 +1481,7 @@ $$D_v(g_u \odot t) = (u^\top v)t(v) - (-u^\top v)t(-v) = (u^\top v)\bigl(t(v) + 
 
 #### Problem 3.3 (★★★ Debugging Clinic) — When $\tanh$ Loses to ReLU & Fixed-Offset `sin(s + b)` Collapse
 
-After reading Chapter 10's `199×` outlier dominance result, an engineer decides to replace **every** ReLU in their model with $\tanh$. Show quantitatively why no single activation dominates universally:
+After reading Chapter 10's limiting `199×` squared-correlation ratio, an engineer decides to replace **every** ReLU in their model with $\tanh$. Show quantitatively why no single activation dominates universally:
 
 **(a) One-Sided Threshold Target on $\{-1, 0, +1\}$:** Let $X$ be uniform on $\{-1, 0, +1\}$ and let the target be $g(X) = \mathbf{1}_{X = +1} - \frac{1}{3}$ (zero mean). Compute the exact squared correlations $\rho^2(\operatorname{ReLU}(X), g(X))$ and $\rho^2(\tanh(X), g(X))$. Which activation wins?
 
@@ -1301,11 +1505,11 @@ ReLU captures `100%` of variance while $\tanh$ caps out at `75%`!
 **(b) Heavy-Tail Reversal:**  
 1. *Sign target $g_{\mathrm{sign}}(X) = \operatorname{sign}(X)$ ($\operatorname{Var} = 1$):*
    - $\tanh(X)$ takes $\pm 0.7616$ (99%) and $\pm 1.0000$ (1%), giving **$\rho^2(\tanh, g_{\mathrm{sign}}) = \mathbf{0.9990}$**.
-   - $\operatorname{ReLU}(X)$ has $\mathbb{E}[\operatorname{ReLU}] = 0.995$, $\operatorname{Var}(\operatorname{ReLU}) = 49.5050$, and $\operatorname{Cov}(\operatorname{ReLU}, g_{\mathrm{sign}}) = 0.995$, giving **$\rho^2(\operatorname{ReLU}, g_{\mathrm{sign}}) = \frac{0.995^2}{49.5050} = \mathbf{0.0200}$** — $\tanh$ beats ReLU by **`50.0×`** at $R = 100$ (and $\to \frac{1 - 0.005}{0.005} = \mathbf{199\times}$ as $R \to \infty$!).
+   - For ReLU the mean and covariance with the sign target are both $0.995$. Its variance is $49.5050$ to four decimals, giving $\rho^2\approx 0.0200$. The squared-correlation ratio is about $49.96$ at $R=100$ and tends to $198.81$ at slope one as $R\to\infty$. The limit 199 also requires saturation of the bulk.
 2. *Magnitude target $g_{\mathrm{mag}}(X) = |X| - 1.99$ ($\operatorname{Var} = 97.0299$):*
    - Because $\tanh(X)$ is purely **odd** and $|X|$ is purely **even** under the symmetric distribution of $X$, $\mathbb{E}[\tanh(X)\cdot |X|] = 0$, so **$\rho^2(\tanh, g_{\mathrm{mag}}) = \mathbf{0.0000}$** (complete blindness!).
    - Meanwhile $\operatorname{ReLU}(X)$ carries the positive half of $|X|$ ($\operatorname{Cov} = 48.5150$), giving **$\rho^2(\operatorname{ReLU}, g_{\mathrm{mag}}) = \frac{48.5150^2}{49.5050 \times 97.0299} = \mathbf{0.4900}$**!  
-   *Takeaway:* Bounded odd activations dominate on heavy-tailed sign targets, but ReLU wins infinitely on magnitude/even heavy-tailed targets. Match activation geometry to target geometry!
+   *Takeaway:* On this mixture, the sign target favors $\tanh$ and the magnitude target favors ReLU. The target matters even when the input law stays fixed.
 
 **(c) Fixed-Offset Collapse at $b = \pi/2$:**  
 By the trig identity $\sin(s + \pi/2) = \cos(s)$, the shifted activation becomes **purely even**, killing its odd channel identically! On $\{0, \pm e_1, \pm e_2, \pm e_3\}$, all three antipodal differences $D_{e_1}, D_{e_2}, D_{e_3}$ fall into the kernel, leaving only the 4 even combinations ($c(0)$ and $P_{e_1}, P_{e_2}, P_{e_3}$) — collapsing rank from **`7 → 4`**.
@@ -1318,7 +1522,7 @@ By the trig identity $\sin(s + \pi/2) = \cos(s)$, the shifted activation becomes
 1. Compute $r(k)$ and write out the exact $4 \times 4$ Jacobian matrix $DN(k) = \frac{1}{r(k)}\!\left(I_4 - \frac{1}{d\, r(k)^2} k k^\top\right)$.
 2. Evaluate the output norm $\|DN(k) h\|_2$ for a unit **tangential** perturbation $h_\perp = (0, 1, 0, 0)^\top$ and a unit **radial** perturbation $h_\parallel = (1, 0, 0, 0)^\top$. Compute the ratio $\|DN(k) h_\perp\|_2 / \|DN(k) h_\parallel\|_2$ and explain how this links Chapter 10 directly to Chapter 17's `0.0004%` attention-sink collapse.
 
-**(b) Radon Curvature Transfer (`ACT.4a`):** Recall $\langle \phi(w^\top \cdot), g\rangle = \int_{-\infty}^\infty H_w(t)\,\phi''(t)\,dt$ for zero-mean, zero-first-moment targets $g$. Compute $\phi''(0)$ for both $\operatorname{SiLU}(t) = t/(1 + e^{-t})$ and $\operatorname{GELU}(t) = t\,\Phi(t)$ (where $\Phi$ is the standard normal CDF), and explain why smooth bell-shaped $\phi''(t)$ filters out high-frequency sharp discontinuities relative to ReLU's point mass $\phi''(t) = \delta_0$.
+**(b) Radon Curvature Transfer (`ACT.3d`):** Recall $\langle \phi(w^\top \cdot), g\rangle = \int_{-\infty}^\infty H_w(t)\,\phi''(t)\,dt$ for zero-mean, zero-first-moment targets $g$. Compute $\phi''(0)$ for both $\operatorname{SiLU}(t) = t/(1 + e^{-t})$ and $\operatorname{GELU}(t) = t\,\Phi(t)$ (where $\Phi$ is the standard normal CDF), and explain why smooth, integrable $\phi''(t)$ attenuates high-frequency oscillations relative to ReLU's point mass $\phi''(t) = \delta_0$.
 
 <details>
 <summary><strong>Show Worked Solution (Problem 3.4)</strong></summary>
@@ -1331,13 +1535,13 @@ By the trig identity $\sin(s + \pi/2) = \cos(s)$, the shifted activation becomes
 2. Evaluating both unit perturbations:
    - **Tangential $h_\perp = (0,1,0,0)^\top$:** $\|DN(k) h_\perp\|_2 = 1/r(k) \approx \mathbf{19.996\times}$ amplification!
    - **Radial $h_\parallel = (1,0,0,0)^\top$:** $\|DN(k) h_\parallel\|_2 = \epsilon / r(k)^3 \approx \mathbf{0.007995}$ (crushed near zero!).
-   - **Ratio:** $19.996 / 0.007995 = 0.002501 / 10^{-6} = \mathbf{2{,}501\times}$!  
-   *Bridge to Ch. 17:* Because an attention-sink key $k_0$ has tiny pre-norm RMS $r(k_0)$, it contributes almost nothing (`0.0004%`) to the unweighted input covariance $H_0$, yet **every** small tangential quantization error in $k_0$ gets multiplied by $1/r(k_0) \approx 20\times$ as it passes through per-head `k_norm`!
+   - **Ratio:** $(1/r)/(\epsilon/r^3)=r^2/\epsilon=0.002501/10^{-6}=\mathbf{2{,}501\times}$.  
+   *Bridge to Ch. 17:* In this four-dimensional example, small tangential errors are amplified about 20-fold before any learned gain. Chapter 17 separately measures a `0.0004%` share of the input covariance trace for the first-token positions in its calibration sample.
 
 **(b) Curvature at Zero & Smooth Filtering:**  
 - For $\operatorname{SiLU}(t) = t\sigma(t)$: $\operatorname{SiLU}'(t) = \sigma(t) + t\sigma'(t)$ and $\operatorname{SiLU}''(t) = 2\sigma'(t) + t\sigma''(t)$. At $t = 0$, $\sigma'(0) = \frac{1}{4}$, so **$\operatorname{SiLU}''(0) = 2(\frac{1}{4}) = \mathbf{0.5000}$**.
 - For $\operatorname{GELU}(t) = t\Phi(t)$: $\operatorname{GELU}'(t) = \Phi(t) + t\varphi(t)$ and $\operatorname{GELU}''(t) = 2\varphi(t) - t^2\varphi(t)$ where $\varphi(0) = \frac{1}{\sqrt{2\pi}}$. Thus **$\operatorname{GELU}''(0) = \frac{2}{\sqrt{2\pi}} = \sqrt{\frac{2}{\pi}} \approx \mathbf{0.7979}$**.
-- *Why smooth activations attenuate sharp jumps:* ReLU's curvature $\phi''(t) = \delta_0$ samples $H_w(0)$ pointwise (retaining all spatial frequencies), whereas SiLU and GELU convolve $H_w(t)$ against a smooth, rapidly decaying bell kernel $\phi''(t)$ whose Fourier transform decays exponentially — strongly damping high-frequency oscillations while preserving smooth low-order curvature.
+- *Why sharp oscillations are attenuated:* The curvature of ReLU is $\delta_0$, whose Fourier transform equals one. The SiLU and GELU second derivatives are smooth, integrable signed functions. Their Fourier transforms tend to zero at high frequency by the Riemann–Lebesgue lemma. Both curvatures integrate to one, the difference of their limiting slopes.
 </details>
 
 
@@ -1352,17 +1556,19 @@ Part III asked what a fixed bank of neurons can *see*. Now we turn the optimizer
 ## Chapter 12 — What Neural Networks Learn First
 ### *Spectral Learning Speed, the SwiGLU Binding Leap, and Fidelity Debt*
 
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[EMPIRICAL]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-12)
 
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** Two patterns are both 100% visible to your architecture, yet gradient descent masters one in 10 steps while the other stalls indefinitely.
-> - **Hidden Cause:** Fixed-feature learning time scales inversely with probe Gram eigenvalue ($t_\epsilon = \log(1/\epsilon)/\lambda_j$), while higher-order interactions like $H_3(w_*^\top X)$ sit on flat cubic saddles unless an already-learned lower-order *parent* feature flips curvature negative.
-> - **Core Law (SwiGLU Binding Leap):** With parent alignment $\alpha = u^\top w_* > 0$, the cubic saddle of $H_3$ flips into a quadratic downward ridge with exact curvature $-6 c_2 \alpha < 0$; across $k$-step chains, effective signal decays as $\alpha_{\mathrm{eff}} = \prod_{j=1}^{k-1}\alpha_j$.
+> - **Hidden Cause:** Fixed-feature residuals decay on time scales $1/\lambda_j$ for positive eigenvalues. In our one-gate model a positive parent alignment changes the loss near $z=0$ from third order or flatter to negative quadratic curvature.
+> - **Core Law (SwiGLU Binding Leap):** With $\alpha=u^\top w_*>0$, the loss has curvature $-6c_2\alpha$ along the target geodesic at $z=0$. In a chain that transmits only a scalar fraction $\alpha_j$ per step, the retained fraction is $\prod_{j=1}^{k-1}\alpha_j$.
 > - **5-Minute Check:** Check whether target interactions have observable lower-order parents; use multiplicative gating (SwiGLU/GEGLU) when a hierarchical staircase exists, and verify parent fidelity before stacking depth.
 
 #### Opening Failure & Intuition
 
-Train a wide fixed-feature neural network by gradient descent on squared loss $\mathcal{L} = \frac{1}{2}\mathbb{E}[(f(X) - g(X))^2]$. Suppose the true target $g$ contains two completely observable components: Component 1 has normalized probe eigenvalue $\lambda_1 = 10$, and Component 2 has eigenvalue $\lambda_2 = 0.01$. Both lie outside the kernel! Yet after 1,000 steps, Component 1 sits at 99.99% accuracy while Component 2 has barely moved.
+Train a wide fixed-feature neural network by gradient descent on squared loss $\mathcal{L} = \frac{1}{2}\mathbb{E}[(f(X) - g(X))^2]$. Suppose the true target $g$ contains two completely observable components: Component 1 has normalized probe eigenvalue $\lambda_1 = 10$, and Component 2 has eigenvalue $\lambda_2 = 0.01$. Both modes have positive eigenvalues. With step size $\eta=0.001$, the residual multiplier after 1,000 steps is $(1-\eta\lambda_j)^{1000}$. The fast mode retains about 0.0043% of its initial residual and the slow mode retains 99.005%.
 
 Now switch to a *trainable* SwiGLU layer trying to learn the 3-way cubic interaction $g(X) = H_3(w_*^\top X) = (w_*^\top X)^3 - 3(w_*^\top X)$ in $d = 64$ dimensions:
 - Starting from random weights with zero parent alignment ($\alpha = 0$): **0 out of 128 runs** escape the origin.
@@ -1380,78 +1586,119 @@ So $\lambda_1 = 10$ vs. $\lambda_2 = 0.01$ is a literal **$1{,}000\times$ traini
 ##### 2. The SwiGLU Partial-Parent Binding Leap
 For $X \sim \mathcal{N}(0, I_d)$, target $g(X) = H_3(w_*^\top X)$, and a unit-norm SwiGLU neuron $B_{u,v}(X) = (u^\top X)\operatorname{SiLU}(v^\top X)$ with parent alignment $\alpha = u^\top w_*$, gate alignment $z = v^\top w_*$, and cross-overlap $h = u^\top v$, exact Gaussian integration yields:
 $$\mathcal{C}(u, v) = \mathbb{E}\bigl[g(X)\,B_{u,v}(X)\bigr] = 3 c_2 \alpha z^2 + D_\sigma h z^3,$$
-where for SiLU, $c_2 \approx 0.350845$ and $D_\sigma \approx -0.185206$.
+Take $u,v,w_*$ to be unit vectors, $G\sim\mathcal N(0,1)$ and $\sigma=\operatorname{SiLU}$. Three Gaussian integrations by parts along $w_*$ differentiate the linear factor either once or zero times. In the second case, integrating the remaining $u^\top X$ factor by parts gives the term containing $h$. Thus $c_2=\mathbb E[\sigma''(G)]\approx0.350845$ and $D_\sigma=\mathbb E[\sigma^{(4)}(G)]\approx-0.185206$.
 
 Evaluate the negative-correlation loss $\mathcal{J}(v) = -\mathcal{C}(u, v)$ moving away from an orthogonal start ($z = 0$) along $v(t) = v_0 \cos t + w_* \sin t$:
-- **Without a parent ($\alpha = 0$):** $\mathcal{J}(v(t)) = -D_\sigma h t^3 + O(t^4)$ — both first and second derivatives vanish at $t = 0$, trapping gradient descent on a flat **cubic saddle** with polynomial escape time $\Theta(z_0^{-1})$.
+- **Without a parent ($\alpha=0$).** Write $h_0=u^\top v_0$. Then $\mathcal J(v(t))=-D_\sigma h_0 t^3+O(t^4)$. The cubic term requires $h_0\ne0$. Along this one-dimensional path, growth from a small seed on the side $D_\sigma h_0 z_0>0$ takes time $\Theta(1/|z_0|)$ to reach a fixed small threshold. The opposite side approaches zero.
 - **With ANY imperfect parent ($\alpha > 0$):** the second derivative immediately turns strictly negative:
-  $$\left.\frac{d^2}{dt^2}\mathcal{J}(v(t))\right|_{t=0} = -6 c_2 \alpha < 0!$$
-  Escape time drops from polynomial $\Theta(z_0^{-1})$ to logarithmic $T(z_0 \to z_1) = \frac{1}{6 c_2 \alpha}\log(z_1/z_0) + O(1)$. At $\alpha = 0.7$, $-6 c_2(0.7) = -1.473551$ and $T(10^{-3}\to 0.1) = 3.125$; our preregistered $d = 64$ experiment (`PARITY-DYN-02`) measured curvature **`-1.473551`** (error `7.5e-9`) and **`128/128`** escapes at median time **`3.16`** vs. **`0/128`** at $\alpha = 0$.
+  $$\left.\frac{d^2}{dt^2}\mathcal{J}(v(t))\right|_{t=0} = -6 c_2 \alpha < 0.$$
+  With $u$ fixed, an exactly orthogonal gate remains stationary in noiseless gradient flow. For fixed $\alpha>0$ and $0<z_0<z_1$ in a sufficiently small neighborhood, the leading escape law is $T=\log(z_1/z_0)/(6c_2\alpha)+O(1)$ as $z_0\downarrow0$. At $\alpha=0.7$ the curvature is $-1.473551$. The linearized flow predicts $3.125$ time units from $10^{-3}$ to $0.1$ and our reported $d = 64$ experiment (`PARITY-DYN-02`) measured curvature **`-1.473551`** (error `7.5e-9`) and **`128/128`** escapes at median time **`3.16`** vs. **`0/128`** at $\alpha = 0$.
 
 #### When This Works — and Where It Breaks
-- **Strengths:** Explains concretely why multiplicative gating (SwiGLU/GEGLU) accelerates hierarchical compositional learning without invoking mystique.
-- **Limitations & Failure Boundaries (Fidelity Debt):** Chaining $k - 1$ imperfect parents with alignments $\alpha_1, \dots, \alpha_{k-1} \in (0, 1)$ yields effective signal $\alpha_{\mathrm{eff}} = \prod_{j=1}^{k-1}\alpha_j$ and sample complexity scaling as $\alpha_{\mathrm{eff}}^{-2}$. If each rung aligns at $0.5$, a 10-step chain loses $4^9 = 262{,}144\times$ in signal power! For unstructured $k$-way parity with no intermediate lower-order signals, the exponential Correlational Statistical Query (CSQ) wall remains unbroken.
+- **Strengths.** A fixed, positively aligned multiplier gives a direct route to faster local escape for this Gaussian cubic target.
+- **Limitations (Fidelity Debt).** Suppose each transition transmits just $\alpha_j$ times the preceding signal. Then $\alpha_{\mathrm{eff}}=\prod_{j=1}^{k-1}\alpha_j$. For a sample mean at fixed per-sample variance, matching the original signal-to-noise ratio takes $\alpha_{\mathrm{eff}}^{-2}$ times as many samples. Nine transitions at $0.5$ cost a factor of $4^9=262{,}144$. Separately, statistical-query lower bounds apply to large parity families at specified tolerances. There are only $\binom{d}{k}$ possible supports of size $k$, polynomial in $d$ for fixed $k$.
 
 #### Practitioner Checklist & Next Bridge
 - **Separate *representability* (Part III) from *learning speed* (Part IV).** An activation can represent a function and still take infeasible steps to learn it.
 - **Verify whether intermediate parent signals exist before adding multiplicative depth.**
-- *Next:* Even when two signals are both learnable, they **compete** during gradient descent — and a fast shortcut can silently starve the true mechanism.
+- *Next.* Two learnable signals can arrive at different times. We will separate this delay from a shortcut that suppresses learning of another feature.
+
+#### Sources and contributions for Chapter 12
+
+**What we contribute.** The chapter computes the Gaussian H₃ correlation of one SwiGLU unit, including the cross-overlap term. It uses the resulting curvature to predict a local escape time and compares it with the reported PARITY-DYN-02 runs.
+
+##### Earlier and related work
+
+- [Jacot, Gabriel & Hongler (2018), Neural Tangent Kernel: Convergence and Generalization in Neural Networks](https://arxiv.org/abs/1806.07572). Section 5 gives least-squares kernel flow and spectral decay. ACT.3b uses its fixed-feature case. A moving tangent kernel requires the time-dependent equation.
+- [Shazeer (2020), GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202). Defines the SwiGLU and GEGLU feed-forward variants. The Gaussian cubic target and curvature calculation are separate.
+- [Janzamin, Sedghi & Anandkumar (2014), Score Function Features for Discriminative Learning: Matrix and Tensor Framework](https://arxiv.org/abs/1412.2863). Theorem 6 gives higher-order integration by parts. For a standard Gaussian the third score in a unit direction is the probabilists’ Hermite polynomial H₃.
+- [Ben Arous, Gheissari & Jagannath (2021), Online stochastic gradient descent on non-convex losses from high-dimensional inference](https://jmlr.org/papers/v22/20-1288.html). The information exponent relates the first nonzero local term to learning times in online high-dimensional inference. The chapter instead times a specified population flow with one parent held fixed.
+- [Abbe, Boix Adserà & Misiakiewicz (2023), SGD learning on neural networks: leap complexity and saddle-to-saddle dynamics](https://proceedings.mlr.press/v195/abbe23a.html). Prior work on leap complexity, successive feature acquisition and saddle escape. Its learning guarantees depend on the target class and algorithm.
+- [Kearns (1998), Efficient Noise-Tolerant Learning from Statistical Queries](https://homepages.math.uic.edu/~lreyzin/papers/kearns98.pdf). Theorem 5 concerns learning the class of all Boolean parities through statistical queries. It does not give exponential hardness in dimension for a fixed parity degree.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), PARITY-DYN-02 outcomes](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_neural_lab.json#L483-L510). The recorded finite difference is −1.47355086. Hit fractions are 1 and 0 for a partial anchor and a frozen orthogonal parent. The median time for the first condition is 3.16.
+- [LocalSymmetry / Gnomon (2026), Neural discovery lab](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/neural_discovery_lab.py#L349-L418). The code sets dimension 64 and 128 repetitions and records the first crossing of 0.1. The result file records a protocol hash. This review did not establish when the protocol was frozen.
 
 ---
 
 ## Chapter 13 — When Learning One Pattern Prevents Learning Another
-### *Riccati Mode Starvation, Coverage vs. Weight Decay, Environment Agreement, and the `ShiftDepth` Shortcut Catch*
+### *Riccati Dynamics and Unequal Learning Times, Coverage vs. Weight Decay, Environment Agreement, and the `ShiftDepth` Shortcut Catch*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[PREREGISTERED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
+> **Badges:** `[PROVED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-13)
 
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** A wide neural network fits the training set cleanly — even achieving 100% validation accuracy — yet collapses to 0% under a slight change in task depth or deployment environment.
-> - **Hidden Cause:** Feature learning obeys logistic Riccati competition that polynomially starves weaker modes; ordinary weight decay kills weak signals outright; and fast shortcuts hijack training whenever benchmark splits share a subtle positional or environmental correlation.
-> - **Core Law (Riccati Starvation & Environment Agreement):** When strong mode $\alpha_1$ reaches half-saturation, weak mode $\alpha_2$ is starved to $c_0^{1-\alpha_2/\alpha_1}$; penalizing inter-environment residual-gradient variance against unit-normalized shortcuts lifts acquisition rate to $C_{\mathrm{env}} = 1 - \bar\rho^2 + \lambda\operatorname{Var}_\omega(\rho_e)$.
+> - **Hidden Cause:** Even independent quadratic modes can reach their targets at very different times. Weight decay can drive a weak mode to zero, and a shortcut shared by the training and validation splits can hide a failure under a change in depth.
+> - **Core Law.** At the strong mode’s halfway time, the weaker mode scales as $\Theta(c_0^{1-\alpha_2/\alpha_1})$ for fixed teacher eigenvalues. In the standardized two-feature model, the coefficient on the squared invariant residual becomes $C_{\mathrm{env}}=1-\bar\rho^2+\lambda\operatorname{Var}_\omega(\rho_e)$.
 > - **5-Minute Check:** Always include an equal-parameter baseline AND a depth/environment-shifted control (`ShiftDepth`) before celebrating 100% benchmark accuracy.
 
 #### Opening Failure & Intuition
 
-Suppose you train a 256-neuron network from perfectly isotropic random weights on a task with two genuine signals: strong $\alpha_1 = 1.0$ and weaker $\alpha_2 = 0.2$. Surely 256 neurons keep ample capacity on $\alpha_2$? **Wrong:** by the time $\alpha_1$ is half-learned, gradient flow has starved $\alpha_2$ toward zero.
+Suppose you train a 256-neuron network from perfectly isotropic random weights on a task with two genuine signals: strong $\alpha_1 = 1.0$ and weaker $\alpha_2 = 0.2$. Surely 256 neurons keep ample capacity on $\alpha_2$? By the time the stronger mode is half-learned, the weaker one can still be tiny. It grows throughout the run. Its value at this checkpoint tends to zero as the initialization scale tends to zero.
 
 Even more vividly, consider a real bug we caught in our own Stage 2 looped-Transformer benchmark (`Qwen/Qwen3-4B` register-tracking pilot, 2026):
 - In **v1** of our synthetic multi-hop register-tracking generator, both a looped model (`G3`) and an equal-parameter nonrecurrent control (`B3`) shot straight to **`100.0%` accuracy** on in-distribution validation (`confirm_id`) AND **`100.0%` accuracy** on a reformatted prompt (`shifted_format`)!
-- Yet on the preregistered **`shifted_depth`** split (changing hop count from $5 \to 7$), **BOTH models collapsed to `0.0%`!!**
-- Why? One subtle line in the data generator (`chain_vars = [vars_used[i % n_vars] ...]`) caused the target variable to inherit the *first printed digit* whenever `hops < n_vars`, and always overwrite it when `hops == n_vars`. Both networks ignored the 5-step register updates completely and memorized the 1-hop positional shortcut! Without our equal-parameter `B3` control and `ShiftDepth` anti-shortcut gate, a naive evaluation would have reported a spurious `100%` breakthrough.
+- Yet on the reported **`shifted_depth`** split (changing hop count from $5 \to 7$), **BOTH models collapsed to `0.0%`!!**
+- Why? One subtle line in the data generator (`chain_vars = [vars_used[i % n_vars] ...]`) caused the target variable to inherit the *first printed digit* whenever `hops < n_vars`, and always overwrite it when `hops == n_vars`. Both models’ scores are consistent with that shortcut. To identify the rule they used, vary the first digit while holding the correct final value fixed. Without our equal-parameter `B3` control and `ShiftDepth` anti-shortcut gate, a naive evaluation would have reported a spurious `100%` breakthrough.
 
 #### Exact Mathematics Built From Basics
 
-##### 1. The Learned-Cut Riccati Equation & Mode Starvation
-Fitting a centered quadratic teacher $Y = (X^\top D X - \operatorname{tr} D)/\sqrt{2}$ ($X \sim \mathcal{N}(0, I_d)$, eigenvalues $\alpha_1 > \alpha_2 > \dots > 0$) with learned feature Gram $C(t) = W(t)^\top W(t)$ under MSE gradient flow yields the exact matrix Riccati ODE (scalar logistic growth on each eigenmode from $C(0) = c_0 I$):
+##### 1. The Riccati Equation and Unequal Learning Times
+For $X\sim\mathcal N(0,I_d)$ and symmetric $D$ with $\alpha_1>\alpha_2>\cdots>0$, define $Y_D=(X^\top D X-\operatorname{tr}D)/\sqrt2$. Use the same formula for the student $C=W^\top W$. The Gaussian second moment gives $\mathcal L=\tfrac14\mathbb E[(Y_C-Y_D)^2]=\tfrac14\|C-D\|_F^2$, so $\dot W=W(D-C)$. Differentiating $C$ gives the matrix equation below. For $C(0)=c_0 I$ with $0<c_0<\min(\alpha_1/2,\alpha_2)$, the matrices commute and each mode follows its own logistic curve.
 $$\dot C = D C + C D - 2 C^2 \quad \Longleftrightarrow \quad \dot c_j = 2\alpha_j c_j - 2 c_j^2, \qquad c_j(t) = \frac{\alpha_j c_0}{c_0 + (\alpha_j - c_0)e^{-2\alpha_j t}}.$$
 At time $T_1 = \frac{1}{2\alpha_1}\log((\alpha_1 - c_0)/c_0)$ when dominant mode $\alpha_1$ reaches half-saturation ($c_1(T_1) = \alpha_1/2$), weaker mode $\alpha_2$ sits at:
-$$c_2(T_1) \;\approx\; c_0^{\,1 - \alpha_2/\alpha_1} \;\xrightarrow{c_0 \downarrow 0}\; 0!$$
+$$c_2(T_1)\sim \alpha_1^{\alpha_2/\alpha_1} c_0^{\,1-\alpha_2/\alpha_1}\xrightarrow{c_0\downarrow0}0.$$
 Now compare two regularizers:
 - **Ordinary weight decay** $\frac{\lambda}{2}\|W\|_F^2$ shifts every growth rate to $\alpha_j - \lambda$ — **permanently killing** every genuine mode with $\alpha_j \le \lambda$.
 - **Coverage regularization** $\frac{\gamma}{4}\|C - \tau I\|_F^2$ produces steady state $C_\infty = \frac{D + \gamma\tau I}{1 + \gamma}$, guaranteeing a strict measurement floor $\lambda_{\min}(C_\infty) \ge \frac{\gamma\tau}{1 + \gamma} > 0$ in every direction!
 
 ##### 2. Shortcut Starvation & Unit-Normalized Environment Agreement
-Suppose a fast linear shortcut $S$ correlates with true invariant feature $G$ at level $\rho_e$ inside environment $e \in \mathcal{E}$. In one environment, the shortcut starves the invariant feature by $(1 - \rho^2)$: as $|\rho| \to 1$, capture time explodes as $\Theta\bigl(\frac{1}{\epsilon(1-\rho^2)}\bigr)$.
+Let $S,G$ have mean zero and unit variance in each environment, with $\rho_e=\mathbb E_e[SG]$, and let $\bar\rho=\sum_e\omega_e\rho_e$ for nonnegative weights summing to one. For residual $r=aS-bG$, the shortcut optimum is $a=b\bar\rho$. The pooled mean square is then $b^2(1-\bar\rho^2)$. The normalized population moment $g_e=\mathbb E_e[Sr]/\mathbb E_e[S^2]=a-b\rho_e$ has variance $b^2\operatorname{Var}_\omega(\rho_e)$. Hence the minimized objective below is $b^2 C_{\mathrm{env}}/2$. The sample normalization needs a positive second moment in each environment. The same correlation formula holds exactly for samples standardized within each environment.
 
 When training spans multiple environments with *same-sign* varying correlations — e.g., $\rho_1 = +0.995$ and $\rho_2 = +0.85$ (so environment reweighting cannot cancel them!) — normalize the shortcut per environment via $P_i := S_i / \widehat{\mathbb{E}}_{e(i)}[S^2]$ so $\frac{1}{n_e}\sum_{i \in e} P_i S_i = 1$ identically in every environment, and penalize inter-environment variance of $g_e := \frac{1}{n_e}\sum_{i \in e} P_i r_{\theta, i}$:
 $$\mathcal{J}(\theta) = \frac{1}{2}\sum_e \omega_e \mathbb{E}_e[r_\theta^2] + \frac{\lambda}{2}\operatorname{Var}_\omega(g_e) \quad \Longrightarrow \quad C_{\mathrm{env}} = 1 - \bar\rho^2 + \lambda\operatorname{Var}_\omega(\rho_e).$$
-In our preregistered benchmark `SHORTCUT-CAP-03B` ($\rho = +0.995, +0.85$), both pooled ERM and balanced ERM stalled at shifted MSE **`3.7704`**, while unit-normalized environment agreement slashed shifted MSE **`28,498×`** to **`0.000132`** (`cos = 0.99999`).
+In our reported benchmark `SHORTCUT-CAP-03B` ($\rho = +0.995, +0.85$), both pooled ERM and balanced ERM stalled at shifted MSE **`3.7704`**, while unit-normalized environment agreement slashed shifted MSE **`28,498×`** to **`0.000132`** (`cos = 0.99999`).
 
 #### When This Works — and Where It Breaks
-- **Strengths:** Explains both *why* weak features vanish under gradient descent and *how* multi-environment gradient variance breaks same-sign shortcuts without discarding data.
-- **Limitations & Failure Boundaries:** (1) **Observational identifiability ceiling:** If a shortcut's correlation $\rho_e$ is *identical* across every training environment ($\operatorname{Var}_\omega(\rho_e) = 0$) and only shifts at deployment, **no purely observational method can detect it.** (2) Overshooting the coupled-Hessian step-size ceiling destabilizes environment-variance penalties.
+- **Strengths.** With unequal correlations of the same sign, the penalty increases the coefficient of the remaining invariant error even when no mixture cancels the shortcut.
+- **Limits.** Equal correlations across training environments give this penalty zero lift. Different causal models can agree on the observed training distribution, in which case distinguishing them requires additional information. A large penalty also changes the stable step-size range.
 
 #### Practitioner Checklist & Next Bridge
 - **Never trust an in-distribution 100% score without a symmetry/depth-shifted control (`ShiftDepth`) and an equal-parameter baseline.**
-- **Use coverage regularization instead of heavy weight decay when weak secondary features matter.**
-- *Next:* Once a model passes your first sanity checks, how do you run an airtight statistical and numerical audit so you never ship a false discovery? Chapter 14 is our Experimental Hygiene Checkpoint.
+- **Compare coverage and weight decay on held-out weak signals.** A positive Gram floor preserves directions, including ones that may carry only noise.
+- *Next:* Chapter 14 shows how to check a discovery for selection bias, numerical error and lost signal.
+
+#### Sources and contributions for Chapter 13
+
+**What we contribute.** The chapter evaluates a weak quadratic mode at the strong mode’s halfway point and compares the equilibria under decay and a scaled Gram penalty. It also derives a normalized shortcut coefficient for a two-feature model and reports how a changed hop count exposed a flaw in the register generator.
+
+##### Earlier and related work
+
+- [Saxe, McClelland & Ganguli (2014), Exact solutions to the nonlinear dynamics of learning in deep linear neural networks](https://arxiv.org/abs/1312.6120). Earlier sigmoidal mode acquisition and separated learning times for aligned deep linear networks.
+- [Min & Vidal (2025), Understanding Incremental Learning with Closed-form Solution to Gradient Flow on Overparamerterized Matrix Factorization](https://arxiv.org/abs/2508.20344). Section II, equations (2)–(3) and Proposition 1 give this precise symmetric factorization flow and a more general solution. Set their U equal to our transposed W and their Y equal to D.
+- [Liu Ziyin, Xu, Poggio & Chuang (2026 preprint), Neural Quadratic Forms: A Unified Minimal Model for Sudden Learning and Scaling Laws](https://arxiv.org/abs/2608.13335). Theorems 6–7 give logistic learning for orthogonal features and Riccati dynamics in an isotropic quadratic model. Compare the normalization of time.
+- [Pezeshki et al. (2021), Gradient Starvation: A Learning Proclivity in Neural Networks](https://proceedings.neurips.cc/paper/2021/hash/0987b8b338d6c90bbedd8631bc499221-Abstract.html). Analyzes suppression of features in cross-entropy training. The uncoupled quadratic modes here demonstrate delay without cross-mode inhibition.
+- [Bansal, Chen & Wang (2018), Can We Gain More from Orthogonality Regularizations in Training Deep CNNs?](https://arxiv.org/abs/1810.09102). Section 3.1 reviews the soft orthogonality penalty. Coverage uses a scaled identity as its Gram target.
+- [Koyama & Yamaguchi (2020), When is invariance useful in an Out-of-Distribution Generalization problem?](https://arxiv.org/abs/2008.01883). Inter Gradient Alignment penalizes dispersion of domain gradients. The chapter specializes this idea to a scalar residual moment normalized separately in each environment.
+- [Ramé, Dancette & Cord (2022), Fishr: Invariant Gradient Variances for Out-of-Distribution Generalization](https://proceedings.mlr.press/v162/rame22a.html). Fishr aligns variances of per-example gradients across domains. This chapter takes the variance across domain means, a different statistic.
+- [Qwen Team (2025), Qwen3-4B model card](https://huggingface.co/Qwen/Qwen3-4B). Source of the pilot backbone. The register generator, controls and reported split scores are the authors’ own.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), SHORTCUT-CAP-03](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_neural_lab.json#L693-L825). Case 3B records the two ordinary arms at 3.770439 and the normalized arm at 0.000132305 shifted MSE. The large ratio is specific to this synthetic setup. The register study requires a separate run record.
 
 ---
 
 ## Chapter 14 — How to Know Whether a Hidden Signal Is Real
 ### *Empirical Whitening, Dense-Signal Floors, the Four-Certificate Gate, Denominator Traps, and BF16 Precision Audits*
 
-> **Badges:** `[PROVED]` · `[PREREGISTERED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
+> **Badges:** `[PROVED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-14)
 
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** A freshly discovered feature or causal-intervention metric shows an exciting effect ($p < 10^{-6}$ or a large interaction term), yet fails to replicate in deployment or vanishes under higher precision.
@@ -1461,21 +1708,21 @@ In our preregistered benchmark `SHORTCUT-CAP-03B` ($\rho = +0.995, +0.85$), both
 
 #### Opening Failure & Intuition
 
-Four real illusions — every single one caught directly in our own preregistered audits — show how easily smart engineers fool themselves:
+Four cases from the project show how a measurement can give a misleading answer.
 
 1. **Row-splitting instead of entity-splitting (`40.6×` illusion):** Splitting child transactions instead of parent customers on pure noise (`REL-PARENT-06`) produced a fake validation MSE of **`0.0246`** vs. true unseen-parent MSE **`1.000`**!
 2. **Mandatory low-rank distillation (`95%` signal loss):** On a genuinely *dense* isotropic quadratic signal $Y = (\|Z\|^2 - d)/\sqrt{2d}$ ($d = 40$, `NEURAL-DISTILL-04`), Eckart–Young proves **every rank-$r$ distilled formula loses at least $1 - r/d$ variance**: forcing rank-2 distillation crashed $R^2$ from **`0.9974 → 0.0478`**, throwing away a real discovery!
-3. **The Wrong-Denominator Trap (`2,040` vs. `4,096`):** In our early GGUF calibration probes, nominal calibration logs reported `4,096` input tokens across 8 windows of length 512. Auditing exact top-1 agreement fractions (`1797/2040 = 88.088%`, `1821/2040 = 89.265%`) revealed that `llama-perplexity` scored only the second half of each window: **`8 × 255 = 2,040` scored positions** — meaning `P99` KL was controlled by just **~20 extreme tokens** across only **8 independent context windows**!
-4. **The `BF16` Sub-ULP Precision Illusion (`~450×`–`~890×` fake signal!):** During our 3-way factorial causal-cut experiment on `Qwen/Qwen3.8-27B` (`EXT-13`), evaluating a small single-token perturbation ($\sim 0.004$/element) across a `104 × 5120` suffix in raw `BF16` — where 1 ULP near unity is **`~0.0078125`** — caused cuBLAS GEMM tiling differences alone to produce `‖mlp_u - mlp_s‖ = 0.677` on identical inputs! That noise spuriously inflated our sanity gate (`Gate 3 = 1.34`) and faked a massive non-additive interaction (`I = 1.34`). Switching the 4-layer measured core to **FP32** (keeping exact BF16 prefix states) immediately dropped `Gate 3` **`~450×`** on `M_9` (`1.34 → 0.0030`) and **`~890×`** on `M_8` (`1.34 → 0.0015`), and collapsed the fake interaction to `8.3 × 10⁻⁶`!
+3. **The Wrong-Denominator Trap (`2,040` vs. `4,096`):** In our early GGUF calibration probes, nominal calibration logs reported `4,096` input tokens across 8 windows of length 512. Auditing exact top-1 agreement fractions (`1797/2040 = 88.088%`, `1821/2040 = 89.265%`) revealed that `llama-perplexity` scored only the second half of each window: **`8 × 255 = 2,040` scored positions** — meaning `P99` KL was controlled by just **~20 extreme tokens** across only **8 context windows**. Treat the windows as independent only if their sampling supports it.
+4. **The `BF16` Sub-ULP Precision Illusion (`~450×`–`~890×` fake signal!):** During our 3-way factorial causal-cut experiment on `Qwen/Qwen3.8-27B` (`EXT-13`), evaluating a small single-token perturbation ($\sim 0.004$/element) across a `104 × 5120` suffix in raw `BF16` — where 1 ULP near unity is **`~0.0078125`** — gave `‖mlp_u - mlp_s‖ = 0.677` in a zero-perturbation comparison. Changes in reduction order are a possible source of the discrepancy. See [PyTorch’s numerical accuracy notes](https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html). That noise spuriously inflated our sanity gate (`Gate 3 = 1.34`) and faked a massive non-additive interaction (`I = 1.34`). Switching the 4-layer measured core to **FP32** (keeping exact BF16 prefix states) immediately dropped `Gate 3` **`~450×`** on `M_9` (`1.34 → 0.0030`) and **`~890×`** on `M_8` (`1.34 → 0.0015`), and collapsed the fake interaction to `8.3 × 10⁻⁶`!
 
 #### Exact Mathematics Built From Basics
 
 ##### The Four-Certificate Discovery Protocol
-To certify any hidden-information discovery with **zero post-selection penalty** (`Theorem 4.4`), separate exploration from confirmation cleanly:
+Freeze the candidate list and the analysis before examining independent confirmation data. Conditional on discovery, the confirmation tests then address a fixed list. Correct for the claims tested on confirmation, regardless of how many models were tried on discovery.
 
 1. **Quarantine at the True Deployment Unit BEFORE Looking:** Partition entities (customers, documents, subjects — NEVER child rows!) into **Discovery**, **Confirmation** (multi-environment), and **Untouched Shifted Deployment**.
-2. **Search Freely Inside Discovery Only:** Run arbitrary nonconvex training, Discovery-only empirical whitening $\widehat W = \widehat\Sigma^{-1/2}$ (removing covariance conditioning dependence), cross-fitted baseline subtraction $Y - F(B)$ (second-order product bias $\le \|F - f_0\|_2 \|H - h_0\|_2$), and symbolic distillation. Freeze a small slate of $Q$ candidates — **keeping both distilled probes AND undistilled neural models eligible** so dense signals survive!
-3. **Audit Frozen Candidates Across Four Independent Gates:**
+2. **Search inside Discovery.** Fit whitening on training folds, using $\widehat\Sigma^{-1/2}$ on supported directions and regularizing small eigenvalues if necessary. For a cross-fitted residual product $(Y-F(B))(A-H(B))$, let $A$ be the probe and set $f_0=\mathbb E[Y\mid B]$, $h_0=\mathbb E[A\mid B]$. Conditional on independent fitted functions, the change in expectation from replacing the true means is $\mathbb E[(F-f_0)(H-h_0)]$, bounded in magnitude by $\|F-f_0\|_2\|H-h_0\|_2$. Freeze a slate of $Q$ candidates, keeping dense models eligible alongside distilled probes.
+3. **Audit Frozen Candidates Across Four Gates:**
    - **Gate I (Matched-Baseline Novelty):** Test residual prediction on matched-baseline pairs ($B_1 = B_2$, where baseline underfitting cancels identically).
    - **Gate II (Directional Concordance).** For independent Bernoulli comparisons sharing one success probability, require a one-sided Clopper–Pearson lower bound above 50%, adjusted for the frozen candidate count. For overlapping pairs use the independent entities and a justified randomization or clustered analysis. Define the treatment of ties in advance.
    - **Gate III (Cross-Environment Stability):** Confirm consistent direction across distinct environments.
@@ -1616,6 +1863,8 @@ Take $q=(0.54,0.06,0.36,0.04)$ and divide it into consecutive pairs. Each winner
 
 Here $q$ is any positive comparison distribution on a finite answer set, and $p$ is the new distribution. Write $D$ for KL divergence in nats. To translate the calculation into excess training loss, use the supervised target for $q$ in $D(q\Vert p)$, or the optimal tilted policy for $q$ in $\beta D(p\Vert q)$. Using the old model for $q$ instead measures change from that model.
 
+For one group and one rival, the forward calculation is the mode-estimation boundary in [Jain et al., Appendix D](https://proceedings.mlr.press/v151/anand-jain22a/anand-jain22a.pdf#page=25). Here we ask how far several ranks can move at once, and in either direction of KL.
+
 > **Theorem 14.1 · The cost of losing a rank.** Select disjoint groups of answers. In each selected group, let $a$ be its unique winner under $q$. Specify how many other entries $k$ must reach or exceed $p_a$, with $1\le k<|g|$. The value of $k$ can differ by group. Minimize over positive distributions satisfying all these demands.
 >
 > Sort each group's rivals from largest to smallest under $q$. Pool the winner with rival $k$. Visit rivals $k-1,k-2,\ldots,1$ in that order. Add a rival if its original probability lies below the current pool mean, recompute the mean and continue. Otherwise stop. Compute the pools separately for the two directions.
@@ -1638,7 +1887,9 @@ Here $q$ is any positive comparison distribution on a finite answer set, and $p$
 
 **Try a deeper rank.** For $q=(9,4,1)/14$, require both rivals to catch the winner. The arithmetic mean of 9 and 1 is 5, so 4 joins the pool. The optimum is uniform. The geometric mean is 3, so 4 stays outside. Normalizing gives $(3,4,3)/10$. The first answer ties for last. If both rivals must strictly beat it, move an arbitrarily small mass from the first to the last. The same cost is then an infimum.
 
-<!-- PROOF_START: Why the recipe is optimal -->
+<details>
+<summary><strong>Why the recipe is optimal</strong></summary>
+
 
 **Proof of Theorem 14.1.**
 
@@ -1658,7 +1909,7 @@ This proves optimality. Substitution gives the forward sum directly. For the rev
 
 **What if we already measured the group masses?** Include unselected groups in the partition and keep their entries unchanged before normalization. Let $Q$ be the group masses under $q$, and let $W$ be the group masses of the normalized geometric solution. If the measured positive group masses $s$ are required, add $D(Q\Vert s)$ to the forward minimum or $D(s\Vert W)$ to the reverse minimum. Rescale the corresponding optimizer group by group to have masses $s$. Within each group the same inequalities hold and the gradient only needs to be checked against changes summing to zero there. Equivalently, split KL into its group term and its conditional terms as in the log-loss calculation above.
 
-<!-- PROOF_END -->
+</details>
 
 These are sharp bounds for one unrestricted distribution. A network sharing parameters across prompts can pay more. An average loss over prompts cannot certify every prompt separately. Ties count here even when a program would return the old answer by its tie rule.
 
@@ -1669,6 +1920,8 @@ The pooling argument is related to [order-restricted estimation](https://doi.org
 Ask for $2+3$. The options are 4, 5 and 6. The first set of scores is $(6,-4,-2)$, so **4 wins**. Move the first option to the end. Now the scores for 5, 6 and 4 are $(8,-8,0)$, so **5 wins**. The first position won both times.
 
 Put the second scores back in the original **answer** order before comparing anything. We get $x=(6,-4,-2)$ and $y=(0,8,-8)$. Their average $(3,2,-5)$ still selects 4. We have a second measurement. What exactly did it reveal?
+
+The identification step is a [connected block design](https://webspace.maths.qmul.ac.uk/p.j.cameron/design/encyc/topics/bd.pdf#page=4). Remove the mean from each presentation and join every answer to each position it occupies. A cyclic shift makes one connected cycle. The question we pursue is how much error reaches a specified pair of answers.
 
 > **Theorem 14.2 · Two orders and the price of noise.** Index $k\ge 2$ choices around a circle. Suppose the score is a content value $f_i$ plus a position effect $b_j$ plus a constant shared by that presentation. Score once in the original order and once with choice $i$ moved to position $i-1$ modulo $k$. Two such passes determine every difference $f_i-f_j$.
 >
@@ -1686,7 +1939,9 @@ Put the second scores back in the original **answer** order before comparing any
 
 Here $d=(6,-12,6)$. Starting at zero gives $(0,-12,-6)$ for the position effects. Subtracting those from $x$ gives $(6,8,4)$. Centering gives **$(0,2,-2)$**, so **5 wins**. No answer key was used to compute that ranking.
 
-<!-- PROOF_START: Why a single cycle works and how large the error can be -->
+<details>
+<summary><strong>Why a single cycle works and how large the error can be</strong></summary>
+
 
 **Proof of Theorem 14.2.** In original answer order, $x_i=f_i+b_i+c$ and $y_i=f_i+b_{i-1}+c'$. The cyclic differences of $b$ sum to zero. Hence the mean of $x-y$ is $c-c'$, and the centered differences recover $b$ up to one constant. A permutation with several cycles leaves one free constant per cycle. In that case cross-cycle comparisons require further information.
 
@@ -1698,13 +1953,13 @@ $$
 
 In the $x$ row, the coefficient is $-1+h/k$ on the $h$ indices obtained by replacing $i$ with $j$ in $I$, and $h/k$ elsewhere. In the $y$ row it is $1-h/k$ on $I$ and $-h/k$ elsewhere. Each row has absolute coefficient sum $2h(k-h)/k$. Multiply their sum by $\varepsilon$. Giving every error the sign of its coefficient and magnitude $\varepsilon$ attains equality.
 
-<!-- PROOF_END -->
+</details>
 
 **How to use the bound.** With four options, the score difference between opposite seats can move by $4\varepsilon$. If a recovered winner leads each rival by more than its respective bound, that winner survives every allowed perturbation. If you lack a defensible error bound, collect another order. Any two observed rows admit an exact fit with this single cycle. Fitting them perfectly supplies no evidence for additivity. For $k\ge3$, predict the centered scores for an unused permutation and measure the discrepancy. With only two options every order is already used. A separate test is then essential. Related work on selection bias includes [Zheng and colleagues' PriDe](https://arxiv.org/abs/2309.03882).
 
 ##### When reward encourages a position effect
 
-For two options, write the logit advantage of the correct answer in the two orders as $s+b$ and $s-b$. A strict win in both requires $s>|b|$. An order-averaged win requires only $s>0$. A change from $(s,b)=(1,2)$ to $(1,0)$ repairs the first measure while leaving the second unchanged.
+[Zeng et al., §4.1.2](https://openreview.net/notes/edits/attachment?id=VJ78wIm5pm&name=pdf) use this binary cancellation in pairwise ranking. For two options, write the logit advantage of the correct answer in the two orders as $s+b$ and $s-b$. A strict win in both requires $s>|b|$. An order-averaged win requires only $s>0$. A change from $(s,b)=(1,2)$ to $(1,0)$ repairs the first measure while leaving the second unchanged.
 
 Let $p$ and $q$ be the two probabilities of choosing correctly, obtained by applying the logistic function to these margins. For two independent choices use the reward
 
@@ -1725,23 +1980,54 @@ If the content margin is negative, the ordinary mean reward can rise as the mode
 
 #### When This Works — and Where It Breaks
 - **Strengths.** Explicit splits, a frozen candidate list and numerical controls make leakage and false discoveries easier to detect. A failed gate can reflect low power or an inadequate reader.
-- **Limitations & Failure Boundaries:** (1) Strict sample splitting reduces training data available to Discovery; on tiny datasets ($N < 200$), cross-fitting helps estimation but cannot manufacture independent confirmation environments. (2) A passed statistical gate ($p < 0.05$) proves stability on the *tested* distribution, never universal generalization beyond it.
+- **Limitations & Failure Boundaries:** (1) Strict sample splitting reduces training data available to Discovery; on tiny datasets ($N < 200$), cross-fitting helps estimation but cannot manufacture independent confirmation environments. (2) A small adjusted $p$-value supplies evidence against the specified null under the sampling assumptions. Assess stability with effect estimates, uncertainty intervals and replication across environments.
 
 #### Practitioner Checklist & Next Bridge
 - For a grouped answer, report group mass, conditional choices and the information needed to reconstruct the old answer.
 - **Split at the entity/document level; log exact scored denominators; name every paired test.**
-- **Add a zero-perturbation precision control (`Gate 3`) whenever measuring small mechanistic effects in `BF16`/`FP16`.**
+- **Add a zero-perturbation precision control (the precision audit’s `Gate 3`, distinct from Gate III above) whenever measuring small mechanistic effects in `BF16`/`FP16`.**
 - *Next:* Armed with Part IV's experimental hygiene, we pivot in **Part V** from *finding* hidden information to **reshaping and compressing trained neural networks** — uncovering hidden coordinate symmetries, the `0.0004%` attention-sink quantization trap, and what happens when a Transformer loops over its own weights.
 
+#### Sources and contributions for Chapter 14
+
+**What we contribute.** Theorem 14.1 combines rival selection, separate arithmetic and geometric pools, global normalization and a correction for fixed group masses. Theorem 14.2 gives a two-pass reconstruction for a single cycle and the sharp error for each specified contrast, followed by a binary reward calculation. The book also contributes the four-gate workflow, the swapped-rate example and the digit and ink experiments, including failed predictions.
+
+##### Earlier and related work
+
+- [Eckart & Young (1936), The Approximation of One Matrix by Another of Lower Rank](https://doi.org/10.1007/BF02288367). Best low-rank approximation in Frobenius norm. The Gaussian quadratic variance identity turns the discarded squared singular values into Problem 4.4’s prediction error.
+- [Clopper & Pearson (1934), The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial](https://doi.org/10.1093/biomet/26.4.404). Gate II uses a one-sided exact binomial limit with a separate Bonferroni adjustment. Shared-entity comparisons need their own dependence analysis.
+- [Chernozhukov et al. (2018), Double/debiased machine learning for treatment and structural parameters](https://doi.org/10.1111/ectj.12097). Orthogonal scores and cross-fitting explain the product of nuisance errors under suitable conditions. A single residual alone can have first-order bias.
+- [Rafailov et al. (2023), Direct Preference Optimization: Your Language Model Is Secretly a Reward Model](https://arxiv.org/abs/2305.18290). Equations 4–5 connect the reference-weighted exponential tilt and the implied reward. The chapter compares unrestricted optima and makes no empirical claim about an RLHF run.
+- [Du, Hu & Lee (2018), Algorithmic Regularization in Learning Deep Homogeneous Models: Layers are Automatically Balanced](https://papers.nips.cc/paper_files/paper/2018/hash/fe131d7f5a6b38b23cc967316c13dae2-Abstract.html). The scalar balance invariant follows after rescaling the factors by their learning rates. The finite-step swap argument uses a separate symmetry.
+- [Jeffrey (1988), Conditioning, kinematics, and exchangeability](https://www.cambridge.org/core/books/abs/probability-and-the-art-of-judgment/conditioning-kinematics-and-exchangeability-1988/E06836F98796C52E0F49B0CB20868840). Probability kinematics revises partition masses while retaining within-group conditionals. The frozen reader implements this update.
+- [Barlow & Brunk (1972), The Isotonic Regression Problem and Its Dual](https://doi.org/10.1080/01621459.1972.10481216). Order-constrained fitting and dual optimality are antecedents of Theorem 14.1. The chapter selects the rivals and solves two KL objectives on a probability simplex.
+- [Li et al. (2019), Certified Adversarial Robustness with Additive Noise](https://proceedings.neurips.cc/paper_files/paper/2019/file/335cd1b90bfa4ee70b39d08a4ae0cf2d-Paper.pdf). Lemma 1 gives a Rényi bound for changing the winner. In the order-one limit it recovers the reverse KL cost for a single group and one challenger.
+- [Jochmans & Weidner (2019), Fixed-Effect Regressions on Network Data](https://arxiv.org/abs/1608.01532). Connectedness identifies additive effects up to normalization. Once the presentation offset is removed, two orderings form a bipartite design with one connected component per permutation cycle.
+- [Chujie Zheng et al. (2024), Large Language Models Are Not Robust Multiple Choice Selectors](https://arxiv.org/abs/2309.03882). PriDe separates option content and identifier priors in log probabilities. Its estimation scheme includes the full set of cyclic shifts.
+- [Zeng et al. (2026), LLM-RankFusion: Mitigating Intrinsic Inconsistency in LLM-based Ranking](https://openreview.net/notes/edits/attachment?id=VJ78wIm5pm&name=pdf). Section 4.1.2, pp. 6–7 averages log-odds from swapped presentations to cancel additive position bias. This is exactly the two-choice case of Theorem 14.2.
+- [Jinquan Zheng et al. (2026), Mitigating Selection Bias in Large Language Models via Permutation-Aware GRPO](https://aclanthology.org/2026.acl-long.1621/). Section 3 combines accuracy and consistency across permutations. The binary derivative here uses a different reward, paying for two independent correct choices.
+- [M. C. Chakrabarti (1963), On the C-matrix in design of experiments, via Peter J. Cameron, Block designs](https://webspace.maths.qmul.ac.uk/p.j.cameron/design/encyc/topics/bd.pdf#page=4). Cameron’s Theorem 1 attributes the connected-design criterion to Chakrabarti. Treat contents as treatments and positions as blocks after removing presentation offsets. The cycle identifies every contrast.
+- [Shubham Anand Jain et al. (2022), PAC Mode Estimation using PPR Martingale Confidence Sequences](https://proceedings.mlr.press/v151/anand-jain22a/anand-jain22a.pdf#page=25). Appendix D gives the forward KL boundary in the one-group, one-rival case. Theorem 14.1 also considers multiple prescribed ranks, reverse KL and fixed group masses.
+- [Kaynak & Alpaydin (1998), Optical Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits). The book’s handwriting studies re-split the 1,797 examples distributed with scikit-learn. These experiments use a different sample from the MNIST study in Chapter 3.
+- [scikit-learn contributors, load_digits](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html). Documents the 8 × 8 images and their source in the UCI test subset.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), Rank calculations](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/labs/rank_cost.py). Numerical tests of the two KL directions, with the hypotheses in the chapter.
+- [LocalSymmetry / Gnomon (2026), Cyclic score recovery](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/labs/cyclic_readout.py). Checks the error bound, sharpness witnesses and the binary reward derivative.
+- [LocalSymmetry / Gnomon (2026), Digit study by seed](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/labs/digits_results.json). The same test split is reused across seeds. This file records the project’s runs.
+- [LocalSymmetry / Gnomon (2026), NEURAL-DISTILL-04](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_neural_lab.json#L2314-L2350). The dense experiment reports shifted centered R² of 0.99741 and 0.04783. The full and rank-two fits here are numerical illustrations of the population bound. The earlier model-precision audits still need run-level records.
 
 ---
 
 ## Part IV Practice Problems & Worked Solutions
-### *Riccati Mode Starvation, SwiGLU Saddles, Experimental Hygiene Clinics, and Dense-Signal Walls*
+
+The exercises use the methods and sources in [Chapter 12](https://localsymmetry.github.io/hidden-information-book/ch12.html#sources-and-contributions-for-chapter-12), [Chapter 13](https://localsymmetry.github.io/hidden-information-book/ch13.html#sources-and-contributions-for-chapter-13), [Chapter 14](https://localsymmetry.github.io/hidden-information-book/ch14.html#sources-and-contributions-for-chapter-14). The numerical examples and worked solutions are Gnomon teaching materials.
+### *Riccati Dynamics and Unequal Learning Times, SwiGLU Saddles, Experimental Hygiene Clinics, and Dense-Signal Walls*
 
 These four exercises test both the exact differential equations of neural feature learning (Chapters 12–13) and the statistical/numerical forensics needed to prevent false discoveries (Chapter 14).
 
-#### Problem 4.1 (★ Computation) — Riccati Mode Starvation & Coverage Regularization Floor
+#### Problem 4.1 (★ Computation) — Riccati Dynamics and Unequal Learning Times & Coverage Regularization Floor
 
 Two orthogonal quadratic modes with teacher eigenvalues $\alpha_1 = 1.0$ and $\alpha_2 = 0.25$ start from identical tiny initialization $c_1(0) = c_2(0) = c_0 = 10^{-4}$ under the Chapter 13 matrix Riccati gradient flow $\dot c_j = 2\alpha_j c_j - 2 c_j^2$, whose exact solution is
 $$c_j(t) = \frac{\alpha_j c_0}{c_0 + (\alpha_j - c_0)e^{-2\alpha_j t}}.$$
@@ -1791,14 +2077,14 @@ At $\alpha = 0.7$ with $c_2 = 0.350845$: $\mathcal{J}''(0) = -6(0.350845)(0.7) =
 
 **(b) 6-Step Fidelity Debt:**  
 $$\alpha_{\mathrm{eff}} = 0.7^6 = \mathbf{0.117649} \quad \Longrightarrow \quad \alpha_{\mathrm{eff}}^{-2} = 0.7^{-12} \approx \mathbf{72.25\times}$$
-increase in sample complexity (and if each rung drops to $0.5$, 6 rungs cost $4^6 = 4{,}096\times$!).
+increase in samples at fixed variance and fixed signal-to-noise ratio (and if each rung drops to $0.5$, 6 rungs cost $4^6 = 4{,}096\times$!).
 
 **(c) Unit Normalization & Same-Sign Boost:**  
 Because $\widehat{\mathbb{E}}_e[S^2] = \frac{1}{n_e}\sum_{i\in e} S_i^2$ is constant within environment $e$:
 $$\frac{1}{n_e}\sum_{i \in e} P_i S_i = \frac{1}{\widehat{\mathbb{E}}_e[S^2]}\left(\frac{1}{n_e}\sum_{i\in e} S_i^2\right) = \mathbf{1}.$$
 For $\rho_1 = 0.99, \rho_2 = 0.80$ with $\omega = (0.5, 0.5)$: $\bar\rho = 0.895$ and $\operatorname{Var}_\omega(\rho_e) = \frac{1}{4}(0.99 - 0.80)^2 = \frac{0.0361}{4} = \mathbf{0.009025}$.
 - At $\lambda = 0$ (ERM): $C_{\mathrm{env}}(0) = 1 - 0.895^2 = \mathbf{0.198975}$.
-- At $\lambda = 100$: $C_{\mathrm{env}}(100) = 0.198975 + 100(0.009025) = \mathbf{1.101475}$ — a **`5.54×` speedup** without discarding a single training example!
+- At $\lambda = 100$: $C_{\mathrm{env}}(100) = 0.198975 + 100(0.009025) = \mathbf{1.101475}$ — a **`5.54×` increase in the coefficient** at the same sample size.
 </details>
 
 
@@ -1806,36 +2092,36 @@ For $\rho_1 = 0.99, \rho_2 = 0.80$ with $\omega = (0.5, 0.5)$: $\bar\rho = 0.895
 
 A lab notebook claims three discoveries. Diagnose the **exact quantitative failure** behind each one:
 
-**(a) The Denominator Mirage:** A quantized LLM evaluation runs `8` context windows of `512` tokens (`4,096` input tokens total) using a perplexity harness that scores only the second half of each window (`255` next-token predictions per window). The report claims `"P99 KL over 4,096 tokens"` with standard errors computed as if all `4,096` tokens were independent. What is the **actual scored denominator**, how many individual tokens control `P99`, and what is the true independent clustering unit for bootstrap confidence intervals?
+**(a) The Denominator Mirage:** A quantized LLM evaluation runs `8` context windows of `512` tokens (`4,096` input tokens total) using a perplexity harness that scores only the second half of each window (`255` next-token predictions per window). The report claims `"P99 KL over 4,096 tokens"` with standard errors computed as if all `4,096` tokens were independent. What is the **actual scored denominator**, how many individual tokens control `P99`, and what sampling assumptions would justify a window-level bootstrap?
 
-**(b) The `BF16` Sub-ULP Mirage:** `BF16` stores `1` sign bit, `8` exponent bits, and **`7` explicit mantissa bits**, so the unit in the last place for $x \in [2^k, 2^{k+1})$ is $\operatorname{ULP}_{\mathrm{BF16}}(x) = 2^{k - 7}$. Compute exact $\operatorname{ULP}_{\mathrm{BF16}}$ at $x = 1.0$ and $x = 4.0$, and compare both to a mechanistic suffix perturbation of magnitude `0.004`. Why does measuring that perturbation in raw `BF16` produce fake non-additive interaction terms?
+**(b) The `BF16` Sub-ULP Mirage:** `BF16` stores `1` sign bit, `8` exponent bits, and **`7` explicit mantissa bits**, so the unit in the last place for $x \in [2^k, 2^{k+1})$ is $\operatorname{ULP}_{\mathrm{BF16}}(x) = 2^{k - 7}$. Compute exact $\operatorname{ULP}_{\mathrm{BF16}}$ at $x = 1.0$ and $x = 4.0$, and compare both to a mechanistic suffix perturbation of magnitude `0.004`. How could rounding affect a non-additivity measurement? Illustrate with a positive perturbation at each value under round-to-nearest.
 
-**(c) The Unidentifiable Shortcut:** An engineer runs unit-normalized environment agreement (`C_env`) across three hospitals where a spurious scanner artifact correlates identically with disease ($\rho_1 = \rho_2 = \rho_3 = +0.95$), then deploys at Hospital 4 where $\rho_4 = -0.95$. Why does **even `C_env` fail** here?
+**(c) The Unidentifiable Shortcut:** An engineer runs unit-normalized environment agreement (`C_env`) across three hospitals where a spurious scanner artifact correlates identically with disease ($\rho_1 = \rho_2 = \rho_3 = +0.95$), then deploys at Hospital 4 where $\rho_4 = -0.95$. How much does the environment penalty add to $C_{\mathrm{env}}$? What can you infer about deployment?
 
 <details>
 <summary><strong>Show Worked Solution (Problem 4.3)</strong></summary>
 
 **(a) Exact Denominator & Clustering Audit:**  
-- Actual scored positions: $8 \times 255 = \mathbf{2{,}040}$ (literally half the claimed `4,096`!).
+- Actual scored positions: $8 \times 255 = \mathbf{2{,}040}$ (eight fewer than half the claimed `4,096`).
 - Extreme `P99` tail count: $0.01 \times 2{,}040 = \mathbf{20.4}$ tokens (just ~20 positions!).
-- True clustering unit: tokens inside the same 512-token window are strongly autocorrelated, so the independent clustering unit is the **`8` context windows** (block/sequence bootstrap, NEVER i.i.d. token bootstrap!).
+- If the eight windows are independent samples, resample whole windows and treat uncertainty estimates from eight clusters cautiously. If windows share documents, resample independent documents or the higher-level sampling unit.
 
 **(b) Exact `BF16` ULP Calculation:**  
 - At $x = 1.0 = 2^0$: $\operatorname{ULP}_{\mathrm{BF16}}(1.0) = 2^{-7} = \frac{1}{128} = \mathbf{0.0078125}$.
 - At $x = 4.0 = 2^2$: $\operatorname{ULP}_{\mathrm{BF16}}(4.0) = 2^{2 - 7} = 2^{-5} = \frac{1}{32} = \mathbf{0.03125}$.
 
-A `0.004` perturbation is only **`51.2%` of a single BF16 ULP at $1.0$** (and just `12.8%` of 1 ULP at $4.0$)! Below 1 ULP, tiny GEMM tiling/accumulation differences overwhelm the physical signal and break linearity — fabricating huge fake factorial interaction terms (`Gate 3 = 1.34` in Ch. 14!). Running the measured core in **FP32** ($\operatorname{ULP}_{\mathrm{FP32}}(1.0) = 2^{-23} \approx 1.19\times 10^{-7}$) resolves the `0.004` signal with $> 30{,}000\times$ headroom.
+A positive perturbation of $0.004$ is 51.2% of the upward spacing at $1$ and 12.8% at $4$. In BF16, rounding to nearest gives $1.004\mapsto1.0078125$ and $4.004\mapsto4$. Unequal rounding errors can survive subtraction in an interaction contrast. Run a zero-perturbation control and repeat the measured computation in FP32, where the upward spacing at $1$ is $2^{-23}$.
 
 **(c) Observational Identifiability Ceiling:**  
-Because $\rho_1 = \rho_2 = \rho_3 = 0.95$, the inter-environment variance is **$\operatorname{Var}_\omega(\rho_e) = 0$**! Hence $C_{\mathrm{env}} = 1 - 0.95^2 + \lambda(0) = 0.0975$ gets **zero lift** from the penalty. When a shortcut has identical correlation across every training environment and shifts only at deployment, **no purely observational algorithm** can distinguish it from a causal feature; you need an explicit intervention, domain metadata, or a shifted validation environment.
+Because $\rho_1 = \rho_2 = \rho_3 = 0.95$, the inter-environment variance is **$\operatorname{Var}_\omega(\rho_e) = 0$**! Hence $C_{\mathrm{env}} = 1 - 0.95^2 + \lambda(0) = 0.0975$ gets **zero lift** from the penalty. This statistic supplies no warning of the sign reversal. Other measured variables or assumptions might still identify the shortcut. A shifted validation environment could reveal the reversal directly.
 </details>
 
 
 #### Problem 4.4 (★★★★ Systems Challenge) — Dense-Signal Distillation Wall & Entity-Split 4-Gate Protocol
 
-**(a) The Dense-Signal Distillation Wall:** Suppose true data follow an isotropic quadratic signal $Y = \frac{\|Z\|^2 - d}{\sqrt{2d}}$ with $Z \sim \mathcal{N}(0, I_d)$ in dimension $d = 30$ (so $\operatorname{Var}(Y) = 1$, symmetric coefficient matrix $A = \frac{1}{\sqrt{2d}} I_{30}$). A team insists on distilling every discovered neural signal into a rank-$r = 3$ quadratic formula $\widehat Y = \frac{Z^\top B Z - \operatorname{tr}(B)}{\sqrt{2}}$ ($\operatorname{rank}(B) \le 3$) before certifying it. Using the Eckart–Young theorem ($\|A - B\|_F^2 \ge \sum_{j > r}\sigma_j(A)^2$), prove the **exact minimum variance lost** ($1 - r/d$) and the **maximum possible $R^2$** any rank-3 formula can achieve.
+**(a) The Dense-Signal Distillation Wall:** Suppose true data follow an isotropic quadratic signal $Y = \frac{\|Z\|^2 - d}{\sqrt{2d}}$ with $Z \sim \mathcal{N}(0, I_d)$ in dimension $d = 30$ (so $\operatorname{Var}(Y) = 1$, symmetric coefficient matrix $A = \frac{1}{\sqrt{2d}} I_{30}$). A team insists on distilling every discovered neural signal into a rank-$r = 3$ quadratic formula $\widehat Y = Z^\top B Z - \operatorname{tr}(B)$ ($B=B^\top$, $\operatorname{rank}(B) \le 3$) before certifying it. Using the Eckart–Young theorem ($\|A - B\|_F^2 \ge \sum_{j > r}\sigma_j(A)^2$), prove the **exact minimum variance lost** ($1 - r/d$) and the **maximum possible $R^2$** any rank-3 formula can achieve.
 
-**(b) Zero-Post-Selection Audit Protocol:** You are auditing a fraud-risk feature discovery pipeline on a dataset of `10,000` customers (`250,000` transactions) across `4` regional banks. After exploring freely on Discovery, you freeze $Q = 5$ candidate models (including both distilled probes and an undistilled dense MLP) and require Family-Wise Error Rate $\alpha = 0.05$ across Gate II. Specify: (1) the exact entity-split partition rule, (2) the Bonferroni per-candidate significance level $\alpha / Q$, and (3) how keeping the undistilled dense candidate eligible prevents the trap from part (a).
+**(b) Independent Confirmation Protocol.** You are auditing a fraud-risk feature discovery pipeline on a dataset of `10,000` customers (`250,000` transactions) across `4` regional banks. After exploring freely on Discovery, you freeze $Q = 5$ candidate models (including both distilled probes and an undistilled dense MLP) and require Family-Wise Error Rate $\alpha = 0.05$ across Gate II. Specify: (1) the exact entity-split partition rule, (2) the Bonferroni per-candidate significance level $\alpha / Q$, and (3) how keeping the undistilled dense candidate eligible prevents the trap from part (a).
 
 <details>
 <summary><strong>Show Worked Solution (Problem 4.4)</strong></summary>
@@ -1844,7 +2130,7 @@ Because $\rho_1 = \rho_2 = \rho_3 = 0.95$, the inter-environment variance is **$
 For $Z \sim \mathcal{N}(0, I_d)$ and any symmetric matrix $M$, $\operatorname{Var}(Z^\top M Z) = 2\|M\|_F^2$. Writing the true signal as $Y = Z^\top A Z - \operatorname{tr}(A)$ with $A = \frac{1}{\sqrt{2d}} I_d$, its singular values are all equal: $\sigma_1 = \dots = \sigma_d = \frac{1}{\sqrt{2d}}$, so $\operatorname{Var}(Y) = 2\|A\|_F^2 = 2\cdot d\cdot \frac{1}{2d} = 1$.  
 For any symmetric rank-$r$ approximation $B$, Eckart–Young gives:
 $$\operatorname{MSE}(Y, \widehat Y) = 2\|A - B\|_F^2 \;\ge\; 2\sum_{j = r+1}^d \sigma_j(A)^2 = 2(d - r)\frac{1}{2d} = \mathbf{1 - \frac{r}{d}}.$$
-At $d = 30, r = 3$: **at least $1 - 3/30 = \mathbf{90.0\%}$ of variance is irreversibly lost**, capping *every* rank-3 distilled formula at **$R^2 \le \mathbf{0.100}$**!
+Equality is attained by $B=P/\sqrt{2d}$ for any rank-$r$ orthogonal projector $P$. At $d = 30, r = 3$, **at least $1 - 3/30 = \mathbf{90.0\%}$ of variance is irreversibly lost**, capping *every* rank-3 distilled formula at **$R^2 \le \mathbf{0.100}$**!
 
 **(b) Four-gate protocol**  
 1. **Entity-level quarantine BEFORE looking:** Split strictly by **`customer_id`** (never transaction rows!) AND hold out at least one regional bank as the untouched shifted deployment split (e.g., 60% of customers across Banks 1–3 for Discovery; 40% across Banks 1–3 for multi-environment Confirmation; Bank 4 untouched for Gate IV).
@@ -1866,7 +2152,9 @@ Part V bridges continuous linear algebra (gauges and Schur complements) to discr
 ## Chapter 15 — Different Parameters, the Same Computation
 ### *Operator-Quotient Gauges, $\mathrm{GL}_d$ Hankel Balancing, and Exact Latent Truncation*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-15)
 
 > **TL;DR — Diagnostic Card**
 > - **Symptom.** Two real-valued networks compute the same function. Adding the same absolute perturbation to their weights gives very different output errors.
@@ -1891,10 +2179,10 @@ Both models lived in the same exact function-equivalence fiber, yet Network A pi
 For any bilinear bridge $Y = W_2\,\mathcal{A}(W_1 X)$, whenever an invertible matrix $M \in \mathrm{GL}_d(\mathbb{R})$ commutes with $\mathcal{A}$, replacing $(W_1, W_2) \mapsto (MW_1, W_2 M^{-1})$ leaves $Y$ mathematically identical with **zero extra FLOPs and zero extra parameters** at inference time. This is an exact **gauge symmetry**.
 
 Where do exact gauges survive inside modern Transformers?
-1. **Attention `V–O` Bridge (Full $\mathrm{GL}_{d_v}$):** Because attention computes a weighted sum $O_h \sum_i p_i(W_{V,h} x_i) = (O_h M^{-1})\sum_i p_i(M W_{V,h} x_i)$, **every** invertible $d_v \times d_v$ matrix $M$ is exact — unobstructed by RoPE, QK-Norm, GQA, or FlashAttention!
+1. **Attention `V–O` Bridge (Full $\mathrm{GL}_{d_v}$):** Because attention computes a weighted sum $O_h \sum_i p_i(W_{V,h} x_i) = (O_h M^{-1})\sum_i p_i(M W_{V,h} x_i)$, every invertible $M$ works in real arithmetic when the attention weights are unchanged. With grouped-query attention, all query heads sharing a value projection must compensate the same $M$ in their output blocks.
 2. **RMSNorm Fan-Out Positive Diagonal:** Positive diagonal scalings pushed out of RMSNorm into adjacent projections.
 3. **SwiGLU neuron permutations and scaling.** Apply the same hidden permutation to gate and up outputs and undo it on the down projection. An invertible diagonal scaling on the linear up branch can be canceled by the down projection. Arbitrary rescaling inside the nonlinear gate is a different operation.
-4. **RoPE Pair Centralizer:** Inside Rotary Position Embeddings, each 2D frequency pair commutes only with $\mathbb{R}_{>0}\cdot\mathrm{SO}(2)$ (not general $\mathrm{GL}_d$!).
+4. **RoPE pair centralizer.** For an isolated real frequency pair with a rotation angle outside $\pi\mathbb Z$, the invertible commuting maps are $\mathbb R_{>0}\cdot\mathrm{SO}(2)$. Repeated frequencies can also mix, and a scalar rotation imposes no restriction within its plane.
 
 To choose the optimal continuous coordinate system on a $\mathrm{GL}_d$ bridge, measure activation covariance $P := \mathbb{E}[v v^\top]$ and downstream output sensitivity $Q := W_2^\top \Gamma W_2$. Under $M$, they transform oppositely ($\widetilde P = M P M^\top$, $\widetilde Q = M^{-\top} Q M^{-1}$), so $\widetilde P \widetilde Q = M(PQ)M^{-1}$ preserves the **Hankel singular values** $\sigma_j := \sqrt{\lambda_j(PQ)}$.
 
@@ -1902,9 +2190,9 @@ To choose the optimal continuous coordinate system on a $\mathrm{GL}_d$ bridge, 
 > 1. *Global Continuous Lower Bound:* For positive definite $P,Q$ and every $M \in \mathrm{GL}_d(\mathbb{R})$, both per-channel risk $J_{\mathrm{chan}}(M) = \sum_j \widetilde P_{jj}\widetilde Q_{jj}$ and per-row risk $J_{\mathrm{row}}(M) = \frac{1}{d}\operatorname{Tr}(\widetilde P)\operatorname{Tr}(\widetilde Q)$ satisfy
 >    $$J_{\mathrm{chan}}(M),\; J_{\mathrm{row}}(M) \;\ge\; \frac{1}{d}\left(\sum_{j=1}^d \sigma_j\right)^2,$$
 >    attained by diagonalizing $P^{1/2} Q P^{1/2} = U \Sigma^2 U^\top$, setting $M_{\mathrm{bal}} := \Sigma^{1/2} U^\top P^{-1/2}$ (so $\widetilde P = \widetilde Q = \Sigma$), and then, when one exists, rotating by a normalized flat Hadamard matrix $H_d$: $M^* = H_d M_{\mathrm{bal}}$.
-> 2. *Scope of the construction.* The displayed inverse needs nonsingular covariance and the balancing transform needs positive singular values. Truncate in the balanced singular directions before any mixing. With singular data, reduce to a justified active subspace or analyze the limiting problem separately. A real flat Hadamard matrix need not exist at every width.
+> 2. *Scope of the construction.* The displayed inverse needs nonsingular covariance and the balancing transform needs positive singular values. Truncate in the balanced singular directions before any mixing. With singular data, reduce to a justified active subspace or analyze the limiting problem separately. A flat real Hadamard matrix is sufficient. At other widths an orthogonal equalizer still exists. Successive plane rotations can set one diagonal entry at a time to the mean of the remaining entries, which stays fixed throughout. For the lower bound, factor $Q^{1/2}P^{1/2}=(Q^{1/2}M^{-1})(MP^{1/2})$. Expanding into rank-one terms bounds the nuclear norm $\sum_j\sigma_j$ by $\sum_j\sqrt{\widetilde Q_{jj}\widetilde P_{jj}}$. Cauchy–Schwarz bounds its square by each of $dJ_{\mathrm{chan}}$ and $dJ_{\mathrm{row}}$.
 > 3. *Why a rotation alone can lose.* An orthogonal change preserves both traces, so the per-row risk stays at $\operatorname{Tr}(P)\operatorname{Tr}(Q)/d$. This exceeds the optimum whenever $\operatorname{Tr}(P)\operatorname{Tr}(Q)>(\sum_j\sigma_j)^2$.
-> 4. *Exact Latent Truncation (`Q.3b`):* Dropping channels $j > r$ in the balanced basis $M_{\mathrm{bal}}$ reduces stored value width $d_v \to r$ with exact downstream MSE $\mathcal{E}_{\mathrm{trunc}}(r) = \sum_{j=r+1}^d \sigma_j^2$.
+> 4. *Exact Latent Truncation (`Q.3b`):* Dropping channels $j > r$ in the balanced basis $M_{\mathrm{bal}}$ reduces stored value width $d_v \to r$ with exact mean squared error in the fixed linear output metric $Q$ (order the $\sigma_j$ from largest to smallest) $\mathcal{E}_{\mathrm{trunc}}(r) = \sum_{j=r+1}^d \sigma_j^2$.
 
 #### Two readers, one protected bank
 
@@ -1948,6 +2236,8 @@ The operator norm is the largest gain on a unit input. A disturbance of length $
 > F^\top F=B+(A-B)_+.
 > $$
 
+The trace minimum is the binary state-discrimination dual behind the [Holevo–Helstrom theorem](https://cs.uwaterloo.ca/~watrous/TQI/TQI.3.pdf). For $\operatorname{tr}(A+B)>0$, divide both matrices by that trace to get two weighted states, then rescale the optimum. A zero matrix can be given weight zero. If both vanish the answer is zero. We use this value to construct a bank at the minimum width and lift it to the available features.
+
 No shared eigenbasis is required. The bank itself can rotate. The formula selects a minimum-trace upper bound. It need not be smaller than every other upper bound in the positive semidefinite order.
 
 **Proof.** Put $G=F^\top F$. We need $G\succeq A,B$, where $G\succeq A$ means $v^\top Gv\ge v^\top Av$ for every $v$. This follows from the gain limits. Conversely, the inequalities make $Fv\mapsto T_i v$ well defined and bounded by $\ell_i$ on the image of $F$. Extend each map by zero on its orthogonal complement. This is the finite-dimensional [Douglas factorization argument](https://doi.org/10.1090/S0002-9939-1966-0203464-1).
@@ -1982,16 +2272,37 @@ Did the extra machinery help a decision? For an additive disturbance of length a
 - **Verify exact pre-quantization logit identity** (max abs error, mean KL, top-1 agreement — not just perplexity!) whenever fusing a gauge into model weights, and never accidentally untie `lm_head`.
 - *Next:* What happens when continuous weights actually meet a **discrete finite codebook**? Chapter 16 derives conditional least-squares quantization (`Q.2`) and proves why equivalent real-valued networks quantize completely differently (`Q.DISC-A`).
 
+#### Sources and contributions for Chapter 15
+
+**What we contribute.** The chapter translates balancing into a test for choosing coordinates at a transformer bridge. It pairs a placement rule for nested feature spaces with a minimum-energy construction for two readers, then shows how to lift the solution back to constrained raw features. The handwriting example reports when the tighter gain bound buys no additional certified decisions.
+
+##### Earlier and related work
+
+- [Hong Wang and Kelly Wang (2026), Complete Characterization of Gauge Symmetries in Transformer Architectures](https://proceedings.mlr.press/v282/wang26a.html). The multi-head attention result identifies changes of basis in the value and output factors. The RoPE discussion restricts query and key changes to a centralizer. Check the sharing pattern of the actual block before applying either result.
+- [C. T. Mullis and R. A. Roberts (1976), Synthesis of minimum roundoff noise fixed point digital filters](https://doi.org/10.1109/TCS.1976.1084254). The filter realization problem already optimizes sensitivity to roundoff under changes of state coordinates. This is a close antecedent to the continuous noise objective in 15.1.
+- [B. C. Moore (1981), Principal component analysis in linear systems: Controllability, observability, and model reduction](https://doi.org/10.1109/TAC.1981.1102568). Balancing two Gramians by inverse changes of coordinates supplies the construction in 15.1. The chapter uses activation and sensitivity matrices for a static bridge.
+- [Poorya Mianjy, Raman Arora and René Vidal (2018), On the Implicit Bias of Dropout](https://proceedings.mlr.press/v80/mianjy18b.html). Theorems 2.2 and 3.3 give orthogonal equalization and joint equalization for linear factors. Once the two Gramians coincide, their diagonals can be equalized in every dimension.
+- [Carl Eckart and Gale Young (1936), The Approximation of One Matrix by Another of Lower Rank](https://doi.org/10.1007/BF02288367). The singular-value tail in Q.3b is the squared Frobenius error after truncation of the weighted linear map.
+- [Philip Hall (1935), On Representatives of Subsets](https://doi.org/10.1112/jlms/s1-10.37.26). After adapting a basis to the nested intersections in 15.2, assigning basis vectors to available channels is Hall’s matching criterion for nested sets.
+- [John Watrous (2018), The Theory of Quantum Information, Chapter 3](https://cs.uwaterloo.ca/~watrous/TQI/TQI.3.pdf). Section 3.1, Theorem 3.4 and the state discrimination dual give the binary Holevo–Helstrom value. Normalize A and B by their combined trace when positive. Rescaling the dual yields the minimum trace of a common upper bound in 15.3. Douglas’s factorization theorem, cited in the text, connects the matrix bounds to reader gains.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), Gnomon Operator-Quotient Quantization & Architecture Efficiency Theory, v2](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/GNOMON_OPERATOR_QUANTIZATION_THEORY.md). The project’s working paper gives Q.3 and Q.3b and credits the digital filter and balancing literature. The chapter develops the reader placement and energy questions separately.
+- [LocalSymmetry / Gnomon (2026), Protected bank experiment](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/labs/protected_bank.py). Provides the construction for the two-reader calculation and numerical checks.
+
 ---
 
 ## Chapter 16 — Quantization Is a Discrete Decision Problem
 ### *Schur Complements, 2D Kronecker-GPTQ, Compensation-Shadow Inversion, and Why Equivalent Models Quantize Differently*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-16)
 
 > **TL;DR — Diagnostic Card**
-> - **Symptom:** Applying theoretically "lossless" Hadamard rotations or norm-folding gauges before stock `llama.cpp` IQ quantization **destroys** perplexity (`+288%` to `+1,362%`), even though the exact same idea *improved* PyTorch GPTQ (`-3.97%`).
-> - **Hidden Cause:** Discrete projection onto a fixed codebook $\mathcal{C}$ is gauge-equivariant **only** if the codebook transforms as $\mathcal{C}' = G\mathcal{C}$ (`Q.DISC-A`); meanwhile uncompensated Round-To-Nearest wastes bits on correlated layers that conditional least squares (Schur complements) absorb almost for free.
+> - **Symptom.** In these native IQ tests the largest perplexity increases occurred in variants that also added `0.778 GB`. In a separate PyTorch test, the rotated `PA-GPTQ` variant improved perplexity by `3.97%`.
+> - **Hidden Cause:** Discrete projection onto a fixed codebook $\mathcal{C}$ is gauge-equivariant **only** if the codebook transforms as $\mathcal{C}' = G\mathcal{C}$ (`Q.DISC-A`); a trace-based budget can overlook how much a later column can compensate for an earlier rounding error.
 > - **Core Law (`Q.2` & `Q.DISC-A`):** Exact 2D causal error propagation satisfies $\operatorname{Tr}(\Gamma(W-Q)H(W-Q)^\top) = \sum_{i,j}\tilde S_i S_j \delta_{ij}^2$ (Schur pivots $S_j$ measure residual variance after optimal linear prediction of centered inputs); gauge utility is strictly conditional on the discrete codebook and encoder.
 > - **5-Minute Check:** Optimize the *encoder* inside the native target codebook space first; never transplant a PyTorch rotation blindly into a fixed GGUF superblock quantizer.
 
@@ -1999,7 +2310,7 @@ Did the extra machinery help a decision? For an additive disturbance of length a
 
 Take centered unit-variance inputs with correlation $0.99$. Rounding $w_1$ to $q_1$ leaves $\delta_1=w_1-q_1$. Replace the second weight by $w_2+\Delta_2$. The residual is $\delta_1 x_1-\Delta_2 x_2$. Minimizing its mean square gives $\Delta_2^*=+H_{12}\delta_1/H_{22}=+0.99\delta_1$. The error drops from $\delta_1^2$ to $0.0199\delta_1^2$. Using the opposite sign would give $3.9403\delta_1^2$. That minus sign belongs to the residual weight $w_2-(w_2+\Delta_2)$.
 
-Now witness a stunning real-world failure from our `Qwen/Qwen3-4B` native GGUF quantization benchmarks (relative to untouched BF16 `A_raw`, `WT103 PPL = 14.0373`):
+The following table reports changes from the `Qwen/Qwen3-4B` quantization study. The unquantized BF16 reference had `WT103 PPL = 14.0373`. The PyTorch row has its own control. The native percentages need the original control perplexities for each format before they can be compared across formats.
 
 | Pre-Quantization Gauge Transform | Stock Native `IQ2_XS` PPL Change | Stock Native `IQ3_XXS` PPL Change | Interpretation |
 |---|---:|---:|---|
@@ -2025,24 +2336,45 @@ Let $\mathcal{C} \subset \mathbb{R}^n$ be a finite nonempty codebook, $M \succ 0
 *Whiteboard proof (4 lines) + 1-line Counterexample:* If $\mathcal{C}' = G\mathcal{C}$, distances match identically: $(Gw - Gc)^\top M'(Gw - Gc) = (w - c)^\top M(w - c)$. Conversely, evaluating at every $w \in \mathcal{C}$ forces unique zero-distance minimizer $Gw \in \mathcal{C}'$, and for each $c'\in\mathcal C'$ the input $G^{-1}c'$ forces the reverse inclusion. Hence $\mathcal C'=G\mathcal C$. $\square$
 **One-dimensional counterexample:** On $\mathcal{C} = \{-1, 0, 1\}$, $Q(0.4) = 0$, yet scaling by $G = 2$ gives $Q(2 \cdot 0.4)/2 = Q(0.8)/2 = \mathbf{0.5 \neq 0}$!
 
-In stock `llama.cpp`, `IQ2_XS` uses fixed 256-weight superblocks, shared FP16 scales, and discrete vector lattice grids — **$\mathcal{C}$ stays fixed while $G$ rotates $W$!** Meanwhile diagonal `imatrix` statistics are blind to rotated correlations. The lesson is sharp: **gauge utility is conditional on the discrete codebook and encoder.**
+In the [llama.cpp block layout](https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-common.h), `IQ2_XS` uses 256-weight blocks with a shared half-precision scale, packed subscales and discrete vector codes — **$\mathcal{C}$ stays fixed while $G$ rotates $W$!** Meanwhile diagonal `imatrix` statistics are blind to rotated correlations. The lesson is sharp: **gauge utility is conditional on the discrete codebook and encoder.**
 
 ##### 2. 2D Kronecker-GPTQ & Compensation-Shadow Inversion (`Q.2`, `Q.2b`, `Q.8`)
+
+[Chen, Hoefler and Alistarh](https://arxiv.org/abs/2607.27042) give a two-sided adaptive rounding algorithm. The calculation below tracks the loss in this chapter’s metric and its consequences for allocating precision.
 Take positive definite $H$ and $\Gamma$. With inverse Cholesky factors $U^\top U = H^{-1}$ (input columns) and $V^\top V = \Gamma^{-1}$ (output rows), conditional Schur variances $S_j = U_{jj}^{-2}$ and $\tilde S_i = V_{ii}^{-2}$ yield:
-1. **Exact 2D Causal Kronecker-GPTQ (`Q.2`, `[FORMALIZED]`):** Propagating both column errors rightward and row errors downward obeys $W - Q = V^\top E U$ and
+1. **Exact 2D Causal Kronecker-GPTQ (`Q.2`):** Take $U,V$ upper triangular. Let $\delta_{ij}$ be the current entry minus its quantized value immediately before feedback and set $E_{ij}=\delta_{ij}/(V_{ii}U_{jj})$. Propagating entry errors rightward and row residuals downward gives $W - Q = V^\top E U$ and
    $$\operatorname{Tr}\!\bigl(\Gamma(W - Q)H(W - Q)^\top\bigr) = \sum_{i=1}^m \sum_{j=1}^n \tilde S_i\, S_j\, \delta_{ij}^2$$
-   identically for ANY rounding grid (`1.26e-14` relative error in FP64, cutting loss `56%` below 1D-GPTQ and `84%` below RTN).
-2. **Compensation-Shadow Inversion (`Q.2b`, `[FORMALIZED]`):** Because $\sum_j H_{jj} = \operatorname{Tr}(H)$ while $\prod_j S_j = \det(H)$, strongly correlated/spiky layers have $\sum S_j \ll \operatorname{Tr}(H)$ (GPTQ absorbs their rounding error almost for free!), whereas isotropic high-entropy layers have $S_j = H_{jj}$ (uncompensable!). Naive RTN/`imatrix` bit allocation prices $\operatorname{Tr}(H)$, wasting bits on spiky layers and suffering **`4.50×` worse** actual GPTQ error at matched `2.50 bpw`.
-3. **Balanced-GMD (`Q.8`, `[FORMALIZED]`):** Equalizing conditional pivots via Geometric-Mean Decomposition (`R_GMD`) improves the continuous compensated surrogate floor from arithmetic mean to geometric mean by $(\mathrm{AM}(\sigma)/\mathrm{GM}(\sigma))^2$ — though again, discrete shared-scale codebooks must be tested directly on actual packed error!
+   for every rounding grid under this feedback rule. Across 15 synthetic matrix pairs of size `24 × 32` at 3 bits the maximum relative discrepancy was `1.26e-14` in FP64. Reported quadratic loss fell `56%` against 1D GPTQ and `84%` against RTN.
+2. **Compensation-Shadow Inversion (`Q.2b`).** Each Schur pivot satisfies $0<S_j\le H_{jj}$. A small product $\prod_j S_j=\det H$ alone gives no large reduction in their sum. Even a highly unequal diagonal $H$ has $\sum_j S_j=\operatorname{Tr}H$. In the Q.2b example, pricing by trace instead of the compensated pivots gave **`4.50×` higher** GPTQ error at matched `2.50 bpw`.
+3. **Geometric mean decomposition (`Q.8`).** For the surrogate $J_{\mathrm{comp}}=\operatorname{Tr}(\widetilde Q)\sum_j S_j(\widetilde P)/d$, equal pivots and a scalar $\widetilde Q$ attain $d\det(PQ)^{1/d}$. Take $M=R_{\mathrm{GMD}}Q^{1/2}$ with the pivot order chosen accordingly. The ratio of the marginal floor to this compensated floor is $(\mathrm{AM}(\sigma)/\mathrm{GM}(\sigma))^2$. Rotating an already balanced pair equalizes pivots but generally leaves $\widetilde Q$ nonscalar.
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Explains *both* why conditional least squares slashes quantization distortion AND why real-arithmetic gauges fail when mismatched to fixed discrete vector codebooks.
-- **Limitations & Failure Boundaries:** (1) `Q.2` is exact for the *local quadratic surrogate* $\operatorname{Tr}(\Gamma E H E^\top)$, NOT exact for end-to-end model KL! (2) Even continuous post-quantization ridge repair (`PA-AM` on SwiGLU `down_proj`) regressed slightly (`0.35524 → 0.39048` on `V`) once projected back onto discrete 2-bit GGML codebooks.
+- **Limitations & Failure Boundaries:** (1) `Q.2` is exact for the *local quadratic surrogate* $\operatorname{Tr}(\Gamma(W-Q)H(W-Q)^\top)$, NOT exact for end-to-end model KL! (2) Even continuous post-quantization ridge repair (`PA-AM` on SwiGLU `down_proj`) regressed slightly (`0.35524 → 0.39048` on `V`) once projected back onto discrete 2-bit GGML codebooks.
 
 #### Practitioner Checklist & Next Bridge
 - **Keep the original BF16 parameterization as your default starting point for stock native GGUF quantization**; optimize the *encoder* inside the native codebook space first.
 - **Price compensated bit allocation by post-compensation Schur residual, never raw `Tr(H)`.**
 - *Next:* What happens when you build the optimal native-codebook Hessian-compensated encoder (`encE`) — it cuts local reconstruction error by **52.7%** across every tensor — and **explodes full-model KL by `+18.4%`**? Chapter 17 solves the crime scene.
+
+#### Sources and contributions for Chapter 16
+
+**What we contribute.** The chapter uses a codebook transport test to diagnose why an exact real change of coordinates can alter discrete rounding. It connects the project’s two-sided residual calculation and allocation reversal to concrete tests of the encoder and file format.
+
+##### Earlier and related work
+
+- [Elias Frantar, Saleh Ashkboos, Torsten Hoefler and Dan Alistarh (2023), GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers](https://arxiv.org/abs/2210.17323). The sequential compensation update and inverse Cholesky implementation supply the one-sided construction. The preprint appeared in 2022.
+- [Jerry Chee, Yaohui Cai, Volodymyr Kuleshov and Christopher De Sa (2023), QuIP: 2-Bit Quantization of Large Language Models With Guarantees](https://arxiv.org/abs/2307.13304). LDLQ connects triangular error feedback to the factorization pivots. Incoherence processing also precedes the coordinate experiments here.
+- [Ji Lin et al. (2023), AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration](https://arxiv.org/abs/2306.00978). Activation-aware channel scaling motivates the F2 comparator. F2 is a local variant of that idea.
+- [Saleh Ashkboos et al. (2024), QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs](https://arxiv.org/abs/2404.00456). QuaRot uses compensating rotations and Hadamard transforms in transformers. Its quantization pipeline differs from the native GGUF tests.
+- [Albert Tseng, Zhaofeng Sun and Christopher De Sa (2025), Model-Preserving Adaptive Rounding](https://arxiv.org/abs/2505.22988). YAQA adapts rounding to Kronecker factors of a layer Hessian for full-model KL. This precedes Q.2’s use of curvature on both sides of a weight matrix.
+- [Jiale Chen, Torsten Hoefler and Dan Alistarh (2026), GPTQ-2D: Cubic-Time Two-Sided Adaptive Rounding](https://arxiv.org/abs/2607.27042). The preprint describes two-sided triangular rounding for separable curvature. Its stated scope overlaps Q.2 directly. An equation-by-equation comparison remains open.
+- [Yi Jiang, William W. Hager and Jian Li (2005), The geometric mean decomposition](https://doi.org/10.1016/j.laa.2004.09.018). The equal-diagonal triangular factorization supplies the constructive step in Q.8. The Schur pivots are squared diagonal factors in the corresponding order.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), Gnomon Operator-Quotient Quantization & Architecture Efficiency Theory, v2](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/GNOMON_OPERATOR_QUANTIZATION_THEORY.md). Q.2 gives the normalized innovation identity and the 15-matrix check. Q.2b reports the allocation reversal. Q.8 separates a balanced rotation from the full optimizing change of coordinates. The companion results table reports the PyTorch comparison.
+- [LocalSymmetry / Gnomon (2026), Quantization and calibration study plan](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/PREREGISTRATION_GQQ_AND_GQA_EB.md). Read the dated amendment alongside the original hypotheses. The summary comparisons of native file formats still need encoder versions and run-level denominators.
 
 ---
 
@@ -2051,10 +2383,12 @@ Take positive definite $H$ and $\Gamma$. With inverse Cholesky factors $U^\top U
 
 > **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]` · `[FAILED GATE]`
 
+[Sources and contributions](#sources-and-contributions-for-chapter-17)
+
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** A native Hessian-compensated `IQ2_XS` quantizer cuts calibration reconstruction error by **$-52.7\%$** (all `252/252` tensors) and unseen validation reconstruction error by **$-46.9\%$**, **yet blows up full-model validation KL by $+18.4\%$ and perplexity from `20.82 → 32.55`!**
 > - **Hidden Cause:** Token position $t = 0$ (the attention sink) accounted for only $13/32{,}768 = 0.04\%$ of calibration tokens AND had $10\times$ smaller RMS — receiving just **`0.0004%` of unweighted $H_0$'s trace** while holding massive downstream attention influence amplified by per-head RMSNorm ($1/r(k)$).
-> - **Core Law (`Q.2-SINK`, `Q.RD`, `Q.KL-FLIP`):** Reweighting strata by trace-normalized downstream sensitivity ($\omega_g^\star = L_g / \sum L_j$) rescues `attn_k` with **zero extra data** and slashes matched-byte KL by **`21%–38%`**; simultaneously, `Q.RD` ($L(\widehat a) \le \min L + 2\epsilon$) explains why noisy MILP reallocation regresses, and `Q.KL-FLIP` proves why lower KL never automatically guarantees higher multiple-choice accuracy.
+> - **Core law (`Q.2-SINK`, `Q.RD`, `Q.KL-FLIP`).** Using the same calibration tokens, the project tested a fixed three-stratum mixture with diagonal shrinkage. Mean KL fell `21%–38%` against four byte-matched stock files. One comparison failed the decision guardrail. Theorems 17.1–17.3 explain what the surrogate can certify and where additional measurements are needed.
 > - **5-Minute Check:** Isolate failing projections via single-suffix swaps, stratify calibration Hessians by prefix position ($t = 0$, $t = 1..3$, body), and always track **both** KL and downstream decision margins (`MMLU-Pro`).
 
 #### Opening Failure & Intuition
@@ -2076,7 +2410,7 @@ Single-suffix causal swaps isolated the culprit to **one single tensor family (`
 
 Layer microscopy (`L = 32..35`) revealed the exact crime scene. On tokens $t > 0$, `encE` beat stock `L` cleanly (`pre_relErr 0.233 → 0.179`, `postNorm_cos 0.9697 → 0.9820`). **At token $t = 0$ (the attention-sink token)**, there were only `13` sequence starts out of `32,768` calibration tokens (`0.04%`) AND `t = 0` had $\sim 10\times$ smaller RMS:
 $$\frac{13 \times (0.1)^2}{32{,}755 + 13 \times (0.1)^2} \;\approx\; 3.97 \times 10^{-6} \;=\; \mathbf{0.0004\%\text{ of }\operatorname{Tr}(H_0)!!}$$
-*(Precision note: `t = 0` contributed `0.0004%` of $H_0$'s trace — do not sloppily call that a literal mathematical nullspace!)* Because `t = 0` barely registered in $H_0$, the encoder happily sacrificed `K(t = 0)` to shave tiny error off the other `99.96%` of tokens, spiking `K(t = 0)` error `2.3×` (`postNorm_cos 0.982 → 0.849`). Because *every downstream token* $t = 1 \dots T-1$ attends heavily to `K(t = 0)` — amplified by per-head `k_norm` — corrupting that `0.0004%`-energy direction poisoned the entire sequence!
+The estimated trace share of `0.0004%` is small and positive. At sequence starts, post-normalization cosine fell from `0.982` to `0.849`. A key at that position can affect many later outputs when those queries give it substantial attention.
 
 
 > *Figure 17.1 — The `0.0004%` Attention-Sink Disaster & Rescue: unweighted Hessian `H_0` drops final attention output `0.9849 -> 0.0004`, while trace-normalized `H_sink` restores `0.9885` with zero extra calibration tokens.* *(Interactive SVG rendered in the web edition.)*
@@ -2085,23 +2419,23 @@ $$\frac{13 \times (0.1)^2}{32{,}755 + 13 \times (0.1)^2} \;\approx\; 3.97 \times
 #### Exact Mathematics Built From Basics
 
 ##### 1. Downstream Pullback & Attention-Key Sensitivity (`Q.2-PULLBACK`)
-For teacher probabilities $p_u = \operatorname{softmax}(z_u(W))$ and perturbation $e = \operatorname{vec}(E)$ with Fisher matrix $F_u = \operatorname{diag}(p_u) - p_u p_u^\top$, second-order Taylor expansion gives:
+For teacher probabilities $p_u = \operatorname{softmax}(z_u(W))$ and perturbation $e = \operatorname{vec}(E)$ with Fisher matrix $F_u = \operatorname{diag}(p_u) - p_u p_u^\top$, assume locally bounded third derivatives. The second-order Taylor expansion then gives
 $$\sum_u w_u D_{\mathrm{KL}}\bigl(p_u \,\|\, \operatorname{softmax}(z_u(W+E))\bigr) = \frac{1}{2} e^\top \left(\sum_u w_u J_u^\top F_u J_u\right) e + O(\|e\|^3), \qquad J_u e = \sum_t B_{ut} E x_t.$$
 For a single attention head $o_u = \sum_{t \le u} \alpha_{ut} v_t$, differentiating with respect to key $k_t$ gives the exact identity:
 $$\frac{\partial o_u}{\partial k_t} = \frac{\alpha_{ut}}{\sqrt{d}}(v_t - o_u) q_u^\top.$$
-Now recall **Chapter 10's RMSNorm Jacobian** $DN(k) = \frac{I}{r(k)} - \frac{kk^\top}{d r(k)^3}$: tangential key errors get multiplied by **$1/r(k)$**! Put both equations together: when token $t = 0$ has tiny pre-norm RMS $r(k_0)$ (so $0.0004\%$ of $H_0$'s trace!) AND receives large attention mass $\alpha_{u,0}$ across hundreds of later positions $u \ge 1$ with $v_0 \neq o_u$, its downstream leverage is enormous despite vanishingly small input energy!
+Chapter 10 gives the RMSNorm derivative $DN(k)=I/r(k)-kk^\top/(d\,r(k)^3)$ before any learned gains. A tangential perturbation scales by $1/r(k)$. The trace share above measures the input $x_0$, whereas this amplification depends on the projected key $k_0$. Assess them separately. A large downstream effect also requires a perturbation that changes the query score and a value different from $o_u$.
 
 ##### 2. Stratified Trace-Normalized Curvature (`Q.2-SINK-A/B`)
-Partition calibration tokens into strata $g$ (here: body, $t = 0$ starts, and $t = 1..3$ early prefixes — sliced from the **exact same 32,768 tokens `C`**, zero new data!), compute $H_g = \frac{1}{N_g}\sum_{t \in g} x_t x_t^\top$, and trace-normalize each stratum to reference trace $\tau = \operatorname{Tr}(H_{\mathrm{body}})$:
+Partition calibration tokens into strata $g$ (here: body, $t = 0$ starts, and $t = 1..3$ early prefixes — sliced from the **exact same 32,768 tokens `C`**, zero new data!), compute $H_g = \frac{1}{N_g}\sum_{t \in g} x_t x_t^\top$, and assume $\operatorname{Tr}(H_g)>0$, $\omega_g>0$ and $\sum_g\omega_g=1$. Normalize each stratum to reference trace $\tau = \operatorname{Tr}(H_{\mathrm{body}})$:
 $$H_\omega := \sum_g \omega_g \frac{\tau}{\operatorname{Tr}(H_g)} H_g \quad \Longrightarrow \quad \operatorname{Tr}(E H_\omega E^\top) = \sum_g \omega_g \tau \frac{\sum_{t \in g}\|Ex_t\|^2}{\sum_{t \in g}\|x_t\|^2}.$$
 **`Q.2-SINK-A` (Trace Conservation):** $H_\omega$ preserves $\operatorname{Tr}(H_\omega) = \tau$ and measures a weighted sum of **stratum-relative reconstruction errors**!
 
 > **Theorem 17.1 (Downstream Response Certificate — `Q.2-SINK-B`).** *If the linearized downstream response splits by stratum as $Ae = \sum_g A_g e$ with $\|A_g e\| \le L_g \sqrt{h_g(e)}$, then by Cauchy–Schwarz,*
 > $$\|Ae\|^2 \;\le\; \left(\sum_g \frac{L_g^2}{\omega_g}\right)\left(\sum_g \omega_g h_g(e)\right),$$
-> *whose prefactor is uniquely minimized at $\omega_g^\star = L_g / \sum_j L_j$ (value $(\sum_g L_g)^2$).*
+> *whose prefactor, for every $L_g>0$, is uniquely minimized at $\omega_g^\star = L_g / \sum_j L_j$ (value $(\sum_g L_g)^2$).*
 
 In our fixed `Gnomon v2.1` intervention (weights `(0.65, 0.25, 0.10)` + fixed-intensity `80%/20%` diagonal shrinkage $H_{\mathrm{reg}} = 0.80 H_{\mathrm{sink}} + 0.20\operatorname{diag}(H_{\mathrm{sink}})$ — an empirical surrogate inspired by `Q.2-SINK-B`, not a claim that `(0.65, 0.25, 0.10)` is universally optimal!):
-- Testing ONLY `attn_k` flipped `+26.52%` disaster immediately to **`-15.90%` `V` KL** (`0.46670` vs. `0.55493`, `-6.46%` WT103)!
+- Testing ONLY `attn_k` flipped an increase of `26.52%` on `V_short` to a decrease of `15.90%` on `V` (`0.46670` vs. `0.55493`, `-6.46%` WT103)!
 - Applied uniformly across all 36 layers, `Block-256 + Rank-32` Nyström Woodbury recovered **`88.59%`** of Full-H's validation KL improvement (`(0.55493 - 0.35524)/(0.55493 - 0.32951)`) at `8.9×–33.8×` smaller metric memory.
 
 ##### 3. Locked 100K 5-Domain Certification — Wins AND Honest Failure Boundaries (`Qwen/Qwen3-4B`)
@@ -2120,6 +2454,8 @@ Evaluated on untouched `100,000` next-token positions (`T`: code, math, multilin
 ##### 4. Two Essential Failure Laws Every Practitioner Must Know
 
 **Why can lower KL accompany lower accuracy?** In row 4 (`IQ3_XXS` against stock `L`), mean KL fell 25.10% across five domains and the `WT103` perplexity fell 3.71%. Yet `MMLU-Pro` lost 3.6 percentage points. There were 30 gains and 48 losses with a two-sided sign test giving $p=0.0535$. This failed the study's preregistered guardrail.
+
+The tie distribution below appears in [Jain et al., Appendix D](https://proceedings.mlr.press/v151/anand-jain22a/anand-jain22a.pdf#page=25). We use it to check when a lower average KL can still hide a changed answer.
 
 > **Theorem 17.2 (Exact KL Threshold to Flip an Argmax — `Q.KL-FLIP`).** Let $p$ be a positive distribution with unique leader $p_1$ and runner-up $p_2$. The smallest forward KL that allows any competitor to tie or beat the leader is
 >
@@ -2192,17 +2528,37 @@ assert unweighted[-1] < 0.001 and abs(rescued[-1] - y[-1]) < 0.005
 - **Beat the uniform encoder first before trusting cross-tensor MILP reallocation.**
 - *Next:* In Chapter 17, one corrupted key was reused across *hundreds of tokens*. What happens when a **looped Transformer** reuses the *same weight matrix* across **multiple recurrent depth passes**? Chapter 18 uncovers the exact same shared-use algebra (`Q.JOINT`) — and shows how to turn coherent error into destructive cancellation at equal bytes.
 
+#### Sources and contributions for Chapter 17
+
+**What we contribute.** The project isolates a key-projection failure and tests a three-stratum, trace-normalized calibration rule with diagonal shrinkage. The chapter reports matched-byte comparisons alongside a decision guardrail that failed despite lower KL and a separate allocation experiment that regressed.
+
+##### Earlier and related work
+
+- [Guangxuan Xiao et al. (2024), Efficient Streaming Language Models with Attention Sinks](https://arxiv.org/abs/2309.17453). The initial tokens attracting substantial attention are the attention-sink phenomenon. The paper studies streaming inference. How much leverage a particular key has depends on the head and the input.
+- [Yi-Lin Sung, Prateek Yadav, Jialu Li, Jaehong Yoon and Mohit Bansal (2025), RSQ: Learning from Important Tokens Leads to Better Quantized LLMs](https://arxiv.org/abs/2503.01820). RSQ scales tokens by importance before forming second-order GPTQ statistics. Its attention-based rule is a direct predecessor to reweighting calibration curvature. Here the rule uses three position strata and normalizes each trace.
+- [Yongkang Yang et al. (2026), Round the Sink, Not the Basis: Learned Sink Rounding for Low-Bit LLM Quantization](https://arxiv.org/abs/2612.21533). The December 14 preprint describes learning rounding offsets for the attention sink. It addresses the same vulnerable position with a different intervention.
+- [Jerzy Neyman (1934), On the Two Different Aspects of the Representative Method: The Method of Stratified Sampling and the Method of Purposive Selection](https://doi.org/10.1111/j.2397-2335.1934.tb04184.x). The proportional allocation in Theorem 17.1 has the same optimization form as optimal allocation in stratified sampling. Here the coefficients bound downstream responses and the variables are metric weights.
+- [Shubham Anand Jain et al. (2022), PAC Mode Estimation using PPR Martingale Confidence Sequences](https://proceedings.mlr.press/v151/anand-jain22a/anand-jain22a.pdf#page=25). Appendix D opens with the exact alternative distribution for Theorem 17.2. Average the two leading masses and leave every other mass unchanged. The authors distinguish the tied boundary from a strict change of mode in the lower bound of Shah et al. (2020).
+- [Shai Shalev-Shwartz and Shai Ben-David (2014), Understanding Machine Learning: From Theory to Algorithms](https://doi.org/10.1017/CBO9781107298019). Lemma 4.2 gives the standard uniform-error argument for an empirical minimizer. Theorem 17.3 uses the same two error terms for a surrogate on a byte-constrained set.
+- [Yubo Wang et al. (2024), MMLU-Pro: A More Robust and Challenging Multi-Task Language Understanding Benchmark](https://arxiv.org/abs/2406.01574). This is the benchmark source. The sampled questions, win and loss counts, decision margins and pass criteria belong to the project’s evaluation.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon Research Series (2026), Hidden Information, public evidence register](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/docs/evidence.json). Claims Q-SINK-IQ2XXS-001 through Q-SINK-IQ3XXS-004-FAIL document the four stock comparisons. Q-RD-MILP-005-FAIL records the 4B allocation regression. These entries are project summaries of the historical evaluation.
+
 ---
 
 ## Chapter 18 — When a Transformer Thinks Twice
 ### *Looped Spherical Geometry, Coherent Perturbation Resonance, Equal-Storage Paired Codebooks, Finite Optimal Depth, and Channel vs. Reasoning*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]` · `[FAILED GATE]` · `[OPEN]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]` · `[FAILED GATE]` · `[OPEN]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-18)
 
 > **TL;DR — Diagnostic Card**
-> - **Symptom:** Repeating a shared Transformer block $T$ times improves observability on paper, yet (a) tied weight quantization errors accumulate **coherently** ($\mathcal{R}_4 = 2.55\times$ worse than independent noise!), (b) deeper looping peaks early and then degrades, and (c) opening a cross-token sidecar channel does not automatically teach multi-hop reasoning.
+> - **Symptom:** Repeating a shared Transformer block $T$ times improves observability on paper, yet (a) tied weight quantization errors accumulate **coherently** (the measured ratios were 2.548 for tied errors and 1.023 for independent passes, a factor of 2.49), (b) deeper looping peaks early and then degrades, and (c) opening a cross-token sidecar channel does not automatically teach multi-hop reasoning.
 > - **Hidden Cause:** Shared perturbations obey `Q.JOINT` / `L.4` ($\|\sum J_s e\|^2 \in [0, T\sum\|J_s e\|^2]$), compulsory recurrent drift imposes a finite optimal depth $T^\star(\sigma)$ (`U.L4-B`), and a communication channel is distinct from a learned reasoning circuit.
-> - **Core Law (`U.L3` & `U.L4`):** Decoding ONE 4-bit index stream through alternating paired tables $(c^A_{q_i}, c^B_{q_i})$ strictly reduces error iff $D_\perp^\top r \neq 0$ (verified at exact equal bytes on `Qwen3.8-27B` `M_9`); meanwhile linear observability can grow monotonically while total risk turns upward past $T^\star(\sigma)$.
+> - **Core law (`U.L3` and `U.L4`).** For fixed indices and unrestricted real tables, the optimum of the linearized least-squares problem improves strictly iff $D_\perp^\top r\ne 0$. The equal-byte `M_9` comparison tests particular implementations. A separate model shows why adding observations can improve observability while total risk rises.
 > - **5-Minute Check:** Test equal-storage baselines (`TIED_RTN4`, `TIED_FIT16`), verify `T=1` containment bit-for-bit, and ablate any new recurrent channel to verify the model actually *uses* it!
 
 #### Opening Failure & Intuition
@@ -2221,16 +2577,16 @@ Yet the moment you actually loop a quantized middle block $T$ times, **three sur
 #### Exact Mathematics Built From Basics
 
 ##### 1. Coherent Perturbation Resonance (`L.4 / Q.10`) — Same Algebra as Chapter 17!
-When a shared weight perturbation $e$ acts across $T$ loop passes, the linearized output shift is $\delta y_T = \sum_{s=1}^T J_s e =: \sum_{s=1}^T v_s$. Define the **coherence ratio** $\mathcal{R}_T := \|\sum_s v_s\|^2 / \sum_s \|v_s\|^2$:
+When a shared weight perturbation $e$ acts across $T$ loop passes, the linearized output shift is $\delta y_T = \sum_{s=1}^T J_s e =: \sum_{s=1}^T v_s$. When at least one $v_s$ is nonzero, define the **coherence ratio** $\mathcal{R}_T := \|\sum_s v_s\|^2 / \sum_s \|v_s\|^2$:
 $$\mathcal{R}_T = 1 + \frac{2\sum_{s < t}\langle v_s, v_t\rangle}{\sum_s \|v_s\|^2} \;\in\; [0, T].$$
 *(Precision note: $\mathcal{R}_T > 1$ is the **positive-resonance regime**, not a universal law — $\mathcal{R}_T = 0$ is exact destructive cancellation, $0 < \mathcal{R}_T < 1$ is net cancellation, $\mathcal{R}_T = T$ is perfect alignment!)* Notice this is **literally `Q.JOINT`** from Chapter 17, with pass index $s$ playing the role of token index $t$!
 
 ##### 2. Equal-Index Paired Codebooks (`U.L3-A/B`)
-Can we turn positive resonance ($\mathcal{R}_T > 1$) into **destructive cancellation ($\mathcal{R}_T < 1$) at the EXACT SAME storage budget**? Store ONE 4-bit index $q_i \in \{0, \dots, 15\}$ per weight, decoded on odd passes via $c^A_{q_i} = \mu_{q_i} + v_{q_i}$ and on even passes via $c^B_{q_i} = \mu_{q_i} - v_{q_i}$!
+Can alternating tables turn positive resonance into cancellation while retaining the same index stream? The toy calculation counts the indices. A total-byte comparison must count the decoder tables and metadata too. Store ONE 4-bit index $q_i \in \{0, \dots, 15\}$ per weight, decoded on odd passes via $c^A_{q_i} = \mu_{q_i} + v_{q_i}$ and on even passes via $c^B_{q_i} = \mu_{q_i} - v_{q_i}$!
 
 > **Theorem 18.1 (Paired Codebook Classification & 17-Weight Witness — `U.L3-A/B`).**
-> 1. *Exact Classification:* For fixed index assignment $q$ and linearized objective $L_q(\mu, v) = \|Z_q\mu + D_q v - y\|^2$ (tied subclass $v = 0$), let $r = (I - P_Z)y$ and $D_\perp = (I - P_Z)D_q$. Then $L_{\mathrm{tied}}^\star(q) - L_{\mathrm{paired}}^\star(q) = \|P_{D_\perp} r\|^2$, strictly positive **iff** $D_\perp^\top r \neq 0$. Swapping tables ($v \mapsto -v$) isolates the cross-term via $L(1) - L(-1) = 4\langle r_0, Dv\rangle$.
-> 2. *17-Weight 16-Level Witness (`[FORMALIZED]`):* Take targets $w_i = i$ ($i = 0, \dots, 16$) with pass weights $a_0 = \frac{3}{4}, a_1 = \frac{1}{4}, a_i = \frac{1}{2}$ ($i \ge 2$) and effective value $\widehat w_i = a_i c^A_{q_i} + (1 - a_i)c^B_{q_i}$. Any 16-level tied table must collide two integers, forcing $R_{\mathrm{tied}}^\star = \frac{1}{2}$ ($\mathcal{R}_4 = 3.2$). Giving $w_0, w_1$ the same index with $c^A = -\frac{1}{2}, c^B = +\frac{3}{2}$ recovers $\frac{3}{4}(-\frac{1}{2}) + \frac{1}{4}(\frac{3}{2}) = 0$ and $\frac{1}{4}(-\frac{1}{2}) + \frac{3}{4}(\frac{3}{2}) = 1$ with **$R_{\mathrm{paired}}^\star = 0$**!
+> 1. *Exact Classification:* For fixed index assignment $q$ and linearized objective $L_q(\mu, v) = \|Z_q\mu + D_q v - y\|^2$ (tied subclass $v = 0$), let $r = (I - P_Z)y$ and $D_\perp = (I - P_Z)D_q$. Then $L_{\mathrm{tied}}^\star(q) - L_{\mathrm{paired}}^\star(q) = \|P_{D_\perp} r\|^2$, strictly positive **iff** $D_\perp^\top r \neq 0$. This is [partial regression](https://doi.org/10.1080/01621459.1963.10480682) on $D_\perp$. For the swap check, hold $\mu$ fixed and write $r_0=Z_q\mu-y$, $D=D_q$ and $L(t)=L_q(\mu,tv)$. Swapping tables isolates the cross-term via $L(1) - L(-1) = 4\langle r_0, Dv\rangle$.
+> 2. *17-Weight 16-Level Witness:* Take targets $w_i = i$ ($i = 0, \dots, 16$) with pass weights $a_0 = \frac{3}{4}, a_1 = \frac{1}{4}, a_i = \frac{1}{2}$ ($i \ge 2$) and effective value $\widehat w_i = a_i c^A_{q_i} + (1 - a_i)c^B_{q_i}$. Any 16-level tied table must collide two integers, forcing $R_{\mathrm{tied}}^\star = \frac{1}{2}$ when two adjacent targets share their midpoint and the other targets are exact. For the collision of 0 and 1 in Lab 2, splitting $a_i$ equally across the two odd passes and $1-a_i$ equally across the two even passes gives $\mathcal{R}_4=3.2$. Giving $w_0, w_1$ the same index with $c^A = -\frac{1}{2}, c^B = +\frac{3}{2}$ recovers $\frac{3}{4}(-\frac{1}{2}) + \frac{1}{4}(\frac{3}{2}) = 0$ and $\frac{1}{4}(-\frac{1}{2}) + \frac{3}{4}(\frac{3}{2}) = 1$ with **$R_{\mathrm{paired}}^\star = 0$**!
 
 **Live `Qwen/Qwen3.8-27B` Equal-Storage Showdown (`M_9 down_proj`, `356.5M` weights, 24 completely unseen WT103 blocks `[100,124)`):**
 Every single arm serialized to the **exact same `183,828,768` bytes** (`4.125 bpw` Track A, AND `64/64` audited pages passed literal `4.000 bpw` Kraft `{3,4,5}`-bit packing with `0.0` bitwise roundtrip error!):
@@ -2240,9 +2596,9 @@ Every single arm serialized to the **exact same `183,828,768` bytes** (`4.125 bp
 ##### 3. Why Deeper Loops Eventually Hurt: Finite Optimal Horizon (`U.L4-A/B`)
 In a linear system $x_{s+1} = Ax_s, y_s = Cx_s$, stacking observations $\mathcal{O}_T = [C; CA; \dots; CA^{T-1}]$ monotonically shrinks the unobservable kernel ($\ker\mathcal{O}_{T+1} \subseteq \ker\mathcal{O}_T$, stabilizing at the Krylov plateau). **Yet adding passes can STILL hurt prediction!**
 
-> **Theorem 18.2 (Finite Optimal Depth Under Compulsory Drift — `U.L4-B`).** *Take $A = \operatorname{diag}(\rho, 1)$ ($\rho > 1$), $C = I$, $S_T = \sum_{s=0}^{T-1}\rho^{2s}$, unit-variance observation noise (OLS estimate), plus independent compulsory recurrent drift $d_{s+1} = \rho d_s + \sigma\xi_s$ ($d_0 = 0$). Then:*
+> **Theorem 18.2 (Finite Optimal Depth Under Compulsory Drift — `U.L4-B`).** *Take $A = \operatorname{diag}(\rho, 1)$ ($\rho > 1$), $C = I$, $S_T = \sum_{s=0}^{T-1}\rho^{2s}$, and centered observation noise with identity covariance across coordinates and times. Separately let $d_{s+1}=\rho d_s+\sigma\xi_s$ with $d_0=0$ and independent centered unit-variance innovations independent of the observations. Define risk as the expected squared error of the least-squares estimate of $x_0$ from $T$ observations plus $\mathbb E[d_T^2]$. The risk and its earliest minimizing depth for $\sigma>0$ are*
 > $$R_T(\sigma) = \frac{1}{T} + \frac{1}{S_T} + \sigma^2 S_T, \qquad T^\star(\sigma) = \min\left\{T \ge 1 : \sigma^2 \ge \frac{1}{S_T S_{T+1}} + \frac{1}{T(T+1)\rho^{2T}}\right\}.$$
-> *For every $\sigma > 0$, total risk has a **finite minimum $T^\star(\sigma)$** even while $\sigma_{\min}(\mathcal{O}_T) = \sqrt{T}$ strictly increases at every step!*
+> *Subtract consecutive risks and use $S_{T+1}-S_T=\rho^{2T}$. The difference is nonnegative exactly at the displayed threshold, whose right side strictly decreases to zero. For every $\sigma > 0$, total risk has a **finite minimum $T^\star(\sigma)$** even while $\sigma_{\min}(\mathcal{O}_T) = \sqrt{T}$ strictly increases at every step!*
 
 ##### 4. Communication Channel $\neq$ Learned Reasoning Circuit (Stage 2 Honest Post-Mortem)
 On pure full-attention `Qwen/Qwen3-4B` (`layers[15:17]`, clean zero-shortcut $S_5$ register swaps after catching v1's positional leak):
@@ -2296,6 +2652,8 @@ assert np.array_equal(best, [20, 12, 7, 4])
 `Lab 2 | Tied: L=0.5, R4=3.2 | Paired: L=0.0, R4=0.0 | bytes=9`
 `Lab 4 | Optimal depths T*(sigma): {0.0: 20, 0.001: 12, 0.01: 7, 0.1: 4}`
 
+At zero drift, 20 is the last grid point. Risk keeps decreasing beyond it.
+
 #### When can two passes share a smaller reader?
 
 You have a cheap reader from the first pass and a second reader fitted after re-entry. Both consume the same input vector. Can the two readers share a smaller set of coordinates without sacrificing most of either map? The exact width from Chapter 15 can be discouraging. The approximate answer can be much better.
@@ -2318,7 +2676,7 @@ $$
 >
 > where the left side ranges over orthogonal projectors.
 
-This is a two-criterion [fair PCA](https://papers.nips.cc/paper_files/paper/2019/hash/2201611d7a08ffda97e3e8c6b667a1bc-Abstract.html) calculation applied to readers. See also [Shen, Davis, Lu and Bai on eigenvalue optimization](https://arxiv.org/abs/2503.00299).
+This is a two-criterion [fair PCA](https://papers.nips.cc/paper_files/paper/2019/hash/2201611d7a08ffda97e3e8c6b667a1bc-Abstract.html) calculation applied to readers. See also the [2025 preprint](https://arxiv.org/abs/2503.00299) and the [2026 journal article by Shen, Davis, Lu and Bai](https://doi.org/10.1007/s10543-026-01109-9).
 
 **Proof.** The smaller of two captured fractions is at most any weighted average of them. For a fixed weight $t$, the best average is the sum of the top $k$ eigenvalues. To see this, diagonalize the mixture. The projector's diagonal entries lie in $[0,1]$ and sum to $k$. Putting all the weight on the largest eigenvalues attains the bound.
 
@@ -2393,10 +2751,32 @@ Each reader alone can reach error $4/25$. With unrestricted energy the shared bi
 - **Always run an ablation gate (disabling the channel at test time) before claiming a recurrent sidecar drives task reasoning.**
 - *Closing question leading into Part VI:* If repeated computation can reuse a frozen KV cache across depth passes (`+0.25%` PPL on `Qwen3.8-27B`!), **how much of the original KV cache actually needs to be stored in the first place?** Part VI delivers the complete answer — and the exact irreducible floor.
 
+#### Sources and contributions for Chapter 18
+
+**What we contribute.** The chapter gives an alternating two-table construction with a shared index stream, a collision example and a table-swap diagnostic. It derives a finite stopping threshold in an explicit drift model and translates two-reader compression into a width calculation and a one-channel test with gain and energy limits. The project reports comparisons against fitted tied tables and a reasoning test that missed its target.
+
+##### Earlier and related work
+
+- [Mostafa Dehghani et al. (2019), Universal Transformers](https://arxiv.org/abs/1807.03819). Recurrence over depth using a shared transformer transformation is established architectural work. The chapter investigates errors and reader sharing when reusing a particular fitted block.
+- [Imanol Schlag, Kazuki Irie and Jürgen Schmidhuber (2021), Linear Transformers Are Secretly Fast Weight Programmers](https://proceedings.mlr.press/v139/schlag21a.html). The delta-rule update in fast-weight linear attention supplies the architectural precedent for the DeltaNet side channel. The transfer and ablation results belong to the project.
+- [Nux Li (2026), Quantizing Looped Transformers: Feedback Exposure and Calibration Blindness](https://arxiv.org/abs/2609.30820). The preprint examines propagation of quantization errors under feedback and calibration on states that miss later recurrent inputs. The alternating table construction asks a narrower question.
+- [Zhixiong Zhao et al. (2026), LoopQuant: Accurate and Efficient Post-Training Quantization for Looped Transformers](https://arxiv.org/abs/2610.16368). LoopQuant studies how activation distributions and quantization sensitivity vary across uses of shared weights. This is close prior work on quantization across passes.
+- [Ragnar Frisch and Frederick V. Waugh (1933), Partial Time Regressions as Compared with Individual Trends](https://doi.org/10.2307/1907330). Theorem 18.1 uses the Frisch–Waugh–Lovell residualization principle. Projecting off the tied design before fitting the extra columns gives the reduction in squared error.
+- [Uthaipon Tantipongpipat, Samira Samadi, Mohit Singh, Jamie H. Morgenstern and Santosh Vempala (2019), Multi-Criteria Dimensionality Reduction with Applications to Fairness](https://papers.nips.cc/paper_files/paper/2019/hash/2201611d7a08ffda97e3e8c6b667a1bc-Abstract.html). The exact two-group fair PCA result precedes 18.3. The normalized reader objectives are captured-variance criteria on two positive semidefinite matrices.
+- [Junhui Shen, Aaron Davis, Ding Lu and Zhaojun Bai (2026), Fair principal component analysis via eigenvalue optimization](https://doi.org/10.1007/s10543-026-01109-9). The published version of the linked 2025 preprint gives the eigenvalue optimization approach to two-group fair PCA. Chapter 18 applies the two-criterion method to squared relative map errors.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon Research Series (2026), Hidden Information, public evidence register](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/docs/evidence.json). LOOP-PQ4-27B-006 records file sizes, the 64-page packing audit, KL ratios against tied rounding, and the held-out loss comparison with a fitted tied table over 24 blocks. The 17-weight witness is a separate calculation.
+- [LocalSymmetry / Gnomon (2026), One-channel feasibility](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/labs/one_channel.py). Computes the joint width, error and energy constraint for two scalar readers.
+
+**Evidence limit.** The main paired comparison has a summary record. The geometry scan, sidecar ablations and archived map fits need separate run records for replication.
 
 ---
 
 ## Part V Practice Problems & Worked Solutions
+
+The exercises use the methods and sources in [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#sources-and-contributions-for-chapter-15), [Chapter 16](https://localsymmetry.github.io/hidden-information-book/ch16.html#sources-and-contributions-for-chapter-16), [Chapter 17](https://localsymmetry.github.io/hidden-information-book/ch17.html#sources-and-contributions-for-chapter-17), [Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#sources-and-contributions-for-chapter-18). The numerical examples and worked solutions are Gnomon teaching materials.
 ### *Schur Complements, Discrete Gauge Falsification, Attention Sinks, KL-Flip Margins, Paired Codebooks & Finite Horizons*
 
 These four problems bring together continuous linear algebra (`Q.2`, `Q.3`), discrete quantization realities (`Q.DISC-A`, `Q.2-SINK`, `Q.KL-FLIP`, `Q.RD`), and looped computation (`L.4`, `U.L3`, `U.L4`).
@@ -2409,7 +2789,7 @@ These four problems bring together continuous linear algebra (`Q.2`, `Q.3`), dis
 
 **(b) Compensation-Shadow Inversion (`Q.2b`):** Now compare Layer A ($H_A = \begin{pmatrix} 1 & 0.98 \\ 0.98 & 1 \end{pmatrix}$) against an isotropic Layer B ($H_B = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$).
 1. Compute $\operatorname{Tr}(H_A)$ and $\operatorname{Tr}(H_B)$: how does a naive RTN / `imatrix` bit allocator divide bits between them?
-2. Compute the Schur pivots $(S_1, S_2)$ and their geometric mean $\sqrt{\det(H)} = \sqrt{S_1 S_2}$ for both layers. Under optimal 2-column GPTQ error ($2\sqrt{\det(H)}\sqrt{v_1 v_2}$), how many times larger is Layer B's error than Layer A's at equal bits, and how many **extra bits per weight** ($\frac{1}{2}\log_2(\mathrm{GM}_B / \mathrm{GM}_A)$) should Layer B receive over Layer A?
+2. Compute the Schur pivots $(S_1, S_2)$ and their geometric mean $\sqrt{\det(H)} = \sqrt{S_1 S_2}$ for both layers. Assume a continuous high-rate model $v_j=c\,2^{-2b_j}$ with the same $c$ throughout, an interior optimum and freely adjustable column rates at fixed total bits. Under the optimized two-column surrogate ($2\sqrt{\det(H)}\sqrt{v_1 v_2}$), how many times larger is Layer B's error than Layer A's at equal bits, and how many **extra bits per weight** ($\frac{1}{2}\log_2(\mathrm{GM}_B / \mathrm{GM}_A)$) should Layer B receive over Layer A?
 
 <details>
 <summary><strong>Show Worked Solution (Problem 5.1)</strong></summary>
@@ -2426,9 +2806,9 @@ These four problems bring together continuous linear algebra (`Q.2`, `Q.3`), dis
    - Layer A: $(S_1, S_2) = (0.0396, 1.0000)$, $\sum S_j = 1.0396$, $\mathrm{GM}_A = \sqrt{0.0396} \approx \mathbf{0.1990}$.
    - Layer B: $(S_1, S_2) = (1.0000, 1.0000)$, $\sum S_j = 2.0000$, $\mathrm{GM}_B = \mathbf{1.0000}$.
 
-   At equal bit width, Layer B's optimal compensated GPTQ error is $1.0000 / 0.1990 \approx \mathbf{5.03\times}$ **larger** than Layer A's! To equalize marginal distortion under GPTQ, Layer B deserves
+   At equal average rate with optimized column rates, Layer B’s modeled compensated error is $1.0000 / 0.1990 \approx \mathbf{5.03\times}$ **larger** than Layer A's! To equalize marginal distortion under GPTQ, Layer B deserves
    $$\Delta b = \frac{1}{2}\log_2\!\left(\frac{1.0000}{0.1990}\right) \approx \mathbf{+1.16\text{ extra bits/weight}}$$
-   over correlated Layer A — the exact opposite of what raw variance diagnostics suggest!
+   over correlated Layer A. A trace-only rule gives both layers the same budget.
 </details>
 
 
@@ -2466,7 +2846,7 @@ $$L(\widehat a) \;\le\; \widehat L(\widehat a) + \epsilon \;\le\; \widehat L(a^\
 1. Using Theorem 17.2 (`Q.KL-FLIP`), compute the **exact smallest forward KL divergence** $D_{\mathrm{KL}}(p \| q)$ that allows competitor 2 to tie or beat leader 1, and write down the exact achieving distribution $q^\star$.
 2. Compute the teacher's log-probability margin $m = \ln(p_1 / p_2)$ and use `Q.MARGIN` ($|\Delta m| \le 2\|\delta\|_\infty$) to find the smallest $\ell_\infty$ logit perturbation capable of closing that margin.
 
-**(b) When Equal-Storage Paired Codebooks Do Nothing (`U.L3-A`):** A developer implements paired codebooks $c^A_q = \mu_q + v_q,\; c^B_q = \mu_q - v_q$ on a 2-pass loop, expecting a guaranteed win over tied quantization (`TIED_FIT16`).
+**(b) When Equal-Index Paired Codebooks Do Nothing (`U.L3-A`):** A developer implements paired codebooks $c^A_q = \mu_q + v_q,\; c^B_q = \mu_q - v_q$ on a 2-pass loop, expecting a guaranteed win over tied quantization (`TIED_FIT16`).
 1. Construct a concrete scenario where **every** weight has identical sensitivity across odd and even passes ($a_i = \frac{1}{2}$ for all $i$), and show via Theorem 18.1 (`U.L3-A`, $D_\perp^\top r = 0$) that paired codebooks yield **literally zero gain** over tied quantization!
 2. Suppose instead an experiment measures $L(+v) = 1.40$ and table-swapped $L(-v) = 1.00$ (with tied $L(0) = 1.15$). Using the exact swap identity $L(1) - L(-1) = 4\langle r_0, Dv\rangle$, what sign error occurred in $v$, and what happens if you simply negate $v \mapsto -v$?
 
@@ -2475,12 +2855,12 @@ $$L(\widehat a) \;\le\; \widehat L(\widehat a) + \epsilon \;\le\; \widehat L(a^\
 
 **(a) `Q.KL-FLIP` & `Q.MARGIN`:**  
 1. The tie distribution averages the top two masses while leaving $p_3$ untouched: $q^\star = \left(\frac{0.55+0.43}{2}, \frac{0.55+0.43}{2}, 0.02\right) = \mathbf{(0.49, 0.49, 0.02)}$. By Theorem 17.2:
-   $$D_{\mathrm{KL}}(p \| q^\star) = 0.55\ln\!\left(\frac{0.55}{0.49}\right) + 0.43\ln\!\left(\frac{0.43}{0.49}\right) \approx 0.06354 - 0.05618 = \mathbf{0.007365\text{ nats}}!$$
-   Less than `0.0074` nats of KL suffices to flip the model's discrete answer!
+   $$D_{\mathrm{KL}}(p \| q^\star) = 0.55\ln\!\left(\frac{0.55}{0.49}\right) + 0.43\ln\!\left(\frac{0.43}{0.49}\right) \approx 0.063532 - 0.056167 = \mathbf{0.007365\text{ nats}}!$$
+   The displayed distribution ties the leading answers. An arbitrarily small additional transfer from the leader to its rival gives a strict flip while staying below `0.0074` nats.
 2. The teacher margin is $m = \ln(0.55 / 0.43) \approx \mathbf{0.2461\text{ nats}}$. Since $|\Delta m| \le 2\|\delta\|_\infty$, a logit perturbation of just **$\|\delta\|_\infty = m / 2 \approx \mathbf{0.1231}$** (`-0.1231` on choice 1, `+0.1231` on choice 2) closes the margin completely!
 
 **(b) Paired Codebook Null Regime & Swap Diagnostic:**  
-1. When every weight has $a_i = \frac{1}{2}$ (identical pass-1 and pass-2 Jacobians), the effective weight is $\widehat w_i = \frac{1}{2}(\mu_{q_i} + v_{q_i}) + \frac{1}{2}(\mu_{q_i} - v_{q_i}) = \mu_{q_i}$ — the differential vector $v$ cancels out of the objective identically ($D_q = 0 \implies D_\perp^\top r = 0$)! By `U.L3-A`, $L_{\mathrm{tied}}^\star - L_{\mathrm{paired}}^\star = \|P_{D_\perp} r\|^2 = \mathbf{0}$. (Paired cancellation strictly requires non-collinear pass Jacobians!)
+1. When every weight has $a_i = \frac{1}{2}$ (identical pass-1 and pass-2 Jacobians), the effective weight is $\widehat w_i = \frac{1}{2}(\mu_{q_i} + v_{q_i}) + \frac{1}{2}(\mu_{q_i} - v_{q_i}) = \mu_{q_i}$ — the differential vector $v$ cancels out of the objective identically ($D_q = 0 \implies D_\perp^\top r = 0$)! By `U.L3-A`, $L_{\mathrm{tied}}^\star - L_{\mathrm{paired}}^\star = \|P_{D_\perp} r\|^2 = \mathbf{0}$. For strict improvement the residualized differential columns must correlate with the tied residual. Non-collinearity alone is insufficient.
 2. From $L(+v) - L(-v) = 1.40 - 1.00 = +0.40 = 4\langle r_0, Dv\rangle > 0$, the differential table $v$ was applied with the **wrong sign** (resonating constructively with the tied residual $r_0$ instead of cancelling it!). Simply swapping tables ($v \mapsto -v$) drops loss immediately from `1.40` (worse than tied `1.15`!) down to **`1.00`** (strictly beating tied `1.15`!).
 </details>
 
@@ -2492,7 +2872,7 @@ $$L(\widehat a) \;\le\; \widehat L(\widehat a) + \epsilon \;\le\; \widehat L(a^\
 2. Alternating destructive cancellation: $(+1, -1, +1, -1)$;
 3. Mixed resonance: $(+1, +1, -1, +1)$.
 
-**(b) Mini 3-Weight, 2-Level Paired Witness (`U.L3-B`):** You must quantize three target weights $w = (0, 1, 5)$ using only **two** 1-bit indices $q_i \in \{0, 1\}$, with odd-pass weights $a = (0.75, 0.25, 0.50)$ and effective weight $\widehat w_i = a_i c^A_{q_i} + (1 - a_i) c^B_{q_i}$. Assigning $q = (0, 0, 1)$:
+**(b) Mini 3-Weight, 2-Level Paired Witness (`U.L3-B`):** You must quantize three target weights $w = (0, 1, 5)$ using one 1-bit index per target with **two** possible values $q_i \in \{0, 1\}$, with odd-pass weights $a = (0.75, 0.25, 0.50)$ and effective weight $\widehat w_i = a_i c^A_{q_i} + (1 - a_i) c^B_{q_i}$. Assigning $q = (0, 0, 1)$:
 1. Compute the minimum squared error $L_{\mathrm{tied}}^\star = \sum_i (\widehat w_i - w_i)^2$ for ANY tied 2-level table ($c^A = c^B = \mu$).
 2. Construct the exact paired table $(c^A, c^B)$ achieving **$L_{\mathrm{paired}}^\star = 0$** using the exact same 1-bit index stream $q = (0, 0, 1)$!
 
@@ -2545,11 +2925,13 @@ Everything we built across Parts I through V — observation fibers, fault-toler
 
 > **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]`
 
+[Sources and contributions](#sources-and-contributions-for-chapter-19)
+
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** A 32-layer Transformer serving one 32K-token conversation eats `4.00 GiB` of GPU VRAM in KV cache alone — and fixed-key Softmax has zero algebraic kernel, making the cache *look* incompressible!
-> - **Hidden Cause:** Softmax is an exponential activation probe running in reverse (stored keys/values = dataset; future queries = probes). Real attention heads split cleanly by their shift-invariant logit span $R_g(\delta)$ into **smooth averaging heads** (low-rank moment collapse) and **tropical needle heads** (sparse extreme-point retrieval).
-> - **Core Law (`KV.U1-E`, `MMA.2/2c`, `KV.U1b+`):** Exact output equality depends on preserving the *ratio* $N(q)/D(q)$ on query subspace $S$; smooth heads collapse into $b = 1 + \operatorname{rank}(C_g)$ curvature-calibrated virtual slots with sharp cubic log-mass error $\frac{R_g^3 + \widehat R_g^3}{36\sqrt{3}}$, while tropical heads obey exact support deletion $\|F - F_S\|_2 \le D_V\tau(q)$.
-> - **5-Minute Check:** Compute median prefix logit span $R_g(\delta_{\mathrm{pref}})$ per head (zero extra forward passes!) to route smooth heads ($R_g \le 8$) vs. tropical needle heads ($R_g > 8$).
+> - **Hidden Cause:** Softmax is an exponential activation probe running in reverse (stored keys/values = dataset; future queries = probes). A small logit span $R_g(\delta)$ controls a local approximation. A large span prompts a check for concentrated attention.
+> - **Core Law (`KV.U1-E`, `MMA.2/2c`, `KV.U1b+`)** Exact equality compares $N(q)/D(q)$ on the query domain. On unrestricted virtual slots, $1+\operatorname{rank}(C_g)$ slots suffice for first-order matching. A cubic log-mass bound also requires matching the key covariance. Deleting mass $\tau$ changes the response by at most $D_V\tau$.
+> - **5-Minute Check** Try the study’s median prefix span cutoff of 8. Validate it on the intended workload against retained mass and output error.
 
 #### Opening Failure & Intuition
 
@@ -2557,7 +2939,7 @@ A 32-layer Transformer with $H_{\mathrm{KV}} = 8$ KV heads, $d_k = d_v = 128$, a
 $$B_0 = 32 \times 8 \times 32{,}768 \times (128 + 128) \times 2\text{ bytes} = \mathbf{4.00\text{ GiB}} \quad \text{(for one conversation!)}.$$
 Look at a single causal attention head over cached triples $C = \{(k_i, v_i, a_i)\}_{i=1}^L$ ($a_i > 0$):
 $$N(q) = \sum_{i=1}^L a_i e^{q^\top k_i} v_i, \qquad D(q) = \sum_{i=1}^L a_i e^{q^\top k_i}, \qquad F_C(q) = \frac{N(q)}{D(q)} = \sum_{i=1}^L p_i(q) v_i.$$
-Through Part III's lens, **the KV cache IS the dataset and every future query $q$ IS an exponential activation probe!** By Chapter 8 (`ACT.MASTER`), $\exp$ is DIP in both channels, so if keys are fixed and queries range over all of $\mathbb{R}^{d_k}$, $F_v(q) = F_{\widehat v}(q)\ \forall q \iff v_i = \widehat v_i\ \forall i$.
+The stored keys and values form the dataset, and future queries probe it. Fix the keys and positive masses. On an open set in $S$, equality of outputs identifies $\sum_{i:P_S k_i=u}a_i v_i$ at each projected key $u$. It identifies the individual values when those projected keys are distinct. Problem 6.2 shows the repeated-key case.
 
 Yet remember **Chapter 1**: we do not need to preserve raw rows — we only need to preserve the **future-query response function** $q \mapsto F_C(q)$ on the actual future-query support $Q$ within error tolerance $\epsilon$, and we are allowed to form **virtual slots** $(\widehat a_j, \widehat k_j, \widehat v_j)$!
 
@@ -2578,81 +2960,128 @@ When do two different KV caches $(a_i, k_i, v_i)$ and $(\widehat a_j, \widehat k
 *(Architectural seams: affine query offsets absorb into $a_i$; GQA must satisfy all query heads sharing a KV head; RoPE requires position-adjusted effective keys; QK-Norm spherical queries can break the open-subspace hypothesis; distinct causal masks change active sets!)*
 
 ##### 2. Smooth Moment Collapse vs. Tropical Needles (`MMA.2/2c`, `KV.U1a+/b+`)
-Around an anchor query $q_0$ ($q = q_0 + \delta$), shifting every key by a constant leaves Softmax invariant. The exact **shift-invariant sensitivity ruler** of token group $g$ is its **logit span** $R_g(\delta) := \max_{i\in g}\delta^\top k_i - \min_{i\in g}\delta^\top k_i$. Exact exponential-family calculus gives $\nabla\log Z(q_0) = \mu_k$, $\nabla^2\log Z(q_0) = H_{kk}$, $\nabla F(q_0) = C_{vk} = \operatorname{Cov}_{p(q_0)}(v, k)$, and optimal multiplicative stability (`KV.U1a+`, `[FORMALIZED]` `tv_chord_bound`) gives $\operatorname{TV}(p, \widehat p) \le \tanh(R_e / 4)$!
+Around an anchor query $q_0$ ($q = q_0 + \delta$), shifting every key by a constant leaves Softmax invariant. The exact **shift-invariant sensitivity ruler** of token group $g$ is its **logit span** $R_g(\delta) := \max_{i\in g}\delta^\top k_i - \min_{i\in g}\delta^\top k_i$. Exact exponential-family calculus gives $\nabla\log Z(q_0) = \mu_k$, $\nabla^2\log Z(q_0) = H_{kk}$, $\nabla F(q_0) = C_{vk} = \operatorname{Cov}_{p(q_0)}(v, k)$, and Cohen and Fausti’s sharp Hilbert-metric bound (`KV.U1a+`, `tv_chord_bound`) with $R_e$ the oscillation of the additive logit perturbation and TV equal to half the $L^1$ distance gives $\operatorname{TV}(p, \widehat p) \le \tanh(R_e / 4)$!
 
 1. **Regime 1 — Smooth-Kernel Heads ($R_g(\delta)$ Small, Axis I):** Softmax acts like a low-order Taylor series:
    $$\|F_g(q_0 + \delta) - \mu_{v,g} - C_g\delta\|_2 \le \frac{D_g R_g(\delta)^2}{8}.$$
-   Matching $(Z_0, \mu_k, \mu_v, C_g)$ requires and is achieved by exactly **$b = 1 + \operatorname{rank}(C_g)$** virtual simplex slots (`MMA.2`, `[FORMALIZED]`) — collapsing `120` 3D tokens into **`4` slots (`30×`)** with exact `< 1e-12` first-order match and pure quadratic error (`slope 1.992`).
-   - *Gauge trap (`MMA.2c`):* Uncalibrated $(B_k, B_v)$ gauge scaling inflates $\log\widehat Z$ (`38.8×` error at $\alpha = 0.05$); matching fourth-moment curvature $\rho_Z^* = \mathbb{E}[(\delta^\top H\delta)(k^\top\delta)^2]/\mathbb{E}[(k^\top\delta)^4]$ restores stability.
-   - *Sharp cubic certificate (`MOM.3` + `KV.U1b+`, `[FORMALIZED]` `cubic_peak`):* Matching key covariance $\widehat H_g = H_g$ drops log-mass error to third order with exact universal constant $|A_g - \widehat A_g| \le \frac{R_g^3 + \widehat R_g^3}{36\sqrt{3}} \approx 0.01604(R_g^3 + \widehat R_g^3)$.
-2. **Regime 2 — Tropical Needle Heads ($R_g(\delta) \gg 8$, Axis II):** In RoPE induction and exact-copy heads (e.g., `Pythia-160M` L10, $R_g \approx 27.0$), Softmax enters the tropical max-limit where one passkey needle grabs nearly all mass. Merging needles into smooth slots fails badly (live `GPT-2` L5/L10 single-anchor `MMA` degraded `-105%` to `-3935%`, confirming the `MMA.6` boundary!). Instead, retain the sparse needle set $S$ verbatim under the exact **Support Deletion Law** (`[FORMALIZED]` `support_deletion_bound`):
+   For unrestricted virtual keys, values and positive masses, matching $(Z_0,\mu_k,\mu_v,C_g)$ takes exactly **$1+\operatorname{rank}(C_g)$** slots (`MMA.2`). Centering $b$ slots leaves rank at most $b-1$. Conversely, factor $C_g=AB^\top$ and apply $A$ and $B$ to the same centered isotropic simplex, add the two means and give each slot equal mass at the anchor. Ying et al. use this simplex construction for selected key directions in MoMA-S (Proposition 3). Here the rank counts the full output Jacobian.
+   - *Gauge choice (`MMA.2c`)* In the rank-one model $\widehat H=\rho kk^\top$, the least-squares fit to directional curvature is $\rho_Z^*=\mathbb E[(\delta^\top H\delta)(k^\top\delta)^2]/\mathbb E[(k^\top\delta)^4]$ when the denominator is positive. The residual can be nonzero.
+   - *Cubic certificate (`MOM.3` and `KV.U1b+`)* If anchor mass, key mean and key covariance all agree, the group log masses satisfy $|A_g-\widehat A_g|\le (R_g^3+\widehat R_g^3)/(36\sqrt3)$. The third derivative along the perturbation is a signed third central moment. Its sharp range bound is $R^3/(6\sqrt3)$ for each distribution before applying Taylor’s theorem.
+2. **Regime 2 — Concentrated attention (Axis II)** A large span can coexist with many tied leaders. Inspect the mass on a proposed retained set $S$ and its nonempty complement $D$. Writing the full output as the mixture of the two conditional means gives the **support deletion law** (`support_deletion_bound`).
    $$\|F(q) - F_S(q)\|_2 = \tau(q)\|F_D(q) - F_S(q)\|_2 \le D_V\tau(q), \qquad \tau(q) := \sum_{i \notin S} p_i(q).$$
 
-In preregistered confirmation (`LLM-GAUGE-12`), routing heads by $R_g(\delta_{\mathrm{pref}}) > 8$ (`RG-PA-NBAC`) passed **6/6 gates** across `GPT-2` and `Pythia-160M`, ran **`6.81×–10.99×` faster** than cross-validation routing, and cut `GPT-2 16×` $\Delta\mathrm{PPL}$ by **`31.1%`**.
+Gnomon reports six of six preregistered checks passed on 18 validation articles (`LLM-GAUGE-12`). The geometric router alone ran **6.81×** faster on GPT-2 and **10.99×** faster on Pythia-160M than two-fold causal validation. In a separate all-layer GPT-2 test at 16× middle-cache compression, `RG-PA-NBAC` reduced excess perplexity over full attention from 6.534 for TopK-RMS to 4.501, a 31.1% reduction.
 
 #### When This Works — and Where It Breaks
-- **Strengths:** Explains from first principles why smooth heads compress via low-rank virtual slots while tropical heads require sparse needle retention, with zero extra forward passes needed to distinguish them.
+- **Strengths.** Prefix spans can screen for local approximation error without an extra forward pass. Test sparse retention directly whenever that bound is loose.
 - **Limitations & Failure Boundaries:** Single-anchor `MMA` fails sharply on deep tropical heads (`GPT-2` L5/L10), and `KV.U1-E` exact cancellation applies only over the supported query subspace $S$.
 
 #### Practitioner Checklist & Next Bridge
 - **Measure prefix logit span $R_g(\delta_{\mathrm{pref}})$ per head before choosing a compression mechanism.**
 - *Next:* When you retain a sparse subset of tokens and fit recalibration biases/values on calibration queries, how do you avoid silently destroying unseen future questions — and how do channel truncation and hybrid recurrent layers stack on top?
 
+#### Sources and contributions for Chapter 19
+
+**What we contribute.** The chapter characterizes equality by projected sums of key pairs and separates two matching targets. The Gnomon analysis gives the minimum slot count for the complete first-order response via cross-covariance rank, then fits curvature within a rank-one factorization.
+
+##### Earlier and related work
+
+- [Wainwright & Jordan (2008), Graphical Models, Exponential Families, and Variational Inference](https://www.cs.columbia.edu/~blei/fogm/2025F/readings/WainwrightJordan2008.pdf#page=62). Proposition 3.1 gives the log-partition derivatives. Adding a value statistic and taking the mixed derivative gives the attention Jacobian.
+- [Cohen & Fausti (2023, revised 2024), Hyperbolic contractivity and the Hilbert metric on probability measures](https://arxiv.org/abs/2309.02413). Theorem 5.1 and Corollary 5.2.1 give the sharp Hilbert-to-variation bound. With TV equal to half the L1 distance, the log-likelihood ratio oscillation R gives tanh(R/4).
+- [Sharma, Devi, Kapoor, Ram & Barnett (2009), A brief note on some bounds connecting lower order moments for random variables defined on a finite interval](https://www.researchtrend.net/ijtas/tas12/20%20R%20SHARMA.pdf). Corollary 1, equation (9), bounds the signed third central moment given mean and variance. Optimizing over feasible moments and including the two-point endpoint law yields the range-cubed bound. Taylor’s factor 1/6 gives the log-mass remainder.
+- [Julier & Uhlmann (2002), Reduced sigma point filters for the propagation of means and covariances through nonlinear transformations](https://doi.org/10.1109/ACC.2002.1023128). The reduced sigma-point construction predates virtual KV slots. A centered simplex in r dimensions realizes isotropic covariance using r + 1 points.
+- [Li, Li & Lan (2026), MomentKV: Closing the Directional Gap in KV Cache Eviction for Long-Context Inference](https://arxiv.org/abs/2606.01563). MomentKV stores the evicted count, key and value means and value–key covariance to repair attention. This is direct precedent for moment summaries of a discarded tail.
+- [Ying et al. (2026), MoMA: Query-Anchored Moment Merging for Reusable Video KV Caches](https://arxiv.org/html/2612.24377v1). The 15 December preprint gives equal-key merging in Proposition 1. Equation (7), Proposition 3 and Appendix A.8 give r + 1 regular-simplex slots with logit biases matching anchor mass, means, projected key covariance and output Jacobian. Their r counts selected key directions.
+- [Usami, Hara, Tsuboi & Matsuda (2026), Exact Fusion of Softmax Attention Heads Can Require Exponentially Many Atoms](https://arxiv.org/abs/2611.02943). The exact fusion problem also compares normalized exponential sums on an open query set. Its atom-count obstruction concerns fusing heads. Theorem 19.1 compares two fixed caches by grouping projected key sums.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), Gauge-Calibrated and Prior-Anchored Attention Compaction: Rank Barriers, Nullspace Collapse, and Zero-Cost Regime Routing in Transformer KV Caches](https://github.com/LocalSymmetry/gnomon-public/tree/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/gauge-calibrated-kv-compaction). The 18 December working draft supplies MMA.2, MMA.2b–c, MMA.8 and the LLM-GAUGE-12 and all-layer comparisons. MomentMatchedAttention.lean checks the rank obstruction, simplex identities given their inputs and gauge identities. The curvature argument is in the manuscript.
+
 ---
 
 ## Chapter 20 — What a Transformer Actually Needs to Remember
 ### *Prior-Anchored Dual-Ridge, GQA Empirical Bayes, Deletion + Value-Freeze, `V–O` Rank, and Hybrid $3:1$ Recurrent Causal Cuts*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]`
+
+[Sources and contributions](#sources-and-contributions-for-chapter-20)
 
 > **TL;DR — Diagnostic Card**
-> - **Symptom:** Zero-centered KV recalibration (standard Attention Matching) exploded RoPE `Pythia-160M` to `228.9M` PPL and crashed `Qwen3-4B` `QuALITY` QA to `35.20%`, while modern GQA + QK-Norm broke shared-bias compaction.
-> - **Hidden Cause:** Zero-centered ridge drives every unprobed direction in $\ker(X)$ to **zero** (silently erasing kept tokens!), and forcing $G = 4$ distinct GQA query heads to share one scalar bias causes cross-head conflict.
-> - **Core Law (`KV.U1e–g`, `Q.5`, `S.5`):** Anchor dual-ridge to unmodified tokens ($\Theta_{\mathrm{prior}} = (\mathbf{1}, V_{\mathrm{sel}})$) so $P_{\ker X}\widehat\Theta = P_{\ker X}\Theta_{\mathrm{prior}}$; add `1.56%` coupled Empirical-Bayes per-query-head $\beta^{(g)}$ + frozen values; compress channels via `V–O` SVD (protecting keys over values); and replace smooth layers with $O(1)$ hybrid recurrent state.
-> - **5-Minute Check:** Never fit KV values/biases with zero-centered least squares; on GQA models, compare against `eb_coupled_del_vfreeze` and inspect `k_proj / v_proj` quantization sensitivity separately.
+> - **Symptom** Gnomon’s PG2 reproduction reached 228.9 million perplexity on Pythia-160M at 4× and 63/179 on the Qwen3-4B QuALITY pilot at 10× context prefill.
+> - **Hidden Cause** An unconstrained minimum-norm fit discards components in $\ker X$. A shared bias can also force distinct query heads to compromise. Test both mechanisms separately.
+> - **Core Law (`KV.U1e–g`, `Q.5`, `S.5`)** Center the unconstrained fit on retained masses and values to preserve its nullspace component. Test coupled per-head biases, frozen values, channel reduction and recurrent state separately.
+> - **5-Minute Check** Compare the centered fit with zero-centered ridge and simple TopK. For GQA, add `eb_coupled_del_vfreeze` and vary key and value precision separately.
 
 #### Opening Failure & Intuition
 
 Three real deployment puzzles stand between Chapter 19's theory and radical real-world KV reduction:
-1. Why did Attention Matching (`arXiv:2602.16284`) blow up `Pythia-160M` to **`228.9 million` PPL** and cut `Qwen3-4B` `QuALITY` to **`35.20%`**?
-2. Why did modern **GQA (`32Q:8KV`) + QK-Norm** defeat shared-bias compaction?
+1. Why did Gnomon’s PG2 reproduction of Attention Matching (Zweiger et al., `arXiv:2602.16284`) reach such high perplexity on Pythia-160M?
+2. When do separate biases help four query heads sharing one KV head?
 3. How much long-range communication actually flows through Full-Attention KV vs. $O(1)$ recurrent state in a modern hybrid LLM like `Qwen/Qwen3.8-27B`?
 
 #### Exact Mathematics Built From Basics
 
 ##### 1. Prior-Anchored Dual-Ridge (`PA-AM`, `KV.U1e`)
-Attention Matching fits mass multipliers $B = e^\beta$ and values $V'$ from calibration queries ($X\Theta \approx Y$). Whenever an unseen user question attends to a retained token unspanned by calibration queries ($u \in \ker X$), minimum-norm least squares or zero-centered ridge gives **$P_{\ker X}\Theta_0 = 0$**, silently erasing retained tokens!
+Zweiger et al. fit mass multipliers $B=e^\beta$ by nonnegative least squares and then fit values $V'$ by least squares. For a fixed unconstrained linear fit $X\Theta\approx Y$, a minimum-norm solution or zero-centered ridge gives $P_{\ker X}\Theta_0=0$. A calibration null direction is a combination of retained slots. It can be a single slot if the corresponding column is zero.
 
-The 1-line fix shrinks toward the unmodified retained cache $\Theta_{\mathrm{prior}} = (\mathbf{1}, V_{\mathrm{sel}})$:
+For $\lambda>0$, Gnomon applies standard centered ridge with the unmodified retained cache as its prior $\Theta_{\mathrm{prior}} = (\mathbf{1}, V_{\mathrm{sel}})$:
 $$\widehat\Theta = \Theta_{\mathrm{prior}} + X^\top(X X^\top + \lambda I)^{-1}(Y - X\Theta_{\mathrm{prior}}) \quad \Longrightarrow \quad P_{\ker X}\widehat\Theta = P_{\ker X}\Theta_{\mathrm{prior}}!$$
-A query vector in $\ker X$ retains its prior linear prediction exactly. A new mixture can also have a component in the fitted row space. Problem 6.2 illustrates the difference. In the reported comparison, `PA-AM` ran `2.5×–3.9×` faster, eliminated `Pythia-160M`'s `228.9M` collapse (`9/9` wins on `WikiText-103/test`), and jumped `Qwen3-4B` `QuALITY 10× prefill` from **`35.20% → 57.54%`** (`+22.34 pp`, $p = 4.71 \times 10^{-6}$).
+A feature row in $\ker X$ retains its prior linear prediction exactly. A fresh mixture may also project onto the row space, as Problem 6.2 shows. The identity holds before any clipping of mass multipliers. Gnomon’s implementation clips them, so verify the final prediction separately.
+
+Gnomon reports lower perplexity for `PA-AM` than for its PG2 and zero-centered ridge arms in all nine WikiText-103 model-by-ratio cells. Reported compaction speedups over the reproduction were 2.5×–3.9× on WikiText-103 and 1.5×–1.7× on QuALITY. At 10× QuALITY context prefill on Qwen3-4B, PG2 scored 63/179, PA-AM 103/179 and TopK 100/179. TopK compacted about 2.34× faster than PA-AM in that cell.
 
 ##### 2. Coupled Hierarchical Empirical Bayes + Deletion + Value-Freeze (`Q.5` & `exp_b2_del_vfreeze`)
-On `Qwen3-4B` (`32Q:8KV` GQA + QK-Norm), giving each of the $G = 4$ query heads its own scalar bias $\beta^{(g)}$ costs just $4/(128 + 128) = \mathbf{1.56\%}$ slot overhead. Shrink each head toward the pooled shared estimate $\widehat B_{\mathrm{shared}}$ (not $0$ or $\mathbf{1}$!):
+On `Qwen3-4B` (`32Q:8KV` GQA + QK-Norm), giving each of the $G = 4$ query heads its own scalar bias $\beta^{(g)}$ costs just $4/(128 + 128) = \mathbf{1.56\%}$ slot overhead. The 1.56% uses four FP16 biases against 256 FP16 key and value coordinates per slot. Conditional on the jointly fitted shared center $\widehat B_{\mathrm{shared}}$, each head has the update
 $$\widehat B^{(g)} = \widehat B_{\mathrm{shared}} + M^{(g)\top}\bigl(M^{(g)} M^{(g)\top} + \lambda_h I\bigr)^{-1}\bigl(\mathbf{1} - M^{(g)}\widehat B_{\mathrm{shared}}\bigr),$$
-paired with gauge-invariant single-deletion needle selection and **frozen original values** $V_{\mathrm{sel}}$ (`eb_coupled_del_vfreeze`). On the historical `Qwen/Qwen3-4B` `WikiText-103/test` panel, this gave the lowest perplexity among the compared arms at all three middle-cache ratios. The following p-values use paired two-sided Wilcoxon signed-rank tests on 24 document losses.
+which Gnomon tested with single-deletion selection and **frozen original values** $V_{\mathrm{sel}}$ (`eb_coupled_del_vfreeze`). On the historical `Qwen/Qwen3-4B` `WikiText-103/test` panel, this gave the lowest perplexity among the compared arms at all three middle-cache ratios. The following p-values use paired two-sided Wilcoxon signed-rank tests on 24 document losses.
 - **`4×`:** PPL **`11.3444`** (beat `PA-AM` `23/24`, $p = 2.38\times 10^{-7}$; beat `TopK` `21/24`, $p = 5.33\times 10^{-5}$),
 - **`8×`:** PPL **`11.5235`** (beat `PA-AM` `24/24`, $p = 1.19\times 10^{-7}$; beat `TopK` `21/24`, $p = 3.93\times 10^{-6}$),
 - **`16×`:** PPL **`12.0751`** (beat `PA-AM` `21/24`, $p = 1.67\times 10^{-6}$; beat `TopK` `19/24`, $p = 5.33\times 10^{-5}$),
-On the historical QuALITY panel, the 10× prefill result was **106/179 (59.22%)**. The questions came from 20 articles. Resample articles for uncertainty.
+On the historical QuALITY panel, the 10× prefill result was **106/179 (59.22%)**. The first 20 development records cover only 12 distinct articles. Treat question-level tests as descriptive and resample whole articles for uncertainty.
 
 **How to read the ratios.** A 1,024-slot prefix always keeps 8 initial and 120 recent tokens. Compressing only the middle by 4, 8 or 16 leaves 352, 240 or 184 total slots. Effective slot compression is therefore 2.91×, 4.27× or 5.57×. Byte accounting must include metadata. Each 128-token continuation contributed 127 scored transitions.
 
 **Evidence boundary.** These panels had been inspected previously. The original Qwen baseline recorded a no-change injection discrepancy of 0.002723 nats in negative log likelihood. It missed the planned 0.001 threshold but passed the runner's 0.01 check. The combined comparison reused baseline results with a different injection path. The discrepancy is a reason to replay both paths at matched precision. Its value cannot simply be subtracted from an effect estimate.
 
 ##### 3. Axis III (`V–O` Rank & Key Protection) and Axis IV (Hybrid $3:1$ Recurrent Causal Cuts)
-- **Channel Truncation & Asymmetric Quantization (`KV.U1f`, `Q.3b`, `Q.6`):** Using Chapter 15's `V–O` gauge, weighted SVD on $O\Sigma_h^{1/2}$ compresses stored value width $d_v \to r_v$ with exact MSE $\sum_{j>r_v}\sigma_j(O\Sigma_h^{1/2})^2$. Meanwhile key-value quantization obeys $\|F - \widehat F\|_2 \le D_V\tanh(\frac{1}{4}\operatorname{osc}_i(q^\top\Delta k_i + \Delta\log a_i)) + \sum_i \widehat p_i \|\Delta v_i\|_2$: because key errors sit *inside `exp`*, under `8×` compaction `k_proj / v_proj` sensitivity jumped from `3.25× → 9.26×` — **always protect keys at higher precision than values!**
-- **Bounded-Logit Recurrent State (`KV.U1g++`) & Live Hybrid $3:1$ Causal-Cut Law (`EXT-13/14B`, `S.5`):** For bounded logits $|q^\top k_i| \le B$, degree-$m$ Taylor moments compress $L$ tokens into length-independent additive state (`1,000` tokens $\to$ `14` scalars, max error `4.52e-8` in FP64 with exact `KV.U1g++` envelope `3.4×–4.5×` tighter than generic bounds!). In real `Qwen/Qwen3.8-27B` (`3:1` GatedDeltaNet : FullAttn), our FP32-core 3-way factorial causal-cut dissection across `cut = 24` proved:
-  - **Live `T = 1` (`long_suffix [64..127]`):** **`78–84%`** of long-range causal transport ALREADY flows additively through the $O(1)$-memory GatedDeltaNet recurrent matrices (`M_9`: $\phi_D = 0.839, \phi_K = 0.161, \phi_C = 0.000$; `M_8`: $\phi_D = 0.783, \phi_K = 0.215$).
-  - **Frozen Full-Attn KV at `t = 2` (`EXT-14B`):** Shifts the causal cut cleanly to **`99.99% D / 0.00% K / 0.01% C`** (`Gate 3 max = 0.0027`, interaction `1.9e-5`), costing only **`+0.00247 nats` (`+0.25%` PPL)** across `T = 3` passes!
+- **Channel Truncation & Asymmetric Quantization (`KV.U1f`, `Q.3b`, `Q.6`):** Using Chapter 15's `V–O` gauge, weighted SVD on $O\Sigma_h^{1/2}$ compresses stored value width $d_v \to r_v$ with exact MSE $\sum_{j>r_v}\sigma_j(O\Sigma_h^{1/2})^2$. Meanwhile key-value quantization obeys $\|F - \widehat F\|_2 \le D_V\tanh(\frac{1}{4}\operatorname{osc}_i(q^\top\Delta k_i + \Delta\log a_i)) + \sum_i \widehat p_i \|\Delta v_i\|_2$: a common logit shift cancels, while value errors may dominate for other inputs. Compare bit allocations at equal packed bytes on the intended workload.
+- **Bounded-logit recurrence and a hybrid intervention (`KV.U1g++`, `EXT-13/14B`, `S.5`).** For fixed dimension, degree and bounded logits, a polynomial kernel admits a finite additive feature state, provided the approximate normalizer stays positive. Its dimension can grow rapidly with degree. Gnomon separately reports a three-way intervention on Qwen3.8-27B at cut 24 using FP32 computations on 24 WikiText-103 blocks. The percentages below describe the chosen intervention and attribution rule.
+  - **Live `T = 1` (`long_suffix [64..127]`):** the GatedDeltaNet matrices received **78–84%** of the measured attribution (`M_9`: $\phi_D = 0.839, \phi_K = 0.161, \phi_C = 0.000$; `M_8`: $\phi_D = 0.783, \phi_K = 0.215$).
+  - **Frozen Full-Attn KV at `t = 2` (`EXT-14B`):** The reported attribution under that freeze was **`99.99% D / 0.00% K / 0.01% C`** (`Gate 3 max = 0.0027`, interaction `1.9e-5`), costing only **`+0.00247 nats` (`+0.25%` PPL)** across `T = 3` passes!
 
 #### When This Works — and Where It Breaks
 - **Strengths.** The four interventions act on different parts of the system. Test them together because preserving the nullspace alone cannot protect every new query.
 - **Limitations & Failure Boundaries:** (1) `PA-AM` only protects unseen queries to the extent that the unmodified retained prior $(\mathbf{1}, V_{\mathrm{sel}})$ is good (`KV.U2d`). (2) An $O(1)$-in-sequence-length recurrent state is **not zero memory** and cannot replace Full Attention on arbitrary dense passkey retrieval (proved next in Chapter 21!).
 
 #### Practitioner Checklist & Next Bridge
-- **Anchor every KV recalibration to $(\mathbf{1}, V_{\mathrm{sel}})$, use coupled EB per-head $\beta^{(g)}$ + frozen values on GQA, and quantize values more aggressively than keys.**
+- **Compare PA-AM and TopK at matched storage. On GQA, test coupled head biases and frozen values, then vary key and value precision independently.**
 - *Next:* Put all four axes together with honest packed-byte accounting — and prove the exact mathematical floor where compression MUST stop.
+
+#### Sources and contributions for Chapter 20
+
+**What we contribute.** Gnomon uses retained masses and values as the center for two calibration fits, then tests a coupled per-query-head bias estimate with deletion-based selection and frozen values. The book connects these specific choices to a projection identity and records where a simple selector is competitive.
+
+##### Earlier and related work
+
+- [Zweiger, Fu, Guo & Kim (2026), Fast KV Compaction via Attention Matching](https://arxiv.org/abs/2602.16284). Pages 3–4 separate nonnegative least squares for attention mass from least squares for values. The Gnomon PG2 implementation and its zero-centered ridge ablation have separate results.
+- [Rasmussen & Williams (2006), Gaussian Processes for Machine Learning](https://gaussianprocess.org/gpml/chapters/RW2.pdf). Chapter 2, equation (2.38), gives the nonzero-mean update. A linear kernel recovers the prior-centered dual ridge formula. Orthogonal projection gives its nullspace identity.
+- [Lianjun Liu et al. (2026), KVSlimmer: Theoretical Insights and Practical Optimizations for Asymmetric KV Merging](https://arxiv.org/abs/2603.00907). Earlier asymmetric KV merging with Hessian-based closed-form optimization. The paper motivates separate treatment of keys and values.
+- [Jiang & Jin (2026), KVSculpt: KV Cache Compression as Distillation](https://arxiv.org/abs/2603.27819). Alternates continuous optimization of compressed keys and least-squares fitting of values, with adaptive budgets. This is a close alternative to fitting selected entries.
+- [Zirui Liu et al. (2024), KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache](https://arxiv.org/abs/2402.02750). KIVI quantizes keys per channel and values per token. Asymmetric grouping and assigning more bits to keys are distinct design decisions.
+- [Yang, Kautz & Hatamizadeh (2024), Gated Delta Networks: Improving Mamba2 with Delta Rule](https://arxiv.org/abs/2412.06464). Source for the gated delta rule and hybrid recurrent architectures. The particular cross-layer intervention percentages are local measurements.
+- [Pang et al. (2022), QuALITY: Question Answering with Long Input Texts, Yes!](https://aclanthology.org/2022.naacl-main.391/). Introduces the long-document comprehension dataset. The first 20 development records and the prefill conditions are project choices.
+- [Merity et al. (2016 preprint), Pointer Sentinel Mixture Models](https://arxiv.org/abs/1609.07843). Introduces WikiText. The sampled blocks and compaction comparisons are from Gnomon.
+- [Biderman et al. (2023), Pythia: A Suite for Analyzing Large Language Models Across Training and Scaling](https://arxiv.org/abs/2304.01373). Pythia supplies the checkpoint used in the PG2 reproduction. The measured failure belongs to that run.
+
+##### Project records
+
+- [LocalSymmetry / Gnomon (2026), Gauge-Calibrated and Prior-Anchored Attention Compaction: Rank Barriers, Nullspace Collapse, and Zero-Cost Regime Routing in Transformer KV Caches](https://github.com/LocalSymmetry/gnomon-public/tree/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/gauge-calibrated-kv-compaction). Theorem MMA.10b, the PA-AM implementation in e2e_kv_engine.py and the three benchmark result files document the selected-entry prior, PG2 reproduction, WikiText-103 comparison and QuALITY development pilot.
+- [LocalSymmetry / Gnomon (2026), Gnomon Operator-Quotient Gauge Theory for Sub-4-Bit Quantization and Coupled EB-GQA KV Compaction](https://github.com/LocalSymmetry/gnomon-public/tree/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization). Q.5 and Experiments B and B2 document the coupled bias fit, deletion score, frozen values and Qwen3-4B panels. The 106/179 figure here refers to B2 context prefill at 10×. A separate weight-quantization arm has the same count.
+- [LocalSymmetry / Gnomon (2026), QuALITY pilot records](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/gauge-calibrated-kv-compaction/results/results_qwen3_4b_quality_record.json). This record links questions to articles. Repeated articles reduce 20 records to 12 distinct article identifiers.
+- [LocalSymmetry / Gnomon (2026), End-to-end study plan](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/gauge-calibrated-kv-compaction/PREREGISTRATION_E2E_RECORD.md). Describes the earlier QuALITY panel and eligibility rules. Reuse of the panel in a later comparison limits confirmatory interpretation.
+- [LocalSymmetry / Gnomon (2026), Coupled bias study and amendment](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/PREREGISTRATION_GQQ_AND_GQA_EB.md). Amendment 1 corrects the four-cell baseline. Treat the later deletion and frozen-value variant as a follow-up. A single cell cannot verify the prespecified four-cell criterion.
+- [LocalSymmetry / Gnomon (2026), Experiment B2 results](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/results/results_exp_b2_del_vfreeze_qwen3_4b.json#L109-L124). The context-prefill result is 106 correct at 10×. The same file reports the other conditions and block-level perplexities.
 
 ---
 
@@ -2661,32 +3090,34 @@ On the historical QuALITY panel, the 10× prefill result was **106/179 (59.22%)*
 
 > **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[OPEN]`
 
+[Sources and contributions](#sources-and-contributions-for-chapter-21)
+
 > **TL;DR — Diagnostic Card**
-> - **Symptom:** Aggressive KV compression benchmarks boast "$100\times$ lossless compression" while omitting metadata bytes or failing catastrophically on dense multi-passkey lookup tasks.
-> - **Hidden Cause:** Every approximation stage composes additively by the triangle inequality (`KV.U1`), auxiliary storage counts in real VRAM, and $K$ independent orthogonal passkeys impose unbreakable bit-packing ($K\log_2 A$) and rank ($b \ge K$, Eckart–Young floor `KV.U2-R`) limits!
-> - **Core Law (`KV.U1` & `KV.U2`):** The intrinsic memory complexity of attention is **not** sequence length $L$, it is $O(K_{\mathrm{needle}} + r_{\mathrm{smooth}})$ — small on natural text, linear ($K = L$) on dense random dictionaries.
+> - **Symptom** A headline compression ratio can omit metadata or obscure poor performance on multi-passkey queries.
+> - **Hidden Cause** The triangle inequality lets us add stagewise upper bounds. Independent symbols impose a bit floor, while orthonormal value rows impose a rank floor on a fixed linear readout.
+> - **Core Law (`KV.U1` and `KV.U2`)** For a specified set of future queries, count distinguishable responses. A useful working estimate counts retained needles plus the slots needed for the smooth groups. Tests must establish its accuracy on the chosen workload.
 > - **5-Minute Check:** Compute full packed VRAM including biases/scales/indices/recurrent states, and test your compressed cache on an explicit multi-needle retrieval stress test alongside perplexity.
 
 #### Opening Failure & Intuition
 
-Can we *always* eliminate a Transformer's KV cache down to constant $O(1)$ memory regardless of the task? **No — and anyone promising universal lossless $100\times$ KV compression is fighting information theory and linear algebra.** Yet on real language, code, and documents, we routinely cut KV memory by $10\times$–$85\times+$ with minimal fidelity loss. Chapter 21 draws the exact boundary separating what can safely be discarded from what no algorithm on earth can ever remove.
+Can a fixed number of bits serve every future query at every context length? A family that encodes independent retrievable symbols rules this out. To see what a particular compression plan might save, we first calculate a hypothetical memory budget. Task quality requires a separate measurement.
 
 #### Exact Mathematics Built From Basics
 
 ##### 1. Master Four-Axis Certificate & Honest Packed Memory Accounting (`KV.U1`)
 Composing deletion ($F_0 \to F_1$), smooth virtual collapse ($F_1 \to F_2$), recalibration ($F_2 \to F_3$), channel truncation ($F_3 \to F_4$), quantization ($F_4 \to F_5$), and architectural state replacement ($F_5 \to F_6$) obeys, with **zero statistical independence assumptions** (`[FORMALIZED]` `four_axis_error_composition`):
 $$\|F_0(q) - F_6(q)\|_2 \le D_V\tau(q) + D_V\tanh\!\left(\frac{\operatorname{osc}_g\Delta_g(q)}{4}\right) + \sum_g \widehat\pi_g(q)e_g(q) + E_{\mathrm{fit}} + E_{\mathrm{channel}} + E_{\mathrm{quant}} + E_{\mathrm{arch}}.$$
-True packed compression ratio MUST charge **every auxiliary byte** (biases $\beta^{(g)}$, scales, indices, recurrent states, calibration metadata):
+Evaluate the six errors on the same query in a common output norm. Here $\Delta_g$ is the group log-mass error, $e_g$ bounds the conditional group response error and $\widehat\pi_g$ is the new group probability. Each remaining $E$ bounds the change between consecutive systems. Sum over all retained layer–head pairs $h$, express every term in bytes, and include biases, scales, indices, recurrent state and resident metadata.
 $$\mathcal{R} = \frac{D H_{\mathrm{KV}} L (d_k b_k^{(0)} + d_v b_v^{(0)})}{\sum_h m_h (d'_{k,h} b'_{k,h} + r_{v,h} b'_{v,h}) + B_{\mathrm{masses}} + B_{\mathrm{metadata}} + B_{\mathrm{recurrent}} + B_{\mathrm{aux}}}.$$
-Returning to Chapter 19's `4,096 MiB` example (`32` layers, `8` KV heads, `32K` tokens, `d=128`, FP16):
+Consider this hypothetical packing plan for Chapter 19’s `4,096 MiB` example (`32` layers, `8` KV heads, `32K` tokens, `d=128`, FP16):
 - Hybrid/layer sharing (`32 → 16` Full-Attn layers, `2×`) + token compaction (`32,768 → 2,048` slots, `16×`) + key-protected channel compression (`d_k=128` at `8-bit`, `r_v=64` at `4-bit`, `3.2×` $\implies 40\text{ MiB}$) + **`8 MiB` honest overhead** $= \mathbf{48\text{ MiB}} \implies \mathbf{85.33\times}$ total reduction! *(This budget illustrates how four modest, realistic reductions compound — actual task quality at any target ratio must always be verified empirically!)*
 
 ##### 2. The Exact Irreducibility Atlas (`KV.U2` & `KV.U2-R`)
 > **Theorem 21.1 (Exact KV Irreducibility Atlas — `KV.U2`, `KV.U2-R`).**
-> 1. **Universal Metric-Covering Floor (`KV.U2a`):** Reproducing every response $F_C \in \mathcal{F}_Q$ within worst-case error $\epsilon$ requires at least $B_{\min}(\epsilon) = \lceil\log_2 N_{\mathrm{ext}}(\epsilon, \mathcal{F}_Q)\rceil$ bits (exact iff!).
-> 2. **Independent Passkey Packing Floor (`KV.U2b`):** For $K$ orthogonal keys $k_i = e_i$ queried at $q_j = s e_j$ with $A$-ary independent values of separation $\Delta$, diameter $D$, and leakage $\tau = (K-1)/(e^s+K-1)$, **no architecture** (attention, recurrent, or arbitrary nonlinear compressor) achieving error $\epsilon < \frac{1}{2}(\Delta - 2D\tau)$ can use fewer than **$B \ge K\log_2 A$ bits**!
-> 3. **Rank-Limited Output & Orthogonal-Needle Floor (`KV.U2-R` / `KV.U2c`):** Any $b$-slot attention cache produces output matrix $\widehat Y = \widehat A \widehat V$ of rank at most $b$, so $\|Y - \widehat Y\|_F^2 \ge \sum_{j > b}\sigma_j(Y)^2$ (`≥ n - b` for $Y = I_n$). For $K$ orthogonal passkeys with $P = \operatorname{softmax}(s I_K)$ (singular values $\{1, \lambda, \dots, \lambda\}$, $\lambda = \frac{e^s - 1}{e^s + K - 1}$), exact recall requires $b \ge K$, and any $b < K$ suffers unbreakable RMS error $\ge \lambda\sqrt{(K - b)/K}$ (at $K = 32, s = 10, b = 8$: **`0.8648`** exact!). Similarly, any differentiable recurrent sidecar transcript of dimension $r$ caps cross-cut Jacobian rank at $\le r$ (`U.L2-A`).
-> 4. **Calibration-Nullspace Minimax Floor (`KV.U2d`, `[FORMALIZED]`):** On unprobed directions $X U = 0$, no calibration-only fit beats worst-case error $\|x^\top U\|$.
+> 1. **Metric covering (`KV.U2a`)** For deterministic fixed-length codes with arbitrary reconstruction functions, the minimum number of bits is $\lceil\log_2 N_{\rm ext}(\epsilon,\mathcal F_Q)\rceil$. Here $N_{\rm ext}$ is the size of a smallest external cover in uniform response error on $Q$. Each codeword supplies one center, and an index into such a cover suffices. A restricted decoder may require more.
+> 2. **Independent Passkey Packing Floor (`KV.U2b`):** For $K$ orthogonal keys $k_i = e_i$ queried at $q_j = s e_j$ with $A$-ary independent values of separation $\Delta$, diameter $D$, and leakage $\tau = (K-1)/(e^s+K-1)$, a deterministic compressor whose entire input-dependent state is charged to $B$ bits and whose worst-case error is $\epsilon < \frac{1}{2}(\Delta - 2D\tau)$ must satisfy $B\ge\lceil K\log_2 A\rceil$. Two assignments differing at one key have responses at least $\Delta-2D\tau$ apart there, so all $A^K$ assignments need distinct states.
+> 3. **Fixed value readout (`KV.U2-R` and `KV.U2c`)** Stack the responses of a single head at the test queries. If $\widehat Y=\widehat A\widehat V$ uses the same $b$ value rows for every query, then $\|\widehat Y-Y\|_F^2\ge\sum_{j>b}\sigma_j(Y)^2$ by Eckart–Young. Take $K$ orthogonal keys, logits $sI_K$ with $s>0$, and orthonormal value rows $VV^\top=I_K$. Then $Y=\operatorname{softmax}(sI_K)V$ has singular values $1,\lambda,\ldots,\lambda$, where $\lambda=(e^s-1)/(e^s+K-1)$. Exact equality requires $b\ge K$. For $b<K$, RMS Euclidean error per query is at least $\lambda\sqrt{(K-b)/K}$, about 0.8648 when $K=32,s=10,b=8$. A separate chain-rule bound limits the cross-cut Jacobian rank to $r$ if all dependence factors differentiably through an $r$-dimensional transcript (`U.L2-A`).
+> 4. **Calibration nullspace (`KV.U2d`)** Suppose both $\Theta+U$ and $\Theta-U$ are admissible and $XU=0$. A fit using only the common calibration data cannot distinguish them. At feature row $x^\top$ the predictions differ by $2\|x^\top U\|$, so the worst error is at least $\|x^\top U\|$.
 
 #### Worked Example & Executable Python Lab (Smooth Collapse `120 → 4` vs. Needle Floor `32 → 8`)
 
@@ -2722,15 +3153,15 @@ assert err_smooth < 0.005 and abs(rms_floor - 0.8648) < 0.001
 
 #### The Natural-Context Hypothesis & Grand Synthesis
 
-Put `KV.U1` and `KV.U2` side by side to read the exact answer to our book's journey:
-- **Sequence length $L$ is NOT the intrinsic complexity of Transformer memory.** The intrinsic complexity is **$O(K_{\mathrm{needle}} + r_{\mathrm{smooth}})$**, where $K_{\mathrm{needle}}$ counts indispensable high-margin associative needles and $r_{\mathrm{smooth}} = G + \sum_g r_g$ measures smooth background rank.
-- **`[OPEN / EMPIRICAL]` Natural-Context Low-Complexity Hypothesis:** Real language, code, and structured documents satisfy $K_{\mathrm{needle}} + r_{\mathrm{smooth}} \ll L$ across almost all heads and layers — explaining why radical combined KV reductions succeed on natural contexts while hitting the exact linear floor on dense random-passkey lookup!
+The two results suggest a model of when compression may work.
+- **A candidate slot budget.** Keep $K_{\mathrm{needle}}$ selected tokens and use $r_{\mathrm{smooth}}=G+\sum_g\operatorname{rank}(C_g)$ slots for $G$ smooth groups. This counts a first-order construction. Uniform accuracy over future queries, extra curvature slots and the number of bytes per slot still require separate checks.
+- **[OPEN] Natural-context hypothesis.** For which models, workloads and tolerances can we find such a partition with $K_{\mathrm{needle}}+r_{\mathrm{smooth}}\ll L$ and small held-out error? Compare natural prompts with dense retrieval tasks at equal measured storage.
 
 Look back to **Chapter 1** one final time:
 - **Chapter 1 (SQL):** A summary table is lossless iff every distinction needed by future business reports survives ($E_M \subseteq E_T$).
 - **Chapter 5 (Coded Probes):** A measurement bank is fault-tolerant iff target-distinct signatures stay separated by $d_T \ge 2t + s + 1$.
 - **Chapter 8 (Activations):** A neuron layer sees the exact parity-dilation quotient of its activation ($\ker\mathcal{O}_\phi$).
-- **Chapter 17–18 (Quantization & Loops):** A compressed or looped network preserves accuracy iff its discrete encoder weights downstream-sensitive strata (`0.0004%` attention sinks!) and cancels shared-use coherent errors (`PQ4`).
+- **Chapters 17–18 (Quantization and loops).** Downstream sensitivity and coherent error across repeated uses guide what to measure when allocating precision.
 - **Chapter 21 (KV Caches):** A compressed KV cache is faithful iff it preserves the future-query response function on $Q$ up to tolerance $\epsilon$, respecting the exact needle floor.
 
 > **The goal is not to store everything. It is to preserve every distinction the future computation will need — and to know which distinctions cannot be discarded.**
@@ -2740,10 +3171,26 @@ Look back to **Chapter 1** one final time:
 - **Evaluate BOTH smooth fidelity (multi-domain KL, perplexity, CVaR95) AND sharp retrieval / decision tasks (long-context QA, multi-needle recall, discrete answer margins).**
 - **Keep retrieval heads uncompressed when your workload is dense passkey/dictionary lookup ($K_{\mathrm{needle}} \approx L$).**
 
+#### Sources and contributions for Chapter 21
+
+**What we contribute.** The chapter puts the response-covering, bit-counting and rank tests side by side, with an explicit softmax spectrum for orthonormal values. It pairs these tests with a reproducible 120-to-4 example and a byte ledger for hypothetical hybrid caches.
+
+##### Earlier and related work
+
+- [Kolmogorov & Tikhomirov (1959), ε-entropy and ε-capacity of sets in function spaces](https://www.mathnet.ru/eng/rm7289). The covering and packing framework underlies KV.U2a–b. This chapter uses an external cover in the sup norm and allows arbitrary reconstruction functions for the exact fixed-length coding formula.
+- [Eckart & Young (1936), The Approximation of One Matrix by Another of Lower Rank](https://doi.org/10.1007/BF02288367). The Frobenius error of rank-b approximation gives the singular-value tail in KV.U2-R and the weighted value-channel calculation in Chapter 20. The orthogonal example substitutes a particular response matrix.
+- [Haris & Onak (2025), Compression Barriers in Autoregressive Transformers](https://proceedings.mlr.press/v291/haris25a.html). The COLT paper proves worst-case attention memory lower bounds via communication complexity, including linear dependence on context length in its high-dimensional regime. The chapter’s finite alphabet argument uses a simpler deterministic retrieval family.
+- [Chen et al. (2026), Towards Tight Bounds for Streaming Attention](https://arxiv.org/abs/2606.07205). This preprint addresses precision-dependent streaming approximation with upper and lower bounds. It provides context for the limits of an informal slot-count model.
+- [Katharopoulos, Vyas, Pappas & Fleuret (2020), Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention](https://arxiv.org/abs/2006.16236). The autoregressive feature-map recurrence precedes the additive state in Chapter 20 and the state accounting in Problem 6.4. State dimension and storage precision still matter.
+- [Su et al. (2021), RoFormer: Enhanced Transformer with Rotary Position Embedding](https://arxiv.org/abs/2104.09864). Problem 6.3(b) uses the position-dependent query and key rotations in RoPE. Equality must be checked after the rotations.
+- [Ainslie et al. (2023), GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints](https://arxiv.org/abs/2305.13245). Chapters 19–20 and Problem 6.3(b) rely on multiple query heads sharing key and value projections. Four query heads per KV head is a configuration choice.
+- [Henry, Dachapally, Pawar & Chen (2020), Query-Key Normalization for Transformers](https://aclanthology.org/2020.findings-emnlp.379/). The original method normalizes queries and keys in the Euclidean norm. Problem 6.3(b) discusses the idealized fixed-radius domain. Implementations with learned scales or stabilizing offsets can differ.
 
 ---
 
 ## Part VI Practice Problems & Worked Solutions
+
+The exercises use the methods and sources in [Chapter 19](https://localsymmetry.github.io/hidden-information-book/ch19.html#sources-and-contributions-for-chapter-19), [Chapter 20](https://localsymmetry.github.io/hidden-information-book/ch20.html#sources-and-contributions-for-chapter-20), [Chapter 21](https://localsymmetry.github.io/hidden-information-book/ch21.html#sources-and-contributions-for-chapter-21). The numerical examples and worked solutions are Gnomon teaching materials.
 ### *Logit Spans, Prior-Anchored Dual-Ridge, Orthogonal-Needle Floors, and Honest Packed-VRAM Audits*
 
 These four culminating problems unite the entire book's arc — from exact exponential quotients and ridge nullspaces to honest GPU byte accounting and the unbreakable passkey floor.
@@ -2755,8 +3202,8 @@ Compare two attention heads under query perturbation $\delta$:
 - **Head B (Tropical Induction Needle):** shift-invariant logit span $R_g = 24.0$.
 
 **(a)** Compute the sharp multiplicative TV stability bound $\tanh(R_g / 4)$ (`KV.U1a+`) for both heads.  
-**(b)** Assuming matched second-moment key covariance ($\widehat R_g = R_g$), compute the exact cubic log-mass error certificate $\frac{R_g^3 + \widehat R_g^3}{36\sqrt{3}}$ (`MOM.3` / `KV.U1b+`) for both heads.  
-**(c)** How many virtual simplex slots $b = 1 + \operatorname{rank}(C_g)$ (`MMA.2`) does Head A require to reproduce its `512`-token group to first order, and why does your calculation in (b) immediately explain why Head B must be routed to sparse needle retention (`Axis II`) instead?
+**(b)** Assuming matched anchor mass, key mean and key covariance, and separately assuming equal spans $\widehat R_g=R_g$, compute the exact cubic log-mass error certificate $\frac{R_g^3 + \widehat R_g^3}{36\sqrt{3}}$ (`MOM.3` / `KV.U1b+`) for both heads.  
+**(c)** How many virtual simplex slots $b = 1 + \operatorname{rank}(C_g)$ (`MMA.2`) does Head A require to reproduce its `512`-token group to first order, and what can the bound in (b) tell you about routing Head B?
 
 <details>
 <summary><strong>Show Worked Solution (Problem 6.1)</strong></summary>
@@ -2770,7 +3217,7 @@ Compare two attention heads under query perturbation $\delta$:
 - **Head B ($R_g = 24.0$):** $\frac{24^3}{18\sqrt{3}} = \frac{13{,}824}{31.1769} \approx \mathbf{443.41}$ (a **$27{,}000\times$ explosion** in log-mass uncertainty!).
 
 **(c) Routing Verdict:**  
-Head A needs just **$b = 1 + 5 = \mathbf{6}$ virtual slots** (an **`85.3×` slot reduction** from `512 → 6`!) with tiny third-order error (`0.0164`). Head B's huge span ($R_g = 24 > 8$) places it squarely in the tropical extreme-point regime where Taylor moment matching blows up — confirming Chapter 19's `R_g > 8` routing law (`Axis II` verbatim needle retention).
+Head A needs **six slots** for the first-order target, an 85.3× reduction in slot count. The 0.0164 certificate also requires the conditions in (b). For example, a key covariance of rank seven cannot be matched by six slots. Head B’s bound is inconclusive. Measure the mass retained by a sparse subset before choosing a route.
 </details>
 
 
@@ -2801,8 +3248,8 @@ $$a_1 \widehat a (v_1 - \widehat v) + a_2 \widehat a (v_2 - \widehat v) = 2(5)(1
 
 #### Problem 6.3 (★★★ Debugging Clinic) — The Unbreakable Orthogonal-Needle Floor (`KV.U2-R`) & Architectural Seams
 
-**(a) Exact Passkey Rank & Bit Floors (`KV.U2b` & `KV.U2-R`):** A prompt hides $K = 64$ independent random passkeys, each drawn from an alphabet of $A = 1{,}024$ symbols, encoded in orthogonal keys $k_i = e_i$ and queried at logit sharpness $s = 12$. A vendor claims their universal $b = 16$-slot KV compressor reproduces all 64 passkey queries with RMS error `< 0.10`.
-1. Using `KV.U2-R` (Theorem 21.1), compute $\lambda = \frac{e^s - 1}{e^s + K - 1}$ and the **exact unbreakable RMS error floor** $\lambda\sqrt{\frac{K - b}{K}}$ for compressing $K = 64 \to b = 16$ slots. Can *any* 16-slot attention cache meet `< 0.10`?
+**(a) Two passkey tests (`KV.U2b` and `KV.U2-R`)** Use $K=64$ orthogonal keys $k_i=e_i$ and queries $q_i=12e_i$. For the rank test take $V=I_{64}$ and a single fixed $b=16$ value-row readout. A vendor claims RMS Euclidean error per query below 0.10. For the separate bit test let each value vary independently over a fixed alphabet of $A=1{,}024$ symbols. Require confusion-free recovery on every assignment from the stored bits and query alone.
+1. Using `KV.U2-R` (Theorem 21.1), compute $\lambda = \frac{e^s - 1}{e^s + K - 1}$ and the **Eckart–Young lower bound on RMS error** $\lambda\sqrt{\frac{K - b}{K}}$ for compressing $K = 64 \to b = 16$ slots. Can *any* 16-slot attention cache meet `< 0.10`?
 2. Using `KV.U2b`, compute the absolute minimum number of bits $K \log_2 A$ required by *any* architecture (attention, recurrent, or nonlinear) to store the 64 passkeys without confusion.
 
 **(b) Architectural Seams Audit (`KV.U1-E`):** Identify specifically how **each** of three modern Transformer design choices constrains exact key-value merging from Theorem 19.1: *(1) RoPE*, *(2) GQA*, and *(3) QK-Norm*.
@@ -2813,8 +3260,8 @@ $$a_1 \widehat a (v_1 - \widehat v) + a_2 \widehat a (v_2 - \widehat v) = 2(5)(1
 **(a) Unbreakable Orthogonal-Needle Floors:**  
 1. Since $e^{12} \approx 162{,}754.79$:
    $$\lambda = \frac{e^{12} - 1}{e^{12} + 63} \approx \mathbf{0.999607}, \qquad \sqrt{\frac{K - b}{K}} = \sqrt{\frac{64 - 16}{64}} = \sqrt{\frac{3}{4}} \approx \mathbf{0.866025}.$$
-   Multiplying gives the exact Eckart–Young RMS floor:
-   $$\mathrm{RMS}_{\min} = 0.999607 \times 0.866025 = \mathbf{0.8657} \;\gg\; 0.10!$$
+   Multiplication gives the following lower bound on RMS error.
+   $$\mathrm{RMS}_{\min}\ge\lambda\sqrt{3/4}\approx 0.999607\times 0.866025 = \mathbf{0.8657} \;\gg\; 0.10!$$
    The vendor's `< 0.10` claim is **mathematically impossible** — no 16-slot linear value readout can represent 48 discarded orthogonal singular directions ($\sigma_j \approx 0.9996$).
 2. By `KV.U2b`, storing 64 independent passkeys from $A = 1{,}024 = 2^{10}$ distinct values requires at least
    $$B_{\min} = 64 \times \log_2(1024) = 64 \times 10 = \mathbf{640\text{ bits}}$$
@@ -2823,7 +3270,7 @@ $$a_1 \widehat a (v_1 - \widehat v) + a_2 \widehat a (v_2 - \widehat v) = 2(5)(1
 **(b) Three Architectural Seams:**  
 1. **RoPE (Rotary Position Embeddings):** Applies position-dependent rotations $R(t)$ to keys and queries, so effective inner products depend on relative displacement $t_q - t_k$; merging keys across different positions $t_1 \neq t_2$ must respect rotated effective keys rather than raw static vectors.
 2. **GQA (Grouped-Query Attention):** Multiple query heads ($G = 4$) read the same KV head with different query distributions, so exact merging must hold simultaneously across all $G$ query heads (and motivates Chapter 20's per-query-head Empirical-Bayes biases $\beta^{(g)}$!).
-3. **QK-Norm:** Projects queries onto a sphere $\|q\|_2 = \text{const}$ rather than an open linear subspace $S$, breaking `KV.U1-E`'s open-subspace linear independence hypothesis (two exponentials can behave identically on a sphere only up to spherical-harmonic constraints!).
+3. **QK-Norm.** Exact Euclidean normalization can constrain queries to a sphere of positive radius. The open-set argument of Theorem 19.1 then needs a separate justification. For two individual exponentials, agreement on the entire sphere already forces their effective keys to be identical because the sphere spans the ambient space.
 </details>
 
 
@@ -2832,13 +3279,13 @@ $$a_1 \widehat a (v_1 - \widehat v) + a_2 \widehat a (v_2 - \widehat v) = 2(5)(1
 You are budgeting KV-cache memory for a single $L = 65{,}536$-token session on a `48`-layer Transformer with $H_{\mathrm{KV}} = 8$ KV heads, GQA group size $G = 4$ (`32` query heads), head dimension $d_k = d_v = 128$, and FP16 (`2` bytes/element) baseline storage.
 
 **(a) Baseline FP16 VRAM:** Compute exact baseline KV memory $B_0$ in MiB and GiB.  
-**(b) Core Compacted KV Payload (Axes I–IV):** Now combine four realistic architectural & compression choices:
+**(b) Core Compacted KV Payload (Axes I–IV):** Use the following hypothetical design:
 - **Axis IV (3:1 Hybrid):** `36` layers use $O(1)$ GatedDeltaNet recurrent state; only `12` layers keep Full-Attention KV caches.
 - **Axes I & II (`8×` Token Compaction):** Retain $m = 8{,}192$ slots per KV head across the `12` Full-Attention layers.
 - **Axis III (Key-Protected Channels):** Store keys at full $d_k = 128$ in **8-bit** (`1 byte`), and `V–O`-truncated values at $r_v = 64$ in **4-bit** (`0.5 bytes`).
 
 Compute the core compacted KV payload $B_{\mathrm{core}}$ in MiB and the **naive** headline ratio $B_0 / B_{\mathrm{core}}$.  
-**(c) Honest Packed VRAM Audit (Chapter 21 Equation):** Now charge **every auxiliary byte**:
+**(c) Honest Packed VRAM Audit (Chapter 21 Equation):** Assume the following are the only additional resident bytes. This example has no separate positional indices, padding or workspace.
 1. Coupled Empirical-Bayes per-query-head FP16 biases $\beta^{(g)}$ (`G = 4` FP16 values $= 8$ bytes/slot; verify this equals `1.5625%` of a baseline `512`-byte FP16 slot!);
 2. Per-slot quantization scales (`1` FP16 K-scale $+$ `1` FP16 V-scale $= 4$ bytes/slot);
 3. Fixed $O(1)$ recurrent state across all `36` DeltaNet layers $= 12.0\text{ MiB}$.
@@ -2900,17 +3347,17 @@ This reference appendix supports all 21 chapters so that a practitioner armed wi
 |---|---|---|
 | **Fiber** $M^{-1}(y)$ | Bucket of all distinct raw realities producing the exact same summary $y$. | Ch. 1 |
 | **Quotient** $\mathcal{A}/E_M$ | The simplified world obtained by gluing every fiber into a single point. | Ch. 1, 8 |
-| **Transportation cycle** | Alternating $+1, -1, +1, -1$ rectangle in a table that leaves all row/column sums untouched. | Ch. 2 |
-| **Double centering** $P_I C P_J$ | Subtracting row means and column means to strip away purely additive effects. | Ch. 2, 18 |
+| **Transportation cycle** | Alternating signs on an even cycle of the row–column graph preserve every margin. A rectangle is the shortest case. | Ch. 2 |
+| **Double centering** $P_I C P_J$ | Subtract the row and column means, then add the grand mean back once. | Ch. 2, 18 |
 | **Walsh basis** $\chi_S(X)$ | Orthogonal products of binary $\pm 1$ features exposing hidden interactions (XOR, parity). | Ch. 4, 11 |
 | **Proximity-gap guarantee** | Theorem separating common structured agreement from bounded random-probe false positives. | Ch. 5 |
 | **Hasse derivative** $D^{[j]}f$ | Coefficient of $T^j$ in $f(X+T)$ — agrees with $f^{(j)}/j!$ over $\mathbb{R}$, survives mod-2 arithmetic! | Ch. 5 |
-| **Saturated core** $S_*$ | Bottleneck subset maximizing excess rows minus subspace dimension ($b(S) - \dim W(S)$). | Ch. 6 |
+| **Saturated core** $S_*$ | Inclusion-maximal subset maximizing excess rows minus subspace dimension ($b(S) - \dim W(S)$). | Ch. 6 |
 | **DIP** | *Dilation-Independent modulo Polynomials* — stretched copies $f(rs)$ never collapse to a polynomial. | Ch. 8 |
 | **Euler–Cauchy module** | Finite-dimensional stretch space spanned by power/log-power curves $s^\lambda(\log s)^k$. | Ch. 8 |
 | **Radon curvature transfer** | Twice integrating by parts: $\int \phi\,d\nu_w = \int H_w(s)\phi''(s)\,ds$. | Ch. 11 |
 | **Hermite polynomials** $\operatorname{He}_k$ | Orthogonal polynomials under the standard normal bell curve. | Ch. 11 |
-| **Riccati ODE** | Matrix differential equation $\dot C = DC + CD - 2C^2$ governing logistic feature competition. | Ch. 13 |
+| **Riccati ODE** | Matrix differential equation $\dot C = DC + CD - 2C^2$ giving independent logistic modes from isotropic initialization in the stated model. | Ch. 13 |
 | **Gauge symmetry** | Coordinate change $(W_1, W_2) \mapsto (MW_1, W_2 M^{-1})$ preserving exact real-arithmetic output. | Ch. 15 |
 | **Hankel singular values** $\sigma_j$ | Square roots of eigenvalues of $PQ$ — gauge-invariant importance of each internal channel. | Ch. 15 |
 | **Schur complement** $S_j$ | Residual variance after optimal linear prediction for centered inputs. For jointly Gaussian inputs this equals the conditional variance. In general the conditional mean may be nonlinear. | Ch. 16 |
@@ -2931,7 +3378,7 @@ Every embedded Python snippet in this book is mechanically executed during build
 | **Lab A** | Ch. 1 | Automatic First-Loss Breakpoint collision finder (`{(2, 1010, 1): [0, 1]}`) |
 | **Lab B** | Ch. 2 | Double-centering attribution audit (`rank(P C P, tol=1e-10)` = `0` vs `1`) |
 | **Lab C** | Ch. 5 | `[18,13,3]_2` (19 1-error patterns) & `[36,13,6]_2` (667 2-error patterns) fault-tolerant probe banks |
-| **Lab D** | Ch. 6 | Gaussian surplus cliff ($r = 0$ Cauchy explosion vs. $r \ge 2$ finite variance) |
+| **Lab D** | Ch. 6 | Gaussian surplus cliff ($r = 0$ Cauchy explosion vs. $r \ge 2$ finite second moment of the amplification factor) |
 | **Lab E** | Ch. 11 | 3-point activation dominance (`1.0000` peaks) & 8-row cube (`ReLU 0`, `tanh` cubic, `SwiGLU` quadratic) |
 | **Lab F** | Ch. 17 | The `0.0004%` attention-sink quantization disaster (`0.9849 → 0.0004`) & trace-normalized rescue (`0.9885`) |
 | **Lab G** | Ch. 18 | 17-weight 16-level equal-index paired codebook (`T=0.5, R4=3.2 → P=0.0, R4=0.0`, 9 bytes) |
@@ -2944,10 +3391,10 @@ Every embedded Python snippet in this book is mechanically executed during build
 
 ### D.1 Fixed Evidence Vocabulary
 - **`[PROVED]`** — Complete mathematical argument under explicit stated hypotheses.
-- **`[FORMALIZED]`** — Linked Lean 4.33 declaration built with `0` errors, `0` warnings, `0` `sorry`, strictly standard axioms (`[propext, Classical.choice, Quot.sound]`). *Never implies the surrounding empirical system satisfies the algebraic hypotheses!*
+- **`[FORMALIZED]`** — A specified mathematical step has a Lean declaration. See Appendix E for its hypotheses, the recorded checks and what remains on paper.
 - **`[NUMERICALLY CHECKED]`** — Deterministic FP64 or exact integer test verified by automated script.
-- **`[PREREGISTERED]`** — Hypotheses, splits, budgets, and kill-switches frozen before inspecting locked test data.
-- **`[EMPIRICAL]`** — Observed result on real datasets or pretrained LLMs with named comparators and statistical tests.
+- **`[PREREGISTERED]`** — The study reports a plan fixed before evaluation. Check the linked plan, its date and any subsequent deviations. The badge records the study’s account of timing.
+- **`[EMPIRICAL]`** — A measured outcome for a stated setup. A project result and a replication by another group carry different evidence.
 - **`[COUNTEREXAMPLE]`** — Explicit construction refuting a tempting universal generalization.
 - **`[FAILED GATE]`** — Prespecified success criterion NOT met — reported prominently alongside wins!
 - **`[OPEN]`** — Unresolved mathematical or empirical question requiring future confirmation.
@@ -2958,19 +3405,30 @@ Every embedded Python snippet in this book is mechanically executed during build
 | **State geometry** | Real vector spaces | Finite alphabets | Structured families over a specified field/domain |
 | **Typical discrepancy** | Euclidean, KL, task margin | Hamming distance | Agreement or proximity event |
 | **Failure mechanism** | Singular-value amplification / distortion | Intersecting corruption balls | Lack of a common structured explanation |
-| **Recovery guarantee** | Usually approximate ($\varepsilon\|BA^\dagger\|_2$) | Exact ($d_T \ge 2t + s + 1$) | Probabilistic under explicit hypotheses |
+| **Recovery guarantee** | Usually approximate ($\varepsilon\lVert BA^\dagger\rVert_2$) | Exact ($d_T \ge 2t + s + 1$) | Probabilistic under explicit hypotheses |
 | **What does NOT equate** | Singular values $\neq$ Hamming distance; small KL $\neq$ margin/coding cert; Hasse derivative $\neq$ Hessian; observable rank $\neq$ learned reasoning | — | — |
 
 ---
 
-## Appendix E — Formal Theorem Index & Lean 4.33 Correspondence
+## Appendix E — What the Lean files establish
 
-| Family | Key Results | Primary Proof / Formalization Artifact | Scope Boundary Outside Lean |
-|---|---|---|---|
-| **`U.1–U.2` & `U.1-R/2-R/2-L`** | Fiber-kernel, First-Loss Breakpoint, Two-Fiber Sandwich, Linear Minimax $\varepsilon\|BA^\dagger\|_2$ | Companion monograph + `Filtered.lean` (`LocalSymmetry/gnomon-public`) | Continuous noise laws & empirical shift benchmarks |
-| **`CODE.U1–U3`** | $d_T \ge 2t+s+1$, `[18,13,3]_2`, 2-error deletion equivalence, joint agreement, Hasse derivatives | `Signs.lean`, `Recovery.lean` (11 axiom-free decls), Lab C | Specialized finite-field proximity-gap research lives in separate archive |
-| **`ACT.MASTER` I–III** | Parity decoupling, One-Sided Dilation Rigidity, gating pullback, deep ReLU ray wall, 3-pt identities | `Vor.Gnomon.ActivationStructure` (22 Lean 4.33 decls) + `Kernels.lean` (17 decls) | Finite ridge cancellation (`ACT.1a`), Euler–Cauchy ODE (`ACT.1c`), Radon (`ACT.3d`) proved on paper + FP64 |
-| **`U.5–U.6`** | Saturated-core $q_*(b;\ell)$, Stable Dilworth `30→35→40`, Riccati ODE, SwiGLU leap, 4-Gate FWER | `Budget.lean`, `Price.lean`, `Superposition.lean` (17 decls) + empirical suite | Dynamic gradient-flow ODEs & empirical confirmation runs |
-| **`U.7` & `Q.*`** | 2D Kron-GPTQ (`Q.2`), `GL_d` balancing (`Q.3/Q.8`), `Q.DISC-A`, `Q.2-SINK`, `Q.KL-FLIP`, `Q.RD` | `OperatorQuotientV2.lean` + `audit_round3.py` + `Qwen3-4B` v2.1 suite | Native discrete GGML codebooks & LLM benchmarks (incl. `IQ3_XXS` failed gate!) |
-| **`L.*` & `U.L1–U.L4`** | Spherical decomposition, `L.4/Q.10` resonance, `U.L2` causal cut, `U.L3` 17-wt paired codebook, `U.L4` horizon | `RecurrentDepthTheorems.lean` (24), `RunStructure.lean` (18), `UniversalLooper` (49 decls = 91 total!) | Full-model multi-layer deployment & open `ADCL` capability experiment |
-| **`KV.U1–KV.U2`** | `KV.U1-E`, sharp `KV.U1a+`/`MOM.3`/`KV.U1g++`, `PA-AM`, coupled EB, 4-axis composition, needle floors | `MomentMatchedAttention.lean` + `ActivationStructure.lean` + `Qwen3-4B`/`27B` suites | Natural-Context Low-Complexity Hypothesis remains `[OPEN / EMPIRICAL]` |
+Use the declaration name to inspect its assumptions. A badge at a chapter opening means that at least one step in the chapter has a formal counterpart. The surrounding proof, data and implementation each need their own checks.
+
+The book’s [Lean source](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/formal/ActivationStructure.lean) contains 26 theorem statements. The [recorded build log](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/formal/ActivationStructure_lean.log) reports axioms for 22 declarations. The counts answer different questions. The links below point to the reviewed versions. This index reports a source inspection and the existing build record. A fresh build of the whole companion archive remains outstanding.
+
+### Recovery and measurement design
+
+- **Chapter 1.** The general factorization and collision argument is on paper. [`Filtered.lean` · `first_detection`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/invisible-tensors/Filtered.lean#L83) treats the related case of a tensor filtration.
+- **Chapter 5.** [`Signs.lean` · `decode`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/nonlinear-kernels/Signs.lean#L155) and `unique` concern a particular signed-query construction. [`Recovery.lean` · `deletion_iff_unique`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/Recovery.lean#L299) and `four_iff_two` relate deletion and uniqueness for scalar recovery. The general distance argument and the Hasse derivative identity appear in the text.
+- **Chapter 6.** [`Budget.lean` · `minimax`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/nonlinear-kernels/Budget.lean#L425) and [`Price.lean` · `partition_price`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/legal-probes/Price.lean#L159) give combinatorial budget arguments. [`Superposition.lean` · `bank_erasure_cert_30`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/Superposition.lean#L626) and the 34- and 44-row certificates concern erasure constraints. The Gaussian moment law and the 30/35/40-row experiment require separate arguments.
+
+### Activations and learning
+
+- **Chapters 7–11.** [`Kernels.lean` · `silu_kernel`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/nonlinear-kernels/Kernels.lean#L119) and the sigmoid, tanh and gated results in the same file address particular families. The book file contains `silent_parity_decouple`, `origin_vanish_of_antipodal_sum`, `largest_dilation_eventually_nonzero`, `flat_dilation_contraction_zero`, `silent_gate_iff`, `pos_homog_ray_blind` and `three_point_identities`. The smoothness reduction, general ridge argument and Fourier analysis still require the written proofs.
+- **Chapters 12–14.** The [pooling calculation](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/labs/CorePool.lean) covers the multiplier step of Theorem 14.1. The learning dynamics, rank selection, cyclic error bound and intervention studies have separate evidence.
+
+### Quantization, recurrence and attention
+
+- **Chapters 15–17.** [`OperatorQuotientV2.lean` · `asymmetric_pa_kronecker_gptq_2d_exact_loss`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/lean/OperatorQuotientV2.lean#L199) addresses the quadratic identity. The same file gives a compensated risk bound, a **two-dimensional** orthogonal GMD construction and a ridge balancing identity. Global codebook behavior and end-to-end losses need empirical checks.
+- **Chapter 18.** For the recurrent-depth and paired-codebook claims we rely on the printed arguments and Labs G–H. The reviewed public trees did not supply the cited recurrent-depth modules.
+- **Chapters 19–21.** [`MomentMatchedAttention.lean` · `mma_virtual_slot_lower_bound`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/gauge-calibrated-kv-compaction/lean/MomentMatchedAttention.lean#L142) bounds the slot count. The subsequent simplex identities assume specified moment conditions. [`OperatorQuotientV2.lean` · `coupled_eb_gqa_elimination`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/lean/OperatorQuotientV2.lean#L917) treats a calibration step. The book file includes `tv_chord_bound`, `cubic_peak`, `calibration_nullspace_minimax` and `four_axis_error_composition`. Real-model outcomes remain empirical.

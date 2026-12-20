@@ -104,7 +104,7 @@ The chapter evaluates a weak quadratic mode at the strong mode’s halfway point
 
 #### [14. How to Know Whether a Hidden Signal Is Real](https://localsymmetry.github.io/hidden-information-book/ch14.html#sources-and-contributions-for-chapter-14)
 
-Theorem 14.1 combines rival selection, separate arithmetic and geometric pools, global normalization and a correction for fixed group masses. Theorem 14.2 gives a two-pass reconstruction for a single cycle and the sharp error for each specified contrast, followed by a binary reward calculation. The book also contributes the four-gate workflow, the swapped-rate example and the digit and ink experiments, including failed predictions.
+Theorem 14.1 combines rival selection, separate arithmetic and geometric pools, global normalization and a correction for fixed group masses. Theorem 14.2 gives a two-pass reconstruction for a single cycle and the sharp error for each specified contrast, followed by a binary reward calculation. The book also contributes the four-gate workflow, the swapped-rate example and the digit and ink experiments, including failed predictions. Theorem 14.3 gives a sharp bound for a finite message. Our decoder experiment tests whether the predicted message actually transfers between prompts.
 
 **Assessment.** Established methods underlie both results. The grouped two-direction formula in RANK.1 and the sharp pairwise coefficient in ORDER.1 are concrete derivations to credit here. The searches did not settle priority for either formula. Binary swap cancellation is already published.
 

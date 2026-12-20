@@ -228,6 +228,23 @@
         0.00314
       ],
       "source": "labs/reader_geometry.json"
+    },
+    {
+      "claim_id": "DECODER-MESSAGE-011",
+      "chapter": 14,
+      "model": "Frozen Qwen3-4B and 20480 fitted query parameters",
+      "split": "64 held-out quartets, eight-letter permutations, one fitted seed",
+      "status": "GENERATED TASK / NATIVE TRANSFER GATE MISSED",
+      "direct": 41,
+      "same_context_trace": 59,
+      "pooled": 91,
+      "scheduled": 256,
+      "n": 256,
+      "native_cross": 40,
+      "scheduled_cross": 256,
+      "followup_separate_chat": 177,
+      "symbolic": 256,
+      "source": "labs/decoder_bridge/results.json"
     }
   ]
 }

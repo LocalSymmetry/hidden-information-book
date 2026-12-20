@@ -621,6 +621,7 @@ This selection links the main claims to their evidence. A formal badge covers th
 | **`U.6`** | Fixed features, gated correlation, independent logistic modes, environment agreement and screening | Ch. 12–14 | `[PROVED]` `[EMPIRICAL]` | See the source notes in Chapters 12–14 for Riccati and leap precedents | Fidelity debt $\alpha_{\mathrm{eff}}^{-2}$; the agreement penalty vanishes for constant correlations |
 | **`RANK.1`** | Exact KL cost of losing specified ranks in disjoint groups | Ch. 14, Theorem 14.1 | `[PROVED]` `[NUMERICALLY CHECKED]` | Rival exchange and pooling | Positive finite distributions, ties count |
 | **`ORDER.1`** | Two orders and the sharp error in a score difference | Ch. 14, Theorem 14.2 | `[PROVED]` `[NUMERICALLY CHECKED]` | Integrate cyclic differences | Additive content and position, bounded errors |
+| **`MESSAGE.1`** | Near-exact finite messages and a sharp encoder bound | Ch. 14, Theorem 14.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `message_bound.py` | Fixed context, row-stochastic factors, no bypass. The rigidity conclusion requires equal alphabet sizes. |
 | **`READ.1`** | Exact placement of nested feature banks and hard anchors | Ch. 15, Theorem 15.2 | `[PROVED]` | Adapted row basis and allocation | Simultaneous linear access on fixed examples |
 | **`READ.2`** | Minimum energy under two bounded readouts | Ch. 15, Theorem 15.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Positive spectral part and shortest lift | Shared free space and charged raw bank |
 | **`READ.3`** | Best worst-reader relative error at fixed width | Ch. 18, Theorem 18.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Two-criterion fair PCA | Two readers, no simultaneous power cap |
@@ -866,6 +867,17 @@ def build_evidence_md_and_json() -> tuple[str, dict]:
          "source": "labs/reader_geometry.json"}
     ])
 
+    manifest["claims"].append({
+        "claim_id": "DECODER-MESSAGE-011", "chapter": 14,
+        "model": "Frozen Qwen3-4B and 20480 fitted query parameters",
+        "split": "64 held-out quartets, eight-letter permutations, one fitted seed",
+        "status": "GENERATED TASK / NATIVE TRANSFER GATE MISSED",
+        "direct": 41, "same_context_trace": 59, "pooled": 91, "scheduled": 256,
+        "n": 256, "native_cross": 40, "scheduled_cross": 256,
+        "followup_separate_chat": 177, "symbolic": 256,
+        "source": "labs/decoder_bridge/results.json"
+    })
+
     md = r"""# Empirical Evidence Ledger
 ### *Exact Byte Budgets, Splits, Paired Statistical Tests, and Guardrail Verdicts*
 
@@ -930,6 +942,10 @@ The Attention Matching baseline is the project’s PG2 run. QuALITY question-lev
 | `KV-HYBRID-CUT-008` | `Qwen3.8-27B` `3:1` Hybrid Causal Cut (`cut=24`, FP32 core) | Live `M_9`: **`83.9% D / 16.1% K`** (`M_8`: `78.3% D / 21.5% K`); Frozen `t=2` KV: **`99.99% D / 0.00% K`** at `+0.00247` nats (`+0.25%` PPL) | `D > K` `20/24` (`M_9`), `22/24` (`M_8`); `Gate 3 ≤ 0.0030` |
 
 **Scope of KV-EB-VFREEZE-007 and the 59.22% result.** These were previously inspected panels. The p-values for the perplexity comparisons use two-sided paired Wilcoxon signed-rank tests on 24 document losses. A baseline injection check recorded a 0.002723 nats difference, above the planned 0.001 threshold and below the implemented 0.01 threshold. The combined method used another injection path. See [Chapter 20](ch20.html) for the scoring units and interpretation.
+
+## 4. A finite message in a frozen decoder
+
+[Chapter 14](ch14.html#can-we-read-a-decoder-s-intermediate-answer) reports `DECODER-MESSAGE-011`. The native swap failed the planned transfer test (40/256). A supervised attention head with marked spans solved 256/256, tying exact table lookup. The separate-chat baseline solved 177/256. Reversing the sentences exposed a separate failure. The [run notes](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/decoder_bridge) include that failure, the example-based repair, controls and intervals.
 
 *Download raw structured manifest:* [`evidence.json`](evidence.json).
 """
@@ -1688,7 +1704,7 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.1},
+  edition   = {2nd, revision 2.1.2},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -1699,7 +1715,7 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can See — and What They Cannot"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.1"
+version: "2.1.2"
 date-released: "2026-12-20"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:

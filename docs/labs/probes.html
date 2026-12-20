@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-font="serif">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What does the signal carry? · Hidden Information</title>
+<link rel="stylesheet" href="../assets/vendor/type/type.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/book.js" defer></script>
+<style>
+main{width:min(900px,92%);margin:0 auto 4rem}header,nav,.spread,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}header,.spread{justify-content:space-between}header{padding:.85rem 0;border-bottom:2px solid var(--green)}header a,nav{font:bold .79rem var(--font-sans);letter-spacing:.075em;text-transform:uppercase}header a{color:var(--green)}a{text-underline-offset:.16rem}h1,h2,summary{font-family:var(--font-serif);line-height:1.12;color:var(--green)}h1{font-size:clamp(2rem,5.3vw,3.15rem);margin:1.05rem 0 .55rem;letter-spacing:-.018em}h2{font-size:1.55rem;margin:1.25rem 0 .65rem}p{max-width:80ch;margin:.5rem 0 .8rem;line-height:1.44}.eq{font-family:var(--font-mono);font-size:.91em;white-space:nowrap}
+button,select{background:var(--paper);color:var(--green);font:600 .97rem var(--font-sans);cursor:pointer;border:1px solid var(--green);border-radius:3px;padding:.34rem .6rem;min-height:41px}nav button{min-height:34px;font-size:.84rem}button:hover,select:hover{background:var(--raised)}:focus-visible{outline:3px solid var(--red-orange);outline-offset:3px}.controls{display:grid;grid-template-columns:1fr 1fr 1.6fr auto;gap:.9rem;align-items:end;padding:.8rem 0;border-top:1px solid var(--rule)}label,.legend,.spread,output,table{font-family:var(--font-sans);font-size:.88rem;font-weight:600}.controls select{margin-top:.25rem;width:100%}.controls button{background:var(--green);color:var(--paper)}
+main{max-width:875px}.set{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.7rem 0}
+button[aria-pressed=true],button.action{background:var(--green);color:var(--paper)}
+input[type=range]{accent-color:var(--green);cursor:ew-resize;min-height:34px;width:100%;margin:.15rem 0;display:block}
+main{max-width:860px}h1{font-size:clamp(2rem,5vw,2.95rem)}p{max-width:none}
+
+.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:1.2rem;align-items:start}
+.rule{border-top:2px solid var(--green);padding-top:.8em;margin:1.6rem 0 .5rem}
+#poss{letter-spacing:.015em;color:var(--green);font:bold 1.35rem var(--font-serif)}
+svg{display:block;width:100%;height:auto;color:var(--green)}svg text{font:600 13px var(--font-sans);fill:currentColor}
+figure{margin:0}figcaption,footer,.minor{font:500 .91rem/1.5 var(--font-sans)}
+.choices{display:grid;grid-template-columns:auto auto;gap:.45rem .75rem;margin:.7rem 0;align-items:center}
+.choices output{font-size:1.08rem;color:var(--green);font-variant-numeric:tabular-nums}
+.choices button{text-align:left}.readings{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.readings div{padding:.6rem .8rem;background:var(--raised);border-left:3px solid var(--green);font:500 .88rem/1.55 var(--font-sans)}
+.readings output{display:block;font:bold 1.5rem var(--font-serif);color:var(--green)}
+summary{cursor:pointer;margin:1em 0;font-weight:bold}
+footer{margin-top:2rem;border-top:1px solid var(--rule);padding:1rem 0}
+@media(max-width:660px){.wrap{grid-template-columns:1fr;gap:.6rem}.choices{gap:.38rem}.choices button{font-size:.9rem}header a,nav{font-size:.72rem}.set{gap:.35rem}}
+</style></head>
+<body><main>
+<header><a href="../ch14.html#what-does-the-signal-carry">← Chapter 14</a><nav aria-label="Reading preferences">Hidden Information · Lab 09<button id="theme-toggle" type="button" aria-label="Toggle light or dark theme">◐</button><button id="font-toggle" type="button" aria-label="Toggle reading font">Aa</button></nav></header>
+<h1>What does the signal carry?</h1>
+<p>Two hidden switches each rearrange three tracks. You choose a starting track and a bridge between the switches. All you can see is the exit. How many questions will it take to identify <em>both</em> switches?</p>
+<noscript>Enable JavaScript for the experiment. The chapter contains the full table and solution.</noscript>
+<div class="wrap">
+<section aria-label="Questions">
+<div class="choices">
+<button id="q0" aria-pressed="true">Straight · start 0</button><output id="y0"></output>
+<button id="q1" aria-pressed="true">Straight · start 1</button><output id="y1"></output>
+<button id="q2" aria-pressed="false">Swap 0 and 1 · start 0</button><output id="y2"></output>
+<button id="q3" aria-pressed="false">Swap 1 and 2 · start 1</button><output id="y3"></output>
+</div>
+<p class="minor">Select a question to see the answer. Select it again to forget it.</p>
+<div class="set"><button id="again">New switches</button><button id="blank">Clear answers</button></div>
+</section>
+<figure>
+<svg id="grid" role="img" viewBox="0 0 330 253" aria-label="Candidate pairs"></svg>
+<figcaption><output id="poss" aria-live="polite"></output>
+<p class="minor">Rows give the first switch. Columns give the second. The code 201 sends tracks 0, 1, 2 to tracks 2, 0, 1. A filled square is still possible.</p></figcaption>
+</figure>
+</div>
+<details><summary>Why the two swaps finish the job</summary>
+<p>The two straight runs tell you how the switches work together. Undo that combined permutation on a swap answer. You have just observed a swap in the first switch’s original numbering. On three tracks even a single observation tells you which track was fixed. The two fixed tracks locate outputs 2 and 0 of the first switch. The rest follows by elimination.</p>
+</details>
+<h2 class="rule">When every question fails</h2>
+<p>Here are two circuits with identical responses to all changes you can make at the input. The ordinary state is U = T = V = +1. The goal is to imitate the opposite state, where all three are −1. Try changing U alone. Then change the question from + to −.</p>
+<div class="set" role="group" aria-label="Stored state">
+<button id="natural" aria-pressed="false">Ordinary</button>
+<button id="u" aria-pressed="true">Flip U</button>
+<button id="t" aria-pressed="false">Flip T</button>
+<button id="all" aria-pressed="false">Flip all</button>
+</div>
+<div class="set"><button id="sign" aria-pressed="false">Question +</button><button id="clamp" aria-pressed="false">Hold branch D at zero</button></div>
+<div class="readings" aria-live="polite">
+<div><strong>Circuit A</strong><br>D = U − V<br>Answer = q × (T + D)<output id="a"></output></div>
+<div><strong>Circuit B</strong><br>D = T − V<br>Answer = q × (U + D)<output id="b"></output></div>
+</div>
+<p id="meaning" aria-live="polite"></p>
+<p>Both formulas expand to q × (T + U − V). On ordinary inputs the branch D is silent. Holding it at zero during an edit tests whether the edit needed that branch. This test requires access inside the circuit. The switchboard above needed only the answers.</p>
+<footer><a href="../ch14.html#what-does-the-signal-carry">Proofs in Chapter 14</a> · <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Probes.md">Twelve probes and controls</a> · <a href="two-boxes.html">Try a recorded decoder</a><p>Both experiments on this page are exact constructions. Neither runs a language model.</p></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const perms=["012","021","102","120","201","210"];
+const qs=[["012",0],["012",1],["102",0],["021",1]];
+const pairs=perms.flatMap(a=>perms.map(b=>qs.map(([p,s])=>b[p[a[s]]])));
+let secret=20, mask=3, mode="u", q=1, held=false;
+function draw(){
+  const target=pairs[secret];
+  for(let j=0;j<4;j++){
+    const on=!!(mask & (1<<j));
+    el("q"+j).setAttribute("aria-pressed",String(on));
+    el("y"+j).textContent=on?"Exit "+target[j]:"?";
+  }
+  let svg='<text x="185" y="16" text-anchor="middle">Second switch</text>',n=0,labels=[];
+  for(let i=0;i<6;i++){
+    svg+='<text x="'+(75+i*44)+'" y="39" text-anchor="middle">'+perms[i]+'</text>';
+    svg+='<text x="43" y="'+(67+i*34)+'" text-anchor="end">'+perms[i]+'</text>';
+  }
+  pairs.forEach((r,k)=>{
+    const keep=r.every((v,i)=>!(mask&(1<<i))||v===target[i]);
+    if(keep){n++;labels.push(perms[Math.floor(k/6)]+" then "+perms[k%6])}
+    const x=56+44*(k%6),y=48+34*Math.floor(k/6);
+    svg+='<rect x="'+x+'" y="'+y+'" width="38" height="28" rx="2" fill="currentColor" opacity="'+(keep?1:.095)+'"/>';
+    if(keep)svg+='<circle cx="'+(x+19)+'" cy="'+(y+14)+'" r="2.8" fill="var(--paper)"/>';
+  });
+  const label=n===1?"One pair · "+labels[0]:n+" possible pairs";
+  el("grid").innerHTML=svg;
+  el("grid").setAttribute("aria-label",label+(n<=6&&n>1?". "+labels.join(", "):""));
+  el("poss").textContent=label;
+}
+for(let j=0;j<4;j++)el("q"+j).onclick=()=>{mask^=1<<j;draw()};
+el("again").onclick=()=>{secret=(secret+13)%36;mask=0;draw()};
+el("blank").onclick=()=>{mask=0;draw()};
+const pm=x=>x>0?"+"+x:"−"+(-x);
+const states={natural:[1,1,1],u:[-1,1,1],t:[1,-1,1],all:[-1,-1,-1]};
+function compare(){
+  const [u,t,v]=states[mode];
+  const a=q*(t+(held?0:u-v)), b=q*(u+(held?0:t-v));
+  for(const key of Object.keys(states))el(key).setAttribute("aria-pressed",String(key===mode));
+  el("clamp").setAttribute("aria-pressed",String(held));
+  el("clamp").textContent=held?"Release branch D":"Hold branch D at zero";
+  el("sign").setAttribute("aria-pressed",String(q<0));
+  el("sign").textContent=q>0?"Question +":"Question −";
+  el("a").textContent=pm(a);el("b").textContent=pm(b);
+  el("meaning").textContent="Target "+pm(-q)+". "+(a!==b?"Only circuit "+(a===-q?"A":"B")+" still reaches the target. The other edit used the silent branch.":mode==="natural"?"Both give the ordinary answer. Flip U or T alone.":mode==="all"?"Both see the opposite ordinary state. Their branches stay silent.":"Both edits work on this question. Hold D at zero to test which circuit used the branch.");
+}
+for(const key of Object.keys(states))el(key).onclick=()=>{mode=key;compare()};
+el("sign").onclick=()=>{q=-q;compare()};
+el("clamp").onclick=()=>{held=!held;compare()};
+draw();compare();
+</script>
+</body></html>

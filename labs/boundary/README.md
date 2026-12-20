@@ -2,6 +2,10 @@
 
 **An open experiment and mathematical notes.** Start with [the two-box experiment](https://localsymmetry.github.io/hidden-information-book/labs/two-boxes.html). Every displayed answer comes from a recorded run. A person with a browser can inspect a failure. A person with standard Python can check every count and the exact small proofs. Only new model runs require the weights and a GPU.
 
+## What does the signal carry?
+
+[Try the two switches and the two circuits](https://localsymmetry.github.io/hidden-information-book/labs/probes.html). [Twelve probes](Probes.md) distinguish answer, address, table and enabling effects. [Proofs](Switchboard.md) give the stronger threshold when the reader table is accessible and the exact cost of changing partners. Run `python check_probes.py` for the synthetic controls. The proposed language model comparison has not been run.
+
 ## Which two cells would you read?
 
 [Try the memory lab](https://localsymmetry.github.io/hidden-information-book/labs/cells.html). [Cells.md](Cells.md) proves the star, the error bound for a chain and identification of an update from two stopping times. [Adaptive.md](Adaptive.md) proves that even with extra storage, arbitrary deterministic adaptive reads at the exact rank budget can be replaced by fixed linear reads of a suitable linear encoding.

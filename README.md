@@ -20,6 +20,10 @@ For a quick reminder, select a dotted term and close the entry to resume at the 
 
 Start with [two receipts that produce the same total](https://localsymmetry.github.io/hidden-information-book/guide01.html), [five activation curves and a symmetric ring](https://localsymmetry.github.io/hidden-information-book/guide07.html), or [the cost of editing a memory](https://localsymmetry.github.io/hidden-information-book/guide15.html#future-equivalence).
 
+## What does the signal carry?
+
+[Try the two switches and the two circuits](https://localsymmetry.github.io/hidden-information-book/labs/probes.html). [Twelve probes](labs/boundary/Probes.md) distinguish answer, address, table and enabling effects. [Proofs](labs/boundary/Switchboard.md) give the stronger threshold when the reader table is accessible and the exact cost of changing partners. Run `python labs/boundary/check_probes.py` for the synthetic controls. The proposed language model comparison has not been run.
+
 ## Which two cells would you read?
 
 [Compare a star, a chain and a triangle](https://localsymmetry.github.io/hidden-information-book/labs/cells.html). [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#can-we-find-the-shared-path-without-drawing-it-first) derives a shared memory cell and addressed reads without assuming a separate path for each. [Proofs](labs/boundary/Cells.md) · [Adaptive reads](labs/boundary/Adaptive.md) · [Counting in Lean](labs/boundary/Star.lean) · [Reproducible checks](labs/boundary/check_cells.py).
@@ -55,7 +59,7 @@ Start with [two receipts that produce the same total](https://localsymmetry.gith
 ## How to Read & Review This Repository
 
 1. **Read Online (Live GitHub Pages Web Book — Gnomon *Square Tetrad* Theme):**
-   - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — 63 static HTML pages with a home page, 21 chapters, 21 guides, a glossary index, 6 practice sets with 24 graded exercises and worked solutions, 5 reference hubs and 8 labs. The web edition includes eleven chapter diagrams, six interactive figures, local STIX Two Text and Atkinson Hyperlegible Mono fonts, KaTeX math and full-text search (`/`).
+   - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — 64 static HTML pages with a home page, 21 chapters, 21 guides, a glossary index, 6 practice sets with 24 graded exercises and worked solutions, 5 reference hubs and 9 labs. The web edition includes eleven chapter diagrams, six interactive figures, local STIX Two Text and Atkinson Hyperlegible Mono fonts, KaTeX math and full-text search (`/`).
 2. **Read Directly on GitHub (Markdown):**
    - Full single-file manuscript: **[`book/BOOK_HIDDEN_INFORMATION_COMPLETE.md`](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md)** (`21` chapters + `24` practice problems with worked solutions, `~44,000` words).
    - Or jump directly to any Part in [`book/`](book/) using the Reading Tracks or Table of Contents below.
@@ -65,7 +69,7 @@ Start with [two receipts that produce the same total](https://localsymmetry.gith
 
    pip install -r labs/requirements.txt
    python labs/rank_cost.py                      # Checks the cost of losing ranks in disjoint groups
-   python labs/run_all_book_labs.py              # Live-executes all 8 embedded book lab blocks (9 labs)
+   python labs/run_all_book_labs.py              # Live-executes all 8 embedded Python blocks
    python labs/verify_unified_theory_lab.py      # 5 FP64 core theory experiments (ACT.1–4, KV.U1–U2)
    python labs/verify_edition2_labs.py           # 4 Edition-2 labs (0.0004% sink, PQ4, coded probes, T*)
    python labs/verify_practice_problems.py       # Checks selected calculations across the 24 practice problems
@@ -137,7 +141,7 @@ After editing the chapter sources run `python scripts/assemble_book.py` and `pyt
 ```text
 hidden-information-book/
 ├── book/        # Complete Markdown manuscript (8 modular parts + assembled single file)
-├── docs/        # Static web book with 63 pages, 17 chapter figures, 21 guides, 8 labs and 24 problems
+├── docs/        # Static web book with 64 pages, 17 chapter figures, 21 guides, 9 labs and 24 problems
 ├── labs/        # Deterministic pure-Python/NumPy verification scripts + 24-problem answer checker (< 5s)
 ├── formal/      # Machine-checked Lean 4.33 core + build/axiom log
 ├── scripts/     # Reproducible static-site generator (rebuilds docs/ from book/)
@@ -162,7 +166,7 @@ Edit the diagrams in `scripts/svg_figures.py` and `scripts/activation_geometry.p
 
 Edit the 116 glossary entries in `book/guides/01.md` through `21.md`. Keep the definition, worked example, optional plot and credit in separate paragraphs, then finish the guide with a question and its answer. The build draws the 55 illustrations in `scripts/guide_drawings.py` as standalone SVGs for Markdown and embeds them in each web guide. `scripts/chapter_guides.py` validates the sources and builds navigation and search entries.
 
-For the optional browser checks, install Playwright for Python and Chromium. Run `python scripts/check_guides.py` for the glossary, links, search, keyboard behavior and layouts. Run `python scripts/check_figures.py`. The check serves `docs/` temporarily on loopback and blocks outbound requests. It covers all 2,406 activation settings, 4,096 two-box edits, 512 before-and-after decoder states, 16,384 editable memories and 448 head-gain cases. The two-read memory lab lives in `labs/boundary/cells.html`. The shared paths lab lives in `labs/boundary/overlap.html`. The architecture lab lives in `labs/boundary/selectivity.html`. The composition lab lives in `labs/boundary/composition.html`. The attention lab lives in `labs/boundary/head-gain.html`. The two-box template lives in `labs/boundary/lab-base.html`. The decoder replay with its measured records lives in `labs/decoder_bridge/decoder-bridge.html`.
+For the optional browser checks, install Playwright for Python and Chromium. Run `python scripts/check_guides.py` for the glossary, links, search, keyboard behavior and layouts. Run `python scripts/check_figures.py`. The check serves `docs/` temporarily on loopback and blocks outbound requests. It covers all 2,406 activation settings, 4,096 two-box edits, 512 before-and-after decoder states, 16,384 editable memories and 448 head-gain cases. The switchboard lab lives in `labs/boundary/probes.html`. The two-read memory lab lives in `labs/boundary/cells.html`. The shared paths lab lives in `labs/boundary/overlap.html`. The architecture lab lives in `labs/boundary/selectivity.html`. The composition lab lives in `labs/boundary/composition.html`. The attention lab lives in `labs/boundary/head-gain.html`. The two-box template lives in `labs/boundary/lab-base.html`. The decoder replay with its measured records lives in `labs/decoder_bridge/decoder-bridge.html`.
 
 When ready to publish publicly on GitHub Pages, enable **Settings → Pages → Source: `Deploy from a branch` → `main` / `/docs`**.
 

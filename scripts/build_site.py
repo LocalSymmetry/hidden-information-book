@@ -643,6 +643,8 @@ This selection links the main claims to their evidence. A formal badge covers th
 | **`U.6`** | Fixed features, gated correlation, independent logistic modes, environment agreement and screening | Ch. 12–14 | `[PROVED]` `[EMPIRICAL]` | See the source notes in Chapters 12–14 for Riccati and leap precedents | Fidelity debt $\alpha_{\mathrm{eff}}^{-2}$; the agreement penalty vanishes for constant correlations |
 | **`RANK.1`** | Exact KL cost of losing specified ranks in disjoint groups | Ch. 14, Theorem 14.1 | `[PROVED]` `[NUMERICALLY CHECKED]` | Rival exchange and pooling | Positive finite distributions, ties count |
 | **`ORDER.1`** | Two orders and the sharp error in a score difference | Ch. 14, Theorem 14.2 | `[PROVED]` `[NUMERICALLY CHECKED]` | Integrate cyclic differences | Additive content and position, bounded errors |
+| **`PROBE.1`** | A common codebook and transfer to new partners | Ch. 14, Theorem 14.4 | `[PROVED]` `[NUMERICALLY CHECKED]` | Proof and finite examples in `check_probes.py` | Fixed alphabet, no bypass, anonymous reader, uniform path triples |
+| **`PROBE.2`** | Identical cut responses with different routes | Ch. 14, What can no question settle? | `[PROVED]` `[NUMERICALLY CHECKED]` | Algebra and finite examples | Explicit graphs and a named internal clamp |
 | **`MESSAGE.1`** | Near-exact finite messages and a sharp encoder bound | Ch. 14, Theorem 14.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `message_bound.py` | Fixed context, row-stochastic factors, no bypass. The rigidity conclusion requires equal alphabet sizes. |
 | **`EDIT.1`** | Minimum dimension of the error span for a fixed linear edit | Ch. 15, Theorem 15.4 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and exact rational examples in `boundary.py` | Full Cartesian grid, fixed linear reader and a possibly oblique projector. No norm guarantee. |
 | **`RING.1`** | Count common orthogonal blocks from a connected graph of pairs | Ch. 15, Theorem 15.5 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `ring.py` | At least three supported external legs. Linear arithmetic for bounded ring dimensions |
@@ -1776,7 +1778,7 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.9},
+  edition   = {2nd, revision 2.1.10},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -1787,7 +1789,7 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can See — and What They Cannot"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.9"
+version: "2.1.10"
 date-released: "2026-12-20"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:
@@ -1824,6 +1826,7 @@ def main() -> None:
     shutil.copyfile(ROOT / "labs" / "boundary" / "selectivity.html", lab_dir / "selectivity.html")
     shutil.copyfile(ROOT / "labs" / "boundary" / "overlap.html", lab_dir / "overlap.html")
     shutil.copyfile(ROOT / "labs" / "boundary" / "cells.html", lab_dir / "cells.html")
+    shutil.copyfile(ROOT / "labs" / "boundary" / "probes.html", lab_dir / "probes.html")
     subprocess.run(
         [sys.executable, "render.py", "--output", str(lab_dir / "two-boxes.html")],
         cwd=ROOT / "labs" / "boundary", check=True,
@@ -1919,6 +1922,10 @@ def main() -> None:
     <p><a href="labs/cells.html">Choose a star, a chain or a triangle.</a>
     A decision arrives after two reads. See which connections the task forces and why a tiny error can hide a fragile solution.</p>
 
+    <h3>What does the signal carry?</h3>
+    <p><a href="labs/probes.html">Identify two hidden switches.</a>
+    Four questions reveal both. Then meet two circuits that no number of questions can distinguish, and find the one extra intervention that does it.</p>
+
     <h2 id="reading-tracks">Choose Your Reading Track</h2>
     <div class="track-grid">
       <a class="track-card" href="ch01.html">
@@ -1972,6 +1979,9 @@ def main() -> None:
     })
 
     search_docs.extend([
+        {"slug": "labs/probes.html", "title": "What does the signal carry?",
+         "subtitle": "Chapter 14 · Switchboard lab",
+         "text": "Separating questions, copying, address or answer, switchboard, cross-partner transfer, a shared codebook and dormant paths."},
         {"slug": "labs/cells.html", "title": "Which two cells would you read?",
          "subtitle": "Chapter 15 · Memory lab",
          "text": "Read budget, a star, a chain, a triangle, delayed sign, observable updates, cells and storage noise."},

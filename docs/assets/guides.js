@@ -64,10 +64,13 @@
 
   function enableLookups(nav) {
     const body = document.querySelector(".chapter-text");
+    const fullGuide = document.querySelector(".chapter-glossary .full-guide");
+    if (!fullGuide) return;
     const links = Array.from(nav.querySelectorAll("[data-lookup]"));
-    if (!window.HTMLDialogElement || location.protocol === "file:") return;
-    for (const link of links) link.setAttribute("aria-haspopup", "dialog");
+    const canShowDialog = window.HTMLDialogElement && HTMLDialogElement.prototype.showModal;
+    if (canShowDialog) for (const link of links) link.setAttribute("aria-haspopup", "dialog");
     markFirstUses(body, links);
+    if (!canShowDialog) return;
     const dlg = document.createElement("dialog");
     dlg.className = "lookup";
     dlg.setAttribute("aria-labelledby", "lookup-heading");
@@ -86,31 +89,25 @@
     dlg.addEventListener("close", () => {
       if (!dlg.open) container.replaceChildren();
     });
-    let guide, request = 0;
-    document.addEventListener("click", async event => {
+    document.addEventListener("click", event => {
       const a = event.target.closest("a[data-lookup]");
       if (!a || event.defaultPrevented || event.button || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
+      const source = document.getElementById(a.hash.slice(1));
+      if (!source) return;
+      // Reuse the typeset entry without changing its open state or fetching a second page.
+      const entry = source.cloneNode(true);
+      entry.removeAttribute("id");
+      entry.removeAttribute("tabindex");
+      entry.querySelector("h3").id = "lookup-heading";
+      const example = entry.querySelector(".term-example");
+      example.querySelector("summary").remove();
+      example.replaceWith(...example.childNodes);
+      entry.querySelector(".word-body > div").prepend(entry.querySelector("p"));
+      container.replaceChildren(entry);
+      dlg.querySelector(".lookup-bar a").href = fullGuide.href + "#" + a.dataset.lookup;
+      dlg.showModal();
+      container.scrollTop = 0;
       event.preventDefault();
-      const ticket = ++request;
-      try {
-        if (!guide) {
-          const result = await fetch(nav.querySelector(".guide-link").href);
-          if (!result.ok) throw Error("Guide unavailable");
-          guide = new DOMParser().parseFromString(await result.text(), "text/html");
-        }
-        if (ticket !== request) return;
-        const entry = guide.getElementById(a.dataset.lookup).cloneNode(true);
-        entry.querySelector("h2").id = "lookup-heading";
-        container.replaceChildren(entry);
-        dlg.querySelector(".lookup-bar a").href = a.href;
-        if (window.renderMathInElement) {
-          renderMathInElement(entry, {delimiters:[{left:"$", right:"$", display:false}], throwOnError:false, strict:false});
-        }
-        dlg.showModal();
-        container.scrollTop = 0;
-      } catch {
-        location.assign(a.href);
-      }
     });
   }
 
@@ -119,12 +116,14 @@
     if (filter) directory(filter);
     const nav = document.querySelector(".guide-nav");
     if (nav) enableLookups(nav);
-    // Let the reader see the solution on paper, then restore the reading state.
-    const answer = document.querySelector(".guide-check details");
-    if (answer) {
-      let open;
-      window.addEventListener("beforeprint", () => { open = answer.open; answer.open = true; });
-      window.addEventListener("afterprint", () => { answer.open = open; });
-    }
+    // Print the complete examples and solutions, preserving the reader's place.
+    let closed = [];
+    window.addEventListener("beforeprint", () => {
+      closed = Array.from(document.querySelectorAll(".term-example:not([open]), .guide-check details:not([open])"));
+      for (const item of closed) item.open = true;
+    });
+    window.addEventListener("afterprint", () => {
+      for (const item of closed) item.open = false;
+    });
   });
 })();

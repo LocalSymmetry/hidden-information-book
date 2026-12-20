@@ -1975,7 +1975,9 @@ def main() -> None:
             f"<h3>{_inline_md(ch['subtitle'])}</h3>"
             f"{badges_html}"
         )
-        ch_html_body = guides[ch["num"]].heading() + '<div class="chapter-text">' + rest_html + '</div>'
+        guide = guides[ch["num"]]
+        ch_html_body = (guide.heading() + '<div class="chapter-text">' + rest_html + '</div>'
+                        + guide.chapter_glossary(_inline_md))
         page_html = render_page(
             title=f"Chapter {ch['num']}: {ch['title']}",
             meta_desc=f"{ch['title']} — {ch['subtitle']}",

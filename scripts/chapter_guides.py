@@ -57,15 +57,29 @@ class Term:
     def aliases(self):
         return ALIASES.get(self.name, "")
 
-    def section(self, inline):
+    def section(self, inline, *, in_chapter=False):
+        name = escape(self.name)
+        meaning = f'<p>{inline(self.definition)}</p>'
+        example = f'<p>{inline(self.example)}</p>'
         picture = f"<figure>{self.picture}</figure>" if self.picture else ""
+        credit = f'<p class="word-credit"><span class="track-tag">Credit</span> {inline(self.credit)}</p>'
+        if in_chapter:
+            label = "Example and diagram" if picture else "Worked example"
+            return f'''<section id="glossary-{self.key}" class="definition" tabindex="-1">
+              <h3>{name}</h3>{meaning}
+              <details class="term-example">
+                <summary aria-label="{label} for {name}">{label}</summary>
+                <div class="word-body"><div>{example}</div>{picture}</div>
+                {credit}
+              </details>
+            </section>'''
         return f'''<section id="{self.key}" class="definition">
-          <h2>{escape(self.name)}</h2>
+          <h2>{name}</h2>
           <div class="word-body">
-            <div><p>{inline(self.definition)}</p><p>{inline(self.example)}</p></div>
+            <div>{meaning}{example}</div>
 {picture}
           </div>
-          <p class="word-credit"><span class="track-tag">Credit</span> {inline(self.credit)}</p>
+          {credit}
         </section>'''
 
 
@@ -90,14 +104,27 @@ class Guide:
         items = []
         for term in self.terms:
             data = f' data-lookup="{term.key}"' if context else ""
-            href = f"{self.slug}#{term.key}"
+            href = f"#glossary-{term.key}" if context else f"{self.slug}#{term.key}"
             items.append(f'<a href="{href}" data-aliases="{escape(term.aliases)}"{data}>{escape(term.name)}</a>')
         return '<div class="word-list">' + "".join(items) + '</div>'
 
     def heading(self):
         return (f'<nav class="guide-nav" aria-label="Chapter {self.number} glossary">'
-                f'<a class="guide-link" href="{self.slug}">Illustrated glossary <span aria-hidden="true">→</span></a>'
+                '<a class="guide-link" href="#glossary">Jump to glossary '
+                '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">'
+                '<path d="M8 1v13M2 8l6 6 6-6" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></a>'
                 f'{self.links(context=True)}</nav>')
+
+    def chapter_glossary(self, inline):
+        entries = "".join(t.section(inline, in_chapter=True) for t in self.terms)
+        return f'''<section class="chapter-glossary" id="glossary" tabindex="-1" aria-labelledby="glossary-heading">
+          <h2 id="glossary-heading">Chapter {self.number} glossary</h2>
+          {entries}
+          <nav class="guide-trail" aria-label="More glossary resources">
+            <a class="full-guide" href="{self.slug}">Full guide and self-check →</a>
+            <a href="glossary.html">All chapter guides</a>
+          </nav>
+        </section>'''
 
     def page(self, inline):
         sections = "".join(t.section(inline) for t in self.terms)

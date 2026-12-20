@@ -1,6 +1,6 @@
 # Illustrated glossary
 
-Open a chapter below for definitions, examples, plots and credits. Each guide ends with a short question and a worked answer. You can also [search all 21 guides](https://localsymmetry.github.io/hidden-information-book/glossary.html) or select a dotted term while reading the online book.
+Open a chapter below for definitions, examples, plots and credits. Each guide ends with a short question and a worked answer. In the online book, you can read the definitions [at the end of each chapter](https://localsymmetry.github.io/hidden-information-book/ch01.html#glossary), select a dotted term as you read or [search all 21 guides](https://localsymmetry.github.io/hidden-information-book/glossary.html).
 
 | Chapter | Guide | Terms |
 | --- | --- | --- |

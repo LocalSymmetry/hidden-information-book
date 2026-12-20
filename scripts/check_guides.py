@@ -18,11 +18,12 @@ AUDIT = """async () => {
   document.body.getBoundingClientRect();
   await document.fonts.ready;
   const qa = s => Array.from(document.querySelectorAll(s));
-  for (const el of qa('.guide-page,.definition,.guide-check,.word-body,.guide-row,.guide-nav,.lookup[open],.lookup-body')) {
+  for (const el of qa('.guide-page,.chapter-glossary,.term-example,.definition,.guide-check,.word-body,.guide-row,.guide-nav,.lookup[open],.lookup-body')) {
     if (el.scrollWidth > el.clientWidth + 1)
       problems.push([el.id || el.className, el.scrollWidth - el.clientWidth]);
   }
   for (const svg of qa('.word-body figure > svg')) {
+    if (!svg.getClientRects().length) continue;
     const box = svg.viewBox.baseVal;
     for (const t of svg.querySelectorAll('text')) {
       const b = t.getBBox();
@@ -45,9 +46,10 @@ LOOKUPS = """async audit => {
     while (!dlg.open && Date.now()-start < 5000)
       await new Promise(resolve => setTimeout(resolve, 10));
     const entry = dlg.querySelector('.definition');
-    if (!dlg.open || !entry || entry.id !== a.dataset.lookup ||
-        !entry.querySelector('.word-credit a') || entry.querySelector('h2').textContent !== a.textContent ||
-        dlg.querySelector('.lookup-bar a').href !== a.href || !dlg.contains(document.activeElement)) {
+    const full = document.querySelector('.full-guide').href + '#' + a.dataset.lookup;
+    if (!dlg.open || !entry || entry.querySelector('details') ||
+        !entry.querySelector('.word-credit a') || entry.querySelector('#lookup-heading').textContent !== a.textContent ||
+        dlg.querySelector('.lookup-bar a').href !== full || !dlg.contains(document.activeElement)) {
       problems.push(['lookup', a.textContent]);
     } else {
       problems.push(...await audit());
@@ -110,6 +112,7 @@ def check_guides(browser, origin):
         name = f"guide{n:02}.html"
         page.goto(origin + name)
         terms = get(".definition").evaluate_all("es => es.map(e => e.id)")
+        copy = get(".definition").evaluate_all("es => es.map(e => e.querySelector('p').textContent)")
         assert [f"{name}#{key}" for key in terms] == [s for s in directory if s.startswith(name)]
         assert get(".definition .word-credit a").count() >= len(terms)
         diagrams += get(".word-body figure > svg[role=img][aria-label]").count()
@@ -122,8 +125,32 @@ def check_guides(browser, origin):
             errors = page.evaluate(AUDIT)
             assert not errors, (name, settings, errors)
         page.goto(origin + f"ch{n:02}.html")
-        layout(*LAYOUTS[0])
-        linked += get(".guide-nav [data-lookup]").evaluate_all("as => as.map(a => a.getAttribute('href'))")
+        assert get(".chapter-text + #glossary:last-child").count() == 1
+        assert get("#glossary h2").inner_text() == f"Chapter {n} glossary"
+        assert get("#glossary .full-guide").get_attribute("href") == name
+        assert get("#glossary .definition > p:visible").all_text_contents() == copy
+        assert get("#glossary .term-example[open]").count() == 0
+        assert get("#glossary .definition").evaluate_all("es => es.map(e => e.id)") == [
+            "glossary-" + key for key in terms]
+        links = get(".guide-nav [data-lookup]").evaluate_all("as => as.map(a => a.hash)")
+        assert links == [f"#glossary-{key}" for key in terms]
+        linked += [f"{name}#{key}" for key in terms]
+        get(".term-example").evaluate_all("es => es.forEach(e => e.open = true)")
+        for settings in reversed(LAYOUTS):
+            layout(*settings)
+            assert not (errors := page.evaluate(AUDIT)), (n, settings, errors)
+        get(".term-example").evaluate_all("es => es.forEach(e => e.open = false)")
+        if n == 1:
+            get(".guide-link").click()
+            page.wait_for_url("**/ch01.html#glossary")
+            assert 52 <= get("#glossary-heading").bounding_box()["y"] < 160
+            get("#glossary-measurement summary").press("Enter")
+            assert get("#glossary-measurement figure").is_visible()
+            page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+            assert get(".term-example[open]").count() == len(terms)
+            page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+            assert get(".term-example[open]").count() == 1
+            assert get(".term-link").count() == len(terms)
         errors = page.evaluate(f"() => ({LOOKUPS})({AUDIT})")
         assert not errors, (n, errors)
         first_uses += get(".term-link").count()
@@ -133,7 +160,8 @@ def check_guides(browser, origin):
             a.evaluate("el => el.scrollIntoView({block:'center',behavior:'instant'})")
             before = page.evaluate("scrollY")
             a.press("Enter")
-            get("dialog[open] #silu").wait_for()
+            get("dialog[open] #lookup-heading").wait_for()
+            assert get("#lookup-heading").inner_text() == "SiLU"
             page.keyboard.press("Escape")
             get("dialog[open]").wait_for(state="detached")
             assert a.evaluate("el => el === document.activeElement")
@@ -144,11 +172,19 @@ def check_guides(browser, origin):
             page.wait_for_url("**/ch07.html#fig-cancellation")
         print(f"PASS Chapter {n:2} · {len(terms)} lookups, self-check and layouts")
     assert directory == linked and diagrams == len(PLOTS)
-    plain = browser.new_page(java_script_enabled=False, reduced_motion="reduce")
+    plain = browser.new_page(java_script_enabled=False, reduced_motion="reduce",
+                             viewport={"width": 390, "height": 844})
+    plain.goto(origin + "ch01.html")
+    plain.locator(".guide-link").click()
+    plain.wait_for_url("**/ch01.html#glossary")
+    assert plain.locator("#glossary .definition > p:visible").count() == 5
     plain.goto(origin + "ch07.html")
     plain.locator(".guide-nav [data-lookup=gelu]").click()
-    assert plain.url.endswith("guide07.html#gelu")
-    assert plain.locator("#gelu figure svg").is_visible()
+    plain.wait_for_url("**/ch07.html#glossary-gelu")
+    plain.locator("#glossary-gelu summary").click()
+    assert plain.locator("#glossary-gelu figure svg").is_visible()
+    plain.locator(".full-guide").click()
+    plain.wait_for_url("**/guide07.html")
     plain.locator(".guide-check summary").press("Enter")
     assert plain.locator(".guide-check details p").is_visible()
     plain.close()

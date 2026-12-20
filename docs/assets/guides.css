@@ -5,7 +5,10 @@
 .word-list { font-size: 1rem; line-height: 1.55; gap: 3px 16px; }
 .word-list a, .term-link, .guide-link, .guide-trail a, .lookup-bar a { color: var(--green); }
 .word-list a { text-decoration-color: var(--pencil-2); }
-.term-link { text-decoration-style: dotted; text-underline-offset: .2em; color: inherit; }
+.term-link {
+  color: var(--green); text-decoration: underline dotted 2px;
+  text-underline-offset: .2em; text-decoration-skip-ink: none;
+}
 .term-link:hover { color: var(--green); text-decoration-style: solid; }
 .guide-nav {
   line-height: 1.4; margin: 0 0 var(--m); padding-block: 10px;
@@ -13,6 +16,7 @@
 }
 .guide-nav .word-list { flex: 1 1 355px; }
 .guide-link { font-size: 1rem; font-weight: 600; }
+.guide-link svg { vertical-align: -.14em; margin-left: 2px; }
 .guide-trail, .lookup-bar { font-size: 1rem; justify-content: space-between; margin-block: 12px 24px; }
 .guide-trail:last-child { margin-block: 24px 0; }
 .guide-intro { font-size: 1.18rem; line-height: 1.45; margin: 14px 0; }
@@ -21,7 +25,25 @@
   scroll-margin-top: 74px; padding: 22px 0; border-top: 1px solid var(--rule);
 }
 .definition:target { border-color: var(--green); }
-.definition h2, .guide-check h2, .guide-row h2 { margin: 0 0 10px; font-size: 1.52rem; font-weight: 600; }
+.definition h2, .lookup h3, .guide-check h2, .guide-row h2 { margin: 0 0 10px; font-size: 1.52rem; font-weight: 600; }
+/* A chapter can be dozens of screens long. Jump directly to the reference section. */
+html:has(#glossary:target, #glossary > .definition:target) { scroll-behavior: auto; }
+.chapter-glossary {
+  scroll-margin-top: 74px; margin-top: calc(2 * var(--m)); border-top: 2px solid var(--green);
+}
+.chapter-glossary > h2 { margin: 20px 0 16px; font-size: 1.85rem; }
+.chapter-glossary .definition { padding: 16px 0 6px; }
+.chapter-glossary .definition:target h3 { color: var(--green); }
+.chapter-glossary h3 { margin: 0 0 5px; font-size: 1.23rem; }
+.chapter-glossary .definition > p { margin: 0; line-height: 1.48; }
+.term-example summary {
+  color: var(--green); cursor: pointer; font-size: 1rem;
+  padding-block: 10px; min-height: 44px; line-height: 1.5;
+}
+.term-example summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.term-example[open] { padding-bottom: 14px; }
+.term-example .word-body { margin-top: 4px; }
+.chapter-glossary .guide-trail:last-child { margin: 0; padding-top: 16px; border-top: 1px solid var(--rule); }
 .word-body { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
 .word-body > div { min-width: 0; flex: 1 1 290px; }
 .word-body p, .guide-check p { margin: 0; line-height: 1.48; }
@@ -75,10 +97,13 @@
 }
 .lookup-body { min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .lookup .definition { padding: 16px 20px 24px; }
-:is(.lookup,.guide-page,.glossary,.guide-nav) :focus-visible, .term-link:focus-visible {
+:is(.lookup,.guide-page,.glossary,.guide-nav,.chapter-glossary) :focus-visible, .term-link:focus-visible {
   outline: 2px solid var(--green); outline-offset: 3px;
 }
 @container (max-width: 530px) {
+  .guide-nav { row-gap: 0; padding-block: 2px; }
+  .guide-nav .word-list { row-gap: 0; }
+  .guide-nav a { padding-block: 7px; }
   .guide-row { grid-template-columns: 1fr; }
   .guide-sample { display: none; }
   .word-filter span { margin-left: 0; }
@@ -91,7 +116,7 @@
   .lookup .definition { padding: 15px 13px; }
 }
 @media print {
-  .guide-nav, .word-filter, .guide-trail, .lookup { display: none; }
+  .guide-nav, .word-filter, .guide-trail, .lookup, .term-example summary { display: none; }
   .definition, .guide-check, .guide-row { break-inside: avoid; }
-  .term-link { text-decoration: none; }
+  .term-link { text-decoration: none; color: inherit; }
 }

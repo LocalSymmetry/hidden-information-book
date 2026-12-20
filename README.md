@@ -14,7 +14,9 @@ A practitioner-first mathematical guide assuming strictly **linear algebra, calc
 
 ## Need a definition while you read?
 
-The [illustrated glossary](https://localsymmetry.github.io/hidden-information-book/glossary.html) follows all 21 chapters. Select a dotted term in a chapter to read a definition, try a small example and see who contributed the idea. Close the entry to resume at the same paragraph. Each [Markdown guide](book/guides/) ends with a question and a worked answer.
+Every chapter ends with its own glossary. Select **Jump to glossary** near the title or scroll past the sources. Each definition is visible, and you can expand its example to see the credits and any diagram. Try the [Chapter 1 glossary](https://localsymmetry.github.io/hidden-information-book/ch01.html#glossary).
+
+For a quick reminder, select a dotted term and close the entry to resume at the same paragraph. The [illustrated glossary](https://localsymmetry.github.io/hidden-information-book/glossary.html) lets you search all 21 chapters. Each [Markdown guide](book/guides/) ends with a question and a worked answer.
 
 Start with [two receipts that produce the same total](https://localsymmetry.github.io/hidden-information-book/guide01.html), [five activation curves and a symmetric ring](https://localsymmetry.github.io/hidden-information-book/guide07.html), or [the cost of editing a memory](https://localsymmetry.github.io/hidden-information-book/guide15.html#future-equivalence).
 

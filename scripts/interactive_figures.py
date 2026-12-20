@@ -59,3 +59,19 @@ FIGURES = {
         "the response still has rank 32 at every positive s. At zero all queries agree.",
     ),
 }
+
+# One entry per part on the existing six-part roadmap.
+PART_FIGURES = FIGURES.copy()
+FIGURES.update({
+    "drawers": Figure(
+        "14.2", "Which part of the answer changed?",
+        "At −2.5, the first tokens for drawers 1 and 2 were ␠K and ␠H. At +2.5, they were K and H. "
+        "The chance of a bare capital rose from 15.4% to 86.3% for drawer 1 and from 42.1% to 98.2% "
+        "for drawer 2. Given a bare capital, the right letter had over 99% probability at all four settings.",
+    ),
+    "signs": Figure(
+        "18.2", "What changes when we borrow the values?",
+        "Without an edit, the minus and plus answers were 357 and 735. Borrowing keys alone or both "
+        "keys and values gave the same answers. Borrowing only values changed the answers to 524 and 902.",
+    ),
+})

@@ -9,7 +9,7 @@ from threading import Thread
 
 from playwright.sync_api import Page, sync_playwright
 
-from interactive_figures import FIGURES as EXPERIMENTS
+from interactive_figures import FIGURES as EXPERIMENTS, PART_FIGURES
 from svg_figures import FIGURES as DIAGRAMS
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
@@ -22,7 +22,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 def exercise(page: Page, key: str):
     """Use real controls and check the answer at each pedagogical boundary."""
-    get = page.locator
+    get = page.locator("#fig-" + key).locator
 
     def numeric(selector):
         return float(get(selector).inner_text().replace("−", "-").replace(",", "").strip("≈ "))
@@ -86,6 +86,16 @@ def exercise(page: Page, key: str):
         assert get(".encoder").all_text_contents() == ["0.866", "0.000"]
         assert get(".reader").all_text_contents() == ["0.000", "0.866"]
         assert get("#logits").inner_text() == "1.2u"
+    elif key == "drawers":
+        for request, letter in (("1", "K"), ("2", "H")):
+            choose("request", request)
+            for setting, token in (("−2.5", "␠" + letter), ("+2.5", letter)):
+                choose("setting", setting)
+                assert get(".answer").text_content() == token
+    elif key == "signs":
+        for option in ["Neither", "Keys", "Values", "Both"]:
+            choose("borrow", option)
+            assert [numeric(".minus"), numeric(".plus")] == ([524, 902] if option == "Values" else [357, 735])
     elif key == "sink":
         assert numeric("#attention") == .0004
         get(".jumps button").nth(1).click()
@@ -109,7 +119,7 @@ def exercise(page: Page, key: str):
         assert numeric("#rank") == 32 and isclose(numeric("#bound"), expected, abs_tol=.00005)
     else:
         raise AssertionError(key)
-    assert get(".experiment [role=status]").text_content()
+    assert get("[role=status]").text_content()
     get(".restore").click()
     assert get(".finding").inner_text() == initial
     if key == "cancellation":
@@ -320,21 +330,22 @@ def check_site(browser, origin):
     page, plain = connect(True), connect(False)
     page.goto(origin)
     links = page.locator('.roadmap a[href*="#fig-"]').evaluate_all("links => links.map(a => a.getAttribute('href'))")
-    assert links == [f"ch{x.chapter:02d}.html#fig-{key}" for key, x in EXPERIMENTS.items()]
+    assert links == [f"ch{x.chapter:02d}.html#fig-{key}" for key, x in PART_FIGURES.items()]
     for key, figure in {**DIAGRAMS, **EXPERIMENTS}.items():
         page.locator("#search-input").fill(f"Figure {figure.number}")
         page.locator(f'.search-item[href$="#fig-{key}"]').wait_for()
-    for key, href in zip(EXPERIMENTS, links, strict=True):
+    for key, x in EXPERIMENTS.items():
+        href = f"ch{x.chapter:02d}.html#fig-{key}"
         page.goto(origin + href)
-        assert page.locator(".experiment.ready").is_visible() and page.locator(".katex").count()
+        assert page.locator(f"#fig-{key}.ready").is_visible() and page.locator(".katex").count()
         exercise(page, key)
         page.emulate_media(media="print")
-        assert page.locator(".static-example").is_visible() and page.locator(".experiment form").is_hidden()
+        assert page.locator(f"#fig-{key} .static-example").is_visible() and page.locator(f"#fig-{key} form").is_hidden()
         if key == "cancellation":
             assert page.locator(".mass-maps svg:visible").count() == 2
         page.emulate_media(media="screen")
         plain.goto(origin + href)
-        assert plain.locator(".static-example").inner_text() == EXPERIMENTS[key].example
+        assert plain.locator(f"#fig-{key} .static-example").inner_text() == EXPERIMENTS[key].example
         if key == "cancellation":
             assert plain.locator(".mass-maps svg:visible").count() == 2
         print(f"PASS {key}, reset, print and no-script")
@@ -358,7 +369,7 @@ def check_site(browser, origin):
     check_recorded_labs(page, origin)
     check_memory_labs(page, origin)
     assert not failures, failures
-    print(f"PASS {len(seen)} diagrams, {len(links)} experiments and home at 320, 390 and 1280 px")
+    print(f"PASS {len(seen)} diagrams, {len(EXPERIMENTS)} experiments and home at 320, 390 and 1280 px")
 
 
 def main():

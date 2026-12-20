@@ -1,0 +1,50 @@
+{
+  "1": {
+    "sets": 8,
+    "compatible": 8,
+    "worst_good_misses": 0,
+    "nonlocal_codes": 0
+  },
+  "2": {
+    "sets": 28,
+    "compatible": 124,
+    "worst_good_misses": 1,
+    "nonlocal_codes": 96
+  },
+  "3": {
+    "sets": 56,
+    "compatible": 504,
+    "worst_good_misses": 1,
+    "nonlocal_codes": 448
+  },
+  "4": {
+    "sets": 70,
+    "compatible": 614,
+    "worst_good_misses": 2,
+    "nonlocal_codes": 544
+  },
+  "5": {
+    "sets": 56,
+    "compatible": 80,
+    "worst_good_misses": 1,
+    "nonlocal_codes": 24
+  },
+  "6": {
+    "sets": 28,
+    "compatible": 28,
+    "worst_good_misses": 0,
+    "nonlocal_codes": 0
+  },
+  "7": {
+    "sets": 8,
+    "compatible": 8,
+    "worst_good_misses": 0,
+    "nonlocal_codes": 0
+  },
+  "8": {
+    "sets": 1,
+    "compatible": 1,
+    "worst_good_misses": 0,
+    "nonlocal_codes": 0
+  }
+}

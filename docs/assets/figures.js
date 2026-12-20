@@ -484,7 +484,51 @@
     };
   }
 
-  const experiments = { cycles, noise, cancellation, readers, sink, needles };
+  // Only combinations present in the recorded run are selectable.
+  function drawers(form, $, figure) {
+    const cards = JSON.parse(figure.dataset.readings);
+    form.innerHTML = `<p>Ask for drawer 2 first. Leave the request alone when you change the setting.</p>
+      <div class="settings">
+        ${choices("request", "Read drawer", ["1","2"], "1")}
+        ${choices("setting", "Coordinate 138", ["−2.5","+2.5"], "−2.5")}
+      </div>
+      <p class="pair-label"><span>First token</span><strong class="answer"></strong></p>
+      <p class="note">The mark ␠ stands for a space. Both spellings take one token.</p>
+      <div class="probability"></div>`;
+    const percent = n => (100*n).toFixed(1) + "%";
+    function bar(name, value) {
+      return `<p class="pair-label"><span>${name}</span><b>${percent(value)}</b></p>
+        <div class="likelihood" aria-hidden="true"><i style="width:${100*value}%"></i></div>`;
+    }
+    return () => {
+      const {letter, out} = cards[Number(form.elements.request.value)-1];
+      const [token, , mass, share] = out[form.elements.setting.value === "−2.5" ? 1 : 2];
+      $(".answer").textContent = token.replace(" ", "␠");
+      $(".probability").innerHTML = bar("Any bare capital",mass) + bar(letter+" among bare capitals",share);
+      const text = token === letter ? "Both graders accept the token." :
+        "The exact-token grader rejects it. The grader that trims spaces accepts it.";
+      return [text, `${token === letter ? "" : "Space then "}${letter}. A bare capital has probability ${percent(mass)}. Given one, ${letter} has probability ${percent(share)}.`];
+    };
+  }
+
+  function signs(form, $, figure) {
+    const pairs = JSON.parse(figure.dataset.readings);
+    const options = ["Neither","Keys","Values","Both"];
+    form.innerHTML = `<p>Borrow from <b>484 + 229</b>. Keep the last number, 189, fixed.</p>
+      ${choices("borrow", "Replace in the original cache", options, "Neither")}
+      <p class="pair-label"><span>Minus branch</span><strong class="minus"></strong></p>
+      <p class="pair-label"><span>Plus branch</span><strong class="plus"></strong></p>
+      <p class="note">Both branches start with the same cache. These are the first two continuations in the confirmation sample.</p>`;
+    return () => {
+      const [minus,plus] = pairs[options.indexOf(form.elements.borrow.value)];
+      $(".minus").textContent = minus;
+      $(".plus").textContent = plus;
+      return [`The midpoint is <b>${(plus+minus)/2}</b>, the ${minus===524 ? "borrowed" : "original"} sum. Half the gap is <b>${(plus-minus)/2}</b>.`,
+              `Minus ${minus}. Plus ${plus}.`];
+    };
+  }
+
+  const experiments = { cycles, noise, cancellation, readers, drawers, sink, signs, needles };
   for (const figure of document.querySelectorAll("[data-experiment]")) {
     const form = document.createElement("form");
     form.autocomplete = "off";

@@ -1,0 +1,54 @@
+[
+  {
+    "claim_id": "ROLE-014E",
+    "chapter": 14,
+    "model": "Frozen Qwen3-4B",
+    "status": "Recorded transfer and recovery with different backgrounds",
+    "source": "labs/recordings/qwen.json",
+    "candidate_readout": [
+      175,
+      256
+    ],
+    "opposite_transfer": [
+      0,
+      2048
+    ],
+    "fresh_recovery_fixed": [
+      147,
+      512
+    ],
+    "fresh_recovery_silence": [
+      6,
+      512
+    ],
+    "n_first_tokens": 512,
+    "exact": [
+      5,
+      401
+    ],
+    "trimmed": [
+      459,
+      401
+    ],
+    "within_letters": [
+      501,
+      502
+    ],
+    "section": "ch14.html#where-was-the-letter"
+  },
+  {
+    "claim_id": "SIGN-018B",
+    "chapter": 18,
+    "model": "Frozen Muse Glimmer 1.5 30B",
+    "status": "Supplied donor, separate addition confirmation, no training",
+    "source": "labs/recordings/glimmer.json",
+    "families": 24,
+    "pairs": 144,
+    "original": 143,
+    "value_only": 105,
+    "keys_and_values": 41,
+    "key_only": 0,
+    "adjacent_values": 0,
+    "section": "ch18.html#what-must-stay-available-until-the-sign-arrives"
+  }
+]

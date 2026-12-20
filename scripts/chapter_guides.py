@@ -180,7 +180,7 @@ def load_guides(folder: Path, chapters):
                     raise ValueError(figures[0])
                 caption, key = m.groups()
                 seen.add(key)
-                (folder / "plots" / f"{key}.svg").write_text(drawing(key, caption, True)+"\n", encoding="utf-8")
+                (folder / "plots" / f"{key}.svg").write_text(drawing(key, caption, True)+"\n", encoding="utf-8", newline="\n")
                 picture = drawing(key, caption) + f"<figcaption>{escape(caption)}</figcaption>"
             terms.append(Term(name, definition, example, credit, picture))
         assert len({t.key for t in terms}) == len(terms) and sum(bool(t.picture) for t in terms) >= 2

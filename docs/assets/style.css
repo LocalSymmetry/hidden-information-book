@@ -257,7 +257,9 @@ p, li { overflow-wrap: break-word; }
 .tldr-card ul { margin: 4px 0 0; padding-left: 18px; }
 .tldr-card li { margin-bottom: 6px; font-size: 16.5px; }
 
+.table-wrap, .math-block, .math-display, .katex-display, pre, .code-wrap { position: relative; }
 .theorem-box {
+  scroll-margin-top: 76px;
   background: transparent; border: 0; border-top: var(--firm) solid var(--ink); border-radius: 0;
   padding: 12px 0 2px; margin: calc(1.5 * var(--m)) 0; min-width: 0; max-width: 100%;
 }

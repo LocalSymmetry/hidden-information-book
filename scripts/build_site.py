@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from activation_geometry import probe_patterns
 from chapter_guides import directory, load_guides
-from interactive_figures import FIGURES as INTERACTIVE
+from interactive_figures import FIGURES as INTERACTIVE, PART_FIGURES
 from svg_figures import FIGURES, masthead, roadmap
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -244,6 +244,23 @@ def split_leading_badges(md: str) -> tuple[str, str]:
     return "\n".join(lines[i:j]), "\n".join(lines[j:])
 
 
+def recorded_data(key: str) -> str:
+    """Use the actual rows in the companion records, including their leading spaces."""
+    here = ROOT / "labs" / "recordings"
+    if key == "drawers":
+        lab = (here / "feature-role.html").read_text(encoding="utf8")
+        data = json.JSONDecoder().raw_decode(lab.split("const data=", 1)[1])[0]["pair"]
+        assert [row["letter"] for row in data] == ["K", "H"]
+    elif key == "signs":
+        tests = json.loads((here / "glimmer.json").read_bytes())
+        row = dict(zip(tests["fields"], tests["rows"][0], strict=True))
+        assert (row["a"], row["b"], row["c"], row["donor_a"], row["donor_b"]) == (125, 421, 189, 484, 229)
+        data = [row[name] for name in ("native", "K", "V", "KV")]
+    else:
+        return ""
+    return f' data-readings="{html.escape(json.dumps(data))}"'
+
+
 def md_to_html(md: str) -> str:
     """Convert structured chapter, practice-problem, or appendix Markdown to Gnomon HTML."""
     lines = md.splitlines()
@@ -288,7 +305,7 @@ def md_to_html(md: str) -> str:
             fig = INTERACTIVE[key]
             diagram = probe_patterns() if key == "cancellation" else ""
             out.append(
-                f'<figure class="experiment" id="fig-{key}" data-experiment="{key}" aria-labelledby="{key}-title">'
+                f'<figure class="experiment" id="fig-{key}" data-experiment="{key}"{recorded_data(key)} aria-labelledby="{key}-title">'
                 f'<figcaption><span class="track-tag">Figure {fig.number}</span>'
                 f'<strong id="{key}-title">{html.escape(fig.question)}</strong></figcaption>'
                 f'{diagram}<p class="static-example">{html.escape(fig.example)}</p></figure>'
@@ -420,7 +437,9 @@ def md_to_html(md: str) -> str:
                 out.append(f'<aside class="tldr-card"><div class="card-kicker">TL;DR · Diagnostic Card</div>{inner}</aside>')
             elif first.startswith("**Theorem "):
                 inner = _mark_theorem_number(md_to_html("\n".join(q_lines)))
-                out.append(f'<div class="theorem-box">{inner}</div>')
+                number = re.match(r"\*\*Theorem (\d+\.\d+)\b", first)
+                ident = f' id="theorem-{number[1].replace(".", "-")}"' if number else ''
+                out.append(f'<div class="theorem-box"{ident}>{inner}</div>')
             elif first.startswith("**Sidebar"):
                 inner = md_to_html("\n".join(q_lines))
                 out.append(f'<aside class="sidebar-note">{inner}</aside>')
@@ -1004,8 +1023,18 @@ The Attention Matching baseline is the project’s PG2 run. QuALITY question-lev
 
 [Chapter 14](ch14.html#can-we-change-one-fact) reports `TWO-BOXES-012`. The selected edit passed 80 of 80 held-out interventions with a matched second letter and 0 of 288 with a conflicting second letter. Of 16 conflict cases tested over all 128 whole-position subsets, eight had no successful subset. [Try the recorded edits](https://localsymmetry.github.io/hidden-information-book/labs/two-boxes.html) or [recheck the data](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/boundary). The claim concerns restricted first-token choices on one template.
 
+## 6. The letter and its spelling
+
+[Chapter 14](ch14.html#where-was-the-letter) reports `ROLE-014E`. On 512 new prompts, recomputing coordinate 138 with the other 65 at recipient values under suppression took exact first-token hits from 5 to 401. After trimming spaces they went from 459 to 401. The [drawer lab](labs/feature-role.html) and [technical account](feature-roles.html) separate this sample from the swap and recovery tests.
+
+## 7. Two answers from the same cache
+
+[Chapter 18](ch18.html#what-must-stay-available-until-the-sign-arrives) reports `SIGN-018B`. On the fresh addition families, borrowed values produced both target answers in 105/144 cases, compared with 41/144 for a joint key and value edit. The second expression was supplied. [Inspect the original pairs and the scoring rule](records.html#glimmer-before-the-sign).
+
 *Download raw structured manifest:* [`evidence.json`](evidence.json).
 """
+    notes = ROOT / "labs" / "recordings"
+    manifest["claims"].extend(json.loads((notes / "summary.json").read_bytes()))
     return md, manifest
 
 
@@ -1424,7 +1453,9 @@ p, li { overflow-wrap: break-word; }
 .tldr-card ul { margin: 4px 0 0; padding-left: 18px; }
 .tldr-card li { margin-bottom: 6px; font-size: 16.5px; }
 
+.table-wrap, .math-block, .math-display, .katex-display, pre, .code-wrap { position: relative; }
 .theorem-box {
+  scroll-margin-top: 76px;
   background: transparent; border: 0; border-top: var(--firm) solid var(--ink); border-radius: 0;
   padding: 12px 0 2px; margin: calc(1.5 * var(--m)) 0; min-width: 0; max-width: 100%;
 }
@@ -1696,6 +1727,16 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
 
     async function loadIndex() {
       if (indexCache) return indexCache;
+      if (window.localBookIndex) return window.localBookIndex;
+      if (location.protocol === "file:") {
+        return new Promise(resolve => {
+          const script = document.createElement("script");
+          script.src = "assets/local-index.js";
+          script.onload = () => { indexCache = window.localBookIndex; resolve(indexCache); };
+          script.onerror = () => resolve([]);
+          document.head.appendChild(script);
+        });
+      }
       try {
         const resp = await fetch("search-index.json");
         indexCache = await resp.json();
@@ -1780,7 +1821,7 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.11},
+  edition   = {2nd, revision 2.1.12},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -1791,7 +1832,7 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can See — and What They Cannot"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.11"
+version: "2.1.12"
 date-released: "2026-12-20"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:
@@ -1806,7 +1847,7 @@ keywords:
 
 DEPLOY_README = """# Deploying *Hidden Information* to GitHub Pages (`github.io`)
 
-This static GitHub Pages release uses Gnomon's *Square Tetrad* system, local KaTeX and fonts, eleven chapter diagrams, six interactive figures, 24 practice problems with collapsible worked solutions, client-side `search-index.json` and machine-readable `evidence.json`.
+This static GitHub Pages release uses Gnomon's *Square Tetrad* system, local KaTeX and fonts, eleven chapter diagrams, eight interactive figures, 24 practice problems with collapsible worked solutions, client-side `search-index.json` and machine-readable `evidence.json`.
 """
 
 
@@ -1814,13 +1855,14 @@ def main() -> None:
     SITE_DIR.mkdir(parents=True, exist_ok=True)
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / "scripts" / "vendor", ASSETS_DIR / "vendor", dirs_exist_ok=True)
-    (SITE_DIR / ".nojekyll").write_text("", encoding="utf-8")
-    (ASSETS_DIR / "style.css").write_text(STYLE_CSS, encoding="utf-8")
-    (ASSETS_DIR / "book.js").write_text(BOOK_JS, encoding="utf-8")
+    (SITE_DIR / ".nojekyll").write_text("", encoding="utf-8", newline="\n")
+    (ASSETS_DIR / "style.css").write_text(STYLE_CSS, encoding="utf-8", newline="\n")
+    (ASSETS_DIR / "book.js").write_text(BOOK_JS, encoding="utf-8", newline="\n")
     for filename in ("figures.css", "figures.js", "labs.css", "guides.css", "guides.js"):
         shutil.copyfile(ROOT / "scripts" / filename, ASSETS_DIR / filename)
     lab_dir = SITE_DIR / "labs"
     lab_dir.mkdir(exist_ok=True)
+    shutil.copyfile(ROOT / "labs" / "recordings" / "feature-role.html", lab_dir / "feature-role.html")
     shutil.copyfile(ROOT / "labs" / "decoder_bridge" / "decoder-bridge.html", lab_dir / "decoder-bridge.html")
     shutil.copyfile(ROOT / "labs" / "boundary" / "one-division.html", lab_dir / "one-division.html")
     shutil.copyfile(ROOT / "labs" / "boundary" / "head-gain.html", lab_dir / "head-gain.html")
@@ -1833,7 +1875,7 @@ def main() -> None:
         [sys.executable, "render.py", "--output", str(lab_dir / "two-boxes.html")],
         cwd=ROOT / "labs" / "boundary", check=True,
     )
-    (ROOT / "CITATION.cff").write_text(CITATION_CFF, encoding="utf-8")
+    (ROOT / "CITATION.cff").write_text(CITATION_CFF, encoding="utf-8", newline="\n")
 
     chapters, problem_sets = parse_all_parts()
     guides = load_guides(BOOK_DIR / "guides", chapters)
@@ -1867,7 +1909,10 @@ def main() -> None:
     preface_part = preface_raw.split("## Table of Contents")[0].strip()
     preface_lines = preface_part.splitlines()
     pref_start = next((idx for idx, l in enumerate(preface_lines) if l.startswith("## Preface")), 0)
-    preface_body_html = md_to_html("\n".join(preface_lines[pref_start:]))
+    introduction, reading = "\n".join(preface_lines[pref_start:]).split("## Four Reading Tracks", 1)
+    preface_body_html = md_to_html(introduction.strip().removesuffix("---").rstrip())
+    # The linked cards below cover the same four routes as the manuscript's table.
+    how_to_read = md_to_html("## How Every Chapter Works" + reading.split("## How Every Chapter Works", 1)[1])
 
     index_body = f"""
     <header class="mast">
@@ -1894,41 +1939,11 @@ def main() -> None:
     <p>Need a reminder? The <a href="glossary.html">illustrated glossary</a> follows all 21 chapters.
     Start with <a href="guide01.html#fiber">a fiber</a> or <a href="guide07.html">compare five activation curves</a>.</p>
     <h2 id="interactive-figures">The Six Parts &amp; Their Interactive Figures</h2>
-    {roadmap(INTERACTIVE, part_spans(chapters))}
+    {roadmap(PART_FIGURES, part_spans(chapters))}
 
-    <h3 id="recorded-labs">Two recorded experiments from Chapter 14</h3>
-    <p>Follow a single answer through a frozen decoder.
-    <a href="labs/decoder-bridge.html">Swap an intermediate letter</a> between two problems,
-    or <a href="labs/two-boxes.html">change one fact</a> and check whether the comparison follows.</p>
-    <h3>One division in Chapter 15</h3>
-    <p><a href="labs/one-division.html">Write a zero into two memories</a> that give the same answer.
-    How much information must you keep to answer again after the edit?</p>
+    {preface_body_html}
 
-    <h3>When an exact answer is fragile</h3>
-    <p><a href="labs/head-gain.html">Flip a bit and vary the noise</a> in three attention circuits.
-    See how the number of heads, their settings and the time to recompute affect the answer.</p>
-
-    <h3>Same residual blocks, different order</h3>
-    <p><a href="labs/composition.html">Move an error through a stack</a> that computes the identity.
-    Chapter 15 shows how the order of the corrections changes which errors survive.</p>
-
-    <h3>What should a network keep?</h3>
-    <p><a href="labs/selectivity.html">Change the noise and find the best tree.</a>
-    Then try two heads with opposite preferences that can share keys at no extra cost in log attention odds.</p>
-
-    <h3>Can a task force a residual stream?</h3>
-    <p><a href="labs/overlap.html">Try a third command.</a>
-    Two machines agree on every input until you change what they have to do. Then explore why the same error on two paths behaves differently from separate errors.</p>
-
-    <h3>Which two cells would you read?</h3>
-    <p><a href="labs/cells.html">Choose a star, a chain or a triangle.</a>
-    A decision arrives after two reads. See which connections the task forces and why a tiny error can hide a fragile solution.</p>
-
-    <h3>What does the signal carry?</h3>
-    <p><a href="labs/probes.html">Identify two hidden switches.</a>
-    Four questions reveal both. Then meet two circuits that no number of questions can distinguish, and find the one extra intervention that does it.</p>
-
-    <h2 id="reading-tracks">Choose Your Reading Track</h2>
+    <h2 id="reading-tracks"><span id="four-reading-tracks-start-where-your-problem-lives">Choose Your Reading Track</span></h2>
     <div class="track-grid">
       <a class="track-card" href="ch01.html">
         <div class="track-tag">Track 1 · Data &amp; Analytics</div>
@@ -1952,7 +1967,29 @@ def main() -> None:
       </a>
     </div>
 
-    {preface_body_html}
+    {how_to_read}
+
+    <h2 id="recorded-labs">Experiments by chapter</h2>
+
+    <h3><a href="ch14.html#can-we-read-a-decoder-s-intermediate-answer">Chapter 14 · Following a letter</a></h3>
+    <p><a href="labs/decoder-bridge.html">Swap an intermediate letter</a> between two problems.
+    Then <a href="labs/two-boxes.html">change one fact</a> and check whether the comparison follows.
+    <a href="labs/probes.html">Identify two hidden switches</a> or
+    <a href="ch14.html#fig-drawers">try the same neuron setting on two different answers</a>.</p>
+
+    <h3><a href="ch15.html#what-does-one-division-buy">Chapter 15 · Editing a memory</a></h3>
+    <p><a href="labs/one-division.html">Write a zero into two memories</a> that give the same answer.
+    <a href="labs/head-gain.html">Flip a bit and vary the noise</a> in three attention circuits.
+    Then <a href="labs/composition.html">move an error through a stack</a> that computes the identity.</p>
+
+    <h3><a href="ch15.html#what-should-a-network-keep">Chapter 15 · Which connections does the task force?</a></h3>
+    <p><a href="labs/selectivity.html">Change the noise and find the best tree.</a>
+    <a href="labs/overlap.html">Try a third command</a> on two machines that agreed on the first two.
+    Then <a href="labs/cells.html">choose a star, a chain or a triangle</a> to answer a question in two reads.</p>
+
+    <h3><a href="ch18.html#what-must-stay-available-until-the-sign-arrives">Chapter 18 · Before the sign arrives</a></h3>
+    <p><a href="ch18.html#fig-signs">Borrow the keys, the values or both.</a>
+    Which change survives when the decoder must be ready to add or subtract?</p>
 
     <h2 id="cite">Cite This Book</h2>
     <div class="code-wrap">
@@ -1972,7 +2009,7 @@ def main() -> None:
         prev_link=pv,
         next_link=nx,
     )
-    (SITE_DIR / "index.html").write_text(index_html, encoding="utf-8")
+    (SITE_DIR / "index.html").write_text(index_html, encoding="utf-8", newline="\n")
     search_docs.append({
         "slug": "index.html",
         "title": "Preface & Reading Tracks",
@@ -2024,6 +2061,21 @@ def main() -> None:
         badges_md, rest_md = split_leading_badges(ch["body_md"])
         badges_html = md_to_html(badges_md) if badges_md else ""
         rest_html = md_to_html(rest_md)
+        # A theorem number should take a reader straight to the statement.
+        for match in re.finditer(r"^> \*\*Theorem (\d+\.\d+)\b(.*?)\*\*(.*)$", rest_md, re.M):
+            number, name, line = match.groups()
+            name = re.sub(r"\$[^$]*\$", "", name)
+            search_docs.append({
+                "slug": ch["slug"] + "#theorem-" + number.replace(".", "-"),
+                "title": "Theorem " + number + " · " + strip_plain_text(name.strip(" ·().")),
+                "subtitle": ch["title"], "text": strip_plain_text(line)[:360],
+            })
+        for title in re.findall(r"^#{3,4} (.*)$", rest_md, re.M):
+            if not title.endswith("?"):
+                continue
+            slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:60]
+            search_docs.append({"slug": ch["slug"] + "#" + slug, "title": title,
+                                "subtitle": "Chapter " + str(ch["num"]), "text": ch["title"]})
         ch_opening = (
             f"{part_banner}"
             f"<h1>Chapter {ch['num']} — {html.escape(ch['title'])}</h1>"
@@ -2047,7 +2099,7 @@ def main() -> None:
             dial=dial_html(chapters, chapter=ch["num"]),
             opening_html=ch_opening,
         )
-        (SITE_DIR / ch["slug"]).write_text(page_html, encoding="utf-8")
+        (SITE_DIR / ch["slug"]).write_text(page_html, encoding="utf-8", newline="\n")
         # Give matches their own target, even when two figures share a chapter.
         for kind, key in re.findall(r"<!--\s*(FIG|EXPLORE):(\w+)\s*-->", ch["body_md"]):
             fig = FIGURES[key] if kind == "FIG" else INTERACTIVE[key]
@@ -2090,7 +2142,7 @@ def main() -> None:
             dial=dial_html(chapters, part=ps["part_idx"] - 1),
             opening_html=ps_opening,
         )
-        (SITE_DIR / ps["slug"]).write_text(page_html, encoding="utf-8")
+        (SITE_DIR / ps["slug"]).write_text(page_html, encoding="utf-8", newline="\n")
         search_docs.append({
             "slug": ps["slug"],
             "title": ps["title"],
@@ -2100,10 +2152,12 @@ def main() -> None:
 
     # 4. Build 5 Reference Hubs (Appendix, Sources, Theorems, Negative Results, Evidence)
     app_md = (BOOK_DIR / "APPENDIX_TOOLKIT_AND_GLOSSARY.md").read_text(encoding="utf-8")
-    thm_md = build_theorems_md()
+    thm_md = re.sub(r"Ch\. (\d+), Theorem \1\.(\d+)\b",
+                    lambda m: f"[{m[0]}](ch{int(m[1]):02d}.html#theorem-{m[1]}-{m[2]})",
+                    build_theorems_md())
     neg_md = build_negative_results_md()
     ev_md, ev_manifest = build_evidence_md_and_json()
-    (SITE_DIR / "evidence.json").write_text(json.dumps(ev_manifest, indent=2), encoding="utf-8")
+    (SITE_DIR / "evidence.json").write_text(json.dumps(ev_manifest, indent=2), encoding="utf-8", newline="\n")
 
     hubs = [
         ("appendix.html", "Appendix — Toolkit & Glossary", app_md),
@@ -2125,7 +2179,7 @@ def main() -> None:
             next_link=nx,
             kicker="Reference Hub",
         )
-        (SITE_DIR / slug).write_text(pg, encoding="utf-8")
+        (SITE_DIR / slug).write_text(pg, encoding="utf-8", newline="\n")
         search_docs.append({
             "slug": slug,
             "title": title,
@@ -2133,12 +2187,52 @@ def main() -> None:
             "text": strip_plain_text(md_txt),
         })
 
+    notes = ROOT / "labs" / "recordings"
+    detail = (notes / "Feature-Roles.md").read_text(encoding="utf8")
+    lean = (notes / "Lean-scope.md").read_text(encoding="utf8")
+    lean = lean.replace("(Role.lean)", "(#lean-source)")
+    proof_source = html.escape((notes / "Role.lean").read_text(encoding="utf8"))
+    role_page = render_page(title="Feature roles", meta_desc="Five Qwen samples and a finite recovery theorem",
+        active_slug="feature-roles.html", chapters=chapters, problem_sets=problem_sets,
+        body_html='<nav><a href="ch14.html#where-was-the-letter">Chapter 14</a> · <a href="labs/feature-role.html">Drawer experiment</a></nav>'
+                  + md_to_html(detail) + md_to_html(lean.replace("# A Lean check", "## A Lean check", 1))
+                  + f'<details id="lean-source"><summary>Read the Lean source</summary><pre><code>{proof_source}</code></pre></details>',
+        prev_link=("ch14.html#where-was-the-letter","Chapter 14"), next_link=("records.html","Recorded experiments"), kicker="Research note · Chapter 14")
+    (SITE_DIR / "feature-roles.html").write_bytes(role_page.encode())
+    search_docs.extend([
+        dict(slug="feature-roles.html", title="Which part of the answer?", subtitle="Qwen · full study", text=strip_plain_text(detail)),
+        dict(slug="labs/feature-role.html", title="What did the neuron change?", subtitle="Recorded drawer experiment", text="Qwen whitespace, spelling, letter identity and a four-row matching exercise.")
+    ])
+
+
+    records = (notes / "README.md").read_text(encoding="utf8")
+    filenames = {
+        "Qwen and the four-row problem": "qwen.json",
+        "Three finite commands": "cube.json",
+        "Glimmer before the sign": "glimmer.json",
+    }
+    intro, *sections = records.split("\n## ")
+    record_html = md_to_html(intro)
+    for section in sections:
+        heading = section.splitlines()[0]
+        record_html += md_to_html("## " + section)
+        filename = filenames[heading]
+        values = html.escape((notes / filename).read_text(encoding="utf8"))
+        record_html += (f'<details><summary>Inspect {filename}</summary>'
+                        f'<pre><code>{values}</code></pre></details>')
+    record_page = render_page(title="Recorded experiments", meta_desc="Qwen, finite commands and Glimmer",
+        active_slug="records.html", chapters=chapters, problem_sets=problem_sets, body_html=record_html,
+        prev_link=("ch14.html#where-was-the-letter", "Chapter 14"), next_link=("evidence.html", "Evidence ledger"), kicker="Data notes")
+    (SITE_DIR / "records.html").write_bytes(record_page.encode())
+    search_docs.append(dict(slug="records.html", title="Recorded experiments", subtitle="Data notes",
+                            text=strip_plain_text(records)))
+
     # Glossaries have their own reading order. Keep the book's chapter sequence intact.
     index = render_page(title="Illustrated glossary", meta_desc="Definitions, worked examples and credits by chapter",
                         active_slug="glossary.html", chapters=chapters, problem_sets=problem_sets,
                         body_html=directory(guides, chapters), kicker="Hidden Information · Reader’s guides",
                         next_link=(guides[1].slug, guides[1].title))
-    (SITE_DIR / "glossary.html").write_text(index, encoding="utf-8")
+    (SITE_DIR / "glossary.html").write_text(index, encoding="utf-8", newline="\n")
     search_docs.append({"slug": "glossary.html", "title": "Illustrated glossary", "subtitle": "All chapters",
                         "text": "Chapter guides, definitions, plots, worked examples and credits"})
     for n, guide in guides.items():
@@ -2150,15 +2244,17 @@ def main() -> None:
                            chapters=chapters, problem_sets=problem_sets, body_html=guide.page(_inline_md),
                            prev_link=neighbor(n-1), next_link=neighbor(n+1),
                            kicker=f"Illustrated glossary · Chapter {n}")
-        (SITE_DIR / guide.slug).write_text(page, encoding="utf-8")
+        (SITE_DIR / guide.slug).write_text(page, encoding="utf-8", newline="\n")
         search_docs.extend(guide.search())
 
-    (SITE_DIR / "search-index.json").write_text(json.dumps(search_docs, ensure_ascii=False), encoding="utf-8")
+    index_data = json.dumps(search_docs, ensure_ascii=False)
+    (SITE_DIR / "search-index.json").write_bytes(index_data.encode())
+    (ASSETS_DIR / "local-index.js").write_bytes(("window.localBookIndex=" + index_data + ";\n").encode())
     lab_count = len(list(lab_dir.glob("*.html")))
-    total_pages = len(chapters) + len(problem_sets) + 6 + lab_count + len(guides) + 1
+    total_pages = len(chapters) + len(problem_sets) + 8 + lab_count + len(guides) + 1
     print(f"BUILT GNOMON STATIC GITHUB.IO SITE: {SITE_DIR}")
     print(f"Pages: {total_pages} HTML files ({len(chapters)} chapters, {len(guides)} guides, glossary, "
-          f"{len(problem_sets)} practice sets, 6 home/hubs and {lab_count} labs) | search-index: {len(search_docs)} docs")
+          f"{len(problem_sets)} practice sets, 8 home/hubs and {lab_count} labs) | search-index: {len(search_docs)} docs")
 
 
 if __name__ == "__main__":

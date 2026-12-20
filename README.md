@@ -20,52 +20,12 @@ For a quick reminder, select a dotted term and close the entry to resume at the 
 
 Start with [two receipts that produce the same total](https://localsymmetry.github.io/hidden-information-book/guide01.html), [five activation curves and a symmetric ring](https://localsymmetry.github.io/hidden-information-book/guide07.html), or [the cost of editing a memory](https://localsymmetry.github.io/hidden-information-book/guide15.html#future-equivalence).
 
-## Can a neuron group explain an answer and move it?
-
-[Read the Qwen comparison](labs/community/README.md) or run `python labs/community/recount.py` to audit 1,024 copying prompts and 2,048 prose contexts. We adapted the Goodfire intervention tests, kept failures in the denominator and tested our own edits separately. Neither refinement cleared the predeclared improvement threshold.
-
-## What does the signal carry?
-
-[Try the two switches and the two circuits](https://localsymmetry.github.io/hidden-information-book/labs/probes.html). [Twelve probes](labs/boundary/Probes.md) distinguish answer, address, table and enabling effects. [Proofs](labs/boundary/Switchboard.md) give the stronger threshold when the reader table is accessible and the exact cost of changing partners. Run `python labs/boundary/check_probes.py` for the synthetic controls. The [Qwen comparison](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/community) tests the first switchboard prediction on held-out prompts.
-
-## Which two cells would you read?
-
-[Compare a star, a chain and a triangle](https://localsymmetry.github.io/hidden-information-book/labs/cells.html). [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#can-we-find-the-shared-path-without-drawing-it-first) derives a shared memory cell and addressed reads without assuming a separate path for each. [Proofs](labs/boundary/Cells.md) · [Adaptive reads](labs/boundary/Adaptive.md) · [Counting in Lean](labs/boundary/Star.lean) · [Reproducible checks](labs/boundary/check_cells.py).
-
-## Can a task force a residual stream?
-
-[Try the third command](https://localsymmetry.github.io/hidden-information-book/labs/overlap.html). Two machines agree on every input to the first two commands. The third forces both the shared computation and which value the small branch reads. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#can-a-task-force-a-residual-stream) gives the proof. See [the update and attention results](labs/boundary/Overlap.md), [composition on shared graphs](labs/boundary/Channels.md) and [the runnable checks](labs/boundary/check_overlap.py).
-
-## What should a network keep?
-
-[Try two design problems](https://localsymmetry.github.io/hidden-information-book/labs/selectivity.html). When does a deeper tree make fewer errors? Which attention heads can share keys? [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#what-should-a-network-keep) starts with four bits. The [companion](labs/boundary/Selectivity.md) solves the matching problem for any number of pairs, derives a local test for noisy bilinear networks and gives a score-based rule for grouping attention heads. [Reproduce the examples](labs/boundary/check_selectivity.py) with Python and NumPy.
-
-## Why do shortcuts help?
-
-[Reorder the same residual blocks](https://localsymmetry.github.io/hidden-information-book/labs/composition.html). Two networks return every input unchanged. An error between layers can still have very different effects. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#why-do-shortcuts-help) explains how the paths across depth and between positions work together. [Proofs and checks](labs/boundary/Composition.md) give an exact example and a test for several task directions at once.
-
-## How fragile is one layer?
-
-[Try the attention lab](https://localsymmetry.github.io/hidden-information-book/labs/head-gain.html). Flip one switch and vary the noise after each attention head. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#how-much-does-multiplication-save) derives the tradeoff between memory and multiplication. The [proofs and scripts](labs/boundary/README.md) calculate the most robust exact one-layer answers in two settings and build a tree that protects the sign through repeated operations.
-
-## What does one division buy?
-
-[Try the fourteen-bit lab](https://localsymmetry.github.io/hidden-information-book/labs/one-division.html). [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#what-does-one-division-buy) asks what a representation must preserve under every legal write. The [companion notes](labs/boundary/README.md) give the ring algorithm, stability and width proofs, a formal check of future equivalence, and the limits of attention merging.
-
-## Can you change one fact?
-
-[Try the recorded experiment](https://localsymmetry.github.io/hidden-information-book/labs/two-boxes.html). A decoder can report two different letters and still say they match. [Chapter 14](https://localsymmetry.github.io/hidden-information-book/ch14.html#can-we-change-one-fact) explains the experiment. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#which-facts-can-we-move-separately) proves an exact limit on independent linear edits. The [gap analysis](labs/boundary/Gaps.md) links the proofs, shortcuts, limits and proposed next experiments.
-
-## Where did the distinction go?
-
-[Chapter 14](https://localsymmetry.github.io/hidden-information-book/ch14.html) follows a digit classifier through parity training. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html) designs a feature bank for two bounded readers. [Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html) measures how much two fitted linear corrections can share. [Run the labs](labs/README.md) to reproduce both handwriting tests. [Theorem 14.1](https://localsymmetry.github.io/hidden-information-book/ch14.html#how-much-loss-buys-a-change-of-rank) computes the smallest divergence that can dislodge a preferred answer.
-
 ## How to Read & Review This Repository
 
 1. **Read Online (Live GitHub Pages Web Book — Gnomon *Square Tetrad* Theme):**
-   - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — 64 static HTML pages with a home page, 21 chapters, 21 guides, a glossary index, 6 practice sets with 24 graded exercises and worked solutions, 5 reference hubs and 9 labs. The web edition includes eleven chapter diagrams, six interactive figures, local STIX Two Text and Atkinson Hyperlegible Mono fonts, KaTeX math and full-text search (`/`).
+   - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — 67 static HTML pages with a home page, 21 chapters, 21 guides, a glossary index, 6 practice sets with 24 graded exercises and worked solutions, 5 reference hubs, 2 research notes and 10 labs. The web edition includes eleven chapter diagrams, eight interactive figures, local STIX Two Text and Atkinson Hyperlegible Mono fonts, KaTeX math and full-text search (`/`).
 2. **Read Directly on GitHub (Markdown):**
-   - Full single-file manuscript: **[`book/BOOK_HIDDEN_INFORMATION_COMPLETE.md`](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md)** (`21` chapters + `24` practice problems with worked solutions, `~44,000` words).
+   - Full single-file manuscript: **[`book/BOOK_HIDDEN_INFORMATION_COMPLETE.md`](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md)** (`21` chapters + `24` practice problems with worked solutions).
    - Or jump directly to any Part in [`book/`](book/) using the Reading Tracks or Table of Contents below.
 3. **Preview Locally or Run the Self-Contained Checks (Python, NumPy and SciPy):**
    ```bash
@@ -73,7 +33,7 @@ Start with [two receipts that produce the same total](https://localsymmetry.gith
 
    pip install -r labs/requirements.txt
    python labs/rank_cost.py                      # Checks the cost of losing ranks in disjoint groups
-   python labs/run_all_book_labs.py              # Live-executes all 8 embedded Python blocks
+   python labs/run_all_book_labs.py              # Live-executes all 9 embedded Python blocks
    python labs/verify_unified_theory_lab.py      # 5 FP64 core theory experiments (ACT.1–4, KV.U1–U2)
    python labs/verify_edition2_labs.py           # 4 Edition-2 labs (0.0004% sink, PQ4, coded probes, T*)
    python labs/verify_practice_problems.py       # Checks selected calculations across the 24 practice problems
@@ -126,6 +86,56 @@ Start with [two receipts that produce the same total](https://localsymmetry.gith
 
 ---
 
+## Experiments in chapter order
+
+### Where did the distinction go?
+
+[Chapter 14](https://localsymmetry.github.io/hidden-information-book/ch14.html) follows a digit classifier through parity training. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html) designs a feature bank for two bounded readers. [Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html) measures how much two fitted linear corrections can share. [Run the labs](labs/README.md) to reproduce both handwriting tests. [Theorem 14.1](https://localsymmetry.github.io/hidden-information-book/ch14.html#how-much-loss-buys-a-change-of-rank) computes the smallest divergence that can dislodge a preferred answer.
+
+### Can you change one fact?
+
+[Try the recorded experiment](https://localsymmetry.github.io/hidden-information-book/labs/two-boxes.html). A decoder can report two different letters and still say they match. [Chapter 14](https://localsymmetry.github.io/hidden-information-book/ch14.html#can-we-change-one-fact) explains the experiment. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#which-facts-can-we-move-separately) proves an exact limit on independent linear edits. The [gap analysis](labs/boundary/Gaps.md) links the proofs, shortcuts, limits and proposed next experiments.
+
+### What does the signal carry?
+
+[Try the two switches and the two circuits](https://localsymmetry.github.io/hidden-information-book/labs/probes.html). [Twelve probes](labs/boundary/Probes.md) distinguish answer, address, table and enabling effects. [Proofs](labs/boundary/Switchboard.md) give the stronger threshold when the reader table is accessible and the exact cost of changing partners. Run `python labs/boundary/check_probes.py` for the synthetic controls. The [Qwen comparison](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/community) tests the first switchboard prediction on held-out prompts.
+
+### Can a neuron group explain an answer and move it?
+
+[Read the Qwen comparison](labs/community/README.md) or run `python labs/community/recount.py` to audit 1,024 copying prompts and 2,048 prose contexts. We adapted the Goodfire intervention tests, kept failures in the denominator and tested our own edits separately. Neither refinement cleared the predeclared improvement threshold.
+
+The [recorded drawer experiment](labs/recordings/feature-role.html) and [full analysis](labs/recordings/Feature-Roles.md) follow the 66 neurons through the questions in Chapter 14.
+
+### What does one division buy?
+
+[Try the fourteen-bit lab](https://localsymmetry.github.io/hidden-information-book/labs/one-division.html). [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#what-does-one-division-buy) asks what a representation must preserve under every legal write. The [companion notes](labs/boundary/README.md) give the ring algorithm, stability and width proofs, a formal check of future equivalence, and the limits of attention merging.
+
+### How fragile is one layer?
+
+[Try the attention lab](https://localsymmetry.github.io/hidden-information-book/labs/head-gain.html). Flip one switch and vary the noise after each attention head. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#how-much-does-multiplication-save) derives the tradeoff between memory and multiplication. The [proofs and scripts](labs/boundary/README.md) calculate the most robust exact one-layer answers in two settings and build a tree that protects the sign through repeated operations.
+
+### Why do shortcuts help?
+
+[Reorder the same residual blocks](https://localsymmetry.github.io/hidden-information-book/labs/composition.html). Two networks return every input unchanged. An error between layers can still have very different effects. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#why-do-shortcuts-help) explains how the paths across depth and between positions work together. [Proofs and checks](labs/boundary/Composition.md) give an exact example and a test for several task directions at once.
+
+### What should a network keep?
+
+[Try two design problems](https://localsymmetry.github.io/hidden-information-book/labs/selectivity.html). When does a deeper tree make fewer errors? Which attention heads can share keys? [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#what-should-a-network-keep) starts with four bits. The [companion](labs/boundary/Selectivity.md) solves the matching problem for any number of pairs, derives a local test for noisy bilinear networks and gives a score-based rule for grouping attention heads. [Reproduce the examples](labs/boundary/check_selectivity.py) with Python and NumPy.
+
+### Can a task force a residual stream?
+
+[Try the third command](https://localsymmetry.github.io/hidden-information-book/labs/overlap.html). Two machines agree on every input to the first two commands. The third forces both the shared computation and which value the small branch reads. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#can-a-task-force-a-residual-stream) gives the proof. See [the update and attention results](labs/boundary/Overlap.md), [composition on shared graphs](labs/boundary/Channels.md) and [the runnable checks](labs/boundary/check_overlap.py).
+
+### Which two cells would you read?
+
+[Compare a star, a chain and a triangle](https://localsymmetry.github.io/hidden-information-book/labs/cells.html). [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#can-we-find-the-shared-path-without-drawing-it-first) derives a shared memory cell and addressed reads without assuming a separate path for each. [Proofs](labs/boundary/Cells.md) · [Adaptive reads](labs/boundary/Adaptive.md) · [Counting in Lean](labs/boundary/Star.lean) · [Reproducible checks](labs/boundary/check_cells.py).
+
+### What must stay available until the sign arrives?
+
+In Chapter 18, borrow keys or values from a second calculation. [The recorded pairs and checks](labs/recordings/) accompany the Qwen and Glimmer examples. Run `python labs/recordings/check.py` for the counts.
+
+---
+
 ## Epistemic Standards & Negative Results First
 
 The chapters use evidence tags (`[PROVED]`, `[FORMALIZED]`, `[NUMERICALLY CHECKED]`, `[PREREGISTERED]`, `[EMPIRICAL]`, `[COUNTEREXAMPLE]`, `[FAILED GATE]`, `[OPEN]`), and failed preregistered gates appear alongside wins — including:
@@ -145,7 +155,7 @@ After editing the chapter sources run `python scripts/assemble_book.py` and `pyt
 ```text
 hidden-information-book/
 ├── book/        # Complete Markdown manuscript (8 modular parts + assembled single file)
-├── docs/        # Static web book with 64 pages, 17 chapter figures, 21 guides, 9 labs and 24 problems
+├── docs/        # Static web book with 67 pages, 19 chapter figures, 21 guides, 10 labs and 24 problems
 ├── labs/        # Deterministic pure-Python/NumPy verification scripts + 24-problem answer checker (< 5s)
 ├── formal/      # Machine-checked Lean 4.33 core + build/axiom log
 ├── scripts/     # Reproducible static-site generator (rebuilds docs/ from book/)
@@ -157,14 +167,15 @@ hidden-information-book/
 
 ## Rebuilding the Web Book (`docs/`)
 
-After changing a chapter or figure, rebuild the continuous manuscript and the static HTML site together.
+After changing a chapter or figure, rebuild the continuous manuscript and the static HTML site together. Run `python scripts/check_reader.py` to check the links and search targets. To make a self-contained reading copy, run `python scripts/export_reader.py ../Hidden-Information.html` with a new output filename.
 
 ```bash
 python scripts/assemble_book.py
 python scripts/build_site.py
+python scripts/check_reader.py
 ```
 
-The [reading map](docs/index.html#interactive-figures) links to each interactive figure and all five labs. Search for a figure by its number to jump to it. Readers can use a pointer, touch or the keyboard. Each experiment has a worked example for print, Markdown and browsers with JavaScript disabled.
+The [reading map](docs/index.html#interactive-figures) gives one interactive question per part. The [experiments](docs/index.html#recorded-labs) follow chapter order. Search for a figure or theorem by its number to jump to it. Readers can use a pointer, touch or the keyboard. Each experiment has a worked example for print, Markdown and browsers with JavaScript disabled.
 
 Edit the diagrams in `scripts/svg_figures.py` and `scripts/activation_geometry.py`, the interactive questions and worked examples in `scripts/interactive_figures.py`, and the controls and styles in `scripts/figures.js` and `scripts/figures.css`. Place a figure in a chapter with `<!-- FIG:key -->` or `<!-- EXPLORE:key -->`. [Third-party files and licenses](scripts/vendor/README.md) travel with the site.
 

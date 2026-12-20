@@ -99,39 +99,15 @@
           <span><span class="track-tag">Figure 21.1</span>What does a smaller value bank rule out?</span></a>
         </li></ol></nav>
 
-    <h3 id="recorded-labs">Two recorded experiments from Chapter 14</h3>
-    <p>Follow a single answer through a frozen decoder.
-    <a href="labs/decoder-bridge.html">Swap an intermediate letter</a> between two problems,
-    or <a href="labs/two-boxes.html">change one fact</a> and check whether the comparison follows.</p>
-    <h3>One division in Chapter 15</h3>
-    <p><a href="labs/one-division.html">Write a zero into two memories</a> that give the same answer.
-    How much information must you keep to answer again after the edit?</p>
+    <h2 id="preface-why-this-book-exists">Preface: Why This Book Exists</h2>
+<p>If you work as a data scientist, machine learning engineer, or applied statistician, you already know enough mathematics to understand the deepest mechanisms of modern AI. You know how to multiply matrices, check rank, and read a singular value decomposition. You know derivatives, Taylor approximations, and gradient descent. You know expectations, variance, covariance, ridge regression, and hypothesis testing.</p>
+<p>Yet when a real system fails on Tuesday afternoon — a SQL dashboard hides a fraud ring, a design matrix blows up under measurement noise, ReLU stalls while Sigmoid flies, a 2-bit quantizer cuts calibration loss in half while wrecking perplexity, a looped Transformer peaks at depth 2, or a KV cache runs out of GPU memory — the literature fragments into six mutually incomprehensible dialects. Database theorists talk about functional dependencies and joins. Coding theorists talk about Hamming balls and proximity gaps. Deep-learning theorists talk about Hermite polynomials and neural tangent kernels. Systems engineers talk about Hadamard rotations, GPTQ, attention sinks, and FlashAttention.</p>
+<p><strong>This book rests on one thesis: all of these failures are instances of the same underlying problem, and four undergraduate tools — linear algebra, calculus, probability, and statistics — are enough to master every single one of them.</strong></p>
+<blockquote class="callout"><p><strong>The Unifying Question:</strong> <em>Which distinctions in the world survive a representation, under which measurements, at what precision, in the presence of which errors, and at what storage or computational cost?</em></p></blockquote>
+<p>Every chapter returns to <strong>five recurring diagnostic questions</strong>:</p>
+<ol><li><strong>What information is present</strong> in the underlying state?</li><li><strong>What distinctions can the representation see</strong> (and what falls into its invisible fibers)?</li><li><strong>How stable are those distinctions</strong> under noise, corruption, or rounding?</li><li><strong>What does the actual computation use</strong> (vs. what merely sits in the representation unused)?</li><li><strong>What is the minimum memory or structure that must be retained</strong> to preserve the answer?</li></ol>
 
-    <h3>When an exact answer is fragile</h3>
-    <p><a href="labs/head-gain.html">Flip a bit and vary the noise</a> in three attention circuits.
-    See how the number of heads, their settings and the time to recompute affect the answer.</p>
-
-    <h3>Same residual blocks, different order</h3>
-    <p><a href="labs/composition.html">Move an error through a stack</a> that computes the identity.
-    Chapter 15 shows how the order of the corrections changes which errors survive.</p>
-
-    <h3>What should a network keep?</h3>
-    <p><a href="labs/selectivity.html">Change the noise and find the best tree.</a>
-    Then try two heads with opposite preferences that can share keys at no extra cost in log attention odds.</p>
-
-    <h3>Can a task force a residual stream?</h3>
-    <p><a href="labs/overlap.html">Try a third command.</a>
-    Two machines agree on every input until you change what they have to do. Then explore why the same error on two paths behaves differently from separate errors.</p>
-
-    <h3>Which two cells would you read?</h3>
-    <p><a href="labs/cells.html">Choose a star, a chain or a triangle.</a>
-    A decision arrives after two reads. See which connections the task forces and why a tiny error can hide a fragile solution.</p>
-
-    <h3>What does the signal carry?</h3>
-    <p><a href="labs/probes.html">Identify two hidden switches.</a>
-    Four questions reveal both. Then meet two circuits that no number of questions can distinguish, and find the one extra intervention that does it.</p>
-
-    <h2 id="reading-tracks">Choose Your Reading Track</h2>
+    <h2 id="reading-tracks"><span id="four-reading-tracks-start-where-your-problem-lives">Choose Your Reading Track</span></h2>
     <div class="track-grid">
       <a class="track-card" href="ch01.html">
         <div class="track-tag">Track 1 · Data &amp; Analytics</div>
@@ -155,20 +131,7 @@
       </a>
     </div>
 
-    <h2 id="preface-why-this-book-exists">Preface: Why This Book Exists</h2>
-<p>Each chapter closes with sources and an account of what we contribute. The <a href="sources.html">chapter guide</a> separates established results, our examples and experiments, and mathematical questions of priority. Appendix E names the formal steps.</p>
-<p>If you work as a data scientist, machine learning engineer, or applied statistician, you already know enough mathematics to understand the deepest mechanisms of modern AI. You know how to multiply matrices, check rank, and read a singular value decomposition. You know derivatives, Taylor approximations, and gradient descent. You know expectations, variance, covariance, ridge regression, and hypothesis testing.</p>
-<p>Yet when a real system fails on Tuesday afternoon — a SQL dashboard hides a fraud ring, a design matrix blows up under measurement noise, ReLU stalls while Sigmoid flies, a 2-bit quantizer cuts calibration loss in half while wrecking perplexity, a looped Transformer peaks at depth 2, or a KV cache runs out of GPU memory — the literature fragments into six mutually incomprehensible dialects. Database theorists talk about functional dependencies and joins. Coding theorists talk about Hamming balls and proximity gaps. Deep-learning theorists talk about Hermite polynomials and neural tangent kernels. Systems engineers talk about Hadamard rotations, GPTQ, attention sinks, and FlashAttention.</p>
-<p><strong>This book rests on one thesis: all of these failures are instances of the same underlying problem, and four undergraduate tools — linear algebra, calculus, probability, and statistics — are enough to master every single one of them.</strong></p>
-<blockquote class="callout"><p><strong>The Unifying Question:</strong> <em>Which distinctions in the world survive a representation, under which measurements, at what precision, in the presence of which errors, and at what storage or computational cost?</em></p></blockquote>
-<p>Every chapter returns to <strong>five recurring diagnostic questions</strong>:</p>
-<ol><li><strong>What information is present</strong> in the underlying state?</li><li><strong>What distinctions can the representation see</strong> (and what falls into its invisible fibers)?</li><li><strong>How stable are those distinctions</strong> under noise, corruption, or rounding?</li><li><strong>What does the actual computation use</strong> (vs. what merely sits in the representation unused)?</li><li><strong>What is the minimum memory or structure that must be retained</strong> to preserve the answer?</li></ol>
-<hr>
-<h2 id="four-reading-tracks-start-where-your-problem-lives">Four Reading Tracks (Start Where Your Problem Lives)</h2>
-<p>You do not need to read all 21 chapters sequentially on day one. Every chapter is self-contained enough to open cold during a real engineering problem, while linking cleanly into the full mathematical arc.</p>
-<div class="table-wrap"><table><thead><tr><th style="text-align:left">Reading Track</th><th style="text-align:left">Best For</th><th style="text-align:left">Recommended Path</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Track 1: Data &amp; Feature Pipelines</strong></td><td style="text-align:left">Data scientists, analytics engineers, applied statisticians</td><td style="text-align:left">Chapters <strong>1 → 6</strong>, then <strong>13 → 14</strong></td></tr><tr><td style="text-align:left"><strong>Track 2: Neural Activations &amp; Training</strong></td><td style="text-align:left">ML engineers, deep learning practitioners</td><td style="text-align:left">Chapters <strong>1, 4, 6 → 14</strong></td></tr><tr><td style="text-align:left"><strong>Track 3: LLM Quantization &amp; Loop Compute</strong></td><td style="text-align:left">Inference engineers, model-compression researchers</td><td style="text-align:left">Chapters <strong>1, 6, 10, 14 → 18</strong></td></tr><tr><td style="text-align:left"><strong>Track 4: Complete Path to KV-Cache Compression</strong></td><td style="text-align:left">Readers who want the full theory end to end</td><td style="text-align:left">Chapters <strong>1 → 21</strong> + Appendix</td></tr></tbody></table></div>
-<hr>
-<h2 id="how-every-chapter-works">How Every Chapter Works</h2>
+    <h2 id="how-every-chapter-works">How Every Chapter Works</h2>
 <p>To make this guide fast to navigate both as a textbook and as a desk reference, every chapter follows the same predictable rhythm:</p>
 <ol><li><strong>Evidence Badges</strong> — telling you at a glance what is <code>[PROVED]</code>, <code>[FORMALIZED]</code>, <code>[NUMERICALLY CHECKED]</code>, <code>[PREREGISTERED]</code>, <code>[EMPIRICAL]</code>, <code>[COUNTEREXAMPLE]</code>, <code>[FAILED GATE]</code>, or <code>[OPEN]</code>.</li><li><strong>Diagnostic Summary Card (TL;DR)</strong> — the real-world symptom, hidden cause, core mathematical law, and 5-minute check.</li><li><strong>Opening Failure &amp; Plain-English Intuition</strong> — why the problem hurts in practice, before any heavy symbols appear.</li><li><strong>Visual Diagram or Compact Comparison Table</strong> — geometric intuition on one visual plane.</li><li><strong>Exact Mathematics Built From Basics</strong> — short whiteboard proofs (<span class="math-inline">$\le 6$</span> lines) right in the text; longer technical derivations tucked cleanly into optional proof drawers so practitioners never hit a wall while mathematicians can inspect every step.</li><li><strong>Worked Example &amp; Executable Pure-Python/NumPy Lab</strong> — tiny, deterministic, <code>&lt; 1s</code> scripts with exact verified outputs so you can watch each theorem and counterexample happen live.</li><li><strong>When This Works — and Where It Breaks</strong> — honest failure boundaries, negative results, and a concrete practitioner checklist.</li></ol>
 <h3 id="mathematical-prerequisites-notation-guard">Mathematical Prerequisites &amp; Notation Guard</h3>
@@ -176,9 +139,32 @@
 <p>To prevent symbol collisions across six subfields, this book enforces a <strong>Notation Guard</strong> throughout:</p>
 <ul><li><strong><span class="math-inline">$H_{\mathrm{Sh}}(X)$</span> or <span class="math-inline">$H_{\mathrm{Sh}}(X \mid Y)$</span>:</strong> Shannon entropy / conditional entropy (never confused with a matrix).</li><li><strong><span class="math-inline">$H_0, H_{\mathrm{sink}}, H_{\mathrm{reg}}$</span>:</strong> Activation covariance / curvature (Hessian) matrices.</li><li><strong><span class="math-inline">$P_{\mathrm{check}}$</span>:</strong> Binary parity-check matrix of a fault-tolerant probe code.</li><li><strong><span class="math-inline">$\mathcal{O}_\phi$</span> / <span class="math-inline">$\mathcal{O}_T$</span>:</strong> Observation operators (activation probe vs. <span class="math-inline">$T$</span>-step recurrent observability stack).</li></ul>
 <h3 id="evidence-discipline">Evidence Discipline</h3>
+<p>Each chapter closes with sources and an account of what we contribute. The <a href="sources.html">chapter guide</a> separates established results, our examples and experiments, and mathematical questions of priority. Appendix E names the formal steps.</p>
 <p>We refuse to blur algebraic theorems, formal proof checks, toy simulations, and live language-model benchmarks into one generic claim of &quot;proven.&quot; Throughout this book and its companion web reference hubs (<code>/theorems.html</code>, <code>/evidence.html</code>, <code>/negative-results.html</code>):</p>
 <ul><li>A <strong>formalized algebraic core</strong> proves an exact mathematical statement under stated hypotheses; it does not prove that a specific neural network satisfies those hypotheses.</li><li>An <strong>empirical finding</strong> reports exact preregistered budgets, byte counts, comparators, and statistical tests — and <strong>failed gates appear right beside wins</strong> as first-class scientific discoveries.</li></ul>
 <hr>
+
+    <h2 id="recorded-labs">Experiments by chapter</h2>
+
+    <h3><a href="ch14.html#can-we-read-a-decoder-s-intermediate-answer">Chapter 14 · Following a letter</a></h3>
+    <p><a href="labs/decoder-bridge.html">Swap an intermediate letter</a> between two problems.
+    Then <a href="labs/two-boxes.html">change one fact</a> and check whether the comparison follows.
+    <a href="labs/probes.html">Identify two hidden switches</a> or
+    <a href="ch14.html#fig-drawers">try the same neuron setting on two different answers</a>.</p>
+
+    <h3><a href="ch15.html#what-does-one-division-buy">Chapter 15 · Editing a memory</a></h3>
+    <p><a href="labs/one-division.html">Write a zero into two memories</a> that give the same answer.
+    <a href="labs/head-gain.html">Flip a bit and vary the noise</a> in three attention circuits.
+    Then <a href="labs/composition.html">move an error through a stack</a> that computes the identity.</p>
+
+    <h3><a href="ch15.html#what-should-a-network-keep">Chapter 15 · Which connections does the task force?</a></h3>
+    <p><a href="labs/selectivity.html">Change the noise and find the best tree.</a>
+    <a href="labs/overlap.html">Try a third command</a> on two machines that agreed on the first two.
+    Then <a href="labs/cells.html">choose a star, a chain or a triangle</a> to answer a question in two reads.</p>
+
+    <h3><a href="ch18.html#what-must-stay-available-until-the-sign-arrives">Chapter 18 · Before the sign arrives</a></h3>
+    <p><a href="ch18.html#fig-signs">Borrow the keys, the values or both.</a>
+    Which change survives when the decoder must be ready to add or subtract?</p>
 
     <h2 id="cite">Cite This Book</h2>
     <div class="code-wrap">
@@ -186,7 +172,7 @@
       <pre><code>@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.11},
+  edition   = {2nd, revision 2.1.12},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}

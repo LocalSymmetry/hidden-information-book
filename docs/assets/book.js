@@ -64,6 +64,16 @@
 
     async function loadIndex() {
       if (indexCache) return indexCache;
+      if (window.localBookIndex) return window.localBookIndex;
+      if (location.protocol === "file:") {
+        return new Promise(resolve => {
+          const script = document.createElement("script");
+          script.src = "assets/local-index.js";
+          script.onload = () => { indexCache = window.localBookIndex; resolve(indexCache); };
+          script.onerror = () => resolve([]);
+          document.head.appendChild(script);
+        });
+      }
       try {
         const resp = await fetch("search-index.json");
         indexCache = await resp.json();

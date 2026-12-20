@@ -453,3 +453,11 @@
   .book-figure, .roadmap { break-inside: avoid; }
   .drawing, .mast-fig { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* The two bars use the same full probability scale. */
+#fig-drawers .likelihood { height: 9px; background: var(--mist); margin: 4px 0 12px; }
+#fig-drawers .likelihood i { display: block; height: 100%; background: var(--green); }
+#fig-drawers .likelihood:last-child i { background: var(--violet); }
+#fig-drawers .answer { font-family: ui-monospace, monospace; }
+#fig-signs .choices { flex-wrap: wrap; }
+#fig-signs .choices label { min-width: 4.2em; }

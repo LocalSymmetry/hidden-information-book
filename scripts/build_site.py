@@ -649,6 +649,8 @@ This selection links the main claims to their evidence. A formal badge covers th
 | **`WRITE.1`** | Exact width of a normalized Boolean head | Ch. 15, Theorem 15.6 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `check_writes.py` | Both bit writes, exact linear updates. Readout class specified |
 | **`WRITE.2`** | Minimum memory under a polynomial readout | Ch. 15, Theorem 15.7 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof, combinatorial lower bound in `Width.lean` and `check_depth.py` | Both writes, total degree, a nonzero full interaction |
 | **`GAIN.1`** | Sharp gain and head count at minimum gain | Ch. 15, Theorem 15.8 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof, `check_gain.py` and `check_tied.py` | Fixed queries, one bit per slot, bounded values and weight changes, free output constant |
+| **`STACK.1`** | Recovering a task through a stack | Ch. 15, Theorem 15.9 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `check_composition.py` | Linear system or local derivatives, Euclidean disturbance budget |
+| **`STACK.2`** | Collision under reordered residual updates | Ch. 15, Theorem 15.10 | `[PROVED]` `[NUMERICALLY CHECKED]` | Exact construction, lab and `check_composition.py` | Closed shears, independent coordinate errors |
 | **`READ.1`** | Exact placement of nested feature banks and hard anchors | Ch. 15, Theorem 15.2 | `[PROVED]` | Adapted row basis and allocation | Simultaneous linear access on fixed examples |
 | **`READ.2`** | Minimum energy under two bounded readouts | Ch. 15, Theorem 15.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Positive spectral part and shortest lift | Shared free space and charged raw bank |
 | **`READ.3`** | Best worst-reader relative error at fixed width | Ch. 18, Theorem 18.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Two-criterion fair PCA | Two readers, no simultaneous power cap |
@@ -1765,7 +1767,7 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.5},
+  edition   = {2nd, revision 2.1.6},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -1776,7 +1778,7 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can See — and What They Cannot"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.5"
+version: "2.1.6"
 date-released: "2026-12-20"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:
@@ -1809,6 +1811,7 @@ def main() -> None:
     shutil.copyfile(ROOT / "labs" / "decoder_bridge" / "decoder-bridge.html", lab_dir / "decoder-bridge.html")
     shutil.copyfile(ROOT / "labs" / "boundary" / "one-division.html", lab_dir / "one-division.html")
     shutil.copyfile(ROOT / "labs" / "boundary" / "head-gain.html", lab_dir / "head-gain.html")
+    shutil.copyfile(ROOT / "labs" / "boundary" / "composition.html", lab_dir / "composition.html")
     subprocess.run(
         [sys.executable, "render.py", "--output", str(lab_dir / "two-boxes.html")],
         cwd=ROOT / "labs" / "boundary", check=True,
@@ -1888,6 +1891,10 @@ def main() -> None:
     <p><a href="labs/head-gain.html">Flip a bit and vary the noise</a> in three attention circuits.
     See how the number of heads, their settings and the time to recompute affect the answer.</p>
 
+    <h3>Same residual blocks, different order</h3>
+    <p><a href="labs/composition.html">Move an error through a stack</a> that computes the identity.
+    Chapter 15 shows how the order of the corrections changes which errors survive.</p>
+
     <h2 id="reading-tracks">Choose Your Reading Track</h2>
     <div class="track-grid">
       <a class="track-card" href="ch01.html">
@@ -1941,6 +1948,9 @@ def main() -> None:
     })
 
     search_docs.extend([
+        {"slug": "labs/composition.html", "title": "Same blocks, different order",
+         "subtitle": "Chapter 15 · Residual network lab",
+         "text": "ResNet, composition, shortcuts, sensitivity, training curvature and attention."},
         {"slug": "labs/head-gain.html", "title": "How fragile is one layer?",
          "subtitle": "Chapter 15 · Attention lab",
          "text": "Parity, shared settings, output gain, sensitivity, softmax and a routed binary tree."},

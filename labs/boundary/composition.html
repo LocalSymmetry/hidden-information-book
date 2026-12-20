@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-font="serif">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Same blocks, different order · Hidden Information</title>
+<link rel="stylesheet" href="../assets/vendor/type/type.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/book.js" defer></script>
+<style>
+main{width:min(900px,92%);margin:0 auto 4rem}header,nav,.spread,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}header,.spread{justify-content:space-between}header{padding:.85rem 0;border-bottom:2px solid var(--green)}header a,nav{font:bold .79rem var(--font-sans);letter-spacing:.075em;text-transform:uppercase}header a{color:var(--green)}a{text-underline-offset:.16rem}h1,h2,summary{font-family:var(--font-serif);line-height:1.12;color:var(--green)}h1{font-size:clamp(2rem,5.3vw,3.15rem);margin:1.05rem 0 .55rem;letter-spacing:-.018em}h2{font-size:1.55rem;margin:1.25rem 0 .65rem}p{max-width:80ch;margin:.5rem 0 .8rem;line-height:1.44}.eq{font-family:var(--font-mono);font-size:.91em;white-space:nowrap}
+button,select{background:var(--paper);color:var(--green);font:600 .97rem var(--font-sans);cursor:pointer;border:1px solid var(--green);border-radius:3px;padding:.34rem .6rem;min-height:41px}nav button{min-height:34px;font-size:.84rem}button:hover,select:hover{background:var(--raised)}:focus-visible{outline:3px solid var(--red-orange);outline-offset:3px}.controls{display:grid;grid-template-columns:1fr 1fr 1.6fr auto;gap:.9rem;align-items:end;padding:.8rem 0;border-top:1px solid var(--rule)}label,.legend,.spread,output,table{font-family:var(--font-sans);font-size:.88rem;font-weight:600}.controls select{margin-top:.25rem;width:100%}.controls button{background:var(--green);color:var(--paper)}.legend{font-size:.91rem;gap:.5rem 1.3rem;margin:.32rem 0}.key{display:inline-flex;align-items:center;gap:.45rem}.key:before{content:"";display:inline-block;width:2rem;border-top:3px solid}.fast{color:var(--green)}.slow{color:var(--violet)}.slow.key:before{border-top-style:dashed}figure{margin:0}svg{display:block;width:100%;overflow:visible}svg text{font:14px var(--font-mono);fill:var(--slate)}svg path,svg line{vector-effect:non-scaling-stroke;fill:none}svg .axis{stroke:var(--rule);stroke-width:1.1}svg .zero{stroke:var(--slate);opacity:.7}svg .curve{stroke-width:2.6;stroke:currentColor}svg .cursor{stroke:var(--ink);stroke-dasharray:2 3}svg circle{fill:currentColor;stroke:var(--paper);stroke-width:2}#plot{background:var(--raised);padding:.3rem .3rem .1rem}.spread{margin:.55rem 0 .2rem}.spread output{font-family:var(--font-mono)}input[type=range]{width:100%;cursor:ew-resize;margin:.15rem 0;min-height:28px;accent-color:var(--green)}#single{border-left:3px solid var(--violet);padding:.45rem .9rem;background:var(--violet-tint);max-width:none;font-size:1rem}table{width:100%;border-collapse:collapse;table-layout:fixed;line-height:1.3}th,td{padding:.56rem .35rem;border-bottom:1px solid var(--rule);text-align:right;overflow-wrap:break-word}th:first-child{text-align:left;width:42%}td{font:500 .95rem var(--font-mono)}thead th{border-bottom:2px solid var(--green)}.collision{color:var(--red-orange);font-weight:bold}.note,details,footer{font-size:1rem;color:var(--slate)}details,footer{border-top:1px solid var(--rule);padding-top:.9rem;margin-top:1.3rem}summary{font-size:1.24rem;cursor:pointer}footer{line-height:1.6}
+@media(max-width:620px){.controls{grid-template-columns:1fr 1fr;gap:.45rem .8rem}.legend{font-size:.76rem;gap:.7rem}.key:before{width:1.25rem}header a,nav{font-size:.72rem}th,td{font-size:.79rem;padding:.47rem .14rem}svg text{font-size:22px}h1{font-size:2rem}.spread label,.spread output{font-size:.81rem}.controls select{font-size:.87rem}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="../ch15.html#why-do-shortcuts-help">← Chapter 15</a><nav aria-label="Reading preferences">Hidden Information · Lab 05<button id="theme-toggle" type="button" aria-label="Toggle light or dark theme">◐</button><button id="font-toggle" type="button" aria-label="Toggle reading font">Aa</button></nav></header>
+<h1>Same blocks, different order</h1>
+<p>Keep a sign in <i>x</i>. Each block adds or subtracts a multiple of <i>z</i>, leaving <i>z</i> alone. Both networks contain the same blocks. Every addition eventually cancels a subtraction. Both return the exact input. What happens if <i>z</i> changes partway through?</p>
+<div class="controls">
+<label>Layers<select id="depth"><option>8</option><option>16</option><option>32</option><option selected>64</option><option>128</option></select></label>
+<label>Step size<select id="scale"><option>0.25</option><option selected>0.5</option><option>1</option></select></label>
+<label>Error per coordinate<select id="noise"><option value="0">None</option><option>0.001</option><option>0.0025</option><option selected>0.005</option><option>0.01</option><option>0.02</option><option>0.05</option></select></label>
+<button id="reset" type="button">Reset example</button>
+</div>
+<h2>How strongly does one error reach the answer?</h2>
+<figure>
+<div class="legend"><span class="key fast">Frequent reversals</span><span class="key slow">Long runs</span></div>
+<div id="plot"></div>
+<figcaption class="note">Each point shows the change in the final <i>x</i> per unit added to <i>z</i> after that layer. Above zero the change is positive. Below zero it is negative.</figcaption>
+</figure>
+<div class="spread"><label for="cut">Move the error to a different layer</label><output id="which" for="cut"></output></div>
+<input type="range" min="1" max="64" value="16" step="1" id="cut">
+<p id="single" aria-live="polite"></p>
+<h2>Now allow errors after every layer</h2>
+<p>Start the two runs at <span class="eq">(+1, 0)</span> and <span class="eq">(−1, 0)</span>. At each step, both coordinates in each run can move independently within the selected budget. Can the two answers become indistinguishable?</p>
+<table>
+<thead><tr><th>Across the whole stack</th><th class="fast">Frequent reversals</th><th class="slow">Long runs</th></tr></thead>
+<tbody>
+<tr><th scope="row">Clean distance</th><td>2</td><td>2</td></tr>
+<tr><th scope="row">Smallest possible distance</th><td id="gapA"></td><td id="gapB"></td></tr>
+<tr><th scope="row">First collision at</th><td id="limA"></td><td id="limB"></td></tr>
+<tr><th scope="row">Loss condition number</th><td id="condA"></td><td id="condB"></td></tr>
+</tbody>
+</table>
+<p id="verdict" aria-live="polite"></p>
+<p class="note">A collision means two permitted error sequences give the same final pair of numbers. Even a new decoder with access to both numbers could not tell those runs apart. The condition number measures a separate local training calculation.</p>
+<details><summary>See the two orders and calculate the threshold</summary>
+<p id="orders"></p>
+<p>Call the sum of the signed steps through layer <i>j</i> the height <i>sⱼ</i>. The remaining steps sum to <span class="eq">−sⱼ</span>, the quantity plotted above. For these centered orders the mean and median heights are both zero.</p>
+<p>To bring the runs together, spend the error in <i>x</i> toward zero. In <i>z</i>, use opposite signs on the lower and upper halves of the sorted heights. Split ties evenly between the two halves as needed. Those errors in <i>z</i> cancel at the end, while their effects on <i>x</i> add up. The first collision occurs at <span class="eq">1 / (L + Σ |sⱼ|)</span> for <i>L</i> layers.</p>
+<p>For the training calculation, allow every entry in each two-by-two linear block to vary independently. Use half the squared Euclidean error on the clean positive example with itself as target. At the exact fit, the two nonzero Hessian eigenvalues are <i>L</i> and <i>L</i> plus the sum of squared heights. Their ratio is the condition number shown. Training only the shear coefficients gives a different problem.</p>
+</details>
+<footer><a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Composition.md">Proofs and model assumptions</a> · <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/check_composition.py">Reproduce the calculation</a> · <a href="head-gain.html">Try the attention example</a></footer>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+function fmt(x){return x===0?'0':x.toLocaleString("en-US",{maximumSignificantDigits:6})}
+function signed(x){return x===0?'0':(x>0?'+':'−')+fmt(Math.abs(x))}
+function schedule(n,a,fast){
+  const k=n/4,s=[0];
+  for(let i=0;i<n;i++){
+    const up=fast?(i%4===0||i%4===3):(i<k||i>=3*k);
+    s.push(s[i]+(up?a:-a));
+  }
+  let l1=0,l2=0;
+  for(const v of s){l1+=Math.abs(v);l2+=v*v}
+  return {s,threshold:1/(n+l1),gain:n+l1,condition:1+l2/n};
+}
+function graphic(fast,slow,j){
+  const n=fast.s.length-1,M=Math.max(...slow.s),x=i=>69+720*i/n,y=v=>105+82*v/M;
+  let svg='<svg role="img" aria-label="Effect on the final first coordinate, by layer. The solid line stays near zero and the dashed line moves in two broad triangular waves." viewBox="0 0 824 247">';
+  for(const u of [-M,0,M])svg+='<line class="'+(u?'axis':'zero')+'" x1="69" x2="789" y1="'+y(u)+'" y2="'+y(u)+'"/><text text-anchor="end" x="61" y="'+(y(u)+6)+'">'+signed(-u)+'</text>';
+  for(let i=0;i<=n;i+=n/4)svg+='<text x="'+x(i)+'" y="224" text-anchor="middle">'+i+'</text>';
+  for(const [s,c] of [[slow.s,'slow'],[fast.s,'fast']]){
+    svg+='<path class="curve '+c+'" '+(c==='slow'?'stroke-dasharray="8 5"':'')+' d="'+s.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ')+'"/>';
+  }
+  svg+='<line class="cursor" x1="'+x(j)+'" x2="'+x(j)+'" y1="11" y2="199"/>';
+  for(const [s,c,r] of [[slow.s,'slow',8],[fast.s,'fast',5]])svg+='<circle class="'+c+'" cx="'+x(j)+'" cy="'+y(s[j])+'" r="'+r+'"/>';
+  return svg+'</svg>';
+}
+function update(){
+  const n=+el('depth').value, a=+el('scale').value, delta=+el('noise').value, j=+el('cut').value;
+  const f=schedule(n,a,true),s=schedule(n,a,false);
+  el('plot').innerHTML=graphic(f,s,j);
+  el('which').textContent='Layer '+j+' of '+n;
+  el('single').textContent='Add '+fmt(delta)+' to z after layer '+j+'. The final x changes by '+signed(-delta*f.s[j])+' with frequent reversals and '+signed(-delta*s.s[j])+' with long runs.';
+  for(const [d,c] of [[f,'A'],[s,'B']]){
+    const gap=2*Math.max(0,1-delta*d.gain);
+    el('gap'+c).textContent=gap?fmt(gap):'0 · collision';
+    el('gap'+c).className=gap?'':'collision';
+    el('lim'+c).textContent=fmt(d.threshold);
+    el('cond'+c).textContent=fmt(d.condition);
+  }
+  const result=delta>=f.threshold?'Both orders permit a collision.':delta>=s.threshold?'The long runs allow a collision. Frequent reversals still preserve the sign.':'Both orders keep the two signs distinguishable.';
+  el('verdict').textContent=result+' Reordering these same blocks changes the collision threshold by a factor of '+fmt(f.threshold/s.threshold)+'.';
+  el('orders').textContent='One block changes x by a signed step times z. For frequent reversals repeat the pattern +, −, −, + exactly '+n/4+' times. For long runs take '+n/4+' positive steps, '+n/2+' negative steps, then '+n/4+' positive steps.';
+}
+function resize(){el('cut').max=el('depth').value;el('cut').value=+el('depth').value/4;update()}
+el('cut').oninput=update;el('depth').onchange=resize;el('noise').onchange=update;el('scale').onchange=update;
+el('reset').onclick=()=>{el('depth').value='64';el('scale').value='0.5';el('noise').value='0.005';resize()};
+el('reset').onclick();
+</script>
+</body>
+</html>

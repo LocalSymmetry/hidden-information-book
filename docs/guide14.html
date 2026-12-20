@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="serif">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What does a successful probe establish? — Hidden Information</title>
+  <meta name="description" content="Keep three questions separate. What answer does the model give? What can another reader extract? What changes when you intervene?">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/guides.css">
+  <script defer src="assets/guides.js"></script>
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link active" href="glossary.html"><strong>Illustrated glossary</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li><li><a class="nav-link nav-prob" href="part3-problems.html"><span class="prob-tag">EX</span> Part III Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="sources.html">Sources &amp; Contributions</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <div class="page-kicker">Illustrated glossary · Chapter 14</div>
+
+        <div class="guide-page">
+          <nav class="guide-trail" aria-label="Guide navigation">
+            <a href="glossary.html">All glossary guides</a>
+            <a href="ch14.html">Read Chapter 14 →</a>
+          </nav>
+          <h1>What does a successful probe establish?</h1><p class="guide-intro">Keep three questions separate. What answer does the model give? What can another reader extract? What changes when you intervene?</p>
+          <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide14.html#whitening" data-aliases="">Whitening</a><a href="guide14.html#readout" data-aliases="reader|readouts">Readout</a><a href="guide14.html#kl-divergence" data-aliases="KL|Kullback–Leibler">KL divergence</a><a href="guide14.html#intervention" data-aliases="interventions">Intervention</a><a href="guide14.html#holdout" data-aliases="">Holdout</a></div></nav>
+          <section id="whitening" class="definition">
+          <h2>Whitening</h2>
+          <div class="word-body">
+            <div><p>Center the feature vectors, rotate into covariance directions and divide by their standard deviations on the supported subspace. The transformed covariance there is the identity.</p><p>If the two uncorrelated coordinates have variances 9 and 1, divide the first by 3. Fit those scales on discovery data and reuse them unchanged on the test set.</p></div>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="The two spread axes become equal after rescaling." font-family="Georgia,serif"><path d="M3 85L135 85" fill="none" stroke="var(--slate)" stroke-width="1"/><path d="M69 19L69 151" fill="none" stroke="var(--slate)" stroke-width="1"/><ellipse cx="69" cy="85" rx="60" ry="20" stroke="var(--green)" stroke-width="2.7" fill="none"/><circle cx="129" cy="85" r="3" fill="var(--green)"/><circle cx="69" cy="65" r="3" fill="var(--green)"/><path d="M153 85L285 85" fill="none" stroke="var(--slate)" stroke-width="1"/><path d="M219 19L219 151" fill="none" stroke="var(--slate)" stroke-width="1"/><ellipse cx="219" cy="85" rx="35" ry="35" stroke="var(--violet)" stroke-width="2.7" fill="none"/><circle cx="254" cy="85" r="3" fill="var(--violet)"/><circle cx="219" cy="50" r="3" fill="var(--violet)"/><path d="M123 14L165 14" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M157 10L165 14L157 18" fill="none" stroke="var(--slate)" stroke-width="2"/><text x="69" y="173" text-anchor="middle" fill="var(--ink)" font-size="16">Before · 3 to 1</text><text x="219" y="173" text-anchor="middle" fill="var(--ink)" font-size="16">After · 1 to 1</text></svg><figcaption>The two spread axes become equal after rescaling.</figcaption></figure>
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> Whitening is classical multivariate statistics. <a href="https://sites.stat.washington.edu/people/mdperlma/542%20Multivariate%20Analysis%20Material/Marden%20Multivariate%20book.pdf" target="_blank" rel="noopener">Marden</a> covers covariance geometry. <a href="ch14.html#sources-and-contributions-for-chapter-14">The chapter</a> explains why an estimated transform must be held fixed.</p>
+        </section><section id="readout" class="definition">
+          <h2>Readout</h2>
+          <div class="word-body">
+            <div><p>A readout converts the stored state into an answer. Training a new reader tests whether that class of reader can extract the information.</p><p>A state stores <span class="math-inline">$x^3$</span> for <span class="math-inline">$x$</span> in <span class="math-inline">$\{-2,-1,1,2\}$</span>. A cube root recovers <span class="math-inline">$x$</span> perfectly. No single straight line through the four input-output pairs does.</p></div>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="Four possible states admit an exact inverse with a changing slope." font-family="Georgia,serif"><path d="M24 81L266 81" fill="none" stroke="var(--slate)" stroke-width="1"/><path d="M144 19L144 143" fill="none" stroke="var(--slate)" stroke-width="1"/><text x="144" y="172" text-anchor="middle" fill="var(--slate)" font-size="15">Horizontal position is x³</text><circle cx="32" cy="139" r="5" fill="var(--green)"/><text x="57" y="127" text-anchor="middle" fill="var(--green)" font-size="15">(−8, −2)</text><circle cx="130" cy="110" r="5" fill="var(--green)"/><text x="95" y="98" text-anchor="middle" fill="var(--green)" font-size="15">(−1, −1)</text><circle cx="158" cy="52" r="5" fill="var(--green)"/><text x="191" y="74" text-anchor="middle" fill="var(--green)" font-size="15">(1, 1)</text><circle cx="256" cy="23" r="5" fill="var(--green)"/><text x="230" y="45" text-anchor="middle" fill="var(--green)" font-size="15">(8, 2)</text></svg><figcaption>Four possible states admit an exact inverse with a changing slope.</figcaption></figure>
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="ch14.html#sources-and-contributions-for-chapter-14">Gnomon</a> uses this example to separate reader failure from information loss.</p>
+        </section><section id="kl-divergence" class="definition">
+          <h2>KL divergence</h2>
+          <div class="word-body">
+            <div><p>For positive discrete distributions, <span class="math-inline">$D_{\rm KL}(p\Vert q)=\sum_i p_i\log(p_i/q_i)$</span>. It measures the extra expected log loss from using <span class="math-inline">$q$</span> when outcomes follow <span class="math-inline">$p$</span>.</p><p>Predict <span class="math-inline">$(0.6,0.4)$</span> when the truth is <span class="math-inline">$(0.5,0.5)$</span>. The excess is about 0.0204 nats. Reversing the two distributions gives about 0.0201.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://doi.org/10.1214/aoms/1177729694" target="_blank" rel="noopener">Solomon Kullback and Richard Leibler (1951)</a> introduced this information measure.</p>
+        </section><section id="intervention" class="definition">
+          <h2>Intervention</h2>
+          <div class="word-body">
+            <div><p>An intervention deliberately changes a chosen component. Specify the intended change and the facts that should stay fixed before looking at the output.</p><p>Replace the first A in the pair (A,A) by B. The second letter must remain A. The equality answer must switch to No. Check all three answers together.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/2301.04709" target="_blank" rel="noopener">Geiger and colleagues</a> study interventions on representations. <a href="https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/boundary" target="_blank" rel="noopener">Gnomon’s two-box lab</a> supplies the example.</p>
+        </section><section id="holdout" class="definition">
+          <h2>Holdout</h2>
+          <div class="word-body">
+            <div><p>A holdout is data reserved for evaluating a procedure after the choices are fixed. Split by the unit whose generalization you want to test.</p><p>Six people yield fifteen unordered pairs. Pairs sharing a person are dependent. Fifteen pair scores do not give fifteen independent people.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://doi.org/10.1093/biomet/26.4.404" target="_blank" rel="noopener">Clopper and Pearson</a> derived binomial intervals. <a href="ch14.html#sources-and-contributions-for-chapter-14">The book</a> emphasizes checking the sampling unit before using them.</p>
+        </section>
+          <section class="guide-check">
+            <h2>Check yourself</h2><p>The model already gave the donor’s letter before you changed its state. After the edit it gives that letter again. What did this trial establish?</p>
+            <details><summary>Show the reasoning</summary><p>It established a match after the edit. To count a change to the donor’s answer, the original answer must have differed. Record both outcomes.</p></details>
+          </section>
+          <nav class="guide-trail" aria-label="Continue reading">
+            <a href="ch14.html#sources-and-contributions-for-chapter-14">Chapter sources</a>
+            <a href="ch14.html">Read Chapter 14 →</a>
+          </nav>
+        </div>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="guide13.html"><span class="pager-dir">← Previous</span><span class="pager-title">A slow signal or a shortcut?</span></a>
+        <a class="pager-card next" href="guide15.html"><span class="pager-dir">Next →</span><span class="pager-title">Which distinctions survive a change?</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

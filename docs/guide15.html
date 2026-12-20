@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="serif">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which distinctions survive a change? — Hidden Information</title>
+  <meta name="description" content="Changing coordinates, editing a fact and updating a memory are three different operations. Follow what each one promises to preserve.">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/guides.css">
+  <script defer src="assets/guides.js"></script>
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link active" href="glossary.html"><strong>Illustrated glossary</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li><li><a class="nav-link nav-prob" href="part3-problems.html"><span class="prob-tag">EX</span> Part III Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="sources.html">Sources &amp; Contributions</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <div class="page-kicker">Illustrated glossary · Chapter 15</div>
+
+        <div class="guide-page">
+          <nav class="guide-trail" aria-label="Guide navigation">
+            <a href="glossary.html">All glossary guides</a>
+            <a href="ch15.html">Read Chapter 15 →</a>
+          </nav>
+          <h1>Which distinctions survive a change?</h1><p class="guide-intro">Changing coordinates, editing a fact and updating a memory are three different operations. Follow what each one promises to preserve.</p>
+          <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide15.html#gauge-symmetry" data-aliases="gauge|gauges">Gauge symmetry</a><a href="guide15.html#hankel-singular-values" data-aliases="">Hankel singular values</a><a href="guide15.html#projector" data-aliases="projection|projectors">Projector</a><a href="guide15.html#tensor-unfolding" data-aliases="unfolding">Tensor unfolding</a><a href="guide15.html#reduced-gram-matrix" data-aliases="reduced Gram matrices|Gram matrix">Reduced Gram matrix</a><a href="guide15.html#future-equivalence" data-aliases="">Future equivalence</a><a href="guide15.html#linear-readout" data-aliases="">Linear readout</a></div></nav>
+          <section id="gauge-symmetry" class="definition">
+          <h2>Gauge symmetry</h2>
+          <div class="word-body">
+            <div><p>A gauge here is an internal change of coordinates that leaves the external computation unchanged. A scale introduced in one linear map can be undone in the next.</p><p>Multiply by 4, then by <span class="math-inline">$1/4$</span>. The output is still the input. Inserting a threshold between those maps can destroy the equivalence.</p></div>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="The middle numbers differ. Both paths return 3." font-family="Georgia,serif"><text x="44" y="22" text-anchor="middle" fill="var(--slate)" font-size="15">Input</text><text x="144" y="22" text-anchor="middle" fill="var(--slate)" font-size="15">Hidden</text><text x="244" y="22" text-anchor="middle" fill="var(--slate)" font-size="15">Output</text><rect x="5" y="40" width="78" height="46" fill="var(--mist)"/><text x="44" y="69" text-anchor="middle" fill="var(--green)" font-size="17">3</text><path d="M85 63L101 63" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M93 59L101 63L93 67" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="105" y="40" width="78" height="46" fill="var(--mist)"/><text x="144" y="69" text-anchor="middle" fill="var(--green)" font-size="17">12</text><path d="M185 63L201 63" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M193 59L201 63L193 67" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="205" y="40" width="78" height="46" fill="var(--mist)"/><text x="244" y="69" text-anchor="middle" fill="var(--green)" font-size="17">3</text><rect x="5" y="110" width="78" height="46" fill="var(--violet-tint)"/><text x="44" y="139" text-anchor="middle" fill="var(--violet)" font-size="17">3</text><path d="M85 133L101 133" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M93 129L101 133L93 137" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="105" y="110" width="78" height="46" fill="var(--violet-tint)"/><text x="144" y="139" text-anchor="middle" fill="var(--violet)" font-size="17">3</text><path d="M185 133L201 133" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M193 129L201 133L193 137" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="205" y="110" width="78" height="46" fill="var(--violet-tint)"/><text x="244" y="139" text-anchor="middle" fill="var(--violet)" font-size="17">3</text></svg><figcaption>The middle numbers differ. Both paths return 3.</figcaption></figure>
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://doi.org/10.1109/TCS.1976.1084254" target="_blank" rel="noopener">Mullis and Roberts</a> studied sensitivity under different realizations. <a href="ch15.html#sources-and-contributions-for-chapter-15">The chapter</a> checks which neural layers permit such changes.</p>
+        </section><section id="hankel-singular-values" class="definition">
+          <h2>Hankel singular values</h2>
+          <div class="word-body">
+            <div><p>In a balanced linear system, these numbers describe how strongly a state direction can be reached and then observed. They are the square roots of the eigenvalues of the product of the two Gramians.</p><p>For a scalar direction with reachability weight 9 and observability weight 4, the value is <span class="math-inline">$\sqrt{9\cdot4}=6$</span>. A coordinate rescaling can balance both weights at 6.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://doi.org/10.1109/TAC.1981.1102568" target="_blank" rel="noopener">Bruce Moore (1981)</a> developed balanced realizations for model reduction.</p>
+        </section><section id="projector" class="definition">
+          <h2>Projector</h2>
+          <div class="word-body">
+            <div><p>A linear map <span class="math-inline">$P$</span> is a projector when <span class="math-inline">$P^2=P$</span>. It selects the part to keep or replace. The discarded direction need not be perpendicular to the retained one.</p><p>Take <span class="math-inline">$P(x,y)=(x,0)$</span>. Apply it to donor <span class="math-inline">$(8,9)$</span> and take the remainder of original <span class="math-inline">$(2,3)$</span>. The edited state is <span class="math-inline">$(8,3)$</span>.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://proceedings.mlr.press/v236/geiger24a.html" target="_blank" rel="noopener">Geiger and colleagues</a> study representation interventions. <a href="ch15.html#sources-and-contributions-for-chapter-15">Gnomon</a> analyzes the dimension of the resulting error span for a fixed linear edit.</p>
+        </section><section id="tensor-unfolding" class="definition">
+          <h2>Tensor unfolding</h2>
+          <div class="word-body">
+            <div><p>A tensor is an array with several axes. Unfolding reshapes it into a matrix by grouping some indices into rows and the rest into columns.</p><p>For a <span class="math-inline">$2\times2\times3$</span> array, joining the first two indices gives four rows of length three. Multiplying this matrix by its transpose records all sixteen row inner products.</p></div>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="Each pair of binary indices names one row of the unfolded matrix." font-family="Georgia,serif"><text x="82" y="21" text-anchor="middle" fill="var(--slate)" font-size="16">Row index</text><text x="195" y="21" text-anchor="middle" fill="var(--slate)" font-size="16">Third axis</text><text x="82" y="49" text-anchor="middle" fill="var(--ink)" font-size="16">00</text><path d="M102 43L128 43" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M120 39L128 43L120 47" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="142" y="27" width="33" height="33" fill="var(--green)"/><text x="158.5" y="49.5" text-anchor="middle" fill="var(--paper)" font-size="18">1</text><rect x="177" y="27" width="33" height="33" fill="var(--green)"/><text x="193.5" y="49.5" text-anchor="middle" fill="var(--paper)" font-size="18">2</text><rect x="212" y="27" width="33" height="33" fill="var(--green)"/><text x="228.5" y="49.5" text-anchor="middle" fill="var(--paper)" font-size="18">3</text><text x="82" y="85" text-anchor="middle" fill="var(--ink)" font-size="16">01</text><path d="M102 79L128 79" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M120 75L128 79L120 83" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="142" y="63" width="33" height="33" fill="var(--green)"/><text x="158.5" y="85.5" text-anchor="middle" fill="var(--paper)" font-size="18">4</text><rect x="177" y="63" width="33" height="33" fill="var(--green)"/><text x="193.5" y="85.5" text-anchor="middle" fill="var(--paper)" font-size="18">5</text><rect x="212" y="63" width="33" height="33" fill="var(--green)"/><text x="228.5" y="85.5" text-anchor="middle" fill="var(--paper)" font-size="18">6</text><text x="82" y="121" text-anchor="middle" fill="var(--ink)" font-size="16">10</text><path d="M102 115L128 115" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M120 111L128 115L120 119" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="142" y="99" width="33" height="33" fill="var(--green)"/><text x="158.5" y="121.5" text-anchor="middle" fill="var(--paper)" font-size="18">7</text><rect x="177" y="99" width="33" height="33" fill="var(--green)"/><text x="193.5" y="121.5" text-anchor="middle" fill="var(--paper)" font-size="18">8</text><rect x="212" y="99" width="33" height="33" fill="var(--green)"/><text x="228.5" y="121.5" text-anchor="middle" fill="var(--paper)" font-size="18">9</text><text x="82" y="157" text-anchor="middle" fill="var(--ink)" font-size="16">11</text><path d="M102 151L128 151" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M120 147L128 151L120 155" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="142" y="135" width="33" height="33" fill="var(--green)"/><text x="158.5" y="157.5" text-anchor="middle" fill="var(--paper)" font-size="18">10</text><rect x="177" y="135" width="33" height="33" fill="var(--green)"/><text x="193.5" y="157.5" text-anchor="middle" fill="var(--paper)" font-size="18">11</text><rect x="212" y="135" width="33" height="33" fill="var(--green)"/><text x="228.5" y="157.5" text-anchor="middle" fill="var(--paper)" font-size="18">12</text></svg><figcaption>Each pair of binary indices names one row of the unfolded matrix.</figcaption></figure>
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/1801.02662" target="_blank" rel="noopener">Ye and Lim</a> discuss tensor networks. <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Rings.md" target="_blank" rel="noopener">Gnomon’s ring note</a> explains why the reduced Gram matrices retain relevant information on loops.</p>
+        </section><section id="reduced-gram-matrix" class="definition">
+          <h2>Reduced Gram matrix</h2>
+          <div class="word-body">
+            <div><p>After unfolding, take the dot product of each row with every row, including itself. In the resulting square table, the diagonal records squared lengths. The other entries record how rows align.</p><p>The rows <span class="math-inline">$(1,0)$</span> and <span class="math-inline">$(0,1)$</span> both sum to 1. Replace the second by <span class="math-inline">$(1,0)$</span>. Both sums stay fixed, but the dot product rises from 0 to 1. Row sums alone miss the change.</p></div>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="The two diagonal entries stay at 1. The off-diagonal entries change when the rows become identical." font-family="Georgia,serif"><text x="71" y="31" text-anchor="middle" fill="var(--ink)" font-size="16">Perpendicular</text><text x="217" y="31" text-anchor="middle" fill="var(--ink)" font-size="16">Identical</text><rect x="25" y="47" width="44" height="44" fill="var(--green)"/><text x="47" y="75" text-anchor="middle" fill="var(--paper)" font-size="18">1</text><rect x="71" y="47" width="44" height="44" fill="var(--mist)"/><text x="93" y="75" text-anchor="middle" fill="var(--slate)" font-size="18">0</text><rect x="25" y="93" width="44" height="44" fill="var(--mist)"/><text x="47" y="121" text-anchor="middle" fill="var(--slate)" font-size="18">0</text><rect x="71" y="93" width="44" height="44" fill="var(--green)"/><text x="93" y="121" text-anchor="middle" fill="var(--paper)" font-size="18">1</text><rect x="171" y="47" width="44" height="44" fill="var(--green)"/><text x="193" y="75" text-anchor="middle" fill="var(--paper)" font-size="18">1</text><rect x="217" y="47" width="44" height="44" fill="var(--green)"/><text x="239" y="75" text-anchor="middle" fill="var(--paper)" font-size="18">1</text><rect x="171" y="93" width="44" height="44" fill="var(--green)"/><text x="193" y="121" text-anchor="middle" fill="var(--paper)" font-size="18">1</text><rect x="217" y="93" width="44" height="44" fill="var(--green)"/><text x="239" y="121" text-anchor="middle" fill="var(--paper)" font-size="18">1</text><text x="71" y="164" text-anchor="middle" fill="var(--slate)" font-size="16">Dot product 0</text><text x="217" y="164" text-anchor="middle" fill="var(--slate)" font-size="16">Dot product 1</text></svg><figcaption>The two diagonal entries stay at 1. The off-diagonal entries change when the rows become identical.</figcaption></figure>
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> The matrix is named for Jørgen Pedersen Gram. <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Rings.md" target="_blank" rel="noopener">Gnomon’s ring analysis</a> uses pairwise Grams to identify shared blocks around a loop.</p>
+        </section><section id="future-equivalence" class="definition">
+          <h2>Future equivalence</h2>
+          <div class="word-body">
+            <div><p>Two states are future equivalent if they give equal answers after every permitted sequence of operations, including the empty sequence.</p><p>The bit strings 10 and 01 both have one set bit. Write zero in the first position of both. Their counts become zero and one. A single edit witnesses the difference.</p></div>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="The same instruction changes only the upper memory." font-family="Georgia,serif"><text x="44" y="22" text-anchor="middle" fill="var(--slate)" font-size="15">Bits</text><text x="144" y="22" text-anchor="middle" fill="var(--slate)" font-size="15">Slot 1 ← 0</text><text x="244" y="22" text-anchor="middle" fill="var(--slate)" font-size="15">Count</text><rect x="5" y="40" width="78" height="46" fill="var(--mist)"/><text x="44" y="69" text-anchor="middle" fill="var(--green)" font-size="17">10</text><path d="M85 63L101 63" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M93 59L101 63L93 67" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="105" y="40" width="78" height="46" fill="var(--mist)"/><text x="144" y="69" text-anchor="middle" fill="var(--green)" font-size="17">00</text><path d="M185 63L201 63" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M193 59L201 63L193 67" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="205" y="40" width="78" height="46" fill="var(--mist)"/><text x="244" y="69" text-anchor="middle" fill="var(--green)" font-size="17">0</text><rect x="5" y="110" width="78" height="46" fill="var(--violet-tint)"/><text x="44" y="139" text-anchor="middle" fill="var(--violet)" font-size="17">01</text><path d="M85 133L101 133" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M93 129L101 133L93 137" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="105" y="110" width="78" height="46" fill="var(--violet-tint)"/><text x="144" y="139" text-anchor="middle" fill="var(--violet)" font-size="17">01</text><path d="M185 133L201 133" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M193 129L201 133L193 137" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="205" y="110" width="78" height="46" fill="var(--violet-tint)"/><text x="244" y="139" text-anchor="middle" fill="var(--violet)" font-size="17">1</text></svg><figcaption>The same instruction changes only the upper memory.</figcaption></figure>
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://doi.org/10.1016/B978-0-12-417750-5.50022-1" target="_blank" rel="noopener">Hopcroft</a> studied automaton minimization. <a href="https://pages.jh.edu/rrynasi1/NewFoundations4Math/Literature/Coalgebras/Rutten2000UniversalCoalgebra-ATheoryOfSystems.pdf" target="_blank" rel="noopener">Rutten</a> presents behavioral equivalence. The book applies these ideas to writes.</p>
+        </section><section id="linear-readout" class="definition">
+          <h2>Linear readout</h2>
+          <div class="word-body">
+            <div><p>A fixed linear readout takes a weighted sum of the stored features. Permitting one final division can change how many features exact updates require.</p><p>For two bits, <span class="math-inline">$2/(4+x_1+x_2)$</span> takes values <span class="math-inline">$1/2,2/5,2/5,1/3$</span>. With exact linear writes the constant and both bits suffice with division. A linear answer also needs a fourth direction.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Writes.md" target="_blank" rel="noopener">Gnomon’s write analysis</a> proves the width separation under the stated update rules. Width counts real coordinates. The byte cost also depends on precision.</p>
+        </section>
+          <section class="guide-check">
+            <h2>Check yourself</h2><p>Two groups of values are all zero, with total weights 1 and 4. Add a value of 1 with weight 2 to each group. Can the old averages alone predict the new ones?</p>
+            <details><summary>Show the reasoning</summary><p>Both old averages were zero. The new averages are 2/3 and 1/3. The missing quantity is the total weight.</p></details>
+          </section>
+          <nav class="guide-trail" aria-label="Continue reading">
+            <a href="ch15.html#sources-and-contributions-for-chapter-15">Chapter sources</a>
+            <a href="ch15.html">Read Chapter 15 →</a>
+          </nav>
+        </div>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="guide14.html"><span class="pager-dir">← Previous</span><span class="pager-title">What does a successful probe establish?</span></a>
+        <a class="pager-card next" href="guide16.html"><span class="pager-dir">Next →</span><span class="pager-title">When a continuous choice becomes discrete</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

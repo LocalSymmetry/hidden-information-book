@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="serif">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When a continuous choice becomes discrete — Hidden Information</title>
+  <meta name="description" content="A quantizer has a short list of permitted answers. First inspect the list, then ask how the cost of a mistake is measured.">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/guides.css">
+  <script defer src="assets/guides.js"></script>
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link active" href="glossary.html"><strong>Illustrated glossary</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li><li><a class="nav-link nav-prob" href="part3-problems.html"><span class="prob-tag">EX</span> Part III Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="sources.html">Sources &amp; Contributions</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <div class="page-kicker">Illustrated glossary · Chapter 16</div>
+
+        <div class="guide-page">
+          <nav class="guide-trail" aria-label="Guide navigation">
+            <a href="glossary.html">All glossary guides</a>
+            <a href="ch16.html">Read Chapter 16 →</a>
+          </nav>
+          <h1>When a continuous choice becomes discrete</h1><p class="guide-intro">A quantizer has a short list of permitted answers. First inspect the list, then ask how the cost of a mistake is measured.</p>
+          <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide16.html#codebook" data-aliases="codebooks">Codebook</a><a href="guide16.html#hessian" data-aliases="">Hessian</a><a href="guide16.html#schur-complement" data-aliases="">Schur complement</a><a href="guide16.html#kronecker-product" data-aliases="">Kronecker product</a><a href="guide16.html#gptq" data-aliases="">GPTQ</a></div></nav>
+          <section id="codebook" class="definition">
+          <h2>Codebook</h2>
+          <div class="word-body">
+            <div><p>A codebook contains the values a compressed representation may use. A scalar quantizer maps each incoming number to one level.</p><p>With levels −2, 0 and 2, nearest-level rounding sends 0.9 to 0 and 1.1 to 2. At exactly 1 you need a tie rule.</p></div>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="The jumps occur halfway between adjacent levels. Dots mark the value chosen at each tie." font-family="Georgia,serif"><path d="M21 92L267 92" fill="none" stroke="var(--slate)" stroke-width="1"/><path d="M144 13L144 164" fill="none" stroke="var(--slate)" stroke-width="1"/><path d="M21 148H103M103 92H185M185 36H267" fill="none" stroke="var(--green)" stroke-width="3"/><text x="12" y="153" text-anchor="middle" fill="var(--slate)" font-size="14">−2</text><text x="12" y="97" text-anchor="middle" fill="var(--slate)" font-size="14">0</text><text x="12" y="41" text-anchor="middle" fill="var(--slate)" font-size="14">2</text><text x="103" y="177" text-anchor="middle" fill="var(--ink)" font-size="16">−1</text><text x="185" y="177" text-anchor="middle" fill="var(--ink)" font-size="16">1</text><path d="M103 94L103 160" fill="none" stroke="var(--slate)" stroke-width="1" stroke-dasharray="6 4"/><circle cx="103" cy="148" r="5" fill="var(--green)"/><circle cx="103" cy="148" r="3" fill="var(--paper)"/><circle cx="103" cy="92" r="5" fill="var(--green)"/><path d="M185 38L185 160" fill="none" stroke="var(--slate)" stroke-width="1" stroke-dasharray="6 4"/><circle cx="185" cy="92" r="5" fill="var(--green)"/><circle cx="185" cy="92" r="3" fill="var(--paper)"/><circle cx="185" cy="36" r="5" fill="var(--green)"/></svg><figcaption>The jumps occur halfway between adjacent levels. Dots mark the value chosen at each tie.</figcaption></figure>
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://doi.org/10.1109/TIT.1982.1056489" target="_blank" rel="noopener">Stuart Lloyd</a> studied least-squares quantization. <a href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener">GPTQ</a> applies quantization to trained transformers.</p>
+        </section><section id="hessian" class="definition">
+          <h2>Hessian</h2>
+          <div class="word-body">
+            <div><p>The Hessian collects second derivatives. In a local quadratic approximation it describes how fast the loss bends in different directions.</p><p>For <span class="math-inline">$L(x,y)=x^2+4y^2$</span>, moving 0.1 along x costs 0.01. Moving the same distance along y costs 0.04. A circular error budget can hide this difference.</p></div>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="Each ellipse is a contour of equal loss. A shorter step along y reaches it." font-family="Georgia,serif"><path d="M13 88L274 88" fill="none" stroke="var(--slate)" stroke-width="1"/><path d="M144 8L144 167" fill="none" stroke="var(--slate)" stroke-width="1"/><text x="277" y="79" text-anchor="middle" fill="var(--ink)" font-size="16">x</text><text x="132" y="18" text-anchor="middle" fill="var(--ink)" font-size="16">y</text><text x="144" y="178" text-anchor="middle" fill="var(--ink)" font-size="16">x² + 4y²</text><ellipse cx="144" cy="88" rx="36" ry="18.0" fill="none" stroke="var(--green)" stroke-width="2"/><ellipse cx="144" cy="88" rx="72" ry="36.0" fill="none" stroke="var(--green)" stroke-width="2"/><ellipse cx="144" cy="88" rx="108" ry="54.0" fill="none" stroke="var(--green)" stroke-width="2"/><path d="M144 88L144 34" fill="none" stroke="var(--violet)" stroke-width="2"/><path d="M140 42L144 34L148 42" fill="none" stroke="var(--violet)" stroke-width="2"/><path d="M144 88L252 88" fill="none" stroke="var(--violet)" stroke-width="2"/><path d="M244 84L252 88L244 92" fill="none" stroke="var(--violet)" stroke-width="2"/></svg><figcaption>Each ellipse is a contour of equal loss. A shorter step along y reaches it.</figcaption></figure>
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> The matrix is named for Ludwig Otto Hesse. <a href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener">Frantar and colleagues</a> exploit second-order structure in layer reconstruction.</p>
+        </section><section id="schur-complement" class="definition">
+          <h2>Schur complement</h2>
+          <div class="word-body">
+            <div><p>After fixing one variable in a quadratic and optimizing the others, the remaining curvature is a Schur complement. In a two-variable form <span class="math-inline">$ax^2+2bxy+cy^2$</span> it is <span class="math-inline">$a-b^2/c$</span> when <span class="math-inline">$c&gt;0$</span>.</p><p>In <span class="math-inline">$2x^2+2xy+y^2$</span>, choosing <span class="math-inline">$y=-x$</span> reduces the cost from <span class="math-inline">$2x^2$</span> to <span class="math-inline">$x^2$</span>. The second coordinate compensates for part of the first error.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> Named for Issai Schur. <a href="ch16.html#sources-and-contributions-for-chapter-16">The chapter</a> uses elimination on both axes of a weight matrix.</p>
+        </section><section id="kronecker-product" class="definition">
+          <h2>Kronecker product</h2>
+          <div class="word-body">
+            <div><p>The Kronecker product <span class="math-inline">$A\otimes B$</span> replaces each entry of <span class="math-inline">$A$</span> by a scaled copy of <span class="math-inline">$B$</span>. This can describe row and column effects separately.</p><p>Take a diagonal matrix with entries 1 and 2. Its product with <span class="math-inline">$B$</span> places <span class="math-inline">$B$</span> and <span class="math-inline">$2B$</span> on the block diagonal and zeros elsewhere.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> Named for Leopold Kronecker. <a href="ch16.html#sources-and-contributions-for-chapter-16">Gnomon</a> derives the two-axis error identity under the specified quadratic loss.</p>
+        </section><section id="gptq" class="definition">
+          <h2>GPTQ</h2>
+          <div class="word-body">
+            <div><p>GPTQ rounds weights in sequence. After a choice, it adjusts the weights still available to reduce the resulting output error on calibration inputs.</p><p>If two input columns are identical, only the sum of their coefficients matters on those examples. Losing 0.2 in one coefficient can be offset by adding 0.2 to the other before its own rounding.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener">Frantar, Ashkboos, Hoefler and Alistarh</a> introduced GPTQ. Exact compensation in this simple example requires a free second coefficient.</p>
+        </section>
+          <section class="guide-check">
+            <h2>Check yourself</h2><p>Use the codebook above. Round 0.6 directly. Then multiply 0.6 by two, round and divide by two. Are the answers equal?</p>
+            <details><summary>Show the reasoning</summary><p>Direct rounding gives 0. The scaled calculation rounds 1.2 to 2 and returns 1. Undoing a coordinate change after rounding need not restore the original result.</p></details>
+          </section>
+          <nav class="guide-trail" aria-label="Continue reading">
+            <a href="ch16.html#sources-and-contributions-for-chapter-16">Chapter sources</a>
+            <a href="ch16.html">Read Chapter 16 →</a>
+          </nav>
+        </div>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="guide15.html"><span class="pager-dir">← Previous</span><span class="pager-title">Which distinctions survive a change?</span></a>
+        <a class="pager-card next" href="guide17.html"><span class="pager-dir">Next →</span><span class="pager-title">When a rare token matters</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

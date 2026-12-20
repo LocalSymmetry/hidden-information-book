@@ -1,0 +1,127 @@
+// The links and complete guides work without JavaScript. Enhance just the first
+// occurrence of each term in prose, leaving equations, proofs and examples alone.
+(() => {
+  "use strict";
+  const norm = s => s.toLowerCase().replace(/[–‑−-]/g, " ").trim();
+  const matches = link => [link.textContent, ...link.dataset.aliases.split("|")].filter(Boolean);
+
+  function directory(filter) {
+    filter.hidden = false;
+    const input = filter.querySelector("input");
+    const status = filter.querySelector("[role=status]");
+    const rows = Array.from(document.querySelectorAll(".guide-row"));
+    function update() {
+      const query = norm(input.value).replace(/^(chapter|ch\.?)\s+/, "");
+      let chapters = 0, count = 0;
+      for (const row of rows) {
+        const all = row.id === "chapter-" + Number(query) || norm(row.querySelector("h2").textContent).includes(query);
+        let visible = 0;
+        for (const link of row.querySelectorAll(".word-list a")) {
+          link.hidden = !all && !matches(link).some(t => norm(t).includes(query));
+          if (!link.hidden) visible++;
+        }
+        row.hidden = visible === 0;
+        if (visible) chapters++;
+        count += visible;
+      }
+      status.textContent = count ?
+        count + (count === 1 ? " entry in " : " entries in ") + chapters + (chapters === 1 ? " chapter" : " chapters") :
+        "No match. Try a shorter term or a chapter number.";
+    }
+    input.addEventListener("input", update);
+    update();
+  }
+
+  function markFirstUses(body, links) {
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const el = node.parentElement;
+      if (el.closest("p,li") && !el.closest("a,details,figure,code,.math-inline,.math-display,.katex,table")) {
+        nodes.push(node);
+      }
+    }
+    for (const link of links) {
+      const names = matches(link).map(name => name.replace(/[.*+?^$\\{}()|[\]]/g, "\\$&"));
+      const re = new RegExp("\\b(" + names.join("|") + ")\\b", "i");
+      for (let i = 0; i < nodes.length; i++) {
+        const node = nodes[i];
+        const match = node.data.match(re);
+        if (!match) continue;
+        const after = node.splitText(match.index);
+        const rest = after.splitText(match[0].length);
+        nodes.splice(i+1, 0, rest);
+        const a = link.cloneNode(false);
+        a.className = "term-link";
+        a.textContent = match[0];
+        a.title = "Glossary · " + link.textContent;
+        after.replaceWith(a);
+        break;
+      }
+    }
+  }
+
+  function enableLookups(nav) {
+    const body = document.querySelector(".chapter-text");
+    const links = Array.from(nav.querySelectorAll("[data-lookup]"));
+    if (!window.HTMLDialogElement || location.protocol === "file:") return;
+    for (const link of links) link.setAttribute("aria-haspopup", "dialog");
+    markFirstUses(body, links);
+    const dlg = document.createElement("dialog");
+    dlg.className = "lookup";
+    dlg.setAttribute("aria-labelledby", "lookup-heading");
+    dlg.innerHTML = '<div class="lookup-bar"><a>Full guide →</a>' +
+      '<button type="button" autofocus>Back to reading ×</button></div><div class="lookup-body"></div>';
+    document.body.append(dlg);
+    const close = dlg.querySelector("button");
+    const container = dlg.querySelector(".lookup-body");
+    close.addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", ev => {
+      if (ev.target === dlg) dlg.close();
+    });
+    dlg.addEventListener("close", () => {
+      if (!dlg.open) container.replaceChildren();
+    });
+    let guide, request = 0;
+    document.addEventListener("click", async event => {
+      const a = event.target.closest("a[data-lookup]");
+      if (!a || event.defaultPrevented || event.button || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      const ticket = ++request;
+      try {
+        if (!guide) {
+          const result = await fetch(nav.querySelector(".guide-link").href);
+          if (!result.ok) throw Error("Guide unavailable");
+          guide = new DOMParser().parseFromString(await result.text(), "text/html");
+        }
+        if (ticket !== request) return;
+        const entry = guide.getElementById(a.dataset.lookup).cloneNode(true);
+        entry.querySelector("h2").id = "lookup-heading";
+        container.replaceChildren(entry);
+        dlg.querySelector(".lookup-bar a").href = a.href;
+        if (window.renderMathInElement) {
+          renderMathInElement(entry, {delimiters:[{left:"$", right:"$", display:false}], throwOnError:false, strict:false});
+        }
+        dlg.showModal();
+        container.scrollTop = 0;
+      } catch {
+        location.assign(a.href);
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const filter = document.querySelector(".word-filter");
+    if (filter) directory(filter);
+    const nav = document.querySelector(".guide-nav");
+    if (nav) enableLookups(nav);
+    // Let the reader see the solution on paper, then restore the reading state.
+    const answer = document.querySelector(".guide-check details");
+    if (answer) {
+      let open;
+      window.addEventListener("beforeprint", () => { open = answer.open; answer.open = true; });
+      window.addEventListener("afterprint", () => { answer.open = open; });
+    }
+  });
+})();

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="serif">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where did the order go? — Hidden Information</title>
+  <meta name="description" content="Try sending the same two events in reverse order. A reader sensitive to timing needs some feature that actually changes.">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/guides.css">
+  <script defer src="assets/guides.js"></script>
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link active" href="glossary.html"><strong>Illustrated glossary</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li><li><a class="nav-link nav-prob" href="part3-problems.html"><span class="prob-tag">EX</span> Part III Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="sources.html">Sources &amp; Contributions</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <div class="page-kicker">Illustrated glossary · Chapter 3</div>
+
+        <div class="guide-page">
+          <nav class="guide-trail" aria-label="Guide navigation">
+            <a href="glossary.html">All glossary guides</a>
+            <a href="ch03.html">Read Chapter 3 →</a>
+          </nav>
+          <h1>Where did the order go?</h1><p class="guide-intro">Try sending the same two events in reverse order. A reader sensitive to timing needs some feature that actually changes.</p>
+          <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide03.html#permutation" data-aliases="permutations">Permutation</a><a href="guide03.html#pooling" data-aliases="">Pooling</a><a href="guide03.html#positional-binding" data-aliases="">Positional binding</a><a href="guide03.html#sufficient-statistic" data-aliases="">Sufficient statistic</a></div></nav>
+          <section id="permutation" class="definition">
+          <h2>Permutation</h2>
+          <div class="word-body">
+            <div><p>A permutation rearranges the positions of a sequence, keeping every item. An invariant statistic gives the same result after the permitted rearrangements.</p><p>The lists <span class="math-inline">$(2,5,8)$</span> and <span class="math-inline">$(8,5,2)$</span> have the same mean, 5. The change from first to last switches from 6 to −6.</p></div>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="Reversing these three readings changes the slope and preserves the mean." font-family="Georgia,serif"><path d="M14 12L36 12" fill="none" stroke="var(--green)" stroke-width="3"/><text x="42" y="17" text-anchor="start" fill="var(--green)" font-size="15">Forward</text><path d="M152 12L174 12" fill="none" stroke="var(--violet)" stroke-width="3" stroke-dasharray="6 4"/><text x="180" y="17" text-anchor="start" fill="var(--violet)" font-size="15">Reverse</text><path d="M42 142L270 142" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="34" y="147" text-anchor="end" fill="var(--slate)" font-size="14">2</text><path d="M42 87L270 87" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="34" y="92" text-anchor="end" fill="var(--slate)" font-size="14">5</text><path d="M42 32L270 32" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="34" y="37" text-anchor="end" fill="var(--slate)" font-size="14">8</text><path d="M42 32L42 142" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="42" y="159" text-anchor="middle" fill="var(--slate)" font-size="14">1</text><path d="M156 32L156 142" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="156" y="159" text-anchor="middle" fill="var(--slate)" font-size="14">2</text><path d="M270 32L270 142" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="270" y="159" text-anchor="middle" fill="var(--slate)" font-size="14">3</text><text x="156" y="178" text-anchor="middle" fill="var(--slate)" font-size="15">Position</text><path d="M42.0 142.0L43.4 141.3L44.8 140.6L46.3 139.9L47.7 139.2L49.1 138.6L50.5 137.9L52.0 137.2L53.4 136.5L54.8 135.8L56.2 135.1L57.7 134.4L59.1 133.8L60.5 133.1L62.0 132.4L63.4 131.7L64.8 131.0L66.2 130.3L67.7 129.6L69.1 128.9L70.5 128.2L71.9 127.6L73.3 126.9L74.8 126.2L76.2 125.5L77.6 124.8L79.0 124.1L80.5 123.4L81.9 122.7L83.3 122.1L84.8 121.4L86.2 120.7L87.6 120.0L89.0 119.3L90.5 118.6L91.9 117.9L93.3 117.2L94.7 116.6L96.2 115.9L97.6 115.2L99.0 114.5L100.4 113.8L101.8 113.1L103.3 112.4L104.7 111.8L106.1 111.1L107.5 110.4L109.0 109.7L110.4 109.0L111.8 108.3L113.2 107.6L114.7 106.9L116.1 106.3L117.5 105.6L119.0 104.9L120.4 104.2L121.8 103.5L123.2 102.8L124.7 102.1L126.1 101.4L127.5 100.8L128.9 100.1L130.3 99.4L131.8 98.7L133.2 98.0L134.6 97.3L136.1 96.6L137.5 95.9L138.9 95.2L140.3 94.6L141.8 93.9L143.2 93.2L144.6 92.5L146.0 91.8L147.4 91.1L148.9 90.4L150.3 89.8L151.7 89.1L153.2 88.4L154.6 87.7L156.0 87.0L157.4 86.3L158.8 85.6L160.3 84.9L161.7 84.2L163.1 83.6L164.6 82.9L166.0 82.2L167.4 81.5L168.8 80.8L170.2 80.1L171.7 79.4L173.1 78.8L174.5 78.1L175.9 77.4L177.4 76.7L178.8 76.0L180.2 75.3L181.7 74.6L183.1 73.9L184.5 73.2L185.9 72.6L187.3 71.9L188.8 71.2L190.2 70.5L191.6 69.8L193.1 69.1L194.5 68.4L195.9 67.7L197.3 67.1L198.8 66.4L200.2 65.7L201.6 65.0L203.0 64.3L204.4 63.6L205.9 62.9L207.3 62.2L208.7 61.6L210.2 60.9L211.6 60.2L213.0 59.5L214.4 58.8L215.8 58.1L217.3 57.4L218.7 56.8L220.1 56.1L221.6 55.4L223.0 54.7L224.4 54.0L225.8 53.3L227.2 52.6L228.7 51.9L230.1 51.3L231.5 50.6L232.9 49.9L234.4 49.2L235.8 48.5L237.2 47.8L238.7 47.1L240.1 46.4L241.5 45.8L242.9 45.1L244.3 44.4L245.8 43.7L247.2 43.0L248.6 42.3L250.1 41.6L251.5 40.9L252.9 40.2L254.3 39.6L255.8 38.9L257.2 38.2L258.6 37.5L260.0 36.8L261.4 36.1L262.9 35.4L264.3 34.7L265.7 34.1L267.1 33.4L268.6 32.7L270.0 32.0" fill="none" stroke="var(--green)" stroke-width="2.7"/><circle cx="42" cy="142" r="4" fill="var(--green)"/><circle cx="156" cy="87" r="4" fill="var(--green)"/><circle cx="270" cy="32" r="4" fill="var(--green)"/><path d="M42.0 32.0L43.4 32.7L44.8 33.4L46.3 34.1L47.7 34.8L49.1 35.4L50.5 36.1L52.0 36.8L53.4 37.5L54.8 38.2L56.2 38.9L57.7 39.6L59.1 40.2L60.5 40.9L62.0 41.6L63.4 42.3L64.8 43.0L66.2 43.7L67.7 44.4L69.1 45.1L70.5 45.8L71.9 46.4L73.3 47.1L74.8 47.8L76.2 48.5L77.6 49.2L79.0 49.9L80.5 50.6L81.9 51.3L83.3 51.9L84.8 52.6L86.2 53.3L87.6 54.0L89.0 54.7L90.5 55.4L91.9 56.1L93.3 56.7L94.7 57.4L96.2 58.1L97.6 58.8L99.0 59.5L100.4 60.2L101.8 60.9L103.3 61.6L104.7 62.3L106.1 62.9L107.5 63.6L109.0 64.3L110.4 65.0L111.8 65.7L113.2 66.4L114.7 67.1L116.1 67.7L117.5 68.4L119.0 69.1L120.4 69.8L121.8 70.5L123.2 71.2L124.7 71.9L126.1 72.6L127.5 73.2L128.9 73.9L130.3 74.6L131.8 75.3L133.2 76.0L134.6 76.7L136.1 77.4L137.5 78.1L138.9 78.8L140.3 79.4L141.8 80.1L143.2 80.8L144.6 81.5L146.0 82.2L147.4 82.9L148.9 83.6L150.3 84.2L151.7 84.9L153.2 85.6L154.6 86.3L156.0 87.0L157.4 87.7L158.8 88.4L160.3 89.1L161.7 89.8L163.1 90.4L164.6 91.1L166.0 91.8L167.4 92.5L168.8 93.2L170.2 93.9L171.7 94.6L173.1 95.2L174.5 95.9L175.9 96.6L177.4 97.3L178.8 98.0L180.2 98.7L181.7 99.4L183.1 100.1L184.5 100.8L185.9 101.4L187.3 102.1L188.8 102.8L190.2 103.5L191.6 104.2L193.1 104.9L194.5 105.6L195.9 106.3L197.3 106.9L198.8 107.6L200.2 108.3L201.6 109.0L203.0 109.7L204.4 110.4L205.9 111.1L207.3 111.8L208.7 112.4L210.2 113.1L211.6 113.8L213.0 114.5L214.4 115.2L215.8 115.9L217.3 116.6L218.7 117.2L220.1 117.9L221.6 118.6L223.0 119.3L224.4 120.0L225.8 120.7L227.2 121.4L228.7 122.1L230.1 122.7L231.5 123.4L232.9 124.1L234.4 124.8L235.8 125.5L237.2 126.2L238.7 126.9L240.1 127.6L241.5 128.2L242.9 128.9L244.3 129.6L245.8 130.3L247.2 131.0L248.6 131.7L250.1 132.4L251.5 133.1L252.9 133.8L254.3 134.4L255.8 135.1L257.2 135.8L258.6 136.5L260.0 137.2L261.4 137.9L262.9 138.6L264.3 139.3L265.7 139.9L267.1 140.6L268.6 141.3L270.0 142.0" fill="none" stroke="var(--violet)" stroke-width="2.7" stroke-dasharray="6 4"/><circle cx="42" cy="32" r="4" fill="var(--violet)"/><circle cx="156" cy="87" r="4" fill="var(--violet)"/><circle cx="270" cy="142" r="4" fill="var(--violet)"/></svg><figcaption>Reversing these three readings changes the slope and preserves the mean.</figcaption></figure>
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://www.wias-berlin.de/preprint/2603/wias_preprints_2603.pdf#page=12" target="_blank" rel="noopener">Diehl, Ebrahimi-Fard and Tapia</a> study a different transformation, time warping. Naming the allowed transformation is essential.</p>
+        </section><section id="pooling" class="definition">
+          <h2>Pooling</h2>
+          <div class="word-body">
+            <div><p>Pooling combines several readings into a single representation. A sum or mean of item features alone forgets which item occupied which position.</p><p>A deposit of 5 and a withdrawal of 5 sum to zero in either order. From an initial balance of zero, one order goes negative and the other never does.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> The sum representation is central to <a href="https://arxiv.org/abs/1703.06114" target="_blank" rel="noopener">Zaheer and colleagues’ Deep Sets</a>.</p>
+        </section><section id="positional-binding" class="definition">
+          <h2>Positional binding</h2>
+          <div class="word-body">
+            <div><p>Binding stores a relationship between an event and its position. Merely adding a fixed position vector to each item before a plain sum leaves a fixed extra total.</p><p>Give the first item weight 1 and the second weight 2. Then <span class="math-inline">$(2,5)$</span> gives 12 and <span class="math-inline">$(5,2)$</span> gives 9. Pairing item and weight before summation preserves this contrast.</p></div>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="The later position receives twice the weight. Swapping the values changes the total." font-family="Georgia,serif"><text x="44" y="22" text-anchor="middle" fill="var(--slate)" font-size="15">First</text><text x="144" y="22" text-anchor="middle" fill="var(--slate)" font-size="15">Second</text><text x="244" y="22" text-anchor="middle" fill="var(--slate)" font-size="15">Sum</text><rect x="5" y="40" width="78" height="46" fill="var(--mist)"/><text x="44" y="69" text-anchor="middle" fill="var(--green)" font-size="17">2 × 1</text><text x="94" y="69" text-anchor="middle" fill="var(--slate)" font-size="18">+</text><rect x="105" y="40" width="78" height="46" fill="var(--mist)"/><text x="144" y="69" text-anchor="middle" fill="var(--green)" font-size="17">5 × 2</text><text x="194" y="69" text-anchor="middle" fill="var(--slate)" font-size="18">=</text><rect x="205" y="40" width="78" height="46" fill="var(--mist)"/><text x="244" y="69" text-anchor="middle" fill="var(--green)" font-size="17">12</text><rect x="5" y="110" width="78" height="46" fill="var(--violet-tint)"/><text x="44" y="139" text-anchor="middle" fill="var(--violet)" font-size="17">5 × 1</text><text x="94" y="139" text-anchor="middle" fill="var(--slate)" font-size="18">+</text><rect x="105" y="110" width="78" height="46" fill="var(--violet-tint)"/><text x="144" y="139" text-anchor="middle" fill="var(--violet)" font-size="17">2 × 2</text><text x="194" y="139" text-anchor="middle" fill="var(--slate)" font-size="18">=</text><rect x="205" y="110" width="78" height="46" fill="var(--violet-tint)"/><text x="244" y="139" text-anchor="middle" fill="var(--violet)" font-size="17">9</text></svg><figcaption>The later position receives twice the weight. Swapping the values changes the total.</figcaption></figure>
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="ch03.html#sources-and-contributions-for-chapter-3">The chapter</a> uses ordered products to test which temporal distinctions survive pooling.</p>
+        </section><section id="sufficient-statistic" class="definition">
+          <h2>Sufficient statistic</h2>
+          <div class="word-body">
+            <div><p>For a specified statistical model, a statistic is sufficient for a parameter when the conditional distribution of the data given that statistic no longer depends on the parameter.</p><p>For independent flips of one coin, the head count is sufficient for the coin bias. Knowing it still leaves the location of the first head uncertain.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://ocw.mit.edu/courses/18-443-statistics-for-applications-fall-2006/feeae6a2dbc7f6b055f4ff2216f7f96c_lecture5.pdf#page=3" target="_blank" rel="noopener">MIT’s statistics notes</a> cover classical sufficiency. <a href="https://arxiv.org/abs/2106.10800" target="_blank" rel="noopener">Dubois and colleagues</a> study the related question of preserving predictions.</p>
+        </section>
+          <section class="guide-check">
+            <h2>Check yourself</h2><p>Add position numbers 1 and 2 to two readings and sum. Does swapping 2 and 5 change this result?</p>
+            <details><summary>Show the reasoning</summary><p>Both orders give 10. The added positions always contribute 3. Multiplying each value by its position instead gives 12 and 9.</p></details>
+          </section>
+          <nav class="guide-trail" aria-label="Continue reading">
+            <a href="ch03.html#sources-and-contributions-for-chapter-3">Chapter sources</a>
+            <a href="ch03.html">Read Chapter 3 →</a>
+          </nav>
+        </div>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="guide02.html"><span class="pager-dir">← Previous</span><span class="pager-title">Reading a table in two directions</span></a>
+        <a class="pager-card next" href="guide04.html"><span class="pager-dir">Next →</span><span class="pager-title">Counting possibilities and measuring surprise</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

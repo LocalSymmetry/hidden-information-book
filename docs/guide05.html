@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="serif">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How far apart must answers be? — Hidden Information</title>
+  <meta name="description" content="One sensor may report the wrong bit. Whether you can repair that error depends on the space between the possible reports.">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/guides.css">
+  <script defer src="assets/guides.js"></script>
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link active" href="glossary.html"><strong>Illustrated glossary</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li><li><a class="nav-link nav-prob" href="part3-problems.html"><span class="prob-tag">EX</span> Part III Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="sources.html">Sources &amp; Contributions</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <div class="page-kicker">Illustrated glossary · Chapter 5</div>
+
+        <div class="guide-page">
+          <nav class="guide-trail" aria-label="Guide navigation">
+            <a href="glossary.html">All glossary guides</a>
+            <a href="ch05.html">Read Chapter 5 →</a>
+          </nav>
+          <h1>How far apart must answers be?</h1><p class="guide-intro">One sensor may report the wrong bit. Whether you can repair that error depends on the space between the possible reports.</p>
+          <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide05.html#hamming-distance" data-aliases="Hamming">Hamming distance</a><a href="guide05.html#codeword" data-aliases="codewords">Codeword</a><a href="guide05.html#parity-check" data-aliases="">Parity check</a><a href="guide05.html#proximity-gap" data-aliases="proximity-gap guarantee|proximity gaps">Proximity gap</a><a href="guide05.html#hasse-derivative" data-aliases="">Hasse derivative</a></div></nav>
+          <section id="hamming-distance" class="definition">
+          <h2>Hamming distance</h2>
+          <div class="word-body">
+            <div><p>Count the positions where two equal-length strings differ. Each wrong bit moves you one step in this geometry.</p><p>The words 000 and 111 are three steps apart. A received 010 is one step from 000 and two from 111.</p></div>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="A shortest route from 000 to 111 changes one bit at a time." font-family="Georgia,serif"><text x="144" y="28" text-anchor="middle" fill="var(--ink)" font-size="16">One bit per step</text><rect x="15" y="66" width="48" height="41" fill="var(--mist)"/><text x="39" y="93" text-anchor="middle" fill="var(--ink)" font-size="19">000</text><text x="39" y="135" text-anchor="middle" fill="var(--green)" font-size="16">0</text><path d="M64 86L83 86" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M75 82L83 86L75 90" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="85" y="66" width="48" height="41" fill="var(--violet-tint)"/><text x="109" y="93" text-anchor="middle" fill="var(--ink)" font-size="19">010</text><text x="109" y="135" text-anchor="middle" fill="var(--green)" font-size="16">1</text><path d="M134 86L153 86" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M145 82L153 86L145 90" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="155" y="66" width="48" height="41" fill="var(--mist)"/><text x="179" y="93" text-anchor="middle" fill="var(--ink)" font-size="19">110</text><text x="179" y="135" text-anchor="middle" fill="var(--green)" font-size="16">2</text><path d="M204 86L223 86" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M215 82L223 86L215 90" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="225" y="66" width="48" height="41" fill="var(--mist)"/><text x="249" y="93" text-anchor="middle" fill="var(--ink)" font-size="19">111</text><text x="249" y="135" text-anchor="middle" fill="var(--green)" font-size="16">3</text><text x="144" y="163" text-anchor="middle" fill="var(--slate)" font-size="16">Distance from 000</text></svg><figcaption>A shortest route from 000 to 111 changes one bit at a time.</figcaption></figure>
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://zoo.cs.yale.edu/classes/cs323/doc/Hamming.pdf" target="_blank" rel="noopener">Richard Hamming (1950)</a> developed the distance argument for error detection and correction.</p>
+        </section><section id="codeword" class="definition">
+          <h2>Codeword</h2>
+          <div class="word-body">
+            <div><p>A codeword is the entire pattern of readings assigned to an input. With at most <span class="math-inline">$e$</span> arbitrary errors, codewords for different required answers must differ in at least <span class="math-inline">$2e+1$</span> places.</p><p>If you care only whether an integer is even, 2 and 4 can share a codeword. A conflicting odd input must still be far enough away.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/2102.03094" target="_blank" rel="noopener">Lenz, Bitar, Wachter-Zeh and Yaakobi</a> study codes that protect a function of a message.</p>
+        </section><section id="parity-check" class="definition">
+          <h2>Parity check</h2>
+          <div class="word-body">
+            <div><p>A binary parity check asks whether a selected group of bits contains an even number of ones. A list of failed checks is called a syndrome.</p><p>Check positions 1 and 2, then 2 and 3. The word 010 fails both. If a repeated bit suffered at most one error, the middle position is wrong.</p></div>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="The middle bit participates in both failed checks." font-family="Georgia,serif"><text x="104" y="24" text-anchor="middle" fill="var(--violet)" font-size="16">First check fails</text><path d="M65 60V39H144V60" fill="none" stroke="var(--violet)" stroke-width="2"/><path d="M144 122V143H223V122" fill="none" stroke="var(--green)" stroke-width="2"/><text x="182" y="168" text-anchor="middle" fill="var(--green)" font-size="16">Second check fails</text><rect x="42" y="68" width="46" height="46" fill="var(--mist)"/><text x="65" y="98" text-anchor="middle" fill="var(--ink)" font-size="21">0</text><rect x="121" y="68" width="46" height="46" fill="var(--violet-tint)"/><text x="144" y="98" text-anchor="middle" fill="var(--ink)" font-size="21">1</text><rect x="200" y="68" width="46" height="46" fill="var(--mist)"/><text x="223" y="98" text-anchor="middle" fill="var(--ink)" font-size="21">0</text></svg><figcaption>The middle bit participates in both failed checks.</figcaption></figure>
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://zoo.cs.yale.edu/classes/cs323/doc/Hamming.pdf" target="_blank" rel="noopener">Hamming</a> showed how to arrange checks so a single error identifies its own location.</p>
+        </section><section id="proximity-gap" class="definition">
+          <h2>Proximity gap</h2>
+          <div class="word-body">
+            <div><p>Test a random combination of several readings for closeness to a structured family. A proximity gap bounds the chance of passing when the readings lack a common explanation. The family, the random choice and the allowed error all matter.</p><p>For an exact test, pick a digit <span class="math-inline">$d$</span> uniformly from 0 through 9. Ask whether <span class="math-inline">$a+db=0$</span>. If both numbers are zero, every digit passes. Otherwise at most one passes, a chance of at most 10%. A test allowing small errors needs a new bound.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="ch05.html#sources-and-contributions-for-chapter-5">Chapter 5</a> uses Reed and Solomon’s polynomial codes as a motivating example. The digit calculation is an elementary illustration of the probability bound.</p>
+        </section><section id="hasse-derivative" class="definition">
+          <h2>Hasse derivative</h2>
+          <div class="word-body">
+            <div><p>Expand <span class="math-inline">$f(X+T)$</span> in powers of <span class="math-inline">$T$</span>. The coefficient of <span class="math-inline">$T^j$</span> is the order-<span class="math-inline">$j$</span> Hasse derivative. This definition needs no division by a factorial.</p><p>In arithmetic modulo two, <span class="math-inline">$(X+T)^2=X^2+T^2$</span>. The ordinary first derivative of <span class="math-inline">$X^2$</span> vanishes, yet the order-two coefficient is 1.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> Named for Helmut Hasse. <a href="https://www.ias.edu/sites/default/files/math/csdm/10-11/skopparty_high_rate_codes_2ith_sublinear_time_decoding.pdf" target="_blank" rel="noopener">Kopparty, Saraf and Yekhanin</a> use higher derivatives in multiplicity codes.</p>
+        </section>
+          <section class="guide-check">
+            <h2>Check yourself</h2><p>If 0000 and 1111 are valid words, can you always correct two errors?</p>
+            <details><summary>Show the reasoning</summary><p>No. The received word 0011 lies two steps from each. A minimum distance of five would separate every pair of two-error neighborhoods.</p></details>
+          </section>
+          <nav class="guide-trail" aria-label="Continue reading">
+            <a href="ch05.html#sources-and-contributions-for-chapter-5">Chapter sources</a>
+            <a href="ch05.html">Read Chapter 5 →</a>
+          </nav>
+        </div>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="guide04.html"><span class="pager-dir">← Previous</span><span class="pager-title">Counting possibilities and measuring surprise</span></a>
+        <a class="pager-card next" href="guide06.html"><span class="pager-dir">Next →</span><span class="pager-title">A thin ellipse and a noisy inverse</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

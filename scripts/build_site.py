@@ -11,6 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 from activation_geometry import probe_patterns
+from chapter_guides import directory, load_guides
 from interactive_figures import FIGURES as INTERACTIVE
 from svg_figures import FIGURES, masthead, roadmap
 
@@ -1004,6 +1005,8 @@ def build_sidebar_html(chapters: list[dict], problem_sets: list[dict], active_sl
     parts_html = []
     home_cls = "nav-link active" if active_slug == "index.html" else "nav-link"
     parts_html.append(f'<a class="{home_cls}" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>')
+    guide_cls = "nav-link active" if active_slug.startswith(("glossary", "guide")) else "nav-link"
+    parts_html.append(f'<a class="{guide_cls}" href="glossary.html"><strong>Illustrated glossary</strong></a>')
 
     for pidx, pnum, ptitle, _ in PART_FILES:
         items = []
@@ -1079,6 +1082,9 @@ def render_page(
         figure_assets = '\n  <link rel="stylesheet" href="assets/figures.css">'
     if 'data-experiment="' in body_html:
         figure_assets += '\n  <script defer src="assets/figures.js"></script>'
+    if active_slug.startswith(("ch", "guide", "glossary")):
+        figure_assets += '\n  <link rel="stylesheet" href="assets/guides.css">'
+        figure_assets += '\n  <script defer src="assets/guides.js"></script>'
 
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="light" data-font="serif">
@@ -1120,7 +1126,7 @@ def render_page(
     <main class="content">
       <article class="prose">
         {open_tag}{kicker_html}
-        {read_html}
+{read_html}
         {opening_html}{close_tag}{body_html}
       </article>
       <nav class="pager" aria-label="Chapter navigation">
@@ -1699,15 +1705,28 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
             const pos = d.text.toLowerCase().indexOf(terms[0]);
             const start = Math.max(0, pos - 45);
             const snip = (start > 0 ? "…" : "") + d.text.slice(start, start + 130) + "…";
-            hits.push({ d, snip });
+            const title = d.title.toLowerCase();
+            const alias = (d.aliases || []).some(name => name.toLowerCase() === q);
+            const priority = title.startsWith(q + " ·") || alias ? 2 : title.includes(q) ? 1 : 0;
+            hits.push({ d, snip, priority });
           }
         }
+        hits.sort((a,b) => b.priority - a.priority);
         if (hits.length === 0) {
           searchBox.innerHTML = '<div class="search-item"><span class="search-item-snip">No matching sections found.</span></div>';
         } else {
-          searchBox.innerHTML = hits.slice(0, 10).map(h =>
-            `<a class="search-item" href="${h.d.slug}"><div class="search-item-title">${h.d.title}</div><div class="search-item-snip">${h.snip}</div></a>`
-          ).join("");
+          searchBox.replaceChildren(...hits.slice(0, 10).map(h => {
+            const a = document.createElement("a");
+            a.href = h.d.slug;
+            a.className = "search-item";
+            for (const [cls,value] of [["title",h.d.title],["snip",h.snip]]) {
+              const el = document.createElement("div");
+              el.className = "search-item-" + cls;
+              el.textContent = value;
+              a.append(el);
+            }
+            return a;
+          }));
         }
         searchBox.hidden = false;
       });
@@ -1781,7 +1800,7 @@ def main() -> None:
     (SITE_DIR / ".nojekyll").write_text("", encoding="utf-8")
     (ASSETS_DIR / "style.css").write_text(STYLE_CSS, encoding="utf-8")
     (ASSETS_DIR / "book.js").write_text(BOOK_JS, encoding="utf-8")
-    for filename in ("figures.css", "figures.js", "labs.css"):
+    for filename in ("figures.css", "figures.js", "labs.css", "guides.css", "guides.js"):
         shutil.copyfile(ROOT / "scripts" / filename, ASSETS_DIR / filename)
     lab_dir = SITE_DIR / "labs"
     lab_dir.mkdir(exist_ok=True)
@@ -1794,6 +1813,7 @@ def main() -> None:
     (ROOT / "CITATION.cff").write_text(CITATION_CFF, encoding="utf-8")
 
     chapters, problem_sets = parse_all_parts()
+    guides = load_guides(BOOK_DIR / "guides", chapters)
     search_docs: list[dict] = []
 
     # Build linear reading sequence across all chapters + Part I–VI Practice Problems
@@ -1848,6 +1868,8 @@ def main() -> None:
       </div>
     </header>
 
+    <p>Need a reminder? The <a href="glossary.html">illustrated glossary</a> follows all 21 chapters.
+    Start with <a href="guide01.html#fiber">a fiber</a> or <a href="guide07.html">compare five activation curves</a>.</p>
     <h2 id="interactive-figures">The Six Parts &amp; Their Interactive Figures</h2>
     {roadmap(INTERACTIVE, part_spans(chapters))}
 
@@ -1943,7 +1965,7 @@ def main() -> None:
             f"<h3>{_inline_md(ch['subtitle'])}</h3>"
             f"{badges_html}"
         )
-        ch_html_body = ("\n" + rest_html) if (badges_md and rest_html) else rest_html
+        ch_html_body = guides[ch["num"]].heading() + '<div class="chapter-text">' + rest_html + '</div>'
         page_html = render_page(
             title=f"Chapter {ch['num']}: {ch['title']}",
             meta_desc=f"{ch['title']} — {ch['subtitle']}",
@@ -2044,10 +2066,31 @@ def main() -> None:
             "text": strip_plain_text(md_txt),
         })
 
+    # Glossaries have their own reading order. Keep the book's chapter sequence intact.
+    index = render_page(title="Illustrated glossary", meta_desc="Definitions, worked examples and credits by chapter",
+                        active_slug="glossary.html", chapters=chapters, problem_sets=problem_sets,
+                        body_html=directory(guides, chapters), kicker="Hidden Information · Reader’s guides",
+                        next_link=(guides[1].slug, guides[1].title))
+    (SITE_DIR / "glossary.html").write_text(index, encoding="utf-8")
+    search_docs.append({"slug": "glossary.html", "title": "Illustrated glossary", "subtitle": "All chapters",
+                        "text": "Chapter guides, definitions, plots, worked examples and credits"})
+    for n, guide in guides.items():
+        def neighbor(i):
+            if i not in guides:
+                return ("glossary.html", "All glossary guides")
+            return (guides[i].slug, guides[i].title)
+        page = render_page(title=guide.title, meta_desc=guide.intro, active_slug=guide.slug,
+                           chapters=chapters, problem_sets=problem_sets, body_html=guide.page(_inline_md),
+                           prev_link=neighbor(n-1), next_link=neighbor(n+1),
+                           kicker=f"Illustrated glossary · Chapter {n}")
+        (SITE_DIR / guide.slug).write_text(page, encoding="utf-8")
+        search_docs.extend(guide.search())
+
     (SITE_DIR / "search-index.json").write_text(json.dumps(search_docs, ensure_ascii=False), encoding="utf-8")
-    total_pages = len(chapters) + len(problem_sets) + 6 + 3
+    total_pages = len(chapters) + len(problem_sets) + 6 + 3 + len(guides) + 1
     print(f"BUILT GNOMON STATIC GITHUB.IO SITE: {SITE_DIR}")
-    print(f"Pages: {total_pages} HTML files ({len(chapters)} ch + {len(problem_sets)} practice sets + 6 home/hubs + 3 labs) | search-index: {len(search_docs)} docs")
+    print(f"Pages: {total_pages} HTML files ({len(chapters)} chapters, {len(guides)} guides, glossary, "
+          f"{len(problem_sets)} practice sets, 6 home/hubs and 3 labs) | search-index: {len(search_docs)} docs")
 
 
 if __name__ == "__main__":

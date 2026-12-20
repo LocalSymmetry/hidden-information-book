@@ -1,0 +1,97 @@
+/* The glossary uses the book's text measure, margin notes and local type. */
+.guide-trail, .lookup-bar, .word-list, .word-filter {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 18px;
+}
+.word-list { font-size: 1rem; line-height: 1.55; gap: 3px 16px; }
+.word-list a, .term-link, .guide-link, .guide-trail a, .lookup-bar a { color: var(--green); }
+.word-list a { text-decoration-color: var(--pencil-2); }
+.term-link { text-decoration-style: dotted; text-underline-offset: .2em; color: inherit; }
+.term-link:hover { color: var(--green); text-decoration-style: solid; }
+.guide-nav {
+  line-height: 1.4; margin: 0 0 var(--m); padding-block: 10px;
+  display: flex; gap: 4px 22px; flex-wrap: wrap; border-block: 1px solid var(--rule);
+}
+.guide-nav .word-list { flex: 1 1 355px; }
+.guide-link { font-size: 1rem; font-weight: 600; }
+.guide-trail, .lookup-bar { font-size: 1rem; justify-content: space-between; margin-block: 12px 24px; }
+.guide-trail:last-child { margin-block: 24px 0; }
+.guide-intro { font-size: 1.18rem; line-height: 1.45; margin: 14px 0; }
+.guide-page > nav + .definition { margin-top: 28px; }
+.definition, .guide-row, .guide-check {
+  scroll-margin-top: 74px; padding: 22px 0; border-top: 1px solid var(--rule);
+}
+.definition:target { border-color: var(--green); }
+.definition h2, .guide-check h2, .guide-row h2 { margin: 0 0 10px; font-size: 1.52rem; font-weight: 600; }
+.word-body { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+.word-body > div { min-width: 0; flex: 1 1 290px; }
+.word-body p, .guide-check p { margin: 0; line-height: 1.48; }
+.word-body p + p { margin-top: 10px; }
+.word-body figure {
+  min-width: 0; flex: 1 1 254px; max-width: 294px; margin: 0 auto;
+  break-inside: avoid; print-color-adjust: exact;
+}
+.word-body svg, .guide-row svg {
+  width: 100%; height: auto; display: block; font-family: var(--font-serif);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.word-body figcaption {
+  text-align: center; color: var(--slate); font-size: .95rem;
+  margin: 6px 0 0; line-height: 1.35; text-wrap: pretty;
+}
+.word-credit { margin: 16px 0 0; font-size: .97rem; line-height: 1.42; color: var(--slate); }
+.word-credit .track-tag { color: var(--green); margin-right: .4rem; }
+.word-credit a { color: inherit; }
+.guide-check { padding: 16px 20px; background: var(--mist); border-top: 2px solid var(--green); }
+.guide-check details { margin-top: 10px; }
+.guide-check summary { color: var(--green); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.guide-check details p { margin-top: 10px; }
+.guide-row { display: grid; grid-template-columns: 1fr 156px; gap: 16px; align-items: center; }
+.guide-row[hidden] { display: none; }
+.guide-row h2 { font-weight: 400; margin: 4px 0 8px; }
+.guide-row h2 a { text-decoration: none; }
+.guide-row h2 a:hover { text-decoration: underline; }
+.guide-row .track-tag { color: var(--slate); }
+.guide-sample { display: block; }
+.guide-sample svg { pointer-events: none; }
+.word-filter[hidden] { display: none; }
+.word-filter { margin: 22px 0; font-size: 1rem; gap: 6px 10px; align-items: center; }
+.word-filter input {
+  width: 100%; padding: 9px 12px; font: inherit; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--slate); border-radius: 0; order: 3;
+}
+.word-filter label { font-weight: 600; }
+.word-filter span { color: var(--slate); margin-left: auto; }
+.word-filter input::placeholder { color: var(--slate); opacity: 1; }
+.lookup {
+  width: min(95vw, 690px); max-height: 88dvh; padding: 0; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--slate); overscroll-behavior: contain;
+}
+.lookup::backdrop { background: rgb(0 19 24 / .48); }
+.lookup[open] { display: flex; flex-direction: column; }
+.lookup-bar { align-items: center; margin: 0; padding: 10px 20px; gap: 6px; }
+.lookup-bar button {
+  font: inherit; cursor: pointer; color: var(--ink); background: var(--mist);
+  border-radius: 0; border: 1px solid var(--rule); min-height: 40px; padding: 6px 10px;
+}
+.lookup-body { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.lookup .definition { padding: 16px 20px 24px; }
+:is(.lookup,.guide-page,.glossary,.guide-nav) :focus-visible, .term-link:focus-visible {
+  outline: 2px solid var(--green); outline-offset: 3px;
+}
+@container (max-width: 530px) {
+  .guide-row { grid-template-columns: 1fr; }
+  .guide-sample { display: none; }
+  .word-filter span { margin-left: 0; }
+  .word-list { column-gap: 13px; }
+  .guide-trail { font-size: .925rem; gap: 8px; }
+}
+@media (max-width: 475px) {
+  .lookup-bar { padding: 8px 10px; font-size: .9rem; }
+  .lookup-bar button { padding-inline: 4px; }
+  .lookup .definition { padding: 15px 13px; }
+}
+@media print {
+  .guide-nav, .word-filter, .guide-trail, .lookup { display: none; }
+  .definition, .guide-check, .guide-row { break-inside: avoid; }
+  .term-link { text-decoration: none; }
+}

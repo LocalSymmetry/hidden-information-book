@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="serif">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What changes when a neuron gets another input? — Hidden Information</title>
+  <meta name="description" content="Move a hinge, multiply two readings, or add a layer. Each operation changes a different part of the geometry.">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/guides.css">
+  <script defer src="assets/guides.js"></script>
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link active" href="glossary.html"><strong>Illustrated glossary</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li><li><a class="nav-link nav-prob" href="part3-problems.html"><span class="prob-tag">EX</span> Part III Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="sources.html">Sources &amp; Contributions</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <div class="page-kicker">Illustrated glossary · Chapter 9</div>
+
+        <div class="guide-page">
+          <nav class="guide-trail" aria-label="Guide navigation">
+            <a href="glossary.html">All glossary guides</a>
+            <a href="ch09.html">Read Chapter 9 →</a>
+          </nav>
+          <h1>What changes when a neuron gets another input?</h1><p class="guide-intro">Move a hinge, multiply two readings, or add a layer. Each operation changes a different part of the geometry.</p>
+          <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide09.html#bias" data-aliases="">Bias</a><a href="guide09.html#affine-lifting" data-aliases="">Affine lifting</a><a href="guide09.html#gate" data-aliases="gating">Gate</a><a href="guide09.html#swiglu" data-aliases="">SwiGLU</a><a href="guide09.html#positive-homogeneity" data-aliases="positively homogeneous">Positive homogeneity</a></div></nav>
+          <section id="bias" class="definition">
+          <h2>Bias</h2>
+          <div class="word-body">
+            <div><p>A bias adds a constant before the activation. For <span class="math-inline">$\max(0,wx+b)$</span> with <span class="math-inline">$w\ne0$</span>, the hinge moves to <span class="math-inline">$x=-b/w$</span>.</p><p>Take <span class="math-inline">$w=1$</span> and <span class="math-inline">$b=-1$</span>. The input 0.8 now gives 0, while 1.2 gives 0.2. The hinge moved one unit to the right.</p></div>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="The dashed hinge starts at 1. The original solid hinge starts at zero." font-family="Georgia,serif"><path d="M14 12L36 12" fill="none" stroke="var(--green)" stroke-width="3"/><text x="42" y="17" text-anchor="start" fill="var(--green)" font-size="15">ReLU(s)</text><path d="M152 12L174 12" fill="none" stroke="var(--violet)" stroke-width="3" stroke-dasharray="6 4"/><text x="180" y="17" text-anchor="start" fill="var(--violet)" font-size="15">ReLU(s − 1)</text><path d="M42 142L270 142" fill="none" stroke="var(--slate)" stroke-width="1"/><text x="34" y="147" text-anchor="end" fill="var(--slate)" font-size="14">0</text><path d="M42 105.333L270 105.333" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="34" y="110.333" text-anchor="end" fill="var(--slate)" font-size="14">1</text><path d="M42 68.6667L270 68.6667" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="34" y="73.6667" text-anchor="end" fill="var(--slate)" font-size="14">2</text><path d="M42 32L270 32" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="34" y="37" text-anchor="end" fill="var(--slate)" font-size="14">3</text><path d="M42 32L42 142" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="42" y="159" text-anchor="middle" fill="var(--slate)" font-size="14">−1</text><path d="M99 32L99 142" fill="none" stroke="var(--slate)" stroke-width="1"/><text x="99" y="159" text-anchor="middle" fill="var(--slate)" font-size="14">0</text><path d="M156 32L156 142" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="156" y="159" text-anchor="middle" fill="var(--slate)" font-size="14">1</text><path d="M213 32L213 142" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="213" y="159" text-anchor="middle" fill="var(--slate)" font-size="14">2</text><path d="M270 32L270 142" fill="none" stroke="var(--rule)" stroke-width="1"/><text x="270" y="159" text-anchor="middle" fill="var(--slate)" font-size="14">3</text><text x="156" y="178" text-anchor="middle" fill="var(--slate)" font-size="15">s</text><path d="M42.0 142.0L43.4 142.0L44.9 142.0L46.3 142.0L47.7 142.0L49.1 142.0L50.5 142.0L52.0 142.0L53.4 142.0L54.8 142.0L56.2 142.0L57.7 142.0L59.1 142.0L60.5 142.0L62.0 142.0L63.4 142.0L64.8 142.0L66.2 142.0L67.7 142.0L69.1 142.0L70.5 142.0L71.9 142.0L73.3 142.0L74.8 142.0L76.2 142.0L77.6 142.0L79.1 142.0L80.5 142.0L81.9 142.0L83.3 142.0L84.8 142.0L86.2 142.0L87.6 142.0L89.0 142.0L90.4 142.0L91.9 142.0L93.3 142.0L94.7 142.0L96.2 142.0L97.6 142.0L99.0 142.0L100.4 141.1L101.8 140.2L103.3 139.2L104.7 138.3L106.1 137.4L107.5 136.5L109.0 135.6L110.4 134.7L111.8 133.8L113.2 132.8L114.7 131.9L116.1 131.0L117.5 130.1L119.0 129.2L120.4 128.2L121.8 127.3L123.2 126.4L124.6 125.5L126.1 124.6L127.5 123.7L128.9 122.8L130.4 121.8L131.8 120.9L133.2 120.0L134.6 119.1L136.1 118.2L137.5 117.2L138.9 116.3L140.3 115.4L141.8 114.5L143.2 113.6L144.6 112.7L146.0 111.8L147.4 110.8L148.9 109.9L150.3 109.0L151.7 108.1L153.1 107.2L154.6 106.2L156.0 105.3L157.4 104.4L158.8 103.5L160.3 102.6L161.7 101.7L163.1 100.8L164.6 99.8L166.0 98.9L167.4 98.0L168.8 97.1L170.2 96.2L171.7 95.2L173.1 94.3L174.5 93.4L176.0 92.5L177.4 91.6L178.8 90.7L180.2 89.8L181.7 88.8L183.1 87.9L184.5 87.0L185.9 86.1L187.3 85.2L188.8 84.2L190.2 83.3L191.6 82.4L193.0 81.5L194.5 80.6L195.9 79.7L197.3 78.8L198.8 77.8L200.2 76.9L201.6 76.0L203.0 75.1L204.5 74.2L205.9 73.2L207.3 72.3L208.7 71.4L210.2 70.5L211.6 69.6L213.0 68.7L214.4 67.8L215.8 66.8L217.3 65.9L218.7 65.0L220.1 64.1L221.5 63.2L223.0 62.3L224.4 61.3L225.8 60.4L227.2 59.5L228.7 58.6L230.1 57.7L231.5 56.7L233.0 55.8L234.4 54.9L235.8 54.0L237.2 53.1L238.7 52.2L240.1 51.2L241.5 50.3L242.9 49.4L244.3 48.5L245.8 47.6L247.2 46.7L248.6 45.8L250.0 44.8L251.5 43.9L252.9 43.0L254.3 42.1L255.8 41.2L257.2 40.2L258.6 39.3L260.0 38.4L261.5 37.5L262.9 36.6L264.3 35.7L265.7 34.8L267.1 33.8L268.6 32.9L270.0 32.0" fill="none" stroke="var(--green)" stroke-width="2.7"/><path d="M42.0 142.0L43.4 142.0L44.9 142.0L46.3 142.0L47.7 142.0L49.1 142.0L50.5 142.0L52.0 142.0L53.4 142.0L54.8 142.0L56.2 142.0L57.7 142.0L59.1 142.0L60.5 142.0L62.0 142.0L63.4 142.0L64.8 142.0L66.2 142.0L67.7 142.0L69.1 142.0L70.5 142.0L71.9 142.0L73.3 142.0L74.8 142.0L76.2 142.0L77.6 142.0L79.1 142.0L80.5 142.0L81.9 142.0L83.3 142.0L84.8 142.0L86.2 142.0L87.6 142.0L89.0 142.0L90.4 142.0L91.9 142.0L93.3 142.0L94.7 142.0L96.2 142.0L97.6 142.0L99.0 142.0L100.4 142.0L101.8 142.0L103.3 142.0L104.7 142.0L106.1 142.0L107.5 142.0L109.0 142.0L110.4 142.0L111.8 142.0L113.2 142.0L114.7 142.0L116.1 142.0L117.5 142.0L119.0 142.0L120.4 142.0L121.8 142.0L123.2 142.0L124.6 142.0L126.1 142.0L127.5 142.0L128.9 142.0L130.4 142.0L131.8 142.0L133.2 142.0L134.6 142.0L136.1 142.0L137.5 142.0L138.9 142.0L140.3 142.0L141.8 142.0L143.2 142.0L144.6 142.0L146.0 142.0L147.4 142.0L148.9 142.0L150.3 142.0L151.7 142.0L153.1 142.0L154.6 142.0L156.0 142.0L157.4 141.1L158.8 140.2L160.3 139.2L161.7 138.3L163.1 137.4L164.6 136.5L166.0 135.6L167.4 134.7L168.8 133.8L170.2 132.8L171.7 131.9L173.1 131.0L174.5 130.1L176.0 129.2L177.4 128.2L178.8 127.3L180.2 126.4L181.7 125.5L183.1 124.6L184.5 123.7L185.9 122.8L187.3 121.8L188.8 120.9L190.2 120.0L191.6 119.1L193.0 118.2L194.5 117.2L195.9 116.3L197.3 115.4L198.8 114.5L200.2 113.6L201.6 112.7L203.0 111.8L204.5 110.8L205.9 109.9L207.3 109.0L208.7 108.1L210.2 107.2L211.6 106.2L213.0 105.3L214.4 104.4L215.8 103.5L217.3 102.6L218.7 101.7L220.1 100.8L221.5 99.8L223.0 98.9L224.4 98.0L225.8 97.1L227.2 96.2L228.7 95.2L230.1 94.3L231.5 93.4L233.0 92.5L234.4 91.6L235.8 90.7L237.2 89.8L238.7 88.8L240.1 87.9L241.5 87.0L242.9 86.1L244.3 85.2L245.8 84.2L247.2 83.3L248.6 82.4L250.0 81.5L251.5 80.6L252.9 79.7L254.3 78.8L255.8 77.8L257.2 76.9L258.6 76.0L260.0 75.1L261.5 74.2L262.9 73.2L264.3 72.3L265.7 71.4L267.1 70.5L268.6 69.6L270.0 68.7" fill="none" stroke="var(--violet)" stroke-width="2.7" stroke-dasharray="6 4"/></svg><figcaption>The dashed hinge starts at 1. The original solid hinge starts at zero.</figcaption></figure>
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://doi.org/10.1016/S0893-6080%2805%2980131-5" target="_blank" rel="noopener">Leshno and colleagues</a> emphasize thresholds in universal approximation. The book asks about finite sets.</p>
+        </section><section id="affine-lifting" class="definition">
+          <h2>Affine lifting</h2>
+          <div class="word-body">
+            <div><p>Append a constant coordinate to an input. Then a dot product in the larger space can compute an affine function in the original space.</p><p>The scalars 1 and 2 lie on the same positive ray. The lifted points <span class="math-inline">$(1,1)$</span> and <span class="math-inline">$(2,1)$</span> have distinct directions from the origin.</p></div>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="Raising the two points to height 1 separates their directions." font-family="Georgia,serif"><path d="M44 15V142H268" fill="none" stroke="var(--slate)" stroke-width="1.4"/><path d="M44 54L263 54" fill="none" stroke="var(--slate)" stroke-width="1.3" stroke-dasharray="6 4"/><path d="M44 142L132 54" fill="none" stroke="var(--green)" stroke-width="2.5"/><path d="M44 142L220 54" fill="none" stroke="var(--violet)" stroke-width="2.5"/><text x="24" y="59" text-anchor="middle" fill="var(--ink)" font-size="16">1</text><text x="44" y="165" text-anchor="middle" fill="var(--ink)" font-size="16">0</text><path d="M132 54L132 142" fill="none" stroke="var(--slate)" stroke-width="1" stroke-dasharray="6 4"/><circle cx="132" cy="54" r="5" fill="var(--green)"/><circle cx="132" cy="142" r="4" fill="var(--slate)"/><text x="132" y="34" text-anchor="middle" fill="var(--green)" font-size="16">(1, 1)</text><text x="132" y="165" text-anchor="middle" fill="var(--ink)" font-size="16">1</text><path d="M220 54L220 142" fill="none" stroke="var(--slate)" stroke-width="1" stroke-dasharray="6 4"/><circle cx="220" cy="54" r="5" fill="var(--violet)"/><circle cx="220" cy="142" r="4" fill="var(--slate)"/><text x="220" y="34" text-anchor="middle" fill="var(--violet)" font-size="16">(2, 1)</text><text x="220" y="165" text-anchor="middle" fill="var(--ink)" font-size="16">2</text></svg><figcaption>Raising the two points to height 1 separates their directions.</figcaption></figure>
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> Homogeneous coordinates are classical. <a href="ch09.html#sources-and-contributions-for-chapter-9">The chapter</a> uses this construction to analyze variable bias.</p>
+        </section><section id="gate" class="definition">
+          <h2>Gate</h2>
+          <div class="word-body">
+            <div><p>A multiplicative gate scales a feature by a second reading. If the gate changes sign between opposite points, it can turn a difference into a sum.</p><p>Take masses 3 at +1 and 1 at −1. Multiplication by <span class="math-inline">$g(x)=x$</span> turns them into 3 and −1. Their new sum is the original difference, 2.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://proceedings.mlr.press/v70/dauphin17a.html" target="_blank" rel="noopener">Dauphin and colleagues</a> developed gated linear units for language modeling. <a href="https://arxiv.org/abs/2002.05202" target="_blank" rel="noopener">Shazeer</a> studied transformer variants.</p>
+        </section><section id="swiglu" class="definition">
+          <h2>SwiGLU</h2>
+          <div class="word-body">
+            <div><p>In a scalar SwiGLU unit, one linear projection is multiplied by the SiLU of another. With inputs to the two branches called <span class="math-inline">$a,b$</span>, one common convention gives <span class="math-inline">$a\,b\,\sigma(b)$</span>.</p><p>If <span class="math-inline">$a=2$</span> and <span class="math-inline">$b=1$</span>, the result is about 1.462. Flipping only <span class="math-inline">$a$</span> reverses the result. A zero on either branch silences the product.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/2002.05202" target="_blank" rel="noopener">Noam Shazeer (2020)</a> described SwiGLU in a comparison of gated transformer feed-forward layers.</p>
+        </section><section id="positive-homogeneity" class="definition">
+          <h2>Positive homogeneity</h2>
+          <div class="word-body">
+            <div><p>For every positive scale <span class="math-inline">$r$</span>, a degree-one homogeneous map satisfies <span class="math-inline">$F(rv)=rF(v)$</span>. A ray is all positive multiples of a direction. A line also contains its opposite ray and the origin.</p><p>If <span class="math-inline">$F(v)=7$</span>, then <span class="math-inline">$F(2v)=14$</span>. The signed combination <span class="math-inline">$2F(v)-F(2v)$</span> vanishes at every depth of a bias-free ReLU network.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/2308.02836" target="_blank" rel="noopener">Bamberger, Heckel and Krahmer</a> study approximation of positively homogeneous functions.</p>
+        </section>
+          <section class="guide-check">
+            <h2>Check yourself</h2><p>Does the shifted hinge <span class="math-inline">$F(x)=\max(0,x-1)$</span> still satisfy the doubling rule?</p>
+            <details><summary>Show the reasoning</summary><p>At 1 the value is zero. At 2 the value is one. Moving the hinge has broken the scaling rule.</p></details>
+          </section>
+          <nav class="guide-trail" aria-label="Continue reading">
+            <a href="ch09.html#sources-and-contributions-for-chapter-9">Chapter sources</a>
+            <a href="ch09.html">Read Chapter 9 →</a>
+          </nav>
+        </div>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="guide08.html"><span class="pager-dir">← Previous</span><span class="pager-title">Which stretches of a curve look alike?</span></a>
+        <a class="pager-card next" href="guide10.html"><span class="pager-dir">Next →</span><span class="pager-title">What makes a small disturbance matter?</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

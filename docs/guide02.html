@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="serif">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reading a table in two directions — Hidden Information</title>
+  <meta name="description" content="A dinner host knows who ordered soup and how many people paid in cash. Does the host know how many soup orders were paid in cash?">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/guides.css">
+  <script defer src="assets/guides.js"></script>
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link active" href="glossary.html"><strong>Illustrated glossary</strong></a>
+<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li><li><a class="nav-link nav-prob" href="part3-problems.html"><span class="prob-tag">EX</span> Part III Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="sources.html">Sources &amp; Contributions</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <div class="page-kicker">Illustrated glossary · Chapter 2</div>
+
+        <div class="guide-page">
+          <nav class="guide-trail" aria-label="Guide navigation">
+            <a href="glossary.html">All glossary guides</a>
+            <a href="ch02.html">Read Chapter 2 →</a>
+          </nav>
+          <h1>Reading a table in two directions</h1><p class="guide-intro">A dinner host knows who ordered soup and how many people paid in cash. Does the host know how many soup orders were paid in cash?</p>
+          <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide02.html#margin" data-aliases="margins">Margin</a><a href="guide02.html#transportation-cycle" data-aliases="transportation cycles">Transportation cycle</a><a href="guide02.html#join-fanout" data-aliases="">Join fanout</a><a href="guide02.html#double-centering" data-aliases="double-centering">Double centering</a><a href="guide02.html#functional-dependency" data-aliases="">Functional dependency</a></div></nav>
+          <section id="margin" class="definition">
+          <h2>Margin</h2>
+          <div class="word-body">
+            <div><p>A row margin is the sum across its columns. A column margin sums down its rows. These counts describe each attribute separately.</p><p>Two soup customers and two salad customers paid for four meals. Two customers paid cash. Both cash payments could be for soup, or neither could be.</p></div>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="Each table has row totals 2, 2 and column totals 2, 2." font-family="Georgia,serif"><text x="52" y="81" text-anchor="end" fill="var(--slate)" font-size="15">Soup</text><text x="52" y="129" text-anchor="end" fill="var(--slate)" font-size="15">Salad</text><rect x="60" y="52" width="46" height="46" fill="var(--green)"/><text x="83" y="81" text-anchor="middle" fill="var(--paper)" font-size="18">2</text><rect x="108" y="52" width="46" height="46" fill="var(--mist)"/><text x="131" y="81" text-anchor="middle" fill="var(--slate)" font-size="18">0</text><rect x="60" y="100" width="46" height="46" fill="var(--mist)"/><text x="83" y="129" text-anchor="middle" fill="var(--slate)" font-size="18">0</text><rect x="108" y="100" width="46" height="46" fill="var(--green)"/><text x="131" y="129" text-anchor="middle" fill="var(--paper)" font-size="18">2</text><text x="83" y="39" text-anchor="middle" fill="var(--ink)" font-size="15">Cash</text><text x="131" y="39" text-anchor="middle" fill="var(--ink)" font-size="15">Card</text><text x="107" y="170" text-anchor="middle" fill="var(--ink)" font-size="15">Soup in cash · 2</text><rect x="180" y="52" width="46" height="46" fill="var(--mist)"/><text x="203" y="81" text-anchor="middle" fill="var(--slate)" font-size="18">0</text><rect x="228" y="52" width="46" height="46" fill="var(--green)"/><text x="251" y="81" text-anchor="middle" fill="var(--paper)" font-size="18">2</text><rect x="180" y="100" width="46" height="46" fill="var(--green)"/><text x="203" y="129" text-anchor="middle" fill="var(--paper)" font-size="18">2</text><rect x="228" y="100" width="46" height="46" fill="var(--mist)"/><text x="251" y="129" text-anchor="middle" fill="var(--slate)" font-size="18">0</text><text x="203" y="39" text-anchor="middle" fill="var(--ink)" font-size="15">Cash</text><text x="251" y="39" text-anchor="middle" fill="var(--ink)" font-size="15">Card</text><text x="227" y="170" text-anchor="middle" fill="var(--ink)" font-size="15">Soup in cash · 0</text></svg><figcaption>Each table has row totals 2, 2 and column totals 2, 2.</figcaption></figure>
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Diaconis/Diaconis8.pdf#page=16" target="_blank" rel="noopener">Diaconis and Sturmfels</a> studied how to move between contingency tables with fixed summaries.</p>
+        </section><section id="transportation-cycle" class="definition">
+          <h2>Transportation cycle</h2>
+          <div class="word-body">
+            <div><p>A cycle changes cells while preserving every margin. On a rectangle, add one to opposite corners and subtract one from the other two.</p><p>Start with one in each cell. The diagonal becomes <span class="math-inline">$(2,2)$</span> and the other two entries become zero. Repeating this move would make two counts negative.</p></div>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="Follow the four signed changes. Each row and column receives one of each sign." font-family="Georgia,serif"><rect x="96" y="44" width="46" height="46" fill="var(--green)"/><text x="119" y="73" text-anchor="middle" fill="var(--paper)" font-size="18">+1</text><rect x="144" y="44" width="46" height="46" fill="var(--violet)"/><text x="167" y="73" text-anchor="middle" fill="var(--paper)" font-size="18">−1</text><rect x="96" y="92" width="46" height="46" fill="var(--violet)"/><text x="119" y="121" text-anchor="middle" fill="var(--paper)" font-size="18">−1</text><rect x="144" y="92" width="46" height="46" fill="var(--green)"/><text x="167" y="121" text-anchor="middle" fill="var(--paper)" font-size="18">+1</text><text x="144" y="26" text-anchor="middle" fill="var(--ink)" font-size="16">Cell changes</text><text x="144" y="165" text-anchor="middle" fill="var(--ink)" font-size="16">Both columns sum to 0</text><text x="232" y="74" text-anchor="middle" fill="var(--ink)" font-size="16">→ 0</text><text x="232" y="122" text-anchor="middle" fill="var(--ink)" font-size="16">→ 0</text></svg><figcaption>Follow the four signed changes. Each row and column receives one of each sign.</figcaption></figure>
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://www.ism.ac.jp/editsec/aism/62/0785.pdf" target="_blank" rel="noopener">Rapallo and Yoshida</a> discuss which moves connect tables under cell bounds.</p>
+        </section><section id="join-fanout" class="definition">
+          <h2>Join fanout</h2>
+          <div class="word-body">
+            <div><p>A join returns a row for every matching pair. One row with several matches appears several times, changing the weight it receives in later sums.</p><p>A single order of 30 has three line items. Summing the order total after joining gives 90. Aggregate at the order level to count each payment once.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> The <a href="https://www.postgresql.org/docs/18/queries-table-expressions.html" target="_blank" rel="noopener">PostgreSQL documentation</a> specifies join semantics. <a href="https://apollo.inf.upol.cz/~urbanec/teaching/2021/data2/files/armstrong.pdf" target="_blank" rel="noopener">Armstrong</a> formalized dependencies that help check uniqueness.</p>
+        </section><section id="double-centering" class="definition">
+          <h2>Double centering</h2>
+          <div class="word-body">
+            <div><p>Subtract the mean of each row and each column, then add the grand mean back once. What remains measures how the two attributes interact.</p><p>For the rows <span class="math-inline">$(1,2)$</span> and <span class="math-inline">$(3,4)$</span> the second row is always two larger. Double centering gives all zeros. Changing 4 to 8 leaves a nonzero checkerboard.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://hdl.handle.net/2027.42/45727" target="_blank" rel="noopener">Gollob</a> combined row and column effects with a factor model for the residual interaction.</p>
+        </section><section id="functional-dependency" class="definition">
+          <h2>Functional dependency</h2>
+          <div class="word-body">
+            <div><p>The rule <span class="math-inline">$A\to B$</span> means agreement on <span class="math-inline">$A$</span> forces agreement on <span class="math-inline">$B$</span> across the allowed rows. It is a claim about the data, independent of which columns you display.</p><p>An order ID might fix the customer but allow several products. A missing product record and a recorded product with an unknown price represent different events.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://apollo.inf.upol.cz/~urbanec/teaching/2021/data2/files/armstrong.pdf" target="_blank" rel="noopener">Armstrong</a> gave inference rules for these dependencies. The book asks which distinction a missing-value marker preserves.</p>
+        </section>
+          <section class="guide-check">
+            <h2>Check yourself</h2><p>You know both margins of a two-by-two table. If the top-left count goes up by 3, how must the other three entries change?</p>
+            <details><summary>Show the reasoning</summary><p>The top-right and bottom-left counts each fall by 3. The bottom-right rises by 3. This is feasible only if the two entries that fall were at least 3.</p></details>
+          </section>
+          <nav class="guide-trail" aria-label="Continue reading">
+            <a href="ch02.html#sources-and-contributions-for-chapter-2">Chapter sources</a>
+            <a href="ch02.html">Read Chapter 2 →</a>
+          </nav>
+        </div>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="guide01.html"><span class="pager-dir">← Previous</span><span class="pager-title">What survives a summary?</span></a>
+        <a class="pager-card next" href="guide03.html"><span class="pager-dir">Next →</span><span class="pager-title">Where did the order go?</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

@@ -90,15 +90,28 @@
             const pos = d.text.toLowerCase().indexOf(terms[0]);
             const start = Math.max(0, pos - 45);
             const snip = (start > 0 ? "…" : "") + d.text.slice(start, start + 130) + "…";
-            hits.push({ d, snip });
+            const title = d.title.toLowerCase();
+            const alias = (d.aliases || []).some(name => name.toLowerCase() === q);
+            const priority = title.startsWith(q + " ·") || alias ? 2 : title.includes(q) ? 1 : 0;
+            hits.push({ d, snip, priority });
           }
         }
+        hits.sort((a,b) => b.priority - a.priority);
         if (hits.length === 0) {
           searchBox.innerHTML = '<div class="search-item"><span class="search-item-snip">No matching sections found.</span></div>';
         } else {
-          searchBox.innerHTML = hits.slice(0, 10).map(h =>
-            `<a class="search-item" href="${h.d.slug}"><div class="search-item-title">${h.d.title}</div><div class="search-item-snip">${h.snip}</div></a>`
-          ).join("");
+          searchBox.replaceChildren(...hits.slice(0, 10).map(h => {
+            const a = document.createElement("a");
+            a.href = h.d.slug;
+            a.className = "search-item";
+            for (const [cls,value] of [["title",h.d.title],["snip",h.snip]]) {
+              const el = document.createElement("div");
+              el.className = "search-item-" + cls;
+              el.textContent = value;
+              a.append(el);
+            }
+            return a;
+          }));
         }
         searchBox.hidden = false;
       });

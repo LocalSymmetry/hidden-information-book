@@ -639,6 +639,7 @@ This selection links the main claims to their evidence. A formal badge covers th
 | **`RANK.1`** | Exact KL cost of losing specified ranks in disjoint groups | Ch. 14, Theorem 14.1 | `[PROVED]` `[NUMERICALLY CHECKED]` | Rival exchange and pooling | Positive finite distributions, ties count |
 | **`ORDER.1`** | Two orders and the sharp error in a score difference | Ch. 14, Theorem 14.2 | `[PROVED]` `[NUMERICALLY CHECKED]` | Integrate cyclic differences | Additive content and position, bounded errors |
 | **`MESSAGE.1`** | Near-exact finite messages and a sharp encoder bound | Ch. 14, Theorem 14.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `message_bound.py` | Fixed context, row-stochastic factors, no bypass. The rigidity conclusion requires equal alphabet sizes. |
+| **`EDIT.1`** | Minimum dimension of the error span for a fixed linear edit | Ch. 15, Theorem 15.4 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and exact rational examples in `boundary.py` | Full Cartesian grid, fixed linear reader and a possibly oblique projector. No norm guarantee. |
 | **`READ.1`** | Exact placement of nested feature banks and hard anchors | Ch. 15, Theorem 15.2 | `[PROVED]` | Adapted row basis and allocation | Simultaneous linear access on fixed examples |
 | **`READ.2`** | Minimum energy under two bounded readouts | Ch. 15, Theorem 15.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Positive spectral part and shortest lift | Shared free space and charged raw bank |
 | **`READ.3`** | Best worst-reader relative error at fixed width | Ch. 18, Theorem 18.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Two-criterion fair PCA | Two readers, no simultaneous power cap |
@@ -895,6 +896,17 @@ def build_evidence_md_and_json() -> tuple[str, dict]:
         "source": "labs/decoder_bridge/results.json"
     })
 
+    manifest["claims"].append({
+        "claim_id": "TWO-BOXES-012", "chapter": 14,
+        "model": "Frozen Qwen3-4B",
+        "split": "4 letters, 2 display orders, 3 restricted questions, two complete 7-site grids",
+        "status": "MATCHED EDIT CONFIRMED / SELECTIVITY FALSIFIED",
+        "clean": [96, 96], "first_letter_site": [0, 96], "last_letter_site": [96, 96],
+        "mask66_matched_confirmation": [80, 80], "mask66_conflicting": [0, 288],
+        "no_successful_subset": [8,16],
+        "source": "labs/boundary/README.md"
+    })
+
     md = r"""# Empirical Evidence Ledger
 ### *Exact Byte Budgets, Splits, Paired Statistical Tests, and Guardrail Verdicts*
 
@@ -963,6 +975,10 @@ The Attention Matching baseline is the project’s PG2 run. QuALITY question-lev
 ## 4. A finite message in a frozen decoder
 
 [Chapter 14](ch14.html#can-we-read-a-decoder-s-intermediate-answer) reports `DECODER-MESSAGE-011`. The native swap failed the planned transfer test (40/256). A supervised attention head with marked spans solved 256/256, tying exact table lookup. The separate-chat baseline solved 177/256. Reversing the sentences exposed a separate failure. The [run notes](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/decoder_bridge) include that failure, the example-based repair, controls and intervals.
+
+## 5. When both letters are right and the comparison is wrong
+
+[Chapter 14](ch14.html#can-we-change-one-fact) reports `TWO-BOXES-012`. The selected edit passed 80 of 80 held-out interventions with a matched second letter and 0 of 288 with a conflicting second letter. Of 16 conflict cases tested over all 128 whole-position subsets, eight had no successful subset. [Try the recorded edits](https://localsymmetry.github.io/hidden-information-book/labs/two-boxes.html) or [recheck the data](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/boundary). The claim concerns restricted first-token choices on one template.
 
 *Download raw structured manifest:* [`evidence.json`](evidence.json).
 """
@@ -1722,7 +1738,7 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.2},
+  edition   = {2nd, revision 2.1.3},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -1733,7 +1749,7 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can See — and What They Cannot"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.2"
+version: "2.1.3"
 date-released: "2026-12-20"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:

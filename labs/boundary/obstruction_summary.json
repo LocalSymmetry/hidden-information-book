@@ -1,0 +1,322 @@
+[
+ {
+  "old": "AA",
+  "donor": "BB",
+  "target": "BA",
+  "wanted": [
+   1,
+   0,
+   1
+  ],
+  "joint": 0,
+  "letters": 32,
+  "eq": 0,
+  "yes_range": [
+   0.9999999999159737,
+   0.9999999999974412
+  ],
+  "best_tv": 0.9999999999130176,
+  "smallest_gap": 7.18865966796875,
+  "responses": 4
+ },
+ {
+  "old": "AB",
+  "donor": "BC",
+  "target": "BB",
+  "wanted": [
+   1,
+   1,
+   0
+  ],
+  "joint": 0,
+  "letters": 32,
+  "eq": 0,
+  "yes_range": [
+   7.601826849476194e-12,
+   2.5743666872076355e-09
+  ],
+  "best_tv": 0.9999999989117296,
+  "smallest_gap": 14.274822235107422,
+  "responses": 4
+ },
+ {
+  "old": "AC",
+  "donor": "BD",
+  "target": "BC",
+  "wanted": [
+   1,
+   2,
+   1
+  ],
+  "joint": 32,
+  "letters": 32,
+  "eq": 128,
+  "yes_range": [
+   6.486158755374289e-12,
+   5.06998022422852e-11
+  ],
+  "best_tv": 9.070037558031704e-12,
+  "smallest_gap": 16.78738784790039,
+  "responses": 4
+ },
+ {
+  "old": "AD",
+  "donor": "BA",
+  "target": "BD",
+  "wanted": [
+   1,
+   3,
+   1
+  ],
+  "joint": 32,
+  "letters": 32,
+  "eq": 128,
+  "yes_range": [
+   1.3559652299610634e-12,
+   6.081655808187571e-11
+  ],
+  "best_tv": 1.3217006137549697e-11,
+  "smallest_gap": 1.2411689758300781,
+  "responses": 4
+ },
+ {
+  "old": "BA",
+  "donor": "CB",
+  "target": "CA",
+  "wanted": [
+   2,
+   0,
+   1
+  ],
+  "joint": 32,
+  "letters": 32,
+  "eq": 128,
+  "yes_range": [
+   1.870487961083367e-12,
+   6.735246977221254e-11
+  ],
+  "best_tv": 5.509440170577839e-06,
+  "smallest_gap": 6.195690155029297,
+  "responses": 4
+ },
+ {
+  "old": "BB",
+  "donor": "CC",
+  "target": "CB",
+  "wanted": [
+   2,
+   1,
+   1
+  ],
+  "joint": 0,
+  "letters": 32,
+  "eq": 0,
+  "yes_range": [
+   0.9999999999054461,
+   0.9999999999711491
+  ],
+  "best_tv": 0.9999999998749893,
+  "smallest_gap": 10.106903076171875,
+  "responses": 4
+ },
+ {
+  "old": "BC",
+  "donor": "CD",
+  "target": "CC",
+  "wanted": [
+   2,
+   2,
+   0
+  ],
+  "joint": 0,
+  "letters": 32,
+  "eq": 0,
+  "yes_range": [
+   4.912313405578639e-12,
+   5.412914029064943e-11
+  ],
+  "best_tv": 0.9999999998966105,
+  "smallest_gap": 20.458942413330078,
+  "responses": 4
+ },
+ {
+  "old": "BD",
+  "donor": "CA",
+  "target": "CD",
+  "wanted": [
+   2,
+   3,
+   1
+  ],
+  "joint": 32,
+  "letters": 32,
+  "eq": 128,
+  "yes_range": [
+   6.812011402766722e-12,
+   1.0723428490566266e-10
+  ],
+  "best_tv": 1.9029765074130646e-12,
+  "smallest_gap": 12.852848052978516,
+  "responses": 4
+ },
+ {
+  "old": "CA",
+  "donor": "DB",
+  "target": "DA",
+  "wanted": [
+   3,
+   0,
+   1
+  ],
+  "joint": 32,
+  "letters": 32,
+  "eq": 128,
+  "yes_range": [
+   2.646687050637047e-11,
+   1.7699885477550223e-10
+  ],
+  "best_tv": 6.439790876300883e-05,
+  "smallest_gap": 3.308368682861328,
+  "responses": 4
+ },
+ {
+  "old": "CB",
+  "donor": "DC",
+  "target": "DB",
+  "wanted": [
+   3,
+   1,
+   1
+  ],
+  "joint": 32,
+  "letters": 32,
+  "eq": 128,
+  "yes_range": [
+   2.392729444160675e-11,
+   2.5946454597966167e-10
+  ],
+  "best_tv": 1.4025011912900375e-11,
+  "smallest_gap": 20.803096771240234,
+  "responses": 4
+ },
+ {
+  "old": "CC",
+  "donor": "DD",
+  "target": "DC",
+  "wanted": [
+   3,
+   2,
+   1
+  ],
+  "joint": 0,
+  "letters": 32,
+  "eq": 0,
+  "yes_range": [
+   0.9999999999301934,
+   0.999999999984835
+  ],
+  "best_tv": 0.999999999849797,
+  "smallest_gap": 14.1864013671875,
+  "responses": 4
+ },
+ {
+  "old": "CD",
+  "donor": "DA",
+  "target": "DD",
+  "wanted": [
+   3,
+   3,
+   0
+  ],
+  "joint": 0,
+  "letters": 32,
+  "eq": 0,
+  "yes_range": [
+   7.360091652528428e-12,
+   3.5763531773379297e-11
+  ],
+  "best_tv": 0.9999999999441926,
+  "smallest_gap": 8.770347595214844,
+  "responses": 4
+ },
+ {
+  "old": "DA",
+  "donor": "AB",
+  "target": "AA",
+  "wanted": [
+   0,
+   0,
+   0
+  ],
+  "joint": 0,
+  "letters": 32,
+  "eq": 0,
+  "yes_range": [
+   7.331481276173999e-12,
+   5.829098683888108e-09
+  ],
+  "best_tv": 0.9999999998538943,
+  "smallest_gap": 5.183403015136719,
+  "responses": 4
+ },
+ {
+  "old": "DB",
+  "donor": "AC",
+  "target": "AB",
+  "wanted": [
+   0,
+   1,
+   1
+  ],
+  "joint": 32,
+  "letters": 32,
+  "eq": 128,
+  "yes_range": [
+   1.4545781541204387e-11,
+   1.6402628682224089e-10
+  ],
+  "best_tv": 6.383103054128811e-10,
+  "smallest_gap": 21.298107147216797,
+  "responses": 4
+ },
+ {
+  "old": "DC",
+  "donor": "AD",
+  "target": "AC",
+  "wanted": [
+   0,
+   2,
+   1
+  ],
+  "joint": 32,
+  "letters": 32,
+  "eq": 128,
+  "yes_range": [
+   1.3525176018267164e-11,
+   2.948621015599712e-10
+  ],
+  "best_tv": 5.44600482581947e-11,
+  "smallest_gap": 21.146194458007812,
+  "responses": 4
+ },
+ {
+  "old": "DD",
+  "donor": "AA",
+  "target": "AD",
+  "wanted": [
+   0,
+   3,
+   1
+  ],
+  "joint": 0,
+  "letters": 32,
+  "eq": 0,
+  "yes_range": [
+   0.9999999999749285,
+   0.9999999999973925
+  ],
+  "best_tv": 0.9999999999643299,
+  "smallest_gap": 12.586441040039062,
+  "responses": 4
+ }
+]

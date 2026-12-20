@@ -12,6 +12,10 @@ A practitioner-first mathematical guide assuming strictly **linear algebra, calc
 
 ---
 
+## Can you change one fact?
+
+[Try the recorded experiment](https://localsymmetry.github.io/hidden-information-book/labs/two-boxes.html). A decoder can report two different letters and still say they match. [Chapter 14](https://localsymmetry.github.io/hidden-information-book/ch14.html#can-we-change-one-fact) explains the experiment. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#which-facts-can-we-move-separately) proves an exact limit on independent linear edits. The [gap analysis](labs/boundary/Gaps.md) links the proofs, shortcuts, limits and proposed next experiments.
+
 ## Where did the distinction go?
 
 [Chapter 14](https://localsymmetry.github.io/hidden-information-book/ch14.html) follows a digit classifier through parity training. [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html) designs a feature bank for two bounded readers. [Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html) measures how much two fitted linear corrections can share. [Run the labs](labs/README.md) to reproduce both handwriting tests. [Theorem 14.1](https://localsymmetry.github.io/hidden-information-book/ch14.html#how-much-loss-buys-a-change-of-rank) computes the smallest divergence that can dislodge a preferred answer.
@@ -19,7 +23,7 @@ A practitioner-first mathematical guide assuming strictly **linear algebra, calc
 ## How to Read & Review This Repository
 
 1. **Read Online (Live GitHub Pages Web Book — Gnomon *Square Tetrad* Theme):**
-   - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — 33 static HTML pages with a home page, 21 chapters, 6 practice sets with 24 graded exercises and worked solutions, and 5 reference hubs. The web edition includes eight chapter diagrams, six interactive figures, local STIX Two Text and Atkinson Hyperlegible Mono fonts, KaTeX math and full-text search (`/`).
+   - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — 35 static HTML pages with a home page, 21 chapters, 6 practice sets with 24 graded exercises and worked solutions, 5 reference hubs and two recorded labs. The web edition includes eight chapter diagrams, six interactive figures, local STIX Two Text and Atkinson Hyperlegible Mono fonts, KaTeX math and full-text search (`/`).
 2. **Read Directly on GitHub (Markdown):**
    - Full single-file manuscript: **[`book/BOOK_HIDDEN_INFORMATION_COMPLETE.md`](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md)** (`21` chapters + `24` practice problems with worked solutions, `~44,000` words).
    - Or jump directly to any Part in [`book/`](book/) using the Reading Tracks or Table of Contents below.
@@ -101,7 +105,7 @@ After editing the chapter sources run `python scripts/assemble_book.py` and `pyt
 ```text
 hidden-information-book/
 ├── book/        # Complete Markdown manuscript (8 modular parts + assembled single file)
-├── docs/        # Static web book with 33 pages, 14 chapter figures and 24 problems
+├── docs/        # Static web book with 35 pages, 14 chapter figures, 2 recorded labs and 24 problems
 ├── labs/        # Deterministic pure-Python/NumPy verification scripts + 24-problem answer checker (< 5s)
 ├── formal/      # Machine-checked Lean 4.33 core + build/axiom log
 ├── scripts/     # Reproducible static-site generator (rebuilds docs/ from book/)

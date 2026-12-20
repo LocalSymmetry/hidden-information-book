@@ -104,7 +104,7 @@ The chapter evaluates a weak quadratic mode at the strong mode’s halfway point
 
 #### [14. How to Know Whether a Hidden Signal Is Real](https://localsymmetry.github.io/hidden-information-book/ch14.html#sources-and-contributions-for-chapter-14)
 
-Theorem 14.1 combines rival selection, separate arithmetic and geometric pools, global normalization and a correction for fixed group masses. Theorem 14.2 gives a two-pass reconstruction for a single cycle and the sharp error for each specified contrast, followed by a binary reward calculation. The book also contributes the four-gate workflow, the swapped-rate example and the digit and ink experiments, including failed predictions. Theorem 14.3 gives a sharp bound for a finite message. Our decoder experiment tests whether the predicted message actually transfers between prompts.
+Theorem 14.1 combines rival selection, separate arithmetic and geometric pools, global normalization and a correction for fixed group masses. Theorem 14.2 gives a two-pass reconstruction for a single cycle and the sharp error for each specified contrast, followed by a binary reward calculation. The book also contributes the four-gate workflow, the swapped-rate example and the digit and ink experiments, including failed predictions. Theorem 14.3 gives a sharp bound for a finite message. Our decoder experiment tests whether the predicted message actually transfers between prompts. The two-box experiment tests every subset of seven positions under two donor rules. Its exact choice description is confined to those grids.
 
 **Assessment.** Established methods underlie both results. The grouped two-direction formula in RANK.1 and the sharp pairwise coefficient in ORDER.1 are concrete derivations to credit here. The searches did not settle priority for either formula. Binary swap cancellation is already published.
 
@@ -112,7 +112,7 @@ Theorem 14.1 combines rival selection, separate arithmetic and geometric pools, 
 
 #### [15. Different Parameters, the Same Computation](https://localsymmetry.github.io/hidden-information-book/ch15.html#sources-and-contributions-for-chapter-15)
 
-The chapter translates balancing into a test for choosing coordinates at a transformer bridge. It pairs a placement rule for nested feature spaces with a minimum-energy construction for two readers, then shows how to lift the solution back to constrained raw features. The handwriting example reports when the tighter gain bound buys no additional certified decisions.
+The chapter translates balancing into a test for choosing coordinates at a transformer bridge. It pairs a placement rule for nested feature spaces with a minimum-energy construction for two readers, then shows how to lift the solution back to constrained raw features. The handwriting example reports when the tighter gain bound buys no additional certified decisions. Theorem 15.4 computes the minimum dimension of the error span for a fixed linear edit. The supporting notes derive the tree block test and integer width example. Priority for the specific formulations is unsettled.
 
 **Assessment.** The balancing, equalization, rank approximation, matching and binary trace formulas have established antecedents. The particular combination of placement, gain and raw-feature constraints is an application. Priority for that combination remains open.
 

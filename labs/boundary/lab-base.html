@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can you change one fact? · Hidden Information</title>
+<style>
+:root{--ink:#142d2d;--pine:#104c43;--paper:#fcfaf4;--border:#c6d1ca;--blue:#16518e;--light:#e5effa;--rose:#8b2548;--peach:#ffe0c7}
+*{box-sizing:border-box}body{margin:0 auto;color:var(--ink);background:var(--paper);font:17px/1.52 system-ui,sans-serif}main{width:min(920px,92vw);margin:auto;padding:1.4rem 0 3rem}h1,h2,h3,.face{font-family:Georgia,serif;line-height:1.12;letter-spacing:-.025em}h1{font-size:clamp(2.2rem,5vw,3.8rem);font-weight:500;margin:1.3rem 0 .7rem}h2{margin:1.1rem 0 .6rem;font-size:1.45rem}p{margin:.65rem 0;max-width:78ch}header{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding-bottom:1rem;border-bottom:2px solid var(--pine);font:600 .82rem system-ui;letter-spacing:.08em;text-transform:uppercase}a{color:var(--blue);text-underline-offset:3px}label,.label{font-size:.88rem;font-weight:650}select,button{font:inherit;cursor:pointer;min-height:44px;border:1px solid #8aaba3;color:inherit;border-radius:6px;background:#fff;padding:.5rem .75rem}button:hover{border-color:var(--blue)}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}label select{display:block;font-weight:400;margin-top:.2rem;width:100%}label{flex:1 1 205px}.setup{margin-top:1.4rem}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin:1rem 0}.three>div{padding:1rem;border:1px solid var(--border);border-radius:9px;background:#fff}.three .donor{background:var(--light);border-color:#a3bedb}.three .target{background:var(--peach);border-color:#d19570}.big{display:block;font:600 clamp(1.45rem,4vw,2.3rem) Georgia,serif;margin:.2em 0}.slots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4rem;margin:1rem 0 .55rem}.slots button{padding:.82rem .12rem}.slots code{font:700 1.17rem ui-monospace,monospace}.slots small{display:block;font-size:.7rem;margin-top:.45rem}.slots button[aria-pressed=true]{background:var(--blue);color:white}.mini{font-size:.85rem}.presets button{font-size:.82rem;min-height:40px;padding:.4rem .62rem;border-color:#c3cfcd}
+.out{margin-top:1.2rem;border:2px solid var(--pine);padding:1.1rem;border-radius:12px;background:white}.out h2{margin:0 0 .65rem}table{border-collapse:collapse;width:100%;text-align:left;font-size:.92rem;line-height:1.25}th,td{padding:.52rem .35rem;border-bottom:1px solid var(--border)}th{font-size:.76rem}td:nth-child(3){font-weight:bold}.bad{color:var(--rose);font-weight:700}.good{color:var(--pine);font-weight:700}.stat{margin-top:.75rem}details{margin:1.2rem 0 0;border-top:1px solid var(--border);padding-top:.7rem}summary{font-weight:650;cursor:pointer}.tiny{font-size:.8rem}footer{margin-top:1.8rem;padding-top:1rem;border-top:1px solid var(--border)}@media(max-width:510px){.three>div{padding:.65rem .45rem}.three .label{font-size:.75rem}.out{padding:.75rem .5rem}td,th{padding:.45rem .18rem;font-size:.79rem}.slots{gap:.22rem}.slots small{font-size:.6rem}.slots code{font-size:1rem}header{font-size:.7rem}.row{gap:.45rem}}
+</style></head><body><main><header><a href="../ch14.html#can-we-change-one-fact">Hidden Information / 14</a><span>Experiment 12</span></header>
+<h1>Can you change one fact?</h1>
+<p>Two boxes hold letters. Copy the donor’s first letter into the original pair. Keep the second letter. The model must answer three questions about the result.</p>
+<p class="mini">These are recorded answers from frozen Qwen3-4B. Every setting below was tested. The switches change the model’s memory, one token position at a time.</p>
+<noscript>In the first example, 32 edits recover both letters. All 128 answer Yes to the comparison. Enable JavaScript for the recorded grid.</noscript>
+<div class="row setup"><label>Original pair<select id="pair"></select></label><label>Which donor?<select id="family"><option value="1">Both letters change</option><option value="0">Only the first changes</option></select></label></div>
+<div id="data" class="three"></div>
+<h2>Choose which positions to copy</h2><p class="mini">The original text ends with these seven tokens. A blue slot takes the donor’s keys and values at every layer. Even the same punctuation can have a different memory.</p>
+<div id="sites" class="slots"></div>
+<div class="row presets"><button data-m="0">Reset</button><button data-m="1">First letter</button><button data-m="2">Newline</button><button data-m="66">Newline + last</button><button data-m="127">Copy all</button></div>
+<div class="out" aria-live="polite"><h2 id="result"></h2><table><thead><tr><th>Question</th><th>Target</th><th>Model</th><th>Match?</th></tr></thead><tbody id="answer"></tbody></table><p id="total" class="stat"></p><p id="tv" class="tiny"></p></div>
+<h2>What did the edit actually transfer?</h2>
+<p id="note"></p>
+<p>Try the same pair with the other donor. With only the first letter changed, the final position can carry a comparison that already fits the target. When both donor letters change, the old comparison can be wrong even if the two letter answers look perfect.</p>
+<details><summary>What counts as an answer?</summary><p>Each question starts from the same edited cache. We use the largest next-token logit among A, B, C and D, or among Yes and No. The distance is the largest total variation distance across these three conditional distributions, each compared with a clean rerun of the target. It ranges from zero to one. Questions are scored separately. No text written by the model in one question enters the next.</p><p>Only the first display order and cyclic letter shift are in this interactive grid. The comparison spans 16 original pairs, two donor rules and 128 subsets. The other order and shifts are in the linked experiment. This test cannot rule out edits within a token, an individual layer, a different question or recomputation.</p></details>
+<footer class="row mini"><a href="../ch14.html#can-we-change-one-fact">Read the experiment</a> · <a href="../ch15.html#which-facts-can-we-move-separately">Study the theorem</a> · <a href="https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/boundary">Inspect the data and code</a></footer></main>
+<script>
+const grids=__GRIDS__,L='ABCD',get=id=>document.getElementById(id);let m=2;
+const label=(v,i)=>i===2?['Yes','No'][v]:L[v];
+for(let i=0;i<16;i++)get('pair').add(new Option(L[Math.floor(i/4)]+' , '+L[i%4],i));
+const siteNames=['First letter','Newline','Box','Space','Box number','Colon','Last letter'];
+function render(){
+const idx=+get('pair').value, family=+get('family').value;
+const [a,b]=[Math.floor(idx/4),idx%4],c=(a+1)%4,d=(b+family)%4,tar=[c,b,Number(c!==b)];
+get('data').innerHTML=[['Original','',a,b],['Donor','donor',c,d],['Target','target',c,b]].map(([name,cls,u,v])=>'<div class="'+cls+'"><span class="label">'+name+'</span><span class="big">'+L[u]+' , '+L[v]+'</span><span class="mini">'+(u===v?'Same':'Different')+'</span></div>').join('');
+const slots=['·'+L[a],'↵','Box','␣','2',':','·'+L[b]];
+get('sites').innerHTML=slots.map((s,k)=>{let on=Boolean(m>>k&1);return '<button aria-label="'+siteNames[k]+', '+(on?'donor':'original')+'" aria-pressed="'+on+'" data-k="'+k+'"><code>'+(on&&k===0?'·'+L[c]:on&&k===6?'·'+L[d]:s)+'</code><small>'+(on?'Donor':'Original')+'</small></button>'}).join('');
+for(let b of get('sites').querySelectorAll('button'))b.onclick=()=>{let k=+b.dataset.k;m^=1<<k;render();get('sites').querySelectorAll('button')[k].focus()};
+const grid=grids[family][idx], row=grid[m],matches=(r,n)=>tar.slice(0,n).every((x,j)=>x===r[j]),names=['Box 1','Box 2','Same letter?'];
+get('result').textContent=matches(row,3)?'All three answers agree':matches(row,2)?'Both letters right. Comparison wrong.':'The edit missed a letter';
+get('answer').innerHTML=names.map((q,i)=>'<tr><td>'+q+'</td><td>'+label(tar[i],i)+'</td><td>'+label(row[i],i)+'</td><td class="'+(tar[i]===row[i]?'good">Yes':'bad">No')+'</td></tr>').join('');
+let letter=grid.filter(r=>matches(r,2)).length,all=grid.filter(r=>matches(r,3)).length;
+get('total').textContent='For this pair, '+letter+' of 128 edits recover both letters. '+all+' of 128 recover all three answers.';
+get('tv').textContent='Edit '+m+' of 0–127 · Maximum conditional distance from the clean target '+row[3].toPrecision(4);
+get('note').textContent=all===0?'Even a search that knows the answers cannot win on this pair by copying a subset of these seven positions.':family?'Here the original and target have the same comparison answer. Recovering the letters can be enough.':'Try the newline alone, then add the last position. Watch which answer changes.';
+}
+for(let b of document.querySelectorAll('button[data-m]'))b.onclick=()=>{m=+b.dataset.m;render()};
+get('pair').onchange=get('family').onchange=render;render();
+</script></body></html>

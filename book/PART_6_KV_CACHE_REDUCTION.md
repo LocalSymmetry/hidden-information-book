@@ -83,20 +83,24 @@ Three real deployment puzzles stand between Chapter 19's theory and radical real
 #### Exact Mathematics Built From Basics
 
 ##### 1. Prior-Anchored Dual-Ridge (`PA-AM`, `KV.U1e`)
-Attention Matching fits mass multipliers $B = e^\beta$ and values $V'$ from calibration queries ($X\Theta \approx Y$). Whenever an unseen user question attends to a retained token unspanned by calibration queries ($u \in \ker X$), ordinary least squares or zero-centered ridge outputs **$P_{\ker X}\Theta_0 = 0$**, silently erasing retained tokens!
+Attention Matching fits mass multipliers $B = e^\beta$ and values $V'$ from calibration queries ($X\Theta \approx Y$). Whenever an unseen user question attends to a retained token unspanned by calibration queries ($u \in \ker X$), minimum-norm least squares or zero-centered ridge gives **$P_{\ker X}\Theta_0 = 0$**, silently erasing retained tokens!
 
 The 1-line fix shrinks toward the unmodified retained cache $\Theta_{\mathrm{prior}} = (\mathbf{1}, V_{\mathrm{sel}})$:
 $$\widehat\Theta = \Theta_{\mathrm{prior}} + X^\top(X X^\top + \lambda I)^{-1}(Y - X\Theta_{\mathrm{prior}}) \quad \Longrightarrow \quad P_{\ker X}\widehat\Theta = P_{\ker X}\Theta_{\mathrm{prior}}!$$
-On unseen queries, `PA-AM` falls back **identically** to unmodified Top-$k$ attention, runs `2.5×–3.9×` faster, eliminated `Pythia-160M`'s `228.9M` collapse (`9/9` wins on `WikiText-103/test`), and jumped `Qwen3-4B` `QuALITY 10× prefill` from **`35.20% → 57.54%`** (`+22.34 pp`, $p = 4.71 \times 10^{-6}$).
+A query vector in $\ker X$ retains its prior linear prediction exactly. A new mixture can also have a component in the fitted row space. Problem 6.2 illustrates the difference. In the reported comparison, `PA-AM` ran `2.5×–3.9×` faster, eliminated `Pythia-160M`'s `228.9M` collapse (`9/9` wins on `WikiText-103/test`), and jumped `Qwen3-4B` `QuALITY 10× prefill` from **`35.20% → 57.54%`** (`+22.34 pp`, $p = 4.71 \times 10^{-6}$).
 
 ##### 2. Coupled Hierarchical Empirical Bayes + Deletion + Value-Freeze (`Q.5` & `exp_b2_del_vfreeze`)
 On `Qwen3-4B` (`32Q:8KV` GQA + QK-Norm), giving each of the $G = 4$ query heads its own scalar bias $\beta^{(g)}$ costs just $4/(128 + 128) = \mathbf{1.56\%}$ slot overhead. Shrink each head toward the pooled shared estimate $\widehat B_{\mathrm{shared}}$ (not $0$ or $\mathbf{1}$!):
 $$\widehat B^{(g)} = \widehat B_{\mathrm{shared}} + M^{(g)\top}\bigl(M^{(g)} M^{(g)\top} + \lambda_h I\bigr)^{-1}\bigl(\mathbf{1} - M^{(g)}\widehat B_{\mathrm{shared}}\bigr),$$
-paired with gauge-invariant single-deletion needle selection and **frozen original values** $V_{\mathrm{sel}}$ (`eb_coupled_del_vfreeze`). On untouched `Qwen/Qwen3-4B` `WikiText-103/test`, this swept `#1` across every compression ratio:
+paired with gauge-invariant single-deletion needle selection and **frozen original values** $V_{\mathrm{sel}}$ (`eb_coupled_del_vfreeze`). On the historical `Qwen/Qwen3-4B` `WikiText-103/test` panel, this gave the lowest perplexity among the compared arms at all three middle-cache ratios. The following p-values use paired two-sided Wilcoxon signed-rank tests on 24 document losses.
 - **`4×`:** PPL **`11.3444`** (beat `PA-AM` `23/24`, $p = 2.38\times 10^{-7}$; beat `TopK` `21/24`, $p = 5.33\times 10^{-5}$),
 - **`8×`:** PPL **`11.5235`** (beat `PA-AM` `24/24`, $p = 1.19\times 10^{-7}$; beat `TopK` `21/24`, $p = 3.93\times 10^{-6}$),
 - **`16×`:** PPL **`12.0751`** (beat `PA-AM` `21/24`, $p = 1.67\times 10^{-6}$; beat `TopK` `19/24`, $p = 5.33\times 10^{-5}$),
-while raising `QuALITY 10× prefill` to **`59.22%`** (`106/179`).
+On the historical QuALITY panel, the 10× prefill result was **106/179 (59.22%)**. The questions came from 20 articles. Resample articles for uncertainty.
+
+**How to read the ratios.** A 1,024-slot prefix always keeps 8 initial and 120 recent tokens. Compressing only the middle by 4, 8 or 16 leaves 352, 240 or 184 total slots. Effective slot compression is therefore 2.91×, 4.27× or 5.57×. Byte accounting must include metadata. Each 128-token continuation contributed 127 scored transitions.
+
+**Evidence boundary.** These panels had been inspected previously. The original Qwen baseline recorded a no-change injection discrepancy of 0.002723 nats in negative log likelihood. It missed the planned 0.001 threshold but passed the runner's 0.01 check. The combined comparison reused baseline results with a different injection path. The discrepancy is a reason to replay both paths at matched precision. Its value cannot simply be subtracted from an effect estimate.
 
 ##### 3. Axis III (`V–O` Rank & Key Protection) and Axis IV (Hybrid $3:1$ Recurrent Causal Cuts)
 - **Channel Truncation & Asymmetric Quantization (`KV.U1f`, `Q.3b`, `Q.6`):** Using Chapter 15's `V–O` gauge, weighted SVD on $O\Sigma_h^{1/2}$ compresses stored value width $d_v \to r_v$ with exact MSE $\sum_{j>r_v}\sigma_j(O\Sigma_h^{1/2})^2$. Meanwhile key-value quantization obeys $\|F - \widehat F\|_2 \le D_V\tanh(\frac{1}{4}\operatorname{osc}_i(q^\top\Delta k_i + \Delta\log a_i)) + \sum_i \widehat p_i \|\Delta v_i\|_2$: because key errors sit *inside `exp`*, under `8×` compaction `k_proj / v_proj` sensitivity jumped from `3.25× → 9.26×` — **always protect keys at higher precision than values!**
@@ -105,7 +109,7 @@ while raising `QuALITY 10× prefill` to **`59.22%`** (`106/179`).
   - **Frozen Full-Attn KV at `t = 2` (`EXT-14B`):** Shifts the causal cut cleanly to **`99.99% D / 0.00% K / 0.01% C`** (`Gate 3 max = 0.0027`, interaction `1.9e-5`), costing only **`+0.00247 nats` (`+0.25%` PPL)** across `T = 3` passes!
 
 #### When This Works — and Where It Breaks
-- **Strengths:** Stacks all four orthogonal axes — smooth collapse, prior-anchored/EB needle preservation, `V–O` channel compression, and $O(1)$ hybrid recurrent layers — cleanly without collapsing unseen queries.
+- **Strengths.** The four interventions act on different parts of the system. Test them together because preserving the nullspace alone cannot protect every new query.
 - **Limitations & Failure Boundaries:** (1) `PA-AM` only protects unseen queries to the extent that the unmodified retained prior $(\mathbf{1}, V_{\mathrm{sel}})$ is good (`KV.U2d`). (2) An $O(1)$-in-sequence-length recurrent state is **not zero memory** and cannot replace Full Attention on arbitrary dense passkey retrieval (proved next in Chapter 21!).
 
 #### Practitioner Checklist & Next Bridge
@@ -243,7 +247,7 @@ Head A needs just **$b = 1 + 5 = \mathbf{6}$ virtual slots** (an **`85.3×` slot
    $$P_{\ker X}\widehat\Theta_{\mathrm{PA}} = P_{\ker X}\Theta_{\mathrm{prior}} + (P_{\ker X} X^\top)(X X^\top + \lambda I)^{-1}(Y - X\Theta_{\mathrm{prior}}) = \mathbf{P_{\ker X}\Theta_{\mathrm{prior}}}. \quad \square$$
 2. *Explicit evaluation:* Since $X X^\top + \lambda = 1 + 0.1 = 1.1$:
    - Zero-centered ridge: $\Theta_0 = \begin{pmatrix} 1 \\ 0 \end{pmatrix}\frac{2.4}{1.1} = \begin{pmatrix} \mathbf{2.1818} \\ \mathbf{0.0000} \end{pmatrix}$ — **slot 2's value `5.0` is completely erased to `0.0`!**
-   - Prior-Anchored `PA-AM`: $\widehat\Theta_{\mathrm{PA}} = \begin{pmatrix} 2.0 \\ 5.0 \end{pmatrix} + \begin{pmatrix} 1 \\ 0 \end{pmatrix}\frac{2.4 - 2.0}{1.1} = \begin{pmatrix} \mathbf{2.3636} \\ \mathbf{5.0000} \end{pmatrix}$ — slot 1 recalibrates cleanly toward `2.4` while **unseen slot 2 stays intact at `5.0`**!
+   - Prior-Anchored `PA-AM`: $\widehat\Theta_{\mathrm{PA}} = \begin{pmatrix} 2.0 \\ 5.0 \end{pmatrix} + \begin{pmatrix} 1 \\ 0 \end{pmatrix}\frac{2.4 - 2.0}{1.1} = \begin{pmatrix} \mathbf{2.3636} \\ \mathbf{5.0000} \end{pmatrix}$ — slot 1 recalibrates cleanly toward `2.4` while **unseen slot 2 stays intact at `5.0`**. A fresh mixture $(1/2,1/2)$ instead gives $3.6818$ versus the prior $3.5$. Only the nullspace component is protected.
 
 **(b) Exact `KV.U1-E` Merging:**  
 Set $\widehat a = a_1 + a_2 = 2 + 3 = \mathbf{5}$ and $\widehat v = \frac{a_1 v_1 + a_2 v_2}{a_1 + a_2} = \frac{2(10) + 3(20)}{5} = \mathbf{16}$. Checking Theorem 19.1's grouped sum for projected key $b = 2 P_S(k)$:

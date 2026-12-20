@@ -14,7 +14,7 @@ Part V bridges continuous linear algebra (gauges and Schur complements) to discr
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** Two neural networks compute the exact same floating-point function, yet one loses $5{,}000\%$ more accuracy than the other when compressed or truncated.
 > - **Hidden Cause:** Invertible internal coordinate changes $(W_1, W_2) \mapsto (MW_1, W_2 M^{-1})$ leave exact real arithmetic untouched while radically distorting activation scales relative to downstream loss sensitivity.
-> - **Core Law (`Q.3 / Q.3b` Hankel Balancing):** Across all invertible gauges $M \in \mathrm{GL}_d$, per-channel and per-row continuous risk obeys the exact lower bound $\frac{1}{d}(\sum_j \sigma_j)^2$, attained by $M^* = H_d M_{\mathrm{bal}}$ where $\sigma_j = \sqrt{\lambda_j(PQ)}$ are the gauge-invariant Hankel singular values; dropping modes $j > r$ in the balanced basis incurs exact MSE $\sum_{j>r}\sigma_j^2$.
+> - **Core Law (`Q.3 / Q.3b` Hankel Balancing):** Across all invertible gauges $M \in \mathrm{GL}_d$, per-channel and per-row continuous risk obeys the exact lower bound $\frac{1}{d}(\sum_j \sigma_j)^2$, attained for positive definite metrics with an available flat orthogonal mixer by $M^* = H_d M_{\mathrm{bal}}$ where $\sigma_j = \sqrt{\lambda_j(PQ)}$ are the gauge-invariant Hankel singular values; dropping modes $j > r$ in the balanced basis incurs exact MSE $\sum_{j>r}\sigma_j^2$.
 > - **5-Minute Check:** Verify that a candidate gauge strictly commutes with every nonlinearity, normalization, RoPE rotation, and tied weight before claiming exact functional equivalence.
 
 #### Opening Failure & Intuition
@@ -36,17 +36,86 @@ For any bilinear bridge $Y = W_2\,\mathcal{A}(W_1 X)$, whenever an invertible ma
 Where do exact gauges survive inside modern Transformers?
 1. **Attention `V–O` Bridge (Full $\mathrm{GL}_{d_v}$):** Because attention computes a weighted sum $O_h \sum_i p_i(W_{V,h} x_i) = (O_h M^{-1})\sum_i p_i(M W_{V,h} x_i)$, **every** invertible $d_v \times d_v$ matrix $M$ is exact — unobstructed by RoPE, QK-Norm, GQA, or FlashAttention!
 2. **RMSNorm Fan-Out Positive Diagonal:** Positive diagonal scalings pushed out of RMSNorm into adjacent projections.
-3. **SwiGLU Neuron Permutations & Inverse Diagonals:** Reordering and inversely scaling `(W_up, W_down)` preserves SwiGLU identically.
+3. **SwiGLU neuron permutations and scaling.** Apply the same hidden permutation to gate and up outputs and undo it on the down projection. An invertible diagonal scaling on the linear up branch can be canceled by the down projection. Arbitrary rescaling inside the nonlinear gate is a different operation.
 4. **RoPE Pair Centralizer:** Inside Rotary Position Embeddings, each 2D frequency pair commutes only with $\mathbb{R}_{>0}\cdot\mathrm{SO}(2)$ (not general $\mathrm{GL}_d$!).
 
 To choose the optimal continuous coordinate system on a $\mathrm{GL}_d$ bridge, measure activation covariance $P := \mathbb{E}[v v^\top]$ and downstream output sensitivity $Q := W_2^\top \Gamma W_2$. Under $M$, they transform oppositely ($\widetilde P = M P M^\top$, $\widetilde Q = M^{-\top} Q M^{-1}$), so $\widetilde P \widetilde Q = M(PQ)M^{-1}$ preserves the **Hankel singular values** $\sigma_j := \sqrt{\lambda_j(PQ)}$.
 
 > **Theorem 15.1 (Optimal $\mathrm{GL}_d$ Balanced-Hadamard Gauge & Exact Latent Truncation — `Q.3 / Q.3b`).**
-> 1. *Global Continuous Lower Bound:* For every $M \in \mathrm{GL}_d(\mathbb{R})$, both per-channel risk $J_{\mathrm{chan}}(M) = \sum_j \widetilde P_{jj}\widetilde Q_{jj}$ and per-row risk $J_{\mathrm{row}}(M) = \frac{1}{d}\operatorname{Tr}(\widetilde P)\operatorname{Tr}(\widetilde Q)$ satisfy
+> 1. *Global Continuous Lower Bound:* For positive definite $P,Q$ and every $M \in \mathrm{GL}_d(\mathbb{R})$, both per-channel risk $J_{\mathrm{chan}}(M) = \sum_j \widetilde P_{jj}\widetilde Q_{jj}$ and per-row risk $J_{\mathrm{row}}(M) = \frac{1}{d}\operatorname{Tr}(\widetilde P)\operatorname{Tr}(\widetilde Q)$ satisfy
 >    $$J_{\mathrm{chan}}(M),\; J_{\mathrm{row}}(M) \;\ge\; \frac{1}{d}\left(\sum_{j=1}^d \sigma_j\right)^2,$$
->    attained by diagonalizing $P^{1/2} Q P^{1/2} = U \Sigma^2 U^\top$, setting $M_{\mathrm{bal}} := \Sigma^{1/2} U^\top P^{-1/2}$ (so $\widetilde P = \widetilde Q = \Sigma$), and rotating by any flat orthogonal Hadamard matrix $H_d$: $M^* = H_d M_{\mathrm{bal}}$.
-> 2. *Why Pure Orthogonal Rotations Can Lose:* An orthogonal rotation alone gives $\frac{1}{d}\operatorname{Tr}(P)\operatorname{Tr}(Q)$, losing by $\frac{\operatorname{Tr}(P)\operatorname{Tr}(Q)}{(\sum \sigma_j)^2} \ge 1$ whenever large activation outliers sit in low-sensitivity directions!
+>    attained by diagonalizing $P^{1/2} Q P^{1/2} = U \Sigma^2 U^\top$, setting $M_{\mathrm{bal}} := \Sigma^{1/2} U^\top P^{-1/2}$ (so $\widetilde P = \widetilde Q = \Sigma$), and then, when one exists, rotating by a normalized flat Hadamard matrix $H_d$: $M^* = H_d M_{\mathrm{bal}}$.
+> 2. *Scope of the construction.* The displayed inverse needs nonsingular covariance and the balancing transform needs positive singular values. Truncate in the balanced singular directions before any mixing. With singular data, reduce to a justified active subspace or analyze the limiting problem separately. A real flat Hadamard matrix need not exist at every width.
+> 2a. *Why Pure Orthogonal Rotations Can Lose:* An orthogonal rotation alone gives $\frac{1}{d}\operatorname{Tr}(P)\operatorname{Tr}(Q)$, losing by $\frac{\operatorname{Tr}(P)\operatorname{Tr}(Q)}{(\sum \sigma_j)^2} \ge 1$ whenever large activation outliers sit in low-sensitivity directions!
 > 3. *Exact Latent Truncation (`Q.3b`):* Dropping channels $j > r$ in the balanced basis $M_{\mathrm{bal}}$ reduces stored value width $d_v \to r$ with exact downstream MSE $\mathcal{E}_{\mathrm{trunc}}(r) = \sum_{j=r+1}^d \sigma_j^2$.
+
+#### Two readers, one protected bank
+
+Return to the handwriting exercise. An old reader needs to distinguish **1 from 7**. Another needs **1 from 9**. Both distinctions can disappear behind the single word *odd*. If we want to preserve them, should we store two independent scores, a common representation, or nothing extra?
+
+A **bank** is a short vector of features saved at a chosen boundary. A **reader** is a map from that vector to the desired scores. We will count two things. Width counts coordinates. Energy is the sum of squared feature values in a specified metric. Under additive perturbations of fixed size, rescaling the bank down forces a reader to amplify more noise. This gives energy an operational meaning. It is neither a byte count nor a measurement of electrical power.
+
+##### First decide which layer can supply each distinction
+
+Put examples in columns and scores in rows. For example, let $T$ be target logits minus original logits, with each column centered across classes. Adding a constant to a whole column cannot change a softmax. Each row of $T$ is a pattern across examples.
+
+Let $B_0$ be the row space available to an unrestricted final reader. Let $B_1$ add one earlier layer's features, $B_2$ add a second tap, and so on. The spaces are nested because we concatenate features. The layers of a network need not themselves be nested. Write $P_j$ for the orthogonal projector onto $B_j$. At level $j>0$ we may add $r_j$ scalar channels, each a linear combination of available features with its own vector of output weights.
+
+**Theorem 15.2 · Placement.** Exact fitting on this table is possible precisely when $T=TP_L$ and
+
+$$
+d_j=\operatorname{rank}\big(T(I-P_{j-1})\big)\le\sum_{i=j}^L r_i
+\quad (1\le j\le L).
+$$
+
+**Proof.** Project away $B_{j-1}$. Only later banks in this list can contribute, each channel adding rank at most one. Conversely, let $W$ be the row space of $T$. Extend a basis of $W\cap B_0$ through the nested intersections $W\cap B_j$. Exactly $d_j$ basis vectors first become available at or after level $j$. Start with the most restricted vectors and give each one any unused channel at an eligible level. The displayed inequalities guarantee enough places. Expanding $T$ in this basis gives the output weights. The columns of weights are centered when $T$ is centered, by independence of the basis rows. $\square$
+
+**Try it.** If $d_1=2$ and $d_2=1$ with all target rows in $B_2$, where should two channels go? One at each tap works. Both at the most inclusive tap work too. Both at the first tap fail. The latter choice cannot carry the second distinction, whatever optimizer we use.
+
+**Hard anchors.** Suppose the edit must vanish on certain examples. Let $Z$ be the sample vectors that vanish there. Intersect every $B_j$, including the free space, with $Z$ **before** dropping anchor columns. For every attainable anchored output its row space $W$ is inside $Z$. Thus $W\cap B_j$ is unchanged by the intersection. The theorem now supplies a representation in which each term separately vanishes on anchors, even when the original terms canceled. This preserves feasibility. It gives no promise about unseen neighbors or the cost of storing a signal before subtraction.
+
+##### A width calculation misses the cost of noise
+
+For the next result, let $T_1,T_2$ be real matrices with the same number of columns. They may describe responses on the same examples or maps of the same whitened input. A common bank $F$ must admit two readers $W_i$ satisfying
+
+$$
+W_i F=T_i,\qquad \|W_i\|_{\mathrm{op}}\le \ell_i,\qquad \ell_i>0.
+$$
+
+The operator norm is the largest gain on a unit input. A disturbance of length $\epsilon$ in the bank changes reader $i$ by at most $\ell_i\epsilon$. Assume arbitrary linear combinations in the accessible target span. Put $A=T_1^\top T_1/\ell_1^2$ and $B=T_2^\top T_2/\ell_2^2$. For a symmetric matrix $D$, write $D_+$ for the matrix obtained by replacing negative eigenvalues by zero.
+
+**Theorem 15.3 · Two protected readers.** The minimum width is the rank of the vertically stacked targets. At that same width the minimum energy and the unique optimal bank Gram matrix are
+
+$$
+E_*=\operatorname{tr}B+\operatorname{tr}(A-B)_+,\qquad
+F^\top F=B+(A-B)_+.
+$$
+
+No shared eigenbasis is required. The bank itself can rotate. The formula selects a minimum-trace upper bound. It need not be smaller than every other upper bound in the positive semidefinite order.
+
+**Proof.** Put $G=F^\top F$. We need $G\succeq A,B$, where $G\succeq A$ means $v^\top Gv\ge v^\top Av$ for every $v$. This follows from the gain limits. Conversely, the inequalities make $Fv\mapsto T_i v$ well defined and bounded by $\ell_i$ on the image of $F$. Extend each map by zero on its orthogonal complement. This is the finite-dimensional [Douglas factorization argument](https://doi.org/10.1090/S0002-9939-1966-0203464-1).
+
+Write $Y=G-B$ and project with $P$ onto the positive eigenspace of $A-B$. Since $Y\succeq0$ and $Y\succeq A-B$,
+
+$$
+\operatorname{tr}Y\ge\operatorname{tr}(PY)\ge\operatorname{tr}(P(A-B))=\operatorname{tr}(A-B)_+.
+$$
+
+Taking $Y=(A-B)_+$ attains both bounds. Equality in the first forces the positive semidefinite $Y$ to vanish off the range of $P$. Equality in the second fixes its compression there to $(A-B)_+$. The optimal $G$ kills exactly the vectors killed by both targets. Its positive eigenvalues and eigenvectors give a square-root factor with one row per necessary direction. $\square$
+
+**A two-line design calculation.** Two unit score rows meet at an angle $\theta$ between $0$ and $\pi/2$. With both gains capped at one, $A-B$ has nonzero eigenvalues $\pm\sin\theta$ for a positive angle. Separate storage costs 2. Sharing costs $1+\sin\theta$. At $30^\circ$ the cost is 1.5, yet two coordinates are still necessary. At zero angle one suffices. Width can jump while the energy changes continuously.
+
+**Where is the signal stored?** Suppose the final reader can use the first coordinate for free and the only raw feature is $(1,1)$. Both readers want $(0,1)$ with unit gain. Storing the residual would cost 1. Storing the actual available feature costs 2, then the free reader cancels its first coordinate.
+
+There is an exact repair. Let $R$ project off the common free space, $U$ be the allowed raw row space, and $L$ take each vector in $R(U)$ back to its shortest preimage in $U$. If the target residuals have rows in $R(U)$, apply Theorem 15.3 to **the lifted rows** $T_iL^\top$. Project any stored row off $U\cap\ker R$. Its residual stays fixed, its norm cannot increase, and the new row is the unique shortest lift. Linearity makes the same statement true of every reader combination. Conversely, projecting a lifted solution recovers the required residuals. This assumes both tasks have the same free space and can use it without restriction. If each task gets a different free coordinate, the single row $(1,1)$ can supply either coordinate by subtraction.
+
+##### Test the cheaper rival
+
+On the frozen handwriting model in Chapter 14, divide each old score difference by its training root mean square. Storing those two numbers directly costs 2 in mean squared norm. The shared construction cost a median of 1.807 at unit gain. At matched energy 2, its median worst reader gain was 0.9505 instead of 1. We measured the two score errors on fresh images. Neither exceeded $10^{-8}$ in any run.
+
+Did the extra machinery help a decision? For an additive disturbance of length at most 0.25, certify a binary answer only if its signed margin exceeds 0.25 times that reader's gain. Both designs certified a median 242 out of 242 eligible pair decisions. Some images enter both questions. For this use, save the two direct scores. A tighter bound had no median decision benefit.
+
+[The bank lab](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/protected_bank.py) constructs the factors. [The constrained-storage lab](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/raw_bank.py) checks the lift. Theorems 15.2 and 15.3 have written proofs here. The chapter's formalization badge refers to earlier algebraic results only.
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Exploits exact zero-FLOP coordinate freedom on `V–O` bridges and delivers optimal continuous latent truncation (used directly for KV-cache compression in Chapter 20!).
@@ -66,12 +135,12 @@ To choose the optimal continuous coordinate system on a $\mathrm{GL}_d$ bridge, 
 > **TL;DR — Diagnostic Card**
 > - **Symptom:** Applying theoretically "lossless" Hadamard rotations or norm-folding gauges before stock `llama.cpp` IQ quantization **destroys** perplexity (`+288%` to `+1,362%`), even though the exact same idea *improved* PyTorch GPTQ (`-3.97%`).
 > - **Hidden Cause:** Discrete projection onto a fixed codebook $\mathcal{C}$ is gauge-equivariant **only** if the codebook transforms as $\mathcal{C}' = G\mathcal{C}$ (`Q.DISC-A`); meanwhile uncompensated Round-To-Nearest wastes bits on correlated layers that conditional least squares (Schur complements) absorb almost for free.
-> - **Core Law (`Q.2` & `Q.DISC-A`):** Exact 2D causal error propagation satisfies $\operatorname{Tr}(\Gamma(W-Q)H(W-Q)^\top) = \sum_{i,j}\tilde S_i S_j \delta_{ij}^2$ (Schur conditional variances $S_j = \operatorname{Var}(x_j \mid x_{>j})$); gauge utility is strictly conditional on the discrete codebook and encoder.
+> - **Core Law (`Q.2` & `Q.DISC-A`):** Exact 2D causal error propagation satisfies $\operatorname{Tr}(\Gamma(W-Q)H(W-Q)^\top) = \sum_{i,j}\tilde S_i S_j \delta_{ij}^2$ (Schur pivots $S_j$ measure residual variance after optimal linear prediction of centered inputs); gauge utility is strictly conditional on the discrete codebook and encoder.
 > - **5-Minute Check:** Optimize the *encoder* inside the native target codebook space first; never transplant a PyTorch rotation blindly into a fixed GGUF superblock quantizer.
 
 #### Opening Failure & Intuition
 
-Two correlated inputs $(x_1, x_2)$ have covariance $H = \begin{pmatrix} 1 & 0.99 \\ 0.99 & 1 \end{pmatrix}$. You round weight $w_1$ with error $\delta_1 = w_1 - q_1$. Independent Round-To-Nearest (RTN) eats full marginal variance $1.0\,\delta_1^2$. Yet $w_2$ has not been rounded yet! Shifting $w_2$ by $\Delta_2^* = -\frac{H_{12}}{H_{22}}\delta_1 = -0.99\,\delta_1$ slashes the squared output error from $1.0\,\delta_1^2$ to $(1 - 0.99^2)\delta_1^2 = \mathbf{0.0199\,\delta_1^2}$ — a **$50\times$ drop**! That surviving conditional variance $S_1 = H_{11} - H_{12} H_{22}^{-1} H_{21} = \operatorname{Var}(x_1 \mid x_2)$ is the **Schur complement**.
+Take centered unit-variance inputs with correlation $0.99$. Rounding $w_1$ to $q_1$ leaves $\delta_1=w_1-q_1$. Replace the second weight by $w_2+\Delta_2$. The residual is $\delta_1 x_1-\Delta_2 x_2$. Minimizing its mean square gives $\Delta_2^*=+H_{12}\delta_1/H_{22}=+0.99\delta_1$. The error drops from $\delta_1^2$ to $0.0199\delta_1^2$. Using the opposite sign would give $3.9403\delta_1^2$. That minus sign belongs to the residual weight $w_2-(w_2+\Delta_2)$.
 
 Now witness a stunning real-world failure from our `Qwen/Qwen3-4B` native GGUF quantization benchmarks (relative to untouched BF16 `A_raw`, `WT103 PPL = 14.0373`):
 
@@ -90,19 +159,19 @@ How could a gauge that preserved BF16 perplexity (and helped compensated PyTorch
 #### Exact Mathematics Built From Basics
 
 ##### 1. Exact Classification of Gauge-Equivariant Discrete Projection (`Q.DISC-A`)
-Let $\mathcal{C} \subset \mathbb{R}^n$ be a finite nonempty codebook, $M \succ 0$ a curvature metric, and $P_{\mathcal{C}, M}(w) := \arg\min_{c \in \mathcal{C}}(w - c)^\top M(w - c)$ the optimal discrete encoder. For invertible $G$, transport the metric as $M' = G^{-\top} M G^{-1}$.
+Let $\mathcal{C} \subset \mathbb{R}^n$ be a finite nonempty codebook, $M \succ 0$ a curvature metric, and $P_{\mathcal{C}, M}(w) := \arg\min_{c \in \mathcal{C}}(w - c)^\top M(w - c)$ the set of minimizing codewords. A single-valued implementation must also transport the tie rule. For invertible $G$, transport the metric as $M' = G^{-\top} M G^{-1}$.
 
 > **Theorem 16.1 (Gauge-Equivariant Discrete Projection — `Q.DISC-A`).**
 > *Discrete projection commutes with the gauge — $P_{\mathcal{C}', M'}(Gw) = G P_{\mathcal{C}, M}(w)$ for every $w \in \mathbb{R}^n$ — **if and only if** the codebook itself transforms as*
 > $$\mathcal{C}' = G\,\mathcal{C}.$$
 
-*Whiteboard proof (4 lines) + 1-line Counterexample:* If $\mathcal{C}' = G\mathcal{C}$, distances match identically: $(Gw - Gc)^\top M'(Gw - Gc) = (w - c)^\top M(w - c)$. Conversely, evaluating at every $w \in \mathcal{C}$ forces unique zero-distance minimizer $Gw \in \mathcal{C}'$, and applying $G^{-1}$ gives $\mathcal{C}' = G\mathcal{C}$. $\square$
+*Whiteboard proof (4 lines) + 1-line Counterexample:* If $\mathcal{C}' = G\mathcal{C}$, distances match identically: $(Gw - Gc)^\top M'(Gw - Gc) = (w - c)^\top M(w - c)$. Conversely, evaluating at every $w \in \mathcal{C}$ forces unique zero-distance minimizer $Gw \in \mathcal{C}'$, and for each $c'\in\mathcal C'$ the input $G^{-1}c'$ forces the reverse inclusion. Hence $\mathcal C'=G\mathcal C$. $\square$
 **One-dimensional counterexample:** On $\mathcal{C} = \{-1, 0, 1\}$, $Q(0.4) = 0$, yet scaling by $G = 2$ gives $Q(2 \cdot 0.4)/2 = Q(0.8)/2 = \mathbf{0.5 \neq 0}$!
 
 In stock `llama.cpp`, `IQ2_XS` uses fixed 256-weight superblocks, shared FP16 scales, and discrete vector lattice grids — **$\mathcal{C}$ stays fixed while $G$ rotates $W$!** Meanwhile diagonal `imatrix` statistics are blind to rotated correlations. The lesson is sharp: **gauge utility is conditional on the discrete codebook and encoder.**
 
 ##### 2. 2D Kronecker-GPTQ & Compensation-Shadow Inversion (`Q.2`, `Q.2b`, `Q.8`)
-With inverse Cholesky factors $U^\top U = H^{-1}$ (input columns) and $V^\top V = \Gamma^{-1}$ (output rows), conditional Schur variances $S_j = U_{jj}^{-2}$ and $\tilde S_i = V_{ii}^{-2}$ yield:
+Take positive definite $H$ and $\Gamma$. With inverse Cholesky factors $U^\top U = H^{-1}$ (input columns) and $V^\top V = \Gamma^{-1}$ (output rows), conditional Schur variances $S_j = U_{jj}^{-2}$ and $\tilde S_i = V_{ii}^{-2}$ yield:
 1. **Exact 2D Causal Kronecker-GPTQ (`Q.2`, `[FORMALIZED]`):** Propagating both column errors rightward and row errors downward obeys $W - Q = V^\top E U$ and
    $$\operatorname{Tr}\!\bigl(\Gamma(W - Q)H(W - Q)^\top\bigr) = \sum_{i=1}^m \sum_{j=1}^n \tilde S_i\, S_j\, \delta_{ij}^2$$
    identically for ANY rounding grid (`1.26e-14` relative error in FP64, cutting loss `56%` below 1D-GPTQ and `84%` below RTN).
@@ -345,6 +414,59 @@ assert np.array_equal(best, [20, 12, 7, 4])
 `Lab 2 | Tied: L=0.5, R4=3.2 | Paired: L=0.0, R4=0.0 | bytes=9`
 `Lab 4 | Optimal depths T*(sigma): {0.0: 20, 0.001: 12, 0.01: 7, 0.1: 4}`
 
+#### When can two passes share a smaller reader?
+
+You have a cheap reader from the first pass and a second reader fitted after re-entry. Both consume the same input vector. Can the two readers share a smaller set of coordinates without sacrificing most of either map? The exact width from Chapter 15 can be discouraging. The approximate answer can be much better.
+
+Let $T_1,T_2$ be two nonzero linear maps on a common Euclidean domain. We choose a shared $k$-dimensional input subspace with orthogonal projector $P$. Once that space is fixed, least squares gives $T_iP$ for each map. Attach equal importance to each reader by defining
+
+$$
+A_i=\frac{T_i^\top T_i}{\|T_i\|_F^2},\qquad
+e_i(P)=\frac{\|T_i(I-P)\|_F^2}{\|T_i\|_F^2}=1-\operatorname{tr}(PA_i).
+$$
+
+##### Theorem 18.3 · A width test for two readers
+
+Write $s_k(M)$ for the sum of the $k$ largest eigenvalues of a symmetric matrix. The best worst-reader loss is
+
+$$
+\min_{\operatorname{rank}P=k}\max_i e_i(P)
+=1-\min_{0\le t\le1}s_k\big(tA_1+(1-t)A_2\big),
+$$
+
+where the left side ranges over orthogonal projectors. This is a two-criterion [fair PCA](https://papers.nips.cc/paper_files/paper/2019/hash/2201611d7a08ffda97e3e8c6b667a1bc-Abstract.html) calculation applied to readers. See also [Shen, Davis, Lu and Bai on eigenvalue optimization](https://arxiv.org/abs/2503.00299).
+
+**Proof.** The smaller of two captured fractions is at most any weighted average of them. For a fixed weight $t$, the best average is the sum of the top $k$ eigenvalues. To see this, diagonalize the mixture. The projector's diagonal entries lie in $[0,1]$ and sum to $k$. Putting all the weight on the largest eigenvalues attains the bound.
+
+Why can we go back from that average to the worse reader? Each projector gives a line in $t$ whose slope is the difference in its captured fractions. Their upper envelope is convex. At a minimizing interior weight, the active slopes bracket zero. Indeed the left derivative is the least active slope and the right derivative the greatest, by compactness of the projectors and the linear dependence on $t$. If the last chosen eigenvalue is tied, we can rotate the chosen directions continuously within that eigenspace between the two extreme choices. The slope passes through zero. At the left endpoint choose a nonnegative active slope, and at the right choose a nonpositive one. In all cases the worse reader attains the minimizing envelope value. $\square$
+
+**Try the tie.** Let each reader want one of two perpendicular unit coordinates. At $k=1$ the half-and-half mixture gives equal eigenvalues. A library routine might return the first axis, wiping out the second reader. The diagonal line retains 50% of each. Always check both achieved errors against the bound.
+
+**Now add a third reader.** Take three unit lines in the plane at $0^\circ,60^\circ,120^\circ$. Every line is within $30^\circ$ of a perpendicular to one of them. It therefore retains at most $1/4$ for its worst reader. An original axis attains that value. The uniform covariance mixture gives $I/2$, and no trace-one mixture can have largest eigenvalue below $1/2$. The two-reader equality has genuinely failed.
+
+##### A measured example from loop conversion
+
+Write $h=A(x)$, $v=h-x$, $w=A(h)-h$ and $s=\max(\|h\|_2,10^{-12})$. Two replacement branches used a correction of the form
+
+$$
+h+jv+cw+s\big(T_i(h/s)+b_i\big).
+$$
+
+Here $c$ controls the contribution of the repeated computation. It is zero for the one-pass branch. We analyzed only the two saved rank-32 maps $T_i$ acting on the common normalized input. The intercepts, branch coefficients and contextual computation lie outside this comparison.
+
+| Archived pair | Joint numerical rank | Worst relative squared error at width 32 | Equal-weight PCA at 32 | First width at or below 1% |
+|---|---:|---:|---:|---:|
+| Muse Glimmer 1.5 30B | 64 | 1.55024% | 1.59648% | 33 |
+| Qwen3.8 27B | 64 | 0.00314% | 0.00314% | 32 |
+
+These are calculations on one archived fit per model, with relative singular threshold $10^{-8}$ for the stacked rank. Both reached at most 10% error at width 25. Simple equal-weight PCA was a close rival. Exact rank alone would have missed that opportunity.
+
+**What would make this matter?** The calculation weights input directions isotropically. Real activations occupy some directions far more often than others. If $C$ is the second moment of the input, the expected squared error of an edit $E$ is $\operatorname{tr}(ECE^\top)$. To reflect that geometry, fit on $T_i C^{1/2}$ in whitened coordinates using calibration inputs only. Map the chosen reader back on the supported subspace. Check both errors on new documents. A direction outside calibration support has no such guarantee.
+
+Chapter 15 can price a chosen projection under a reader gain cap. Use the unnormalized projected maps for that step. If their cost exceeds a hard budget, the width formula alone cannot solve the constrained problem. Even a scalar target of 1 with unit reader gain and squared bank budget $1/4$ permits a fit of $1/2$ where exact fitting fails.
+
+**Decision for an intact transformer.** Compare the extra pass against a one-pass reader with the same causal prefix information, an ordinary trained adapter and a replay with comparable compute. Measure held-out token loss and task answers. Group uncertainty by document. The figures above concern only the archived linear components. They establish no change in perplexity, inference time or reasoning accuracy. [Reproduce the geometry on your own pair of factors](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs).
+
 #### When This Works — and Where It Breaks
 - **Strengths:** Proves equal-storage paired quantization can beat tied quantization when cross-pass Jacobians are non-collinear and residual error aligns with differential directions ($D_\perp^\top r \neq 0$); establishes exact frozen-KV isolation (`U.L2-A`) and finite depth ceilings (`U.L4-B`).
 - **Limitations & Failure Boundaries:** (1) Stage 3 `PQ4` tested `M_9 down_proj` (not full 64-layer deployment); coupled Schur `PQ4` won NLL (`-0.01153`) yet trailed on KL (`1.0019×`) due to 16-block calibration variance. (2) Stage 2 has NOT yet demonstrated multi-hop algorithmic reasoning surpassing conventional fine-tuning — that remains an open preregistered test (`ADCL`). (3) Distinguish index width (`4-bit`) from packed page payload (`4.000 bpw` Kraft) and total artifact bytes (`4.125 bpw` Track A).
@@ -365,7 +487,7 @@ These four problems bring together continuous linear algebra (`Q.2`, `Q.3`), dis
 <!-- PROBLEM_START: 5.1 | ★ Computation | Schur Complements & Compensation-Shadow Inversion -->
 **(a) Exact 2×2 Schur Complement Reduction:** Two correlated inputs $(x_1, x_2)$ have covariance $H_A = \begin{pmatrix} 1 & 0.98 \\ 0.98 & 1 \end{pmatrix}$. Suppose weight $w_1$ is rounded with error $\delta_1$. Compute:
 1. The uncompensated Round-To-Nearest (RTN) squared output error $H_{11}\delta_1^2$;
-2. The optimal compensating update $\Delta_2^\star = -\frac{H_{12}}{H_{22}}\delta_1$ on $w_2$, the surviving Schur conditional variance $S_1 = H_{11} - H_{12}^2 / H_{22}$, and the exact factor by which error drops!
+2. With $\delta_1=w_1-q_1$, find the optimal increment in $w_2+\Delta_2$, the surviving linear residual variance $S_1 = H_{11} - H_{12}^2 / H_{22}$, and the exact factor by which error drops!
 
 **(b) Compensation-Shadow Inversion (`Q.2b`):** Now compare Layer A ($H_A = \begin{pmatrix} 1 & 0.98 \\ 0.98 & 1 \end{pmatrix}$) against an isotropic Layer B ($H_B = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$).
 1. Compute $\operatorname{Tr}(H_A)$ and $\operatorname{Tr}(H_B)$: how does a naive RTN / `imatrix` bit allocator divide bits between them?
@@ -374,7 +496,7 @@ These four problems bring together continuous linear algebra (`Q.2`, `Q.3`), dis
 <!-- SOLUTION_START: Show Worked Solution (Problem 5.1) -->
 **(a) Exact Schur Reduction at $\rho = 0.98$:**  
 1. Uncompensated RTN suffers $H_{11}\delta_1^2 = \mathbf{1.00\,\delta_1^2}$.
-2. Updating $w_2$ by $\Delta_2^\star = \mathbf{-0.98\,\delta_1}$ leaves surviving Schur variance
+2. Updating $w_2$ by $\Delta_2^\star = \mathbf{+0.98\,\delta_1}$ leaves surviving Schur variance
    $$S_1 = 1 - 0.98^2 = 1 - 0.9604 = \mathbf{0.0396},$$
    a **$1 / 0.0396 \approx \mathbf{25.25\times}$** drop in squared output error!
 

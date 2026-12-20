@@ -40,7 +40,7 @@ This reference appendix supports all 21 chapters so that a practitioner armed wi
 | **Riccati ODE** | Matrix differential equation $\dot C = DC + CD - 2C^2$ governing logistic feature competition. | Ch. 13 |
 | **Gauge symmetry** | Coordinate change $(W_1, W_2) \mapsto (MW_1, W_2 M^{-1})$ preserving exact real-arithmetic output. | Ch. 15 |
 | **Hankel singular values** $\sigma_j$ | Square roots of eigenvalues of $PQ$ — gauge-invariant importance of each internal channel. | Ch. 15 |
-| **Schur complement** $S_j$ | Conditional variance $\operatorname{Var}(x_j \mid x_{>j})$ surviving optimal linear error compensation. | Ch. 16 |
+| **Schur complement** $S_j$ | Residual variance after optimal linear prediction for centered inputs. For jointly Gaussian inputs this equals the conditional variance. In general the conditional mean may be nonlinear. | Ch. 16 |
 | **Woodbury identity** | Exact fast inverse of block-diagonal plus rank-$r$ update $(D + UU^\top)^{-1}$. | Ch. 17 |
 | **Kraft prefix code** | Variable-length binary code ($\sum 2^{-\ell_j} \le 1$) packing 4-bit pages at exact `4.000 bpw`. | Ch. 18 |
 | **Krylov plateau** | Step where appending further powers $CA^T$ adds no new linearly independent rows to $\mathcal{O}_T$. | Ch. 18 |

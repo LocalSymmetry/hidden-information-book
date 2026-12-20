@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""verify_practice_problems.py — Mechanically verify EVERY numerical & algebraic answer across all 24 Practice Problems (Parts I–VI)."""
+"""verify_practice_problems.py — Check selected calculations for the 24 practice problems in Parts I–VI."""
 from __future__ import annotations
 
 import json
@@ -478,6 +478,14 @@ def main() -> None:
     # =========================================================================
 
     # Problem 5.1: Schur Complements (rho=0.98) & Compensation-Shadow Inversion
+    # Check the sign of the actual weight increment on four centered rows.
+    for corr in (0.98, 0.99):
+        rows = [(u, corr*u + math.sqrt(1-corr*corr)*v)
+                for u in (-1., 1.) for v in (-1., 1.)]
+        def loss(increment):
+            return sum((x - increment*y)**2 for x, y in rows)/len(rows)
+        assert math.isclose(loss(corr), 1-corr*corr, abs_tol=1e-12)
+        assert loss(corr) < loss(0.) < loss(-corr)
     rho_51 = 0.98
     S1_51 = 1.0 - rho_51**2  # 0.0396
     red_51 = 1.0 / S1_51     # 25.2525x

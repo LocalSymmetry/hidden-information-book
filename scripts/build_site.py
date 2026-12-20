@@ -491,6 +491,9 @@ Every headline result in *Hidden Information* is listed below with its exact mat
 | **`ACT.2a–2g`** | Affine Lift, Gating Pullback (`P ↔ D`), Deep Bias-Free ReLU Ray Wall | Ch. 9 | `[PROVED]` `[FORMALIZED]` | `ActivationStructure.lean` (`silent_gate_iff`, `pos_homog_ray_blind`) | Homogeneity stops when biases or RMSNorm enter |
 | **`ACT.3–4`** | Normalized Probe Gram $C_\phi$, 3-Pt Identities, `199×` Outlier Dominance, Small-Bias $\Theta(b)$, Radon/Hermite/Walsh | Ch. 10–11 | `[PROVED]` `[FORMALIZED]` `[NUMERICALLY CHECKED]` | `ActivationStructure.lean` (`three_point_identities`), Lab E | No globally dominant activation; requires pairing to data geometry |
 | **`U.6`** | Fixed-Feature Spectral Speed, SwiGLU Binding Leap (`-6c_2 α`), Riccati Starvation, Unit-Norm Env Agreement, 4-Gate FWER | Ch. 12–14 | `[PROVED]` `[EMPIRICAL]` | `PARITY-DYN-02`, `SHORTCUT-CAP-03B`, `NEURAL-DISTILL-04` | Fidelity debt $\alpha_{\mathrm{eff}}^{-2}$; zero-variance shortcuts unidentifiable |
+| **`READ.1`** | Exact placement of nested feature banks and hard anchors | Ch. 15, Theorem 15.2 | `[PROVED]` | Adapted row basis and allocation | Simultaneous linear access on fixed examples |
+| **`READ.2`** | Minimum energy under two bounded readouts | Ch. 15, Theorem 15.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Positive spectral part and shortest lift | Shared free space and charged raw bank |
+| **`READ.3`** | Best worst-reader relative error at fixed width | Ch. 18, Theorem 18.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Two-criterion fair PCA | Two readers, no simultaneous power cap |
 | **`Q.3 / Q.3b`** | Optimal $\mathrm{GL}_d$ Hankel Balancing ($H_d M_{\mathrm{bal}}$) & Latent Truncation ($\sum_{j>r}\sigma_j^2$) | Ch. 15, 20 | `[PROVED]` `[FORMALIZED]` | `OperatorQuotientV2.lean` | Continuous surrogate; verify discrete codebooks separately (`Q.DISC-A`) |
 | **`Q.2 / Q.2b / Q.8`** | 2D Kronecker-GPTQ Schur Exactness, Compensation-Shadow Inversion, Balanced-GMD | Ch. 16 | `[PROVED]` `[FORMALIZED]` `[NUMERICALLY CHECKED]` | `OperatorQuotientV2.lean` (`1.26e-14` FP64) | Exact for local quadratic surrogate, not end-to-end model KL |
 | **`Q.DISC-A`** | Gauge-Equivariant Discrete Projection (`iff C' = G C`) | Ch. 16 | `[PROVED]` `[COUNTEREXAMPLE]` | Exact 4-line proof + 1D counterexample $Q(0.8)/2 \neq Q(0.4)$ | Explains stock native GGML gauge failures vs. PyTorch |
@@ -568,7 +571,7 @@ def build_evidence_md_and_json() -> tuple[str, dict]:
     manifest = {
         "edition": "2.0-public",
         "organization": "LocalSymmetry / Gnomon Research Series",
-        "note": "Reported preregistered results from the companion research archive. Once inspected (e.g., Qwen3-4B 100K T split), splits become historical certification suites; new iterations require fresh untouched confirmation splits.",
+        "note": "Study status is claim-specific. Inspected panels are historical. New confirmation requires an independent split.",
         "claims": [
             {
                 "claim_id": "Q-SINK-IQ2XXS-001",
@@ -700,8 +703,13 @@ def build_evidence_md_and_json() -> tuple[str, dict]:
                 "wt103_16x_ppl": 12.0751,
                 "wins_vs_pa_am_4x_8x_16x": ["23/24 (p=2.38e-7)", "24/24 (p=1.19e-7)", "21/24 (p=1.67e-6)"],
                 "quality_10x_prefill_acc_pct": 59.22,
-                "guardrails_pass": True,
-                "status": "PREREGISTERED / PASS",
+                "status": "HISTORICAL REANALYSIS / BASELINE PARITY REVIEW",
+                "guardrails_pass": None,
+                "baseline_parity": {"planned_nll_tolerance": 0.001, "runner_tolerance": 0.01,
+                    "observed_abs_nll_difference": 0.0027229786, "met_planned_tolerance": False},
+                "analysis": "Paired two-sided Wilcoxon signed-rank on 24 document losses. Prior exposure. QuALITY questions nested within 20 articles.",
+                "prefix_slots": [352, 240, 184],
+                "scored_transitions_per_continuation": 127,
             },
             {
                 "claim_id": "KV-HYBRID-CUT-008",
@@ -719,12 +727,32 @@ def build_evidence_md_and_json() -> tuple[str, dict]:
         ],
     }
 
-    md = r"""# Preregistered Empirical Evidence Ledger
+    manifest["claims"].extend([
+        {"claim_id": "READ-DIGITS-009", "chapter": 14, "model": "64-32-10 tanh",
+         "split": "1200 train, 597 test, same split for ten seeds", "status": "NUMERICALLY CHECKED / RECOVERY PREDICTION MISSED",
+         "full_digit_accuracy_pct": 36.35, "full_refit_pct": 78.64, "prediction_pct": 80,
+         "frozen_refit_pct": 97.82, "source": "labs/digits_results.json"},
+        {"claim_id": "READ-PAIR-010", "chapter": 18, "model": "Glimmer and Qwen fitted linear corrections",
+         "split": "One archived fit per model", "status": "MATRIX DIAGNOSTIC ONLY",
+         "relative_squared_error_pct_width_32": [1.55024, 0.00314],
+         "source": "labs/reader_geometry.json"}
+    ])
+
+    md = r"""# Empirical Evidence Ledger
 ### *Exact Byte Budgets, Splits, Paired Statistical Tests, and Guardrail Verdicts*
 
 > **Badges:** `[PREREGISTERED]` · `[EMPIRICAL]` · `[FAILED GATE]`
 
-Every major empirical claim in *Hidden Information* maps directly to the structured manifest below (also downloadable as machine-readable [`evidence.json`](evidence.json)).
+Read each entry with its own study design and status. The [structured manifest](evidence.json) separates prior experiments, historical reanalysis and new checks.
+
+## What remains readable after a model changes?
+
+| Claim ID | Design | Result | Limit |
+|---|---|---|---|
+| `READ-DIGITS-009` | 10 runs on one handwritten-digit split | After full adaptation the raw reader scored 36.35% and a refit recovered 78.64%. Frozen-trunk refitting recovered 97.82%. | The 80% full-adaptation prediction failed. Grouping the original probabilities won on parity. |
+| `READ-PAIR-010` | Two archived pairs of rank-32 reader matrices | Shared width 32 gave 1.55024% and 0.00314% worst relative squared error. | Isotropic linear maps only. No language evaluation. |
+
+[Reproduction code and per-seed results](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs)
 
 ---
 
@@ -768,6 +796,8 @@ Every major empirical claim in *Hidden Information* maps directly to the structu
 | `KV-EB-VFREEZE-007` | `Qwen3-4B` `WikiText-103/test` (`4× / 8× / 16×`) | PPL **`11.34 / 11.52 / 12.08`** vs `PA-AM` `12.10/12.61/13.06` & `TopK` `11.76/12.28/12.91` | Beats `PA-AM` `23/24`, `24/24`, `21/24` ($p \le 1.67\times 10^{-6}$) |
 | `KV-QUALITY-007b` | `Qwen3-4B` NYU `QuALITY` (`179` MCQs, `10×` prefill) | MIT AM `35.20%` → `PA-AM` `57.54%` → **`eb_coupled_del_vfreeze` `59.22%`** (Full KV `67.60%`) | `PA-AM` vs MIT AM $+22.34$ pp ($p = 4.71\times 10^{-6}$) |
 | `KV-HYBRID-CUT-008` | `Qwen3.8-27B` `3:1` Hybrid Causal Cut (`cut=24`, FP32 core) | Live `M_9`: **`83.9% D / 16.1% K`** (`M_8`: `78.3% D / 21.5% K`); Frozen `t=2` KV: **`99.99% D / 0.00% K`** at `+0.00247` nats (`+0.25%` PPL) | `D > K` `20/24` (`M_9`), `22/24` (`M_8`); `Gate 3 ≤ 0.0030` |
+
+**Scope of KV-EB-VFREEZE-007 and the 59.22% result.** These were previously inspected panels. The p-values for the perplexity comparisons use two-sided paired Wilcoxon signed-rank tests on 24 document losses. A baseline injection check recorded a 0.002723 nats difference, above the planned 0.001 threshold and below the implemented 0.01 threshold. The combined method used another injection path. See [Chapter 20](ch20.html) for the scoring units and interpretation.
 
 *Download raw structured manifest:* [`evidence.json`](evidence.json).
 """

@@ -1,7 +1,7 @@
 {
   "edition": "2.0-public",
   "organization": "LocalSymmetry / Gnomon Research Series",
-  "note": "Reported preregistered results from the companion research archive. Once inspected (e.g., Qwen3-4B 100K T split), splits become historical certification suites; new iterations require fresh untouched confirmation splits.",
+  "note": "Study status is claim-specific. Inspected panels are historical. New confirmation requires an independent split.",
   "claims": [
     {
       "claim_id": "Q-SINK-IQ2XXS-001",
@@ -164,8 +164,21 @@
         "21/24 (p=1.67e-6)"
       ],
       "quality_10x_prefill_acc_pct": 59.22,
-      "guardrails_pass": true,
-      "status": "PREREGISTERED / PASS"
+      "status": "HISTORICAL REANALYSIS / BASELINE PARITY REVIEW",
+      "guardrails_pass": null,
+      "baseline_parity": {
+        "planned_nll_tolerance": 0.001,
+        "runner_tolerance": 0.01,
+        "observed_abs_nll_difference": 0.0027229786,
+        "met_planned_tolerance": false
+      },
+      "analysis": "Paired two-sided Wilcoxon signed-rank on 24 document losses. Prior exposure. QuALITY questions nested within 20 articles.",
+      "prefix_slots": [
+        352,
+        240,
+        184
+      ],
+      "scored_transitions_per_continuation": 127
     },
     {
       "claim_id": "KV-HYBRID-CUT-008",
@@ -191,6 +204,30 @@
       "frozen_kv_T3_ppl_cost_nats": 0.00247,
       "guardrails_pass": true,
       "status": "PREREGISTERED / PASS (Gate 3 FP32 max=0.0030)"
+    },
+    {
+      "claim_id": "READ-DIGITS-009",
+      "chapter": 14,
+      "model": "64-32-10 tanh",
+      "split": "1200 train, 597 test, same split for ten seeds",
+      "status": "NUMERICALLY CHECKED / RECOVERY PREDICTION MISSED",
+      "full_digit_accuracy_pct": 36.35,
+      "full_refit_pct": 78.64,
+      "prediction_pct": 80,
+      "frozen_refit_pct": 97.82,
+      "source": "labs/digits_results.json"
+    },
+    {
+      "claim_id": "READ-PAIR-010",
+      "chapter": 18,
+      "model": "Glimmer and Qwen fitted linear corrections",
+      "split": "One archived fit per model",
+      "status": "MATRIX DIAGNOSTIC ONLY",
+      "relative_squared_error_pct_width_32": [
+        1.55024,
+        0.00314
+      ],
+      "source": "labs/reader_geometry.json"
     }
   ]
 }

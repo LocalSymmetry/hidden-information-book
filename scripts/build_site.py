@@ -623,6 +623,8 @@ This selection links the main claims to their evidence. A formal badge covers th
 | **`ORDER.1`** | Two orders and the sharp error in a score difference | Ch. 14, Theorem 14.2 | `[PROVED]` `[NUMERICALLY CHECKED]` | Integrate cyclic differences | Additive content and position, bounded errors |
 | **`MESSAGE.1`** | Near-exact finite messages and a sharp encoder bound | Ch. 14, Theorem 14.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `message_bound.py` | Fixed context, row-stochastic factors, no bypass. The rigidity conclusion requires equal alphabet sizes. |
 | **`EDIT.1`** | Minimum dimension of the error span for a fixed linear edit | Ch. 15, Theorem 15.4 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and exact rational examples in `boundary.py` | Full Cartesian grid, fixed linear reader and a possibly oblique projector. No norm guarantee. |
+| **`RING.1`** | Count common orthogonal blocks from a connected graph of pairs | Ch. 15, Theorem 15.5 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `ring.py` | At least three supported external legs. Linear arithmetic for bounded ring dimensions |
+| **`WRITE.1`** | Exact width of a normalized Boolean head | Ch. 15, Theorem 15.6 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `check_writes.py` | Both bit writes, exact linear updates. Readout class specified |
 | **`READ.1`** | Exact placement of nested feature banks and hard anchors | Ch. 15, Theorem 15.2 | `[PROVED]` | Adapted row basis and allocation | Simultaneous linear access on fixed examples |
 | **`READ.2`** | Minimum energy under two bounded readouts | Ch. 15, Theorem 15.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Positive spectral part and shortest lift | Shared free space and charged raw bank |
 | **`READ.3`** | Best worst-reader relative error at fixed width | Ch. 18, Theorem 18.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Two-criterion fair PCA | Two readers, no simultaneous power cap |
@@ -1720,7 +1722,7 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.3},
+  edition   = {2nd, revision 2.1.4},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -1731,7 +1733,7 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can See — and What They Cannot"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.3"
+version: "2.1.4"
 date-released: "2026-12-20"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:

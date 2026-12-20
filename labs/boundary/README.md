@@ -2,6 +2,12 @@
 
 **An open experiment and mathematical notes.** Start with [the two-box experiment](https://localsymmetry.github.io/hidden-information-book/labs/two-boxes.html). Every displayed answer comes from a recorded run. A person with a browser can inspect a failure. A person with standard Python can check every count and the exact small proofs. Only new model runs require the weights and a GPU.
 
+## Can a task force a residual stream?
+
+[Compare two machines or change the head budget](https://localsymmetry.github.io/hidden-information-book/labs/overlap.html). [Overlap.md](Overlap.md) proves the three-command result, the common-function test, the tied update bound and the minimax law for bounded mixtures. [Channels.md](Channels.md) gives the shared graph criterion, the state dimensions for finite controls, the path bounds and a moment calculation for reused noise.
+
+Run `python check_overlap.py` with Python 3.10+, NumPy and SciPy. For a linear graph, `carry_columns` propagates coefficients by original source, `recover` gives a minimax reader and its collision witness and `skip_estimate` tests feasible linear task triples. The calculations use synthetic inputs and require no model weights.
+
 ## What should a network keep?
 
 [Change the noise or the attention heads](https://localsymmetry.github.io/hidden-information-book/labs/selectivity.html). The [companion](Selectivity.md) derives the optimum for noisy bilinear trees, the sibling test, a family whose best wiring changes with the noise and a condition for sharing keys in scaled dot-product attention. All results have written proofs. The illustrations use synthetic tasks.

@@ -55,7 +55,7 @@
             <a href="ch15.html">Read Chapter 15 →</a>
           </nav>
           <h1>Which distinctions survive a change?</h1><p class="guide-intro">Changing coordinates, editing a fact and updating a memory are three different operations. Follow what each one promises to preserve.</p>
-          <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide15.html#gauge-symmetry" data-aliases="gauge|gauges">Gauge symmetry</a><a href="guide15.html#hankel-singular-values" data-aliases="">Hankel singular values</a><a href="guide15.html#projector" data-aliases="projection|projectors">Projector</a><a href="guide15.html#tensor-unfolding" data-aliases="unfolding">Tensor unfolding</a><a href="guide15.html#reduced-gram-matrix" data-aliases="reduced Gram matrices|Gram matrix">Reduced Gram matrix</a><a href="guide15.html#future-equivalence" data-aliases="">Future equivalence</a><a href="guide15.html#linear-readout" data-aliases="">Linear readout</a><a href="guide15.html#polynomial-readout" data-aliases="polynomial answer|binary products">Polynomial readout</a><a href="guide15.html#output-gain" data-aliases="minimum gain|gain">Output gain</a><a href="guide15.html#routed-binary-tree" data-aliases="binary tree|pair tree">Routed binary tree</a><a href="guide15.html#residual-connection" data-aliases="">Residual connection</a><a href="guide15.html#suffix-map" data-aliases="">Suffix map</a><a href="guide15.html#antichain" data-aliases="">Antichain</a><a href="guide15.html#key-contrast" data-aliases="">Key contrast</a></div></nav>
+          <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide15.html#gauge-symmetry" data-aliases="gauge|gauges">Gauge symmetry</a><a href="guide15.html#hankel-singular-values" data-aliases="">Hankel singular values</a><a href="guide15.html#projector" data-aliases="projection|projectors">Projector</a><a href="guide15.html#tensor-unfolding" data-aliases="unfolding">Tensor unfolding</a><a href="guide15.html#reduced-gram-matrix" data-aliases="reduced Gram matrices|Gram matrix">Reduced Gram matrix</a><a href="guide15.html#future-equivalence" data-aliases="">Future equivalence</a><a href="guide15.html#linear-readout" data-aliases="">Linear readout</a><a href="guide15.html#polynomial-readout" data-aliases="polynomial answer|binary products">Polynomial readout</a><a href="guide15.html#output-gain" data-aliases="minimum gain|gain">Output gain</a><a href="guide15.html#routed-binary-tree" data-aliases="binary tree|pair tree">Routed binary tree</a><a href="guide15.html#residual-connection" data-aliases="">Residual connection</a><a href="guide15.html#suffix-map" data-aliases="">Suffix map</a><a href="guide15.html#antichain" data-aliases="">Antichain</a><a href="guide15.html#key-contrast" data-aliases="">Key contrast</a><a href="guide15.html#shared-path" data-aliases="">Shared path</a><a href="guide15.html#addressed-read" data-aliases="">Addressed read</a></div></nav>
           <section id="gauge-symmetry" class="definition">
           <h2>Gauge symmetry</h2>
           <div class="word-body">
@@ -154,6 +154,20 @@
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Vaswani et al.</a> define scaled dot-product attention. <a href="labs/selectivity.html#sharing">Compare three heads</a>.</p>
+        </section><section id="shared-path" class="definition">
+          <h2>Shared path</h2>
+          <div class="word-body">
+            <div><p>A shared path performs the same computation on the input for every command. A separate branch can supply a correction that depends on the command.</p><p>For two numbers, copying both and adding a requested number into its slot works. Doubling both and subtracting the other number also works. A third independent number can distinguish the designs when only one number fits through the correction branch.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/2410.22264" target="_blank" rel="noopener">Block et al.</a> study a common linear base with small adapters. <a href="labs/overlap.html">Try three commands</a>.</p>
+        </section><section id="addressed-read" class="definition">
+          <h2>Addressed read</h2>
+          <div class="word-body">
+            <div><p>An addressed read uses a request to choose which stored value to retrieve.</p><p>A desk holds three cards with 4, 12 and 9 on them. If a request for the second card arrives before the cards are put away, one number suffices. If any card can be requested later, remembering just the 12 loses two possible answers.</p></div>
+
+          </div>
+          <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/2406.09347" target="_blank" rel="noopener">Bhattamishra et al.</a> use indexing tasks to study memory in sequence models. <a href="labs/overlap.html#pool">Compare one and two heads</a>.</p>
         </section>
           <section class="guide-check">
             <h2>Check yourself</h2><p>Two groups of values are all zero, with total weights 1 and 4. Add a value of 1 with weight 2 to each group. Can the old averages alone predict the new ones?</p>

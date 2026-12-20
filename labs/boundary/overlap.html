@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-font="serif">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can a task force a residual stream? · Hidden Information</title>
+<link rel="stylesheet" href="../assets/vendor/type/type.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/book.js" defer></script>
+<style>
+main{width:min(900px,92%);margin:0 auto 4rem}header,nav,.spread,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}header,.spread{justify-content:space-between}header{padding:.85rem 0;border-bottom:2px solid var(--green)}header a,nav{font:bold .79rem var(--font-sans);letter-spacing:.075em;text-transform:uppercase}header a{color:var(--green)}a{text-underline-offset:.16rem}h1,h2,summary{font-family:var(--font-serif);line-height:1.12;color:var(--green)}h1{font-size:clamp(2rem,5.3vw,3.15rem);margin:1.05rem 0 .55rem;letter-spacing:-.018em}h2{font-size:1.55rem;margin:1.25rem 0 .65rem}p{max-width:80ch;margin:.5rem 0 .8rem;line-height:1.44}.eq{font-family:var(--font-mono);font-size:.91em;white-space:nowrap}
+button,select{background:var(--paper);color:var(--green);font:600 .97rem var(--font-sans);cursor:pointer;border:1px solid var(--green);border-radius:3px;padding:.34rem .6rem;min-height:41px}nav button{min-height:34px;font-size:.84rem}button:hover,select:hover{background:var(--raised)}:focus-visible{outline:3px solid var(--red-orange);outline-offset:3px}.controls{display:grid;grid-template-columns:1fr 1fr 1.6fr auto;gap:.9rem;align-items:end;padding:.8rem 0;border-top:1px solid var(--rule)}label,.legend,.spread,output,table{font-family:var(--font-sans);font-size:.88rem;font-weight:600}.controls select{margin-top:.25rem;width:100%}.controls button{background:var(--green);color:var(--paper)}
+main{max-width:875px}.set{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.7rem 0}
+button[aria-pressed=true],button.action{background:var(--green);color:var(--paper)}
+input[type=range]{accent-color:var(--green);cursor:ew-resize;min-height:34px;width:100%;margin:.15rem 0;display:block}
+.group,.compare{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:.7rem 0}
+.group{padding:.5rem 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+output,.vector,.num,td{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.group label{display:block}output{float:right;font-size:1rem}
+.compare{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
+h3{font:700 1.14rem var(--font-sans);color:var(--green);margin:.1rem 0 .45rem}
+.panel{padding:.7rem 0;border-top:2px solid var(--green)}
+.panel.alt{border-color:var(--violet)}.panel.alt h3{color:var(--violet)}
+.row{display:flex;align-items:center;gap:.4rem;justify-content:space-between;font:500 .94rem var(--font-sans);padding:.36rem .1rem}
+.vector{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:54%;font-size:1rem;text-align:center}
+.vector span{padding:.24rem .1rem;background:var(--raised);line-height:1.4}
+.vector span.chosen{color:var(--paper);background:var(--green);font-weight:700}
+.vector span.fail{border:2px solid var(--red-orange);font-weight:700}
+.total{border-top:1px solid var(--rule);font-weight:700}
+.insight{border-left:3px solid var(--green);background:var(--raised);padding:.65rem .85rem;max-width:none;line-height:1.45}
+.note,footer{font-size:.96rem;color:var(--slate);line-height:1.48}
+footer{margin-top:1.4rem;padding:.9rem 0;border-top:1px solid var(--rule)}
+#cmd{text-align:center;margin:.35rem auto .8rem;font-family:var(--font-sans)}
+.num{font-weight:700}
+.bar{height:.7rem;background:var(--rule);margin:.5rem 0}
+.bar span{display:block;height:100%;background:var(--green)}
+.parallel .bar span{background:var(--violet)}
+.label{display:flex;flex-wrap:wrap;justify-content:space-between;font:600 1rem var(--font-sans);gap:.4rem}
+.parallel{margin:1.35rem 0 .65rem}
+.readers{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;padding:.7rem 0;border-bottom:1px solid var(--rule)}
+.readers p{margin:.15rem 0 .55rem}
+#mix{font:600 .96rem var(--font-mono);margin:.75rem 0}
+#truth{font:700 1.02rem var(--font-mono)}
+details{margin:.6rem 0 1.3rem}
+small{font:500 .86rem var(--font-sans);color:var(--slate)}
+@media(max-width:650px){.compare{grid-template-columns:1fr;gap:.5rem}
+.group{gap:.6rem}.group label{font-size:.82rem}.group output{float:none;display:block}
+h1{font-size:2.05rem}h2{font-size:1.4rem}.readers{gap:.6rem}
+.set button{font-size:.85rem;padding:.25rem .45rem}
+.vector{max-width:210px}.row{padding:.22rem 0}#mix{font-size:.79rem}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="../ch15.html#can-a-task-force-a-residual-stream">← Chapter 15</a><nav aria-label="Reading preferences">Hidden Information · Lab 07<button id="theme-toggle" type="button" aria-label="Toggle light or dark theme">◐</button><button id="font-toggle" type="button" aria-label="Toggle reading font">Aa</button></nav></header>
+<h1>Can a task force a residual stream?</h1>
+<p>Each command doubles one number and leaves the others alone. Both machines add a correction to a shared calculation. The correction gets to read just <strong>one real number</strong> from a continuous encoder. Can you tell which machine copies the input?</p>
+
+<div class="group">
+<label>A <output id="av" for="a"></output><input id="a" type="range" min="-9" max="9" step="1" value="3"></label>
+<label>B <output id="bv" for="b"></output><input id="b" type="range" min="-9" max="9" step="1" value="5"></label>
+<label>C <output id="cv" for="c"></output><input id="c" type="range" min="-9" max="9" step="1" value="2"></label>
+</div>
+<div class="set" aria-label="Test a command">
+<button id="cmdA" type="button" aria-pressed="true">Double A</button>
+<button id="cmdB" type="button" aria-pressed="false">Double B</button>
+<button id="cmdC" type="button" aria-pressed="false">Try the third command</button>
+<button id="reset" type="button">Reset</button>
+</div>
+<p id="cmd">Requested answer &nbsp;<span id="truth"></span></p>
+<div class="compare">
+<div class="panel"><h3>Copy, then add</h3><div id="copy"></div></div>
+<div class="panel alt"><h3>Double A and B first</h3><div id="double"></div></div>
+</div>
+<p class="insight" id="lesson" aria-live="polite"></p>
+<details><summary>Why can’t the second machine be repaired?</summary>
+<p>For the first two commands the second machine can subtract the unrequested number. For the third, it needs the entire correction (−A, −B, C). Recovering these three independent real quantities from one continuous scalar message is impossible. The theorem goes further. With three commands every possible shared calculation must be the identity, up to a constant that can move between branches.</p>
+<p>The sliders show sample values. The proof requires a continuum of possible inputs. On a finite list of triples an unrestricted lookup table could encode them all in one number.</p>
+</details>
+
+<h2 id="pool">What if a reader can only average?</h2>
+<p>A separate experiment asks for one packet out of several. Each head reports a weighted average. A common path carries the old register unchanged. The sign of the update arrives after the reads. Compare the smallest worst-case error in the final answer.</p>
+<div class="group">
+<label>Packets<select id="n"><option>2</option><option>3</option><option>4</option><option>8</option><option>16</option></select></label>
+<label>Weight ratio <output id="rv" for="odds"></output><input id="odds" type="range" min="1" max="32" step="1" value="3"></label>
+<label>Error radius <output id="ev" for="noise"></output><input id="noise" type="range" min="0" max="0.5" step="0.01" value=".05"></label>
+</div>
+<div class="set">
+<button type="button" id="apart" aria-pressed="true">Separate errors</button>
+<button type="button" id="same" aria-pressed="false">One shared error</button>
+<button type="button" id="silent">No noise</button>
+</div>
+<div id="mix"></div>
+<div class="readers">
+<div><h3>High read</h3><p id="high"></p><small>All other packets share the rest equally.</small></div>
+<div><h3>Low read</h3><p id="low"></p><small>Subtracting some of this read can cancel the other packets.</small></div>
+</div>
+<div class="parallel" style="margin-top:1rem">
+<div class="label">One head <span id="error1" class="num"></span></div>
+<div class="bar"><span id="bar1"></span></div>
+</div>
+<div class="label">Two or more heads <span id="error2" class="num"></span></div>
+<div class="bar"><span id="bar2"></span></div>
+<p id="compare" class="insight" aria-live="polite"></p>
+<p class="note">Both bars run from zero to one. Smaller is better. Each packet can be any vector of length at most one. The weight ratio bounds the largest weight divided by the smallest within one head. An error of one is always possible by ignoring the readings and guessing zero for the packet.</p>
+<details><summary>Where does the noise go?</summary>
+<p>For two packets and a weight ratio of three, the high read takes ¾ of the requested packet and ¼ of the other. The low read reverses those weights. Multiply the high read by 1.5 and subtract half the low read. The unwanted packet cancels. Separate disturbances can reinforce one another with total gain 2. The same disturbance in both readings has gain 1.</p>
+<p>This model permits arbitrary logits within the ratio budget, leaves the packet vectors unchanged, and bounds disturbances after pooling. It does not assume a particular trained Transformer.</p>
+</details>
+<footer><a href="../ch15.html#can-a-task-force-a-residual-stream">Chapter 15</a> · <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Overlap.md">Read the proofs</a> · <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Channels.md">Shared paths</a> · <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/check_overlap.py">Python checks</a></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const put=(id,v)=>{el(id).textContent=v};
+const label=x=>String(x).replace('-','−');
+const show=(a,i=-1,fail=false)=>'<span class="vector">'+a.map((x,k)=>'<span class="'+(fail&&x!==0?'fail':k===i?'chosen':'')+'">'+label(x)+'</span>').join('')+'</span>';
+const row=(name,a,i,fail,cls='')=>'<div class="row '+cls+'">'+name+show(a,i,fail)+'</div>';
+let choice=0,shared=false;
+function task(a,i){
+  const base=[2*a[0],2*a[1],a[2]],delta=a.map((x,k)=>k===i?x:0),truth=a.map((x,k)=>x+delta[k]);
+  return {base,truth,delta,needed:truth.map((x,k)=>x-base[k])};
+}
+function renderTask(){
+  const v=['a','b','c'].map(id=>{put(id+'v',label(+el(id).value));return +el(id).value});
+  const {base,truth,delta,needed}=task(v,choice);
+  ['cmdA','cmdB','cmdC'].forEach((id,i)=>el(id).setAttribute('aria-pressed',String(i===choice)));
+  put('truth','('+truth.map(label).join(', ')+')');
+  el('copy').innerHTML=row('Shared path',v)+row('Add',delta,choice)+row('Answer',truth,choice,false,'total');
+  el('double').innerHTML=row('Shared path',base)+row(choice===2?'Would need':'Add',needed,choice===2?-1:1-choice,choice===2)+
+    (choice===2?'<div class="row total">Needs three independent values</div>':row('Answer',truth,choice,false,'total'));
+  put('lesson',choice===2?'The third command settles it. The second machine needs a correction that depends independently on A, B and C. One continuous number cannot carry all three for every input.':'Both answers agree for every input. The second machine reads '+(choice?'A':'B')+' and subtracts it. Try the third command to separate them.');
+}
+function cost(n,R,eta,common){
+  const a=R/(R+n-1),b=1/(1+(n-1)*R);
+  const c=R===1?0:(1-b)/(a-b),k=R===1?0:(1-a)/(a-b);
+  return {a,b,c,k,one:Math.min(1,(1-a+eta)/a),two:R===1?1:Math.min(1,eta*(common?1:c+k))};
+}
+function renderPool(){
+  const n=+el('n').value,R=+el('odds').value,e=+el('noise').value;
+  const {a,b,c,k,one,two}=cost(n,R,e,shared);
+  put('rv',R+' to 1');put('ev',e.toFixed(2));
+  put('high',(100*a).toFixed(2)+'% on target');put('low',(100*b).toFixed(2)+'% on target');
+  el('same').setAttribute('aria-pressed',String(shared));el('apart').setAttribute('aria-pressed',String(!shared));
+  put('error1',one.toFixed(4));put('error2',two.toFixed(4));
+  el('bar1').style.width=one*100+'%';el('bar2').style.width=two*100+'%';
+  put('mix',R===1?'All packets receive equal weight.':two===1?'Ignore both readings at this noise level.':'Read '+c.toFixed(3)+' × high − '+k.toFixed(3)+' × low');
+  put('compare',R===1?'The two reads are identical before noise. No reader can isolate the requested packet.':two===1?'Even the best two reads can be made as unreliable as guessing zero.':!e?'Two heads remove every distractor exactly. A single average still contains other packets.':shared?'The coefficients sum to one. One shared disturbance survives with its original size.':'Separate errors can reinforce each other. The worst-case amplification of the two-read correction is '+(c+k).toFixed(3)+'.');
+}
+for(const id of ['a','b','c'])el(id).oninput=renderTask;
+['cmdA','cmdB','cmdC'].forEach((id,i)=>el(id).onclick=()=>{choice=i;renderTask()});
+el('n').onchange=el('odds').oninput=el('noise').oninput=renderPool;
+el('apart').onclick=()=>{shared=false;renderPool()};
+el('same').onclick=()=>{shared=true;renderPool()};
+el('silent').onclick=()=>{el('noise').value='0';renderPool()};
+el('reset').onclick=()=>{
+  choice=0;shared=false;
+  for(const [id,v] of Object.entries({a:3,b:5,c:2,n:2,odds:3,noise:.05}))el(id).value=String(v);
+  renderTask();renderPool();
+};
+el('reset').onclick();
+</script>
+</body>
+</html>

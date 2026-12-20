@@ -654,6 +654,9 @@ This selection links the main claims to their evidence. A formal badge covers th
 | **`KEEP.1`** | When to finish a pair | Ch. 15, Theorem 15.11 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof, lab and `check_selectivity.py` | Bilinear trees, independent inputs, fixed clean power and isotropic noise |
 | **`KEEP.2`** | The sibling test | Ch. 15, Theorem 15.12 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `check_selectivity.py` | Exact task, full-support product inputs, independent isotropic perturbations |
 | **`KEEP.3`** | The cost of sharing keys | Ch. 15, Theorem 15.13 | `[PROVED]` `[NUMERICALLY CHECKED]` | Factorization, lab and `check_selectivity.py` | Fixed width, common contrast grid and additive noise on queries and key differences |
+| **`PATH.1`** | Three commands force the shared computation | Ch. 15, Theorem 15.14 | `[PROVED]` | Written proof and lab | Continuous bottleneck, anchored common path, independent blocks |
+| **`PATH.2`** | Overlapping sequences force an update | Ch. 15, Theorem 15.15 | `[PROVED]` `[NUMERICALLY CHECKED]` | Proof and finite walk optimizations | Tied exposed register, all words of fixed length, all real increments |
+| **`PATH.3`** | The price of reading an address | Ch. 15, Theorem 15.16 | `[PROVED]` `[NUMERICALLY CHECKED]` | Proof, lab and `check_overlap.py` | Adaptive convex mixtures, bounded ratios, worst-case disturbances after pooling |
 | **`READ.1`** | Exact placement of nested feature banks and hard anchors | Ch. 15, Theorem 15.2 | `[PROVED]` | Adapted row basis and allocation | Simultaneous linear access on fixed examples |
 | **`READ.2`** | Minimum energy under two bounded readouts | Ch. 15, Theorem 15.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Positive spectral part and shortest lift | Shared free space and charged raw bank |
 | **`READ.3`** | Best worst-reader relative error at fixed width | Ch. 18, Theorem 18.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Two-criterion fair PCA | Two readers, no simultaneous power cap |
@@ -1770,7 +1773,7 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.7},
+  edition   = {2nd, revision 2.1.8},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -1781,7 +1784,7 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can See — and What They Cannot"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.7"
+version: "2.1.8"
 date-released: "2026-12-20"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:
@@ -1816,6 +1819,7 @@ def main() -> None:
     shutil.copyfile(ROOT / "labs" / "boundary" / "head-gain.html", lab_dir / "head-gain.html")
     shutil.copyfile(ROOT / "labs" / "boundary" / "composition.html", lab_dir / "composition.html")
     shutil.copyfile(ROOT / "labs" / "boundary" / "selectivity.html", lab_dir / "selectivity.html")
+    shutil.copyfile(ROOT / "labs" / "boundary" / "overlap.html", lab_dir / "overlap.html")
     subprocess.run(
         [sys.executable, "render.py", "--output", str(lab_dir / "two-boxes.html")],
         cwd=ROOT / "labs" / "boundary", check=True,
@@ -1903,6 +1907,10 @@ def main() -> None:
     <p><a href="labs/selectivity.html">Change the noise and find the best tree.</a>
     Then try two heads with opposite preferences that can share keys at no extra cost in log attention odds.</p>
 
+    <h3>Can a task force a residual stream?</h3>
+    <p><a href="labs/overlap.html">Try a third command.</a>
+    Two machines agree on every input until you change what they have to do. Then explore why the same error on two paths behaves differently from separate errors.</p>
+
     <h2 id="reading-tracks">Choose Your Reading Track</h2>
     <div class="track-grid">
       <a class="track-card" href="ch01.html">
@@ -1956,6 +1964,9 @@ def main() -> None:
     })
 
     search_docs.extend([
+        {"slug": "labs/overlap.html", "title": "Can a task force a residual stream?",
+         "subtitle": "Chapter 15 · Shared paths lab",
+         "text": "Three commands, overlapping paths, address selection, identity skips, tied updates, attention heads and noise."},
         {"slug": "labs/selectivity.html", "title": "What should a network keep?",
          "subtitle": "Chapter 15 · Architecture lab",
          "text": "Wiring, noise, matched pairs, bilinear trees, sibling test, shared keys and attention log odds."},

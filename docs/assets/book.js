@@ -10,6 +10,7 @@
     // 1. Render KaTeX safely
     if (typeof renderMathInElement === "function") {
       renderMathInElement(document.body, {
+        ignoredClasses: ["book-figure", "experiment"],
         delimiters: [
           { left: "$$", right: "$$", display: true },
           { left: "$", right: "$", display: false }

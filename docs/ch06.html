@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chapter 6: Why Some Recoverable Answers Are Practically Unrecoverable — Hidden Information</title>
   <meta name="description" content="Why Some Recoverable Answers Are Practically Unrecoverable — Linear Minimax Recovery $\|BA^\dagger\|_2$, SVD Ellipses, Saturated-Core Stable Dilworth, and the $30 \to 35 \to 40$ Cliff">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="assets/figures.css">
+  <script defer src="assets/figures.js"></script>
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
@@ -66,6 +66,7 @@
 <p><em>Whiteboard proof (5 lines):</em> If <span class="math-inline">$\ker A \not\subseteq \ker B$</span>, pick <span class="math-inline">$v$</span> with <span class="math-inline">$Av = 0, Bv \neq 0$</span>; states <span class="math-inline">$\pm t v$</span> give identical noiseless observations yet targets separated by <span class="math-inline">$2t\|Bv\| \to \infty$</span>. Otherwise <span class="math-inline">$BA^\dagger A = B$</span>, so linear decoder <span class="math-inline">$D(z) = BA^\dagger z$</span> achieves error <span class="math-inline">$\le \varepsilon\|BA^\dagger\|_2$</span>. Conversely, choose unit <span class="math-inline">$u$</span> attaining <span class="math-inline">$\|BA^\dagger\|_2$</span> and set <span class="math-inline">$x_\pm = \pm\varepsilon A^\dagger u$</span>, <span class="math-inline">$\eta_\pm = \mp\varepsilon AA^\dagger u$</span> (admissible since <span class="math-inline">$AA^\dagger$</span> is an orthogonal projection): both yield observation <span class="math-inline">$z = 0$</span> with targets separated by <span class="math-inline">$2\varepsilon\|BA^\dagger u\|$</span>, so Theorem 1.1 (<code>U.2-R</code>) forces error <span class="math-inline">$\ge \varepsilon\|BA^\dagger\|_2$</span>. <span class="math-inline">$\square$</span></p>
 <p>Pause and admire <code>U.2-L</code> — it is the continuous counterpart of Chapter 5&#x27;s Hamming distance <code>CODE.U1</code> and will echo through every remaining part of this book:</p>
 <ul><li><strong><span class="math-inline">$\ker A \subseteq \ker B$</span></strong> tells you whether information is <strong>present</strong>.</li><li><strong><span class="math-inline">$\|B A^\dagger\|_2$</span></strong> tells you how <strong>reliably</strong> it can be recovered (for a single unit target <span class="math-inline">$\ell$</span>, <span class="math-inline">$\|B A^\dagger\|_2 = \kappa(A, \ell) = \|(A^\top)^\dagger \ell\|_2$</span>, bounded above by <span class="math-inline">$1 / s_{\min}(A)$</span> from the SVD <span class="math-inline">$A = U\Sigma V^\top$</span>).</li></ul>
+<figure class="experiment" id="fig-noise" data-experiment="noise" aria-labelledby="noise-title"><figcaption><span class="track-tag">Figure 6.1</span><strong id="noise-title">Which way should you push the two readings?</strong></figcaption><p class="static-example">Give the noise vector length 0.01. At a sensor gap of 0.001, equal errors cancel in the estimate of x₂. Opposite errors of size 0.01/√2 change it by 14.14. The sum x₁ + x₂ is the first reading and its error never exceeds 0.01. At zero gap, averaging the duplicate readings tightens that bound to 0.01/√2, while the worst possible error on x₂ becomes infinite.</p></figure>
 <h5 id="2-the-chi-2-surplus-law-the-30-35-40-phase-transition">2. The <span class="math-inline">$\chi^2$</span> Surplus Law &amp; the <code>30 → 35 → 40</code> Phase Transition</h5>
 <p>We now use <span class="math-inline">$n$</span> for the number of rows and <span class="math-inline">$m$</span> for the number of columns. For a fixed unit target <span class="math-inline">$\ell\in\mathbb R^m$</span>, let <span class="math-inline">$\kappa(A,\ell)=\min_{A^\top u=\ell}\|u\|_2$</span>, with value <span class="math-inline">$+\infty$</span> if infeasible. With independent centered unit-variance reading errors independent of the design, <span class="math-inline">$\kappa^2$</span> is the conditional MSE of the minimum-norm unbiased linear decoder. If <span class="math-inline">$A$</span> has independent <span class="math-inline">$N(0,1)$</span> entries and surplus <span class="math-inline">$r=n-m\ge0$</span>, then</p>
 <div class="math-block">$$\kappa(A, \ell)^2 \;\overset{d}{=}\; \frac{1}{\chi^2_{r + 1}}.$$</div>

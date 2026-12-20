@@ -35,16 +35,19 @@ Test two concrete 1D discrepancies on $V = \{-2, -1, 0, +1, +2\}$ (and $\{1, 2, 
    - **ReLU $\max(wx, 0)$** gives $w(1 - 4 + 3) = 0$ for $w > 0$ and $0$ for $w \le 0$ — **exact `0`** for every $w \in \mathbb{R}$!
    - **Sigmoid, $\tanh$, and SiLU** all detect it immediately (e.g., $\operatorname{SiLU}(w) - 2\operatorname{SiLU}(2w) + \operatorname{SiLU}(3w) = \frac{1}{2}w^2 + O(w^4)$).
 
-<!-- FIG:fig04_activations -->
-
 #### Exact Mathematics Built From Basics
 
 Center the constant at the origin $c := \phi(0)$ and split $\phi$ uniquely into three pieces:
 $$\phi(s) = c + f_+(s) + f_-(s), \qquad f_+(s) := \frac{\phi(s) + \phi(-s)}{2} - c, \qquad f_-(s) := \frac{\phi(s) - \phi(-s)}{2}.$$
+
+<!-- FIG:fig04_activations -->
+
 Inspect the major activations right away:
 - **ReLU:** $0 + \frac{1}{2}|s| + \frac{1}{2}s$. Its odd part is purely linear ($\implies$ sees only global mean $M_1 = \sum_v t_v v$, blind to all higher odd terms like $X_1 X_2 X_3$). Its even part is positively homogeneous ($|rs| = r|s|$ for $r > 0$), collapsing every point along an unoriented line $L$ into one sum $R_L := \sum_{v \in L}\|v\|t_v$.
 - **$\tanh$ / Sigmoid:** $f_+(s) \equiv 0$, while $f_-(s)$ is smooth and nonpolynomial ($\tanh(2s) \neq 2\tanh(s)$). The odd part ignores every antipodal sum $P_v = t_v + t_{-v}$. Every antipodal difference $D_v = t_v - t_{-v}$ at every distinct radius is separated! Sigmoid additionally has $c = \frac{1}{2} \neq 0$, measuring $M_0 = \sum_v t_v$.
 - **SiLU / GELU / Softplus:** Odd part is purely linear ($\frac{1}{2}s \implies M_1 = 0$), while even part is smooth and nonpolynomial ($\implies$ separates every $P_v$ at every radius). Softplus has $c = \log 2 \neq 0$ (seeing origin mass $t_0$); SiLU and GELU have $c = 0$ (leaving $t_0$ invisible).
+
+<!-- EXPLORE:cancellation -->
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Explains the exact geometric blind spots of every standard zero-bias activation in three lines of high-school algebra.
@@ -225,8 +228,6 @@ If both ReLU and sigmoid have trivial kernels with freely varying biases, why mi
 
 Algebraic visibility asks whether some probe responds. Normalized gain measures how much of a particular contrast a chosen probe captures. A sample interpretation requires a noise model and a statistic.
 
-<!-- FIG:fig05_outliers_rmsnorm -->
-
 #### Exact Mathematics Built From Basics
 
 ##### 1. Normalized Probe Gain $C_\phi$ & Three-Point Dominance (`ACT.3a`, `ACT.4a`)
@@ -259,6 +260,8 @@ $$DN(k) = \frac{I}{r(k)} - \frac{k k^\top}{d\,r(k)^3}.$$
 Test its action on two orthogonal perturbation directions:
 - **Tangential perturbation ($h \perp k$):** $DN(k)h = \mathbf{\frac{h}{r(k)}}$! A token whose pre-norm RMS $r(k)$ is $10\times$ smaller has its directional perturbations **amplified $10\times$**!
 - **Radial perturbation (parallel to $k$):** $DN(k)k = \frac{\epsilon}{r(k)^3} k \to \mathbf{0}$ as $\epsilon \to 0$: radial scale changes vanish while angular changes survive!
+
+<!-- FIG:fig05_outliers_rmsnorm -->
 
 With a learned gain vector $\gamma$, the Jacobian becomes $\operatorname{diag}(\gamma)DN(k)$. Chapter 17 tests the downstream effect in a particular model. Its measured trace share and loss change require data beyond this local derivative.
 

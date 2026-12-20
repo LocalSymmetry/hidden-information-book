@@ -19,7 +19,7 @@ A practitioner-first mathematical guide assuming strictly **linear algebra, calc
 ## How to Read & Review This Repository
 
 1. **Read Online (Live GitHub Pages Web Book — Gnomon *Square Tetrad* Theme):**
-   - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — `32` static HTML pages (`21` chapters + `6` Part Practice Problem sets with `24` graded exercises & collapsible worked solutions + `4` reference hubs), `STIX Two Text` + `Atkinson Hyperlegible Mono` typography, KaTeX math, `10` colorblind-safe Gnomon vector SVGs, instant client-side full-text search (`/`), and mobile-safe math scrolling.
+   - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — 33 static HTML pages with a home page, 21 chapters, 6 practice sets with 24 graded exercises and worked solutions, and 5 reference hubs. The web edition includes eight chapter diagrams, six interactive figures, local STIX Two Text and Atkinson Hyperlegible Mono fonts, KaTeX math and full-text search (`/`).
 2. **Read Directly on GitHub (Markdown):**
    - Full single-file manuscript: **[`book/BOOK_HIDDEN_INFORMATION_COMPLETE.md`](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md)** (`21` chapters + `24` practice problems with worked solutions, `~44,000` words).
    - Or jump directly to any Part in [`book/`](book/) using the Reading Tracks or Table of Contents below.
@@ -101,7 +101,7 @@ After editing the chapter sources run `python scripts/assemble_book.py` and `pyt
 ```text
 hidden-information-book/
 ├── book/        # Complete Markdown manuscript (8 modular parts + assembled single file)
-├── docs/        # Ready-to-publish static GitHub Pages web book (33 HTML pages, 10 Gnomon SVGs, 24 problems)
+├── docs/        # Static web book with 33 pages, 14 chapter figures and 24 problems
 ├── labs/        # Deterministic pure-Python/NumPy verification scripts + 24-problem answer checker (< 5s)
 ├── formal/      # Machine-checked Lean 4.33 core + build/axiom log
 ├── scripts/     # Reproducible static-site generator (rebuilds docs/ from book/)
@@ -113,11 +113,18 @@ hidden-information-book/
 
 ## Rebuilding the Web Book (`docs/`)
 
-If you edit any chapter in `book/`, rebuild the static HTML site cleanly with:
+After changing a chapter or figure, rebuild the continuous manuscript and the static HTML site together.
 
 ```bash
+python scripts/assemble_book.py
 python scripts/build_site.py
 ```
+
+The [reading map](docs/index.html#interactive-figures) links to each interactive figure. Readers can use a pointer, touch or the keyboard. Each experiment has a worked example for print, Markdown and browsers with JavaScript disabled.
+
+Edit the diagrams in `scripts/svg_figures.py`, the interactive questions and worked examples in `scripts/interactive_figures.py`, and the controls and styles in `scripts/figures.js` and `scripts/figures.css`. Place a figure in a chapter with `<!-- FIG:key -->` or `<!-- EXPLORE:key -->`. [Third-party files and licenses](scripts/vendor/README.md) travel with the site.
+
+For the optional browser checks, install Playwright for Python and Chromium, then run `python scripts/check_figures.py`. The check serves `docs/` temporarily on loopback and blocks outbound requests.
 
 When ready to publish publicly on GitHub Pages, enable **Settings → Pages → Source: `Deploy from a branch` → `main` / `/docs`**.
 

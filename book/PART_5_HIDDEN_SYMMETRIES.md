@@ -269,8 +269,6 @@ Layer microscopy (`L = 32..35`) revealed the exact crime scene. On tokens $t > 0
 $$\frac{13 \times (0.1)^2}{32{,}755 + 13 \times (0.1)^2} \;\approx\; 3.97 \times 10^{-6} \;=\; \mathbf{0.0004\%\text{ of }\operatorname{Tr}(H_0)!!}$$
 The estimated trace share of `0.0004%` is small and positive. At sequence starts, post-normalization cosine fell from `0.982` to `0.849`. A key at that position can affect many later outputs when those queries give it substantial attention.
 
-<!-- FIG:fig06_attention_sink -->
-
 #### Exact Mathematics Built From Basics
 
 ##### 1. Downstream Pullback & Attention-Key Sensitivity (`Q.2-PULLBACK`)
@@ -308,6 +306,8 @@ Evaluated on untouched `100,000` next-token positions (`T`: code, math, multilin
 
 ##### 4. Two Essential Failure Laws Every Practitioner Must Know
 
+<!-- FIG:fig06_attention_sink -->
+
 **Why can lower KL accompany lower accuracy?** In row 4 (`IQ3_XXS` against stock `L`), mean KL fell 25.10% across five domains and the `WT103` perplexity fell 3.71%. Yet `MMLU-Pro` lost 3.6 percentage points. There were 30 gains and 48 losses with a two-sided sign test giving $p=0.0535$. This failed the study's preregistered guardrail.
 
 The tie distribution below appears in [Jain et al., Appendix D](https://proceedings.mlr.press/v151/anand-jain22a/anand-jain22a.pdf#page=25). We use it to check when a lower average KL can still hide a changed answer.
@@ -339,6 +339,8 @@ A separable surrogate can omit cross-tensor interactions $2\sum_{i<j}\langle J_i
 The speed comparison needs its own measurement too. On the 35B MoE suite, `Gnomon-KL-IQ1M-10.82 GB` ran 20.98% faster at prefill and 5.85% faster at decode than the smaller 10.34 GB `IQ1_M`. In that test, ordering by size would have picked the slower model.
 
 #### Worked Example & Executable Python Lab (Lab 1 — The `0.0004%` Sink Rescue)
+
+<!-- EXPLORE:sink -->
 
 ```python
 import numpy as np
@@ -425,8 +427,6 @@ Yet the moment you actually loop a quantized middle block $T$ times, **three sur
 2. **Naive stochastic cancellation fails iso-bit honesty!** Using two stochastic 3-bit codebooks `(A, Ā, A, Ā)` cut NLL excess by `-81.2%` (`15.3×` at $\alpha = 1.00$), **yet cost `4.58 bpw` and lost `4.5×` on KL to ordinary `4.00 bpw` deterministic RTN!**
 3. **More loop passes eventually make predictions worse — and passing information across a causal cut does NOT prove the network learned to reason with it!**
 
-<!-- FIG:fig07_loops_horizon -->
-
 #### Exact Mathematics Built From Basics
 
 ##### 1. Coherent Perturbation Resonance (`L.4 / Q.10`) — Same Algebra as Chapter 17!
@@ -452,6 +452,8 @@ In a linear system $x_{s+1} = Ax_s, y_s = Cx_s$, stacking observations $\mathcal
 > **Theorem 18.2 (Finite Optimal Depth Under Compulsory Drift — `U.L4-B`).** *Take $A = \operatorname{diag}(\rho, 1)$ ($\rho > 1$), $C = I$, $S_T = \sum_{s=0}^{T-1}\rho^{2s}$, and centered observation noise with identity covariance across coordinates and times. Separately let $d_{s+1}=\rho d_s+\sigma\xi_s$ with $d_0=0$ and independent centered unit-variance innovations independent of the observations. Define risk as the expected squared error of the least-squares estimate of $x_0$ from $T$ observations plus $\mathbb E[d_T^2]$. The risk and its earliest minimizing depth for $\sigma>0$ are*
 > $$R_T(\sigma) = \frac{1}{T} + \frac{1}{S_T} + \sigma^2 S_T, \qquad T^\star(\sigma) = \min\left\{T \ge 1 : \sigma^2 \ge \frac{1}{S_T S_{T+1}} + \frac{1}{T(T+1)\rho^{2T}}\right\}.$$
 > *Subtract consecutive risks and use $S_{T+1}-S_T=\rho^{2T}$. The difference is nonnegative exactly at the displayed threshold, whose right side strictly decreases to zero. For every $\sigma > 0$, total risk has a **finite minimum $T^\star(\sigma)$** even while $\sigma_{\min}(\mathcal{O}_T) = \sqrt{T}$ strictly increases at every step!*
+
+<!-- FIG:fig07_loops_horizon -->
 
 ##### 4. Communication Channel $\neq$ Learned Reasoning Circuit (Stage 2 Honest Post-Mortem)
 On pure full-attention `Qwen/Qwen3-4B` (`layers[15:17]`, clean zero-shortcut $S_5$ register swaps after catching v1's positional leak):

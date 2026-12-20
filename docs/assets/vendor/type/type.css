@@ -1,0 +1,35 @@
+@font-face {
+  font-family: 'Atkinson Hyperlegible Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(AtkinsonHyperlegibleMono-Regular.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(AtkinsonHyperlegibleMono-SemiBold.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'STIX Two Text';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(STIXTwoText-Italic.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'STIX Two Text';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(STIXTwoText-Regular.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'STIX Two Text';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(STIXTwoText-SemiBold.ttf) format('truetype');
+}

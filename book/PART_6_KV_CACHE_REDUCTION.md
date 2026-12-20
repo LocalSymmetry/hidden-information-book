@@ -201,6 +201,8 @@ Consider this hypothetical packing plan for Chapter 19’s `4,096 MiB` example (
 > 3. **Fixed value readout (`KV.U2-R` and `KV.U2c`)** Stack the responses of a single head at the test queries. If $\widehat Y=\widehat A\widehat V$ uses the same $b$ value rows for every query, then $\|\widehat Y-Y\|_F^2\ge\sum_{j>b}\sigma_j(Y)^2$ by Eckart–Young. Take $K$ orthogonal keys, logits $sI_K$ with $s>0$, and orthonormal value rows $VV^\top=I_K$. Then $Y=\operatorname{softmax}(sI_K)V$ has singular values $1,\lambda,\ldots,\lambda$, where $\lambda=(e^s-1)/(e^s+K-1)$. Exact equality requires $b\ge K$. For $b<K$, RMS Euclidean error per query is at least $\lambda\sqrt{(K-b)/K}$, about 0.8648 when $K=32,s=10,b=8$. A separate chain-rule bound limits the cross-cut Jacobian rank to $r$ if all dependence factors differentiably through an $r$-dimensional transcript (`U.L2-A`).
 > 4. **Calibration nullspace (`KV.U2d`)** Suppose both $\Theta+U$ and $\Theta-U$ are admissible and $XU=0$. A fit using only the common calibration data cannot distinguish them. At feature row $x^\top$ the predictions differ by $2\|x^\top U\|$, so the worst error is at least $\|x^\top U\|$.
 
+<!-- EXPLORE:needles -->
+
 #### Worked Example & Executable Python Lab (Smooth Collapse `120 → 4` vs. Needle Floor `32 → 8`)
 
 ```python
@@ -231,7 +233,9 @@ rms_floor = float(lam * np.sqrt((K_n - b) / K_n))
 print(f"Smooth 120->4 error: {err_smooth:.6f} | Tropical 32->8 unbreakable RMS floor: {rms_floor:.4f}")
 assert err_smooth < 0.005 and abs(rms_floor - 0.8648) < 0.001
 ```
-*Verified output:* `Smooth 120->4 error: 0.001461 | Tropical 32->8 unbreakable RMS floor: 0.8648`.
+*One verified run gave* `Smooth 120->4 error: 0.001461 | Tropical 32->8 unbreakable RMS floor: 0.8648`.
+
+The simplex construction uses a three-dimensional eigenspace with eigenvalue 1. Different numerical libraries can choose different bases for it. The first-order match survives a rotation, while the error at a finite step can change. A second run gave `0.001590` for the smooth example. The separate 32-to-8 bound in Figure 21.1 is the same in both runs.
 
 #### The Natural-Context Hypothesis & Grand Synthesis
 

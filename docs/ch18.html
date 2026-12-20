@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chapter 18: When a Transformer Thinks Twice — Hidden Information</title>
   <meta name="description" content="When a Transformer Thinks Twice — Looped Spherical Geometry, Coherent Perturbation Resonance, Equal-Storage Paired Codebooks, Finite Optimal Depth, and Channel vs. Reasoning">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="assets/figures.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
@@ -55,52 +54,6 @@
 <p>Why might we loop a pretrained middle block of a Transformer <span class="math-inline">$T = 2, 4, 8$</span> times instead of storing <span class="math-inline">$T\times$</span> more layers? On live <code>Qwen/Qwen3.8-27B</code> (<code>64</code> layers = <code>16</code> 4-layer macro-blocks <code>M_0..M_15</code>), our geometry scan (<code>EXT-5</code>) revealed a crisp 3-phase structure: middle blocks <code>M04–M11</code> perform <strong><code>88.8%–98.2%</code> pure angular spherical rotation</strong> (<code>M_9 = 98.20%</code>, turning <code>24.18°</code> per block), whereas early/late boundary blocks reshape norms and vocabularies (and <code>L.2</code> proves you cannot fold adjacent blocks storing disjoint high-rank memories).</p>
 <p>Yet the moment you actually loop a quantized middle block <span class="math-inline">$T$</span> times, <strong>three surprises hit at once</strong>:</p>
 <ol><li><strong>Tied quantization errors resonate constructively!</strong> On <code>M_9</code>, repeating the <em>same</em> 3-bit quantized weights 4 times amplified error by <strong><code>R_4 = 2.548</code></strong> vs. <code>1.023</code> for independent passes (<code>2.49×</code> worse!).</li><li><strong>Naive stochastic cancellation fails iso-bit honesty!</strong> Using two stochastic 3-bit codebooks <code>(A, Ā, A, Ā)</code> cut NLL excess by <code>-81.2%</code> (<code>15.3×</code> at <span class="math-inline">$\alpha = 1.00$</span>), <strong>yet cost <code>4.58 bpw</code> and lost <code>4.5×</code> on KL to ordinary <code>4.00 bpw</code> deterministic RTN!</strong></li><li><strong>More loop passes eventually make predictions worse — and passing information across a causal cut does NOT prove the network learned to reason with it!</strong></li></ol>
-<figure class="book-figure" id="fig-fig07_loops_horizon"><div class="svg-wrap"><svg viewBox="0 0 760 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Paired codebooks and finite optimal horizon">
-  <rect x="0" y="0" width="760" height="248" rx="2" fill="#F1F7F7" stroke="#D1DBDD"/>
-  <line x1="0" y1="0" x2="760" y2="0" stroke="#001A20" stroke-width="2"/>
-
-  <text x="22" y="26" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#001A20">1. EQUAL-INDEX PAIRED CODEBOOKS (U.L3)</text>
-  <text x="22" y="43" font-family="STIX Two Text, Georgia, serif" font-size="11" font-style="italic" fill="#4C5B5F">One 4-bit stream q_i decoded via cᴬ = μ+v, cᴮ = μ−v</text>
-
-  <rect x="24" y="58" width="326" height="74" rx="2" fill="#FFFFFF" stroke="#B33A0C" stroke-width="1.6"/>
-  <rect x="24" y="58" width="326" height="20" fill="#B33A0C"/>
-  <text x="34" y="72" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">✕ TIED (A, A, A, A): COHERENT RESONANCE</text>
-  <text x="34" y="96" font-family="STIX Two Text, Georgia, serif" font-size="11.5" fill="#001A20">Errors add in phase: +e → +e → +e → +e</text>
-  <text x="34" y="117" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#B33A0C">Lab 2: R₄ = 3.2, L = 0.5 · Live 27B: R₄ = 2.55</text>
-
-  <rect x="24" y="146" width="326" height="76" rx="2" fill="#FFFFFF" stroke="#00403C" stroke-width="1.6"/>
-  <rect x="24" y="146" width="326" height="20" fill="#00403C"/>
-  <text x="34" y="160" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">PAIRED ALT (A, B, A, B): CANCELLATION</text>
-  <text x="34" y="185" font-family="STIX Two Text, Georgia, serif" font-size="11.5" fill="#001A20">Differential ±v cancels at exact matched bytes</text>
-  <text x="34" y="206" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#00403C">Lab 2: R₄ = 0.0, L = 0.0 · 27B KL = 0.921× RTN4</text>
-
-  <line x1="372" y1="18" x2="372" y2="230" stroke="#D1DBDD"/>
-
-  <text x="394" y="26" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#001A20">2. FINITE OPTIMAL HORIZON T*(σ)</text>
-  <text x="394" y="43" font-family="STIX Two Text, Georgia, serif" font-size="11" font-style="italic" fill="#4C5B5F">Observability σ_min(O_T)=√T rises while drift bends risk up</text>
-  <line x1="426" y1="194" x2="732" y2="194" stroke="#001A20" stroke-width="1.4"/>
-  <line x1="426" y1="58" x2="426" y2="194" stroke="#001A20" stroke-width="1.4"/>
-  <text x="418" y="198" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">0</text>
-  <text x="418" y="64" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">Risk</text>
-  <text x="430" y="210" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">T=1</text>
-  <text x="500" y="210" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">T=4</text>
-  <text x="570" y="210" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">T=7</text>
-  <text x="646" y="210" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">T=12</text>
-  <text x="718" y="210" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">T=20</text>
-
-  <polyline points="434,76 470,132 520,162 600,178 724,188" fill="none" stroke="#7A4FB5" stroke-width="2.2" stroke-dasharray="5 3"/>
-  <text x="688" y="180" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#7A4FB5">σ=0</text>
-
-  <polyline points="434,76 470,130 520,156 570,166 615,152 652,112 676,66" fill="none" stroke="#085550" stroke-width="2.4"/>
-  <circle cx="570" cy="166" r="4.5" fill="#085550"/>
-  <text x="572" y="153" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#085550">σ=0.01 (T*=7)</text>
-
-  <polyline points="434,74 468,118 500,136 530,118 556,64" fill="none" stroke="#B33A0C" stroke-width="2.4"/>
-  <circle cx="500" cy="136" r="4.5" fill="#B33A0C"/>
-  <text x="520" y="138" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#B33A0C">σ=0.1 (T*=4)</text>
-
-  <text x="580" y="233" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="11" font-style="italic" fill="#4C5B5F">Additional depth is an opportunity, never a guarantee.</text>
-</svg></div><figcaption>Figure 18.1 — Looped Computation: Equal-Index Paired Codebook Cancellation (U.L3) and Finite Optimal Depth T*(σ) Under Compulsory Drift (U.L4-B).</figcaption></figure>
 <h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
 <h5 id="1-coherent-perturbation-resonance-l-4-q-10-same-algebra-as-c">1. Coherent Perturbation Resonance (<code>L.4 / Q.10</code>) — Same Algebra as Chapter 17!</h5>
 <p>When a shared weight perturbation <span class="math-inline">$e$</span> acts across <span class="math-inline">$T$</span> loop passes, the linearized output shift is <span class="math-inline">$\delta y_T = \sum_{s=1}^T J_s e =: \sum_{s=1}^T v_s$</span>. When at least one <span class="math-inline">$v_s$</span> is nonzero, define the <strong>coherence ratio</strong> <span class="math-inline">$\mathcal{R}_T := \|\sum_s v_s\|^2 / \sum_s \|v_s\|^2$</span>:</p>
@@ -117,6 +70,23 @@
 <div class="theorem-box"><p><strong><span class="thm-no">Theorem 18.2</span> (Finite Optimal Depth Under Compulsory Drift — <code>U.L4-B</code>).</strong> <em>Take <span class="math-inline">$A = \operatorname{diag}(\rho, 1)$</span> (<span class="math-inline">$\rho &gt; 1$</span>), <span class="math-inline">$C = I$</span>, <span class="math-inline">$S_T = \sum_{s=0}^{T-1}\rho^{2s}$</span>, and centered observation noise with identity covariance across coordinates and times. Separately let <span class="math-inline">$d_{s+1}=\rho d_s+\sigma\xi_s$</span> with <span class="math-inline">$d_0=0$</span> and independent centered unit-variance innovations independent of the observations. Define risk as the expected squared error of the least-squares estimate of <span class="math-inline">$x_0$</span> from <span class="math-inline">$T$</span> observations plus <span class="math-inline">$\mathbb E[d_T^2]$</span>. The risk and its earliest minimizing depth for <span class="math-inline">$\sigma&gt;0$</span> are</em></p>
 <div class="math-block">$$R_T(\sigma) = \frac{1}{T} + \frac{1}{S_T} + \sigma^2 S_T, \qquad T^\star(\sigma) = \min\left\{T \ge 1 : \sigma^2 \ge \frac{1}{S_T S_{T+1}} + \frac{1}{T(T+1)\rho^{2T}}\right\}.$$</div>
 <p><em>Subtract consecutive risks and use <span class="math-inline">$S_{T+1}-S_T=\rho^{2T}$</span>. The difference is nonnegative exactly at the displayed threshold, whose right side strictly decreases to zero. For every <span class="math-inline">$\sigma &gt; 0$</span>, total risk has a <strong>finite minimum <span class="math-inline">$T^\star(\sigma)$</span></strong> even while <span class="math-inline">$\sigma_{\min}(\mathcal{O}_T) = \sqrt{T}$</span> strictly increases at every step!</em></p></div>
+<figure class="book-figure" id="fig-fig07_loops_horizon" aria-labelledby="fig07_loops_horizon-title"><figcaption><span class="track-tag">Figure 18.1</span><strong id="fig07_loops_horizon-title">Does the eighth observation help?</strong></figcaption><div class="drawing"><p>Lab 4, with ρ = 1.5 and σ = 0.01. The height of each stack gives total risk.</p>
+        <div class="risk-key"><span>Estimation error</span><span>Added drift</span></div>
+        <div class="risk"><div class="ruler"><span>0.4</span><span>0.3</span><span>0.2</span><span>0.1</span><span>0</span></div><div class="risk-stack">
+          <b style="bottom:75.68092071024981%">0.303</b>
+          <i style="height:75.1883425852498%"></i><i style="height:0.4925781250000001%"></i><span>4</span></div><div class="risk-stack">
+          <b style="bottom:56.6481650638868%">0.227</b>
+          <i style="height:55.5148642826368%"></i><i style="height:1.13330078125%"></i><span>5</span></div><div class="risk-stack">
+          <b style="bottom:46.66884693024863%">0.187</b>
+          <i style="height:44.09392017243613%"></i><i style="height:2.5749267578125004%"></i><span>6</span></div><div class="risk-stack">
+          <b style="bottom:42.607015196660896%">0.170</b>
+          <i style="height:36.788429991582774%"></i><i style="height:5.818585205078125%"></i><span>7</span></div><div class="risk-stack">
+          <b style="bottom:44.84330427220383%">0.179</b>
+          <i style="height:31.726487560778047%"></i><i style="height:13.11681671142578%"></i><span>8</span></div><div class="risk-stack">
+          <b style="bottom:57.52720838960892%">0.230</b>
+          <i style="height:27.989370788900914%"></i><i style="height:29.53783760070801%"></i><span>9</span></div><div class="risk-stack">
+          <b style="bottom:91.57914057807865%">0.366</b>
+          <i style="height:25.09400597648561%"></i><i style="height:66.48513460159303%"></i><span>10</span></div></div><div class="passes">Passes T</div></div><p class="takeaway">From seven to eight passes, estimation error falls from 0.1472 to 0.1269. Drift more than offsets the gain. Total risk rises from 0.1704 to 0.1794.</p></figure>
 <h5 id="4-communication-channel-neq-learned-reasoning-circuit-stage-">4. Communication Channel <span class="math-inline">$\neq$</span> Learned Reasoning Circuit (Stage 2 Honest Post-Mortem)</h5>
 <p>On pure full-attention <code>Qwen/Qwen3-4B</code> (<code>layers[15:17]</code>, clean zero-shortcut <span class="math-inline">$S_5$</span> register swaps after catching v1&#x27;s positional leak):</p>
 <ul><li><strong>Passed mechanistically:</strong> Exact <code>0.0</code> bitwise <code>T=1</code> containment; freezing KV at <code>t=2</code> zeroed cross-token transfer (<code>0.0</code>, <code>U.L2-A</code>), and adding an <span class="math-inline">$O(1)$</span> DeltaNet sidecar reopened suffix transfer to <strong><code>0.496</code></strong> (<code>27×</code> matched-KV ref <code>0.0183</code>).</li><li><strong>Passed comparatively:</strong> Looped <code>G3</code> beat equal-parameter nonrecurrent <code>B3</code> across all three splits (<code>21.1% vs 15.2%</code> ID <code>p=0.0314</code>, <code>23.4% vs 12.1%</code> ShiftDepth <code>p=7.69e-5</code>, <code>21.1% vs 9.8%</code> ShiftFmt <code>p=1.92e-5</code>).</li><li><strong>Failed the reasoning bar (<code>[FAILED GATE]</code>):</strong> NLL stalled near <span class="math-inline">$\ln(5) \approx 1.61$</span> (active-register filtering, NOT 5-hop <span class="math-inline">$S_5$</span> composition!); ablating the sidecar at test time did not drop accuracy (<code>23.4%</code> vs <code>21.1%</code>); and depth peaked at <code>T = 2</code> (<code>22.7%</code> vs <code>21.1%</code> at <code>T=4</code>).</li></ul>

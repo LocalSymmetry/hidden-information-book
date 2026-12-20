@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chapter 5: Can You Trust Your Measurements? — Hidden Information</title>
   <meta name="description" content="Can You Trust Your Measurements? — Shadows, Fault-Tolerant Probe Banks, Joint Agreement, and Factorial-Free Derivatives">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="assets/figures.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
@@ -54,51 +53,7 @@
 <h4 id="opening-failure-intuition">Opening Failure &amp; Intuition</h4>
 <p>Walk through <strong>four simple pictures</strong> — no advanced algebra required:</p>
 <ol><li><strong>Picture 1 — A measurement is a shadow:</strong> Two different states <span class="math-inline">$x = (1, 0)$</span> and <span class="math-inline">$y = (0, 1)$</span> produce the exact same sum <span class="math-inline">$(1, 1)^\top x = (1, 1)^\top y = 1$</span>. A single scalar projection collapses them into one fiber (Chapter 1 again, now seen as <em>measurement design</em>).</li><li><strong>Picture 2 — A second independent measurement separates them:</strong> Add <span class="math-inline">$(1, -1)^\top x$</span>. The matrix <span class="math-inline">$\begin{pmatrix} 1 &amp; 1 \\ 1 &amp; -1 \end{pmatrix}$</span> has full rank over <span class="math-inline">$\mathbb{R}$</span>, so noiseless recovery is exact.</li><li><strong>Picture 3 — Exact recovery is NOT fault tolerance:</strong> With exactly two measurements for two unknowns, a <em>single corrupted reading</em> makes the linear inverse silently return a completely wrong state! To detect or correct faults, you must add <strong>deliberately structured redundancy</strong> so that valid measurement vectors sit far apart in Hamming distance.</li><li><strong>Picture 4 — Individual agreement is NOT joint agreement:</strong> Suppose Sensor A matches your reference model on positions <span class="math-inline">$\{1, \dots, 9\}$</span> (90% agreement) and Sensor B matches on positions <span class="math-inline">$\{2, \dots, 10\}$</span> (90% agreement). Do they agree <em>together</em> on 90% of records? <strong>No</strong> — their joint agreement is only <span class="math-inline">$\{2, \dots, 9\}$</span> (80%)! With 10 sensors each failing on a different 10% slice, every individual sensor passes a 90% audit while <strong>0% of records are jointly valid!</strong></li></ol>
-<figure class="book-figure" id="fig-fig03_codes_svd"><div class="svg-wrap"><svg viewBox="0 0 760 244" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hamming balls and SVD surplus cliff">
-  <rect x="0" y="0" width="760" height="244" rx="2" fill="#F1F7F7" stroke="#D1DBDD"/>
-  <line x1="0" y1="0" x2="760" y2="0" stroke="#001A20" stroke-width="2"/>
-
-  <text x="22" y="26" font-family="Atkinson Hyperlegible Mono, monospace" font-size="11" font-weight="600" fill="#001A20">1. DISCRETE FAULT TOLERANCE (CODE.U1)</text>
-  <circle cx="114" cy="122" r="56" fill="#FFFFFF" stroke="#085550" stroke-width="1.8" stroke-dasharray="5 3"/>
-  <circle cx="114" cy="122" r="4.5" fill="#085550"/>
-  <text x="114" y="109" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="11" font-weight="600" fill="#001A20">F(x)</text>
-  <text x="114" y="143" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="11" fill="#4C5B5F">radius t</text>
-
-  <circle cx="262" cy="122" r="56" fill="#FFFFFF" stroke="#7A4FB5" stroke-width="1.8" stroke-dasharray="5 3"/>
-  <circle cx="262" cy="122" r="4.5" fill="#7A4FB5"/>
-  <text x="262" y="109" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="11" font-weight="600" fill="#001A20">F(x')</text>
-  <text x="262" y="143" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="11" fill="#4C5B5F">radius t</text>
-
-  <line x1="120" y1="122" x2="256" y2="122" stroke="#001A20" stroke-width="1.4"/>
-  <rect x="132" y="108" width="112" height="18" fill="#F1F7F7"/>
-  <text x="188" y="121" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#001A20">d_T ≥ 2t + s + 1</text>
-  <text x="188" y="202" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" fill="#085550">[18,13,3]₂ · 1-err (19 patterns)</text>
-  <text x="188" y="220" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" fill="#7A4FB5">d_T ≥ 5 for 2-err (667 patterns)</text>
-
-  <line x1="378" y1="18" x2="378" y2="226" stroke="#D1DBDD"/>
-
-  <text x="398" y="26" font-family="Atkinson Hyperlegible Mono, monospace" font-size="11" font-weight="600" fill="#001A20">2. CONTINUOUS SURPLUS CLIFF (s = 4)</text>
-  <line x1="436" y1="186" x2="732" y2="186" stroke="#001A20" stroke-width="1.4"/>
-  <line x1="436" y1="50" x2="436" y2="186" stroke="#001A20" stroke-width="1.4"/>
-  <text x="428" y="56" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">16,000×</text>
-  <text x="428" y="122" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">~1,000×</text>
-  <text x="428" y="188" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">100×</text>
-
-  <rect x="466" y="56" width="58" height="130" fill="#B33A0C" rx="1"/>
-  <text x="495" y="48" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#B33A0C">✕ 15,930×</text>
-  <text x="495" y="203" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="600" fill="#001A20">30 rows</text>
-  <text x="495" y="218" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#B33A0C">r=0 (E[κ]=∞)</text>
-
-  <rect x="558" y="126" width="58" height="60" fill="#83A7A3" rx="1"/>
-  <text x="587" y="118" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#4C5B5F">E[κ²]=∞</text>
-  <text x="587" y="203" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="600" fill="#001A20">35 rows</text>
-  <text x="587" y="218" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">r=1 (mean only)</text>
-
-  <rect x="650" y="170" width="58" height="16" fill="#00403C" rx="1"/>
-  <text x="679" y="162" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#00403C">91–172×</text>
-  <text x="679" y="203" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="600" fill="#001A20">40 rows</text>
-  <text x="679" y="218" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#00403C">r=2 (~100× calmer)</text>
-</svg></div><figcaption>Figure 5.1 — Two Sides of Measurement Reliability: Disjoint Hamming Balls (CODE.U1, discrete faults) vs. SVD Noise Conditioning &amp; the 30 → 35 → 40 Surplus Cliff (U.2-L, continuous noise).</figcaption></figure>
+<figure class="book-figure" id="fig-fig03_codes_svd" aria-labelledby="fig03_codes_svd-title"><figcaption><span class="track-tag">Figure 5.1</span><strong id="fig03_codes_svd-title">Can you tell which bit was sent?</strong></figcaption><div class="drawing"><p>Send one bit repeatedly. At most one copy can change. Each row lists every possible reading.</p><div class="word-pairs"><div class="words"><strong>2 copies</strong><div><b>00</b><span aria-label="could produce">→</span><div><span>00</span><span class="common">01</span><span class="common">10</span></div></div><div><b>11</b><span aria-label="could produce">→</span><div><span class="common">01</span><span class="common">10</span><span>11</span></div></div><span>Two readings fit both</span></div><div class="words"><strong>3 copies</strong><div><b>000</b><span aria-label="could produce">→</span><div><span>000</span><span>001</span><span>010</span><span>100</span></div></div><div><b>111</b><span aria-label="could produce">→</span><div><span>011</span><span>101</span><span>110</span><span>111</span></div></div><span>No reading fits both</span></div></div></div><p class="takeaway">With two copies, 01 and 10 can each come from either 00 or 11. With three copies, a single error still leaves two votes for the original bit.</p></figure>
 <h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
 <h5 id="1-exact-fault-tolerant-probe-classification-code-u1">1. Exact Fault-Tolerant Probe Classification (<code>CODE.U1</code>)</h5>
 <p>Let <span class="math-inline">$F : \mathcal{A} \to \Sigma^n$</span> be a bank of <span class="math-inline">$n$</span> measurements over a finite alphabet <span class="math-inline">$\Sigma$</span>, and let <span class="math-inline">$T : \mathcal{A} \to \mathcal{Z}$</span> be the target you need to recover. Define the <strong>target-relevant minimum Hamming distance</strong>:</p>

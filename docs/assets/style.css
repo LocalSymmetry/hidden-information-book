@@ -78,6 +78,9 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font-family: var(--font-serif); font-size: 18px; line-height: 1.62;
@@ -217,7 +220,7 @@ p, li { overflow-wrap: break-word; }
 .dial-svg .d-band { fill: var(--yellow); stroke: currentColor; stroke-width: 0.75; }
 .d-part, .d-ch { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
 .d-part { fill: var(--slate); font-family: var(--font-serif); font-size: 12px; letter-spacing: 0.02em; }
-.d-part-cur { fill: currentColor; font-weight: 600; }
+.d-part-cur { fill: var(--green); font-size: 15px; font-weight: 600; }
 .d-ch { fill: var(--green); font-family: var(--font-serif); font-size: 15px; font-weight: 600; font-variant-numeric: lining-nums; }
 
 /* Masthead on index.html */
@@ -314,12 +317,6 @@ p, li { overflow-wrap: break-word; }
   padding: 4px 0 14px 1.1em; border: 0; font-size: 17px; min-width: 0; max-width: 100%;
 }
 .solution-body > :first-child, .proof-body > :first-child { margin-top: 0; }
-
-/* Figures */
-.book-figure { margin: var(--m) 0; padding: 0; }
-.svg-wrap { overflow-x: auto; border-radius: 0; -webkit-overflow-scrolling: touch; }
-.svg-wrap svg { display: block; width: 100%; height: auto; max-width: 860px; margin: 0 auto; }
-.book-figure figcaption { margin-top: 8px; font-size: 15px; color: var(--slate); line-height: 1.48; font-style: italic; text-align: left; }
 
 /* Tables */
 .table-wrap { overflow-x: auto; margin: var(--m) 0; -webkit-overflow-scrolling: touch; max-width: 100%; }

@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chapter 17: The Token That Was Almost Invisible — Hidden Information</title>
   <meta name="description" content="The Token That Was Almost Invisible — The $0.0004\%$ Attention-Sink Collapse, Stratified Trace-Normalized Curvature, Matched-Byte Wins, MILP Regret, and KL vs. Decision Margins">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="assets/figures.css">
+  <script defer src="assets/figures.js"></script>
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
@@ -62,51 +62,6 @@
 <p>Layer microscopy (<code>L = 32..35</code>) revealed the exact crime scene. On tokens <span class="math-inline">$t &gt; 0$</span>, <code>encE</code> beat stock <code>L</code> cleanly (<code>pre_relErr 0.233 → 0.179</code>, <code>postNorm_cos 0.9697 → 0.9820</code>). <strong>At token <span class="math-inline">$t = 0$</span> (the attention-sink token)</strong>, there were only <code>13</code> sequence starts out of <code>32,768</code> calibration tokens (<code>0.04%</code>) AND <code>t = 0</code> had <span class="math-inline">$\sim 10\times$</span> smaller RMS:</p>
 <div class="math-block">$$\frac{13 \times (0.1)^2}{32{,}755 + 13 \times (0.1)^2} \;\approx\; 3.97 \times 10^{-6} \;=\; \mathbf{0.0004\%\text{ of }\operatorname{Tr}(H_0)!!}$$</div>
 <p>The estimated trace share of <code>0.0004%</code> is small and positive. At sequence starts, post-normalization cosine fell from <code>0.982</code> to <code>0.849</code>. A key at that position can affect many later outputs when those queries give it substantial attention.</p>
-<figure class="book-figure" id="fig-fig06_attention_sink"><div class="svg-wrap"><svg viewBox="0 0 760 254" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Attention sink disaster and Gnomon v2.1 results">
-  <rect x="0" y="0" width="760" height="254" rx="2" fill="#F1F7F7" stroke="#D1DBDD"/>
-  <line x1="0" y1="0" x2="760" y2="0" stroke="#001A20" stroke-width="2"/>
-
-  <text x="22" y="26" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#001A20">1. LAB 1: ATTENTION OUTPUT VS. POSITION</text>
-  <text x="22" y="43" font-family="STIX Two Text, Georgia, serif" font-size="11" font-style="italic" fill="#4C5B5F">Token t=0 holds 0.0004% of Tr(H₀) yet controls all later positions</text>
-  <line x1="56" y1="196" x2="352" y2="196" stroke="#001A20" stroke-width="1.4"/>
-  <line x1="56" y1="60" x2="56" y2="196" stroke="#001A20" stroke-width="1.4"/>
-  <text x="48" y="66" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">1.0</text>
-  <text x="48" y="131" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">0.5</text>
-  <text x="48" y="198" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">0.0</text>
-  <text x="56" y="213" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">t=0</text>
-  <text x="348" y="213" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">t=2500</text>
-
-  <polyline points="58,64 140,65 240,66 348,67" fill="none" stroke="#001A20" stroke-width="2" stroke-dasharray="5 3"/>
-  <text x="210" y="59" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#001A20">Ref: 0.9849</text>
-  <polyline points="58,64 140,65 240,65 348,66" fill="none" stroke="#085550" stroke-width="2.8"/>
-  <text x="195" y="83" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#085550">H_sink: 0.9885</text>
-  <polyline points="58,64 68,150 92,186 150,194 348,195" fill="none" stroke="#B33A0C" stroke-width="2.8"/>
-  <text x="148" y="182" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#B33A0C">✕ Unweighted H₀ → 0.0004</text>
-
-  <line x1="376" y1="18" x2="376" y2="236" stroke="#D1DBDD"/>
-
-  <text x="394" y="26" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#001A20">2. QWEN3-4B 100K T (0 EXTRA BYTES)</text>
-  <text x="394" y="43" font-family="STIX Two Text, Georgia, serif" font-size="11" font-style="italic" fill="#4C5B5F">Mean KL reduction vs. Stock L + MMLU-Pro guardrail</text>
-
-  <text x="396" y="80" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#001A20">IQ2_XXS</text>
-  <rect x="466" y="66" width="160" height="20" rx="1" fill="#00403C"/>
-  <text x="632" y="80" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#00403C">−38.0% · +4.4pp</text>
-
-  <text x="396" y="114" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#001A20">IQ2_XS</text>
-  <rect x="466" y="100" width="106" height="20" rx="1" fill="#0B6963"/>
-  <text x="578" y="114" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#0B6963">−25.0% · +6.6pp</text>
-
-  <text x="396" y="148" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#001A20">Q4_K_M</text>
-  <rect x="466" y="134" width="91" height="20" rx="1" fill="#085550"/>
-  <text x="563" y="148" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#085550">−21.5% · +3.8pp</text>
-
-  <text x="396" y="182" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#B33A0C">IQ3_XXS</text>
-  <rect x="466" y="168" width="107" height="20" rx="1" fill="#B33A0C"/>
-  <text x="579" y="182" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#B33A0C">✕ −25.1% · −3.6pp</text>
-
-  <text x="396" y="216" font-family="STIX Two Text, Georgia, serif" font-size="11" fill="#001A20"><tspan fill="#B33A0C">Honest boundary (Q.KL-FLIP):</tspan> lower average KL</text>
-  <text x="396" y="232" font-family="STIX Two Text, Georgia, serif" font-size="11" fill="#001A20">never guarantees discrete multiple-choice margins.</text>
-</svg></div><figcaption>Figure 17.1 — The 0.0004% Attention-Sink Collapse &amp; Rescue: unweighted Hessian H₀ wrecks downstream attention (0.9849 → 0.0004) while trace-normalized H_sink rescues it (0.9885) and delivers 21%–38% matched-byte KL reductions on Qwen3-4B.</figcaption></figure>
 <h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
 <h5 id="1-downstream-pullback-attention-key-sensitivity-q-2-pullback">1. Downstream Pullback &amp; Attention-Key Sensitivity (<code>Q.2-PULLBACK</code>)</h5>
 <p>For teacher probabilities <span class="math-inline">$p_u = \operatorname{softmax}(z_u(W))$</span> and perturbation <span class="math-inline">$e = \operatorname{vec}(E)$</span> with Fisher matrix <span class="math-inline">$F_u = \operatorname{diag}(p_u) - p_u p_u^\top$</span>, assume locally bounded third derivatives. The second-order Taylor expansion then gives</p>
@@ -127,6 +82,28 @@
 <p>Evaluated on untouched <code>100,000</code> next-token positions (<code>T</code>: code, math, multilingual, prose, scientific) + <code>WT103/test</code> + <code>MMLU-Pro-500</code> (exact mean per-item answer log-prob margin difference <span class="math-inline">$\Delta\bar m$</span>):</p>
 <div class="table-wrap"><table><thead><tr><th style="text-align:left">Format</th><th style="text-align:left">Comparator</th><th style="text-align:right">Byte Delta</th><th style="text-align:right">Mean KL Impr. <span class="math-inline">$I_{\mathrm{KL}}$</span></th><th style="text-align:right"><code>WT103</code> PPL</th><th style="text-align:right"><code>MMLU-Pro</code> (<span class="math-inline">$\Delta\text{acc}$</span>, <span class="math-inline">$\Delta\bar m$</span>)</th><th style="text-align:left">Gate</th></tr></thead><tbody><tr><td style="text-align:left"><code>IQ2_XXS</code></td><td style="text-align:left">Stock <code>L</code> (<code>1.241 GB</code>)</td><td style="text-align:right"><strong><code>0 B</code></strong></td><td style="text-align:right"><strong><code>+37.96%</code></strong> <code>[33.0, 42.9]</code></td><td style="text-align:right"><code>-20.55%</code></td><td style="text-align:right"><strong><code>+4.4 pp</code></strong> (<code>43–21</code>, <code>+7.18 nats</code>)</td><td style="text-align:left"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><code>IQ2_XS</code></td><td style="text-align:left">Stock <code>L</code> (<code>1.348 GB</code>)</td><td style="text-align:right"><strong><code>0 B</code></strong></td><td style="text-align:right"><strong><code>+25.00%</code></strong> <code>[23.4, 26.7]</code></td><td style="text-align:right"><code>-6.90%</code></td><td style="text-align:right"><strong><code>+6.6 pp</code></strong> (<code>49–16</code>, <code>+5.30 nats</code>)</td><td style="text-align:left"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><code>Q4_K_M</code></td><td style="text-align:left">Stock <code>L</code> (<code>2.491 GB</code>)</td><td style="text-align:right"><strong><code>0 B</code></strong></td><td style="text-align:right"><strong><code>+21.47%</code></strong> <code>[19.0, 23.9]</code></td><td style="text-align:right"><code>-4.00%</code></td><td style="text-align:right"><strong><code>+3.8 pp</code></strong> (<code>25–6</code>, <code>+0.75 nats</code>)</td><td style="text-align:left"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><strong><code>IQ3_XXS</code></strong></td><td style="text-align:left"><strong>Stock <code>L</code> (<code>1.664 GB</code>)</strong></td><td style="text-align:right"><strong><code>0 B</code></strong></td><td style="text-align:right"><strong><code>+25.10%</code></strong> <code>[23.6, 26.6]</code></td><td style="text-align:right"><code>-3.71%</code></td><td style="text-align:right"><strong><code>-3.6 pp</code></strong> (<code>30–48</code>, <code>-1.17 nats</code>)</td><td style="text-align:left"><strong><code>FAIL</code></strong></td></tr><tr><td style="text-align:left"><code>IQ2_XXS</code></td><td style="text-align:left">Unsloth <code>U</code></td><td style="text-align:right"><code>-8.7 MB</code></td><td style="text-align:right"><strong><code>+40.11%</code></strong> <code>[34.8, 45.3]</code></td><td style="text-align:right"><code>-25.92%</code></td><td style="text-align:right"><code>+3.2 pp</code> (<code>55–39</code>, <code>+10.73 nats</code>)</td><td style="text-align:left"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><code>IQ3_XXS</code></td><td style="text-align:left">Unsloth <code>U</code></td><td style="text-align:right"><code>-4.2 MB</code></td><td style="text-align:right"><strong><code>+30.83%</code></strong> <code>[29.5, 32.2]</code></td><td style="text-align:right"><code>-8.96%</code></td><td style="text-align:right"><code>+1.2 pp</code> (<code>29–23</code>, <code>+0.71 nats</code>)</td><td style="text-align:left"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><code>Q4_K_M</code></td><td style="text-align:left">Unsloth <code>U</code> (<code>Q4_K_XL</code>)</td><td style="text-align:right"><code>-49.1 MB</code></td><td style="text-align:right"><strong><code>+16.01%</code></strong> <code>[13.3, 18.7]</code></td><td style="text-align:right"><code>-1.83%</code></td><td style="text-align:right"><code>+1.0 pp</code> (<code>18–13</code>, <code>+0.52 nats</code>)</td><td style="text-align:left"><strong>PASS</strong></td></tr></tbody></table></div>
 <h5 id="4-two-essential-failure-laws-every-practitioner-must-know">4. Two Essential Failure Laws Every Practitioner Must Know</h5>
+<figure class="book-figure" id="fig-fig06_attention_sink" aria-labelledby="fig06_attention_sink-title"><figcaption><span class="track-tag">Figure 17.1</span><strong id="fig06_attention_sink-title">Did a better KL score protect the answer?</strong></figcaption><div class="drawing"><p>Qwen3-4B against stock L at the same byte count. Each row compares one format.</p>
+        <div class="decision-row"><span>Format</span><span>Mean KL reduction</span><span>Accuracy change</span></div><div class="decision-row">
+          <span>IQ2_XXS</span>
+          <div>37.96%<span><i style="width:94.9%"></i></span></div>
+          <div class="">+4.4 pp
+            <span><i style="left:50.0%;width:31.428571428571434%"></i></span>
+          </div></div><div class="decision-row">
+          <span>IQ2_XS</span>
+          <div>25.00%<span><i style="width:62.5%"></i></span></div>
+          <div class="">+6.6 pp
+            <span><i style="left:50.0%;width:47.142857142857146%"></i></span>
+          </div></div><div class="decision-row">
+          <span>Q4_K_M</span>
+          <div>21.47%<span><i style="width:53.675%"></i></span></div>
+          <div class="">+3.8 pp
+            <span><i style="left:50.0%;width:27.142857142857142%"></i></span>
+          </div></div><div class="decision-row">
+          <span>IQ3_XXS</span>
+          <div>25.10%<span><i style="width:62.75%"></i></span></div>
+          <div class="decline">× −3.6 pp
+            <span><i style="left:24.285714285714285%;width:25.714285714285715%"></i></span>
+          </div></div><div class="decision-row"><span></span><small>0 to 40%</small><small>−7 to +7 pp</small></div></div><p class="takeaway">All four formats reduced mean KL across five domains. IQ3_XXS cut it by 25.10% and still lost 3.6 percentage points on MMLU-Pro-500, missing the guardrail.</p></figure>
 <p><strong>Why can lower KL accompany lower accuracy?</strong> In row 4 (<code>IQ3_XXS</code> against stock <code>L</code>), mean KL fell 25.10% across five domains and the <code>WT103</code> perplexity fell 3.71%. Yet <code>MMLU-Pro</code> lost 3.6 percentage points. There were 30 gains and 48 losses with a two-sided sign test giving <span class="math-inline">$p=0.0535$</span>. This failed the study&#x27;s preregistered guardrail.</p>
 <p>The tie distribution below appears in <a href="https://proceedings.mlr.press/v151/anand-jain22a/anand-jain22a.pdf#page=25" target="_blank" rel="noopener">Jain et al., Appendix D</a>. We use it to check when a lower average KL can still hide a changed answer.</p>
 <div class="theorem-box"><p><strong><span class="thm-no">Theorem 17.2</span> (Exact KL Threshold to Flip an Argmax — <code>Q.KL-FLIP</code>).</strong> Let <span class="math-inline">$p$</span> be a positive distribution with unique leader <span class="math-inline">$p_1$</span> and runner-up <span class="math-inline">$p_2$</span>. The smallest forward KL that allows any competitor to tie or beat the leader is</p>
@@ -146,6 +123,7 @@ $$</div>
 <p>A separable surrogate can omit cross-tensor interactions <span class="math-inline">$2\sum_{i&lt;j}\langle J_i e_i,J_j e_j\rangle$</span> (<code>Q.JOINT</code>). If no uniform error bound is available, the theorem gives no numerical guarantee. A regression by itself does not identify which term caused it.</p>
 <p>The speed comparison needs its own measurement too. On the 35B MoE suite, <code>Gnomon-KL-IQ1M-10.82 GB</code> ran 20.98% faster at prefill and 5.85% faster at decode than the smaller 10.34 GB <code>IQ1_M</code>. In that test, ordering by size would have picked the slower model.</p>
 <h4 id="worked-example-executable-python-lab-lab-1-the-0-0004-sink-r">Worked Example &amp; Executable Python Lab (Lab 1 — The <code>0.0004%</code> Sink Rescue)</h4>
+<figure class="experiment" id="fig-sink" data-experiment="sink" aria-labelledby="sink-title"><figcaption><span class="track-tag">Figure 17.2</span><strong id="sink-title">When does the quantizer change its mind?</strong></figcaption><p class="static-example">In the 2,501-token lab, give the first coordinate a fraction ω of the trace. The codeword that flips the sink costs 4ω and the one that preserves it costs 0.01(1 − ω). At ω = 1/401 the costs tie. Just below the tie the last token gives the first token 0.0004 of its attention. Just above it the share is 0.9885.</p></figure>
 <div class="code-wrap"><div class="code-head"><span class="code-lang">Python · Executable NumPy Lab</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">import numpy as np
 
 # 2501 tokens: token 0 (attention sink) has 10x smaller norm -&gt; 0.0004% of total trace!

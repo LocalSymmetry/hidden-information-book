@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chapter 2: When Tables Lie Without Containing a Single Wrong Number — Hidden Information</title>
   <meta name="description" content="When Tables Lie Without Containing a Single Wrong Number — Join Fanout, Typed `NULL`s, Transportation Cycles, and Local vs. Joint Consistency">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="assets/figures.css">
+  <script defer src="assets/figures.js"></script>
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
@@ -63,6 +63,7 @@ GROUP BY o.customer_id;</code></pre></div>
 <p>Compare two <span class="math-inline">$2 \times 2$</span> association tables:</p>
 <div class="math-block">$$X_1 = \begin{pmatrix} 1 &amp; 0 \\ 0 &amp; 1 \end{pmatrix}, \qquad X_2 = \begin{pmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{pmatrix}, \qquad Z := X_1 - X_2 = \begin{pmatrix} +1 &amp; -1 \\ -1 &amp; +1 \end{pmatrix}.$$</div>
 <p>Both tables have identical row sums <span class="math-inline">$(1,1)^\top$</span> and identical column sums <span class="math-inline">$(1,1)^\top$</span> (<span class="math-inline">$Z\mathbf{1} = 0$</span>, <span class="math-inline">$Z^\top\mathbf{1} = 0$</span>). Adding or subtracting a <strong>transportation cycle</strong> <span class="math-inline">$Z$</span> leaves every marginal untouched, yet shifts the interaction query <span class="math-inline">$a^\top X b$</span> by <span class="math-inline">$a^\top Z b = (a_1 - a_2)(b_1 - b_2)$</span>. With <span class="math-inline">$a = b = (100, 1)^\top$</span>, <span class="math-inline">$a^\top X_1 b = 10{,}001$</span> while <span class="math-inline">$a^\top X_2 b = 200$</span> — a <strong><span class="math-inline">$50\times$</span> swing</strong> invisible to every marginal summary.</p>
+<figure class="experiment" id="fig-cycles" data-experiment="cycles" aria-labelledby="cycles-title"><figcaption><span class="track-tag">Figure 2.1</span><strong id="cycles-title">Which query survives the rollup?</strong></figcaption><p class="static-example">Start with ten copies of X₂. Move one count from each off-diagonal cell to the diagonal cell in its row. Every row and column still sums to 10. The additive query stays at 2,020, while the product rises from 2,000 to 11,801. Repeat the move nine more times and the product reaches 100,010.</p></figure>
 <div class="theorem-box"><p><strong><span class="thm-no">Theorem 2.1</span> (Transportation-Cycle Attribution &amp; Minimal Binding Rank).</strong> <em>For integer tables subject only to cellwise interval bounds, given row and column sums <span class="math-inline">$M(X) = (X\mathbf{1}, X^\top\mathbf{1})$</span>, a linear query <span class="math-inline">$\langle C, X\rangle = \sum_{i,j} C_{ij} x_{ij}$</span> survives marginalization iff <span class="math-inline">$\langle C, Z\rangle = 0$</span> for every feasible alternating cycle <span class="math-inline">$Z$</span>. When all <span class="math-inline">$2\times 2$</span> switches are feasible, <span class="math-inline">$\langle C, X\rangle$</span> survives <strong>iff</strong> <span class="math-inline">$C_{ij} = \alpha_i + \beta_j$</span> is purely additive. On the separate domain of unrestricted real tables, recovering the query with fixed probes <span class="math-inline">$a^\top X b$</span> in addition to the margins requires exactly</em></p>
 <div class="math-block">$$r_{\min} = \operatorname{rank}(P_I C P_J)$$</div>
 <p><em>pre-aggregation bilinear bindings, where <span class="math-inline">$P_I = I - \frac{1}{|I|}\mathbf{1}\mathbf{1}^\top$</span> centers rows and <span class="math-inline">$P_J$</span> centers columns.</em></p></div>

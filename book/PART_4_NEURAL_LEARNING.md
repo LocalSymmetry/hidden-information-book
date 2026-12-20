@@ -219,6 +219,8 @@ The continuous-time limit explains where the signal goes. Differentiate $D=a^2/\
 
 With $(\eta_a,\eta_b)=(1/4,1)$, $D=3$ and the limiting encoder amplitude is $\sqrt{3}/2$. Reverse the rates and the encoder tends to zero. The prediction histories agree, yet the two hidden signals tolerate very different amounts of noise. At a nonzero amplitude, even a tiny noiseless sign still carries the bit. The invariant describes gradient flow. Finite updates retain the swap symmetry but generally change $D$. This is a scalar application of [layer balance](https://papers.nips.cc/paper_files/paper/2018/hash/fe131d7f5a6b38b23cc967316c13dae2-Abstract.html).
 
+<!-- EXPLORE:readers -->
+
 ##### A handwriting experiment with a failed prediction
 
 We trained a 64-input network with 32 tanh units and ten digit logits. Then we distributed 98% of each training target uniformly over the five digits of the correct parity and the rest over the other five. In the frozen condition we updated only the output layer. To ask what survived, we fitted a fresh linear reader with an intercept to reproduce the old training logits from the adapted hidden states. No test labels entered that fit.

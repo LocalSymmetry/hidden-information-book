@@ -145,9 +145,7 @@ Yet upstream in the raw transaction log, two opposite stories occurred:
 
 Can a billion-parameter Transformer compensate for that lost binding? **No.** A gradient-boosted tree, a 50-layer MLP, and an infinite training set trained on the summary table will ALL stall at 50% accuracy on this pair — not because the optimizer failed, and not because the label is noisy, but **because the answer was erased before the model saw a single byte.**
 
-
-> *Figure 1.1 — Fiber Collisions & First-Loss Breakpoint: Bank A (Fraud) and Bank B (Normal) collapse into the exact same summary bucket `(2, $1,010, 1)` at stage `M1`, making recovery impossible downstream.* *(Interactive SVG rendered in the web edition.)*
-
+> **Figure 1.1 · Which purchase went to the high-risk merchant?** Both banks report one high-risk purchase out of two and \$1,010 in all. Sum high-risk spending during the rollup and the records separate again. Bank A gives \$1,000 and Bank B gives \$10.
 
 #### Exact Mathematics Built From Basics
 
@@ -263,6 +261,8 @@ Compare two $2 \times 2$ association tables:
 $$X_1 = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \qquad X_2 = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad Z := X_1 - X_2 = \begin{pmatrix} +1 & -1 \\ -1 & +1 \end{pmatrix}.$$
 Both tables have identical row sums $(1,1)^\top$ and identical column sums $(1,1)^\top$ ($Z\mathbf{1} = 0$, $Z^\top\mathbf{1} = 0$). Adding or subtracting a **transportation cycle** $Z$ leaves every marginal untouched, yet shifts the interaction query $a^\top X b$ by $a^\top Z b = (a_1 - a_2)(b_1 - b_2)$. With $a = b = (100, 1)^\top$, $a^\top X_1 b = 10{,}001$ while $a^\top X_2 b = 200$ — a **$50\times$ swing** invisible to every marginal summary.
 
+> **[Figure 2.1 · Which query survives the rollup?](https://localsymmetry.github.io/hidden-information-book/ch02.html#fig-cycles)** Start with ten copies of X₂. Move one count from each off-diagonal cell to the diagonal cell in its row. Every row and column still sums to 10. The additive query stays at 2,020, while the product rises from 2,000 to 11,801. Repeat the move nine more times and the product reaches 100,010.
+
 > **Theorem 2.1 (Transportation-Cycle Attribution & Minimal Binding Rank).** *For integer tables subject only to cellwise interval bounds, given row and column sums $M(X) = (X\mathbf{1}, X^\top\mathbf{1})$, a linear query $\langle C, X\rangle = \sum_{i,j} C_{ij} x_{ij}$ survives marginalization iff $\langle C, Z\rangle = 0$ for every feasible alternating cycle $Z$. When all $2\times 2$ switches are feasible, $\langle C, X\rangle$ survives **iff** $C_{ij} = \alpha_i + \beta_j$ is purely additive. On the separate domain of unrestricted real tables, recovering the query with fixed probes $a^\top X b$ in addition to the margins requires exactly*
 > $$r_{\min} = \operatorname{rank}(P_I C P_J)$$
 > *pre-aggregation bilinear bindings, where $P_I = I - \frac{1}{|I|}\mathbf{1}\mathbf{1}^\top$ centers rows and $P_J$ centers columns.*
@@ -356,9 +356,7 @@ We tested position features on three established datasets. The datasets come fro
 
 A richer representation can always be ignored. A fitted predictor that relies on its extra coordinates can lose accuracy when those coordinates change.
 
-
-> *Figure 3.1 — The Two-Fiber Inclusion Sandwich (`E_N <= E_M <= E_T`): eliminating blindness without opening nuisance leakage (`TREC 'please' shift: 424 -> 222 vs. bag 421 -> 419`).* *(Interactive SVG rendered in the web edition.)*
-
+> **Figure 3.1 · What changed when we added “please”?** On the same 500 TREC questions, the position model lost 202 correct answers on balance. Bag of words lost two. Even that small change rules out exact invariance.
 
 #### Exact Mathematics Built From Basics
 
@@ -686,9 +684,7 @@ Walk through **four simple pictures** — no advanced algebra required:
 3. **Picture 3 — Exact recovery is NOT fault tolerance:** With exactly two measurements for two unknowns, a *single corrupted reading* makes the linear inverse silently return a completely wrong state! To detect or correct faults, you must add **deliberately structured redundancy** so that valid measurement vectors sit far apart in Hamming distance.
 4. **Picture 4 — Individual agreement is NOT joint agreement:** Suppose Sensor A matches your reference model on positions $\{1, \dots, 9\}$ (90% agreement) and Sensor B matches on positions $\{2, \dots, 10\}$ (90% agreement). Do they agree *together* on 90% of records? **No** — their joint agreement is only $\{2, \dots, 9\}$ (80%)! With 10 sensors each failing on a different 10% slice, every individual sensor passes a 90% audit while **0% of records are jointly valid!**
 
-
-> *Figure 5.1 — Discrete vs. Continuous Reliability: Hamming corruption balls (`d_T >= 2t + s + 1`, `[18,13,3]_2`) alongside SVD ellipse stretching (`R_eps* = eps * ||B A^+||_2`) and the `30 -> 35 -> 40` surplus cliff.* *(Interactive SVG rendered in the web edition.)*
-
+> **Figure 5.1 · Can you tell which bit was sent?** With two copies, 01 and 10 can each come from either 00 or 11. With three copies, a single error still leaves two votes for the original bit.
 
 #### Exact Mathematics Built From Basics
 
@@ -830,6 +826,8 @@ Let $A : \mathbb{R}^n \to \mathbb{R}^m$ be a linear observation map and $B : \ma
 Pause and admire `U.2-L` — it is the continuous counterpart of Chapter 5's Hamming distance `CODE.U1` and will echo through every remaining part of this book:
 - **$\ker A \subseteq \ker B$** tells you whether information is **present**.
 - **$\|B A^\dagger\|_2$** tells you how **reliably** it can be recovered (for a single unit target $\ell$, $\|B A^\dagger\|_2 = \kappa(A, \ell) = \|(A^\top)^\dagger \ell\|_2$, bounded above by $1 / s_{\min}(A)$ from the SVD $A = U\Sigma V^\top$).
+
+> **[Figure 6.1 · Which way should you push the two readings?](https://localsymmetry.github.io/hidden-information-book/ch06.html#fig-noise)** Give the noise vector length 0.01. At a sensor gap of 0.001, equal errors cancel in the estimate of x₂. Opposite errors of size 0.01/√2 change it by 14.14. The sum x₁ + x₂ is the first reading and its error never exceeds 0.01. At zero gap, averaging the duplicate readings tightens that bound to 0.01/√2, while the worst possible error on x₂ becomes infinite.
 
 ##### 2. The $\chi^2$ Surplus Law & the `30 → 35 → 40` Phase Transition
 We now use $n$ for the number of rows and $m$ for the number of columns. For a fixed unit target $\ell\in\mathbb R^m$, let $\kappa(A,\ell)=\min_{A^\top u=\ell}\|u\|_2$, with value $+\infty$ if infeasible. With independent centered unit-variance reading errors independent of the design, $\kappa^2$ is the conditional MSE of the minimum-norm unbiased linear decoder. If $A$ has independent $N(0,1)$ entries and surplus $r=n-m\ge0$, then
@@ -1075,18 +1073,19 @@ Test two concrete 1D discrepancies on $V = \{-2, -1, 0, +1, +2\}$ (and $\{1, 2, 
    - **ReLU $\max(wx, 0)$** gives $w(1 - 4 + 3) = 0$ for $w > 0$ and $0$ for $w \le 0$ — **exact `0`** for every $w \in \mathbb{R}$!
    - **Sigmoid, $\tanh$, and SiLU** all detect it immediately (e.g., $\operatorname{SiLU}(w) - 2\operatorname{SiLU}(2w) + \operatorname{SiLU}(3w) = \frac{1}{2}w^2 + O(w^4)$).
 
-
-> *Figure 7.1 — Geometric Quotients of Zero-Bias Activations: unoriented lines (ReLU), oriented rays (deep bias-free ReLU), radius-resolved antipodal contrasts (Sigmoid/tanh), and antipodal sums (SiLU/GELU).* *(Interactive SVG rendered in the web edition.)*
-
-
 #### Exact Mathematics Built From Basics
 
 Center the constant at the origin $c := \phi(0)$ and split $\phi$ uniquely into three pieces:
 $$\phi(s) = c + f_+(s) + f_-(s), \qquad f_+(s) := \frac{\phi(s) + \phi(-s)}{2} - c, \qquad f_-(s) := \frac{\phi(s) - \phi(-s)}{2}.$$
+
+> **Figure 7.1 · What survives when the input changes sign?** At ±1 the two tanh responses cancel in the average. ReLU and SiLU both have odd part 0.5 at +1, but their even parts differ. All three activations vanish at the origin.
+
 Inspect the major activations right away:
 - **ReLU:** $0 + \frac{1}{2}|s| + \frac{1}{2}s$. Its odd part is purely linear ($\implies$ sees only global mean $M_1 = \sum_v t_v v$, blind to all higher odd terms like $X_1 X_2 X_3$). Its even part is positively homogeneous ($|rs| = r|s|$ for $r > 0$), collapsing every point along an unoriented line $L$ into one sum $R_L := \sum_{v \in L}\|v\|t_v$.
 - **$\tanh$ / Sigmoid:** $f_+(s) \equiv 0$, while $f_-(s)$ is smooth and nonpolynomial ($\tanh(2s) \neq 2\tanh(s)$). The odd part ignores every antipodal sum $P_v = t_v + t_{-v}$. Every antipodal difference $D_v = t_v - t_{-v}$ at every distinct radius is separated! Sigmoid additionally has $c = \frac{1}{2} \neq 0$, measuring $M_0 = \sum_v t_v$.
 - **SiLU / GELU / Softplus:** Odd part is purely linear ($\frac{1}{2}s \implies M_1 = 0$), while even part is smooth and nonpolynomial ($\implies$ separates every $P_v$ at every radius). Softplus has $c = \log 2 \neq 0$ (seeing origin mass $t_0$); SiLU and GELU have $c = 0$ (leaving $t_0$ invisible).
+
+> **[Figure 7.2 · Does a zero at one weight imply zero at every weight?](https://localsymmetry.github.io/hidden-information-book/ch07.html#fig-cancellation)** At w = 0 all three probes read zero. At w = 1 on the ring, the tanh terms cancel in opposite pairs. The ReLU terms at 1 and 2 also cancel, giving −2 + 2. SiLU leaves a sum of 0.598954. One nonzero reading proves visibility. A sweep of zero readings still needs a cancellation argument.
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Explains the exact geometric blind spots of every standard zero-bias activation in three lines of high-school algebra.
@@ -1269,10 +1268,6 @@ If both ReLU and sigmoid have trivial kernels with freely varying biases, why mi
 
 Algebraic visibility asks whether some probe responds. Normalized gain measures how much of a particular contrast a chosen probe captures. A sample interpretation requires a noise model and a statistic.
 
-
-> *Figure 10.1 — Why Tiny Directions Dominate: `199x` outlier variance hijack on ReLU vs. bounded tanh, `Theta(b)` small-bias rarity decay, and RMSNorm `1/r(k)` tangential amplification.* *(Interactive SVG rendered in the web edition.)*
-
-
 #### Exact Mathematics Built From Basics
 
 ##### 1. Normalized Probe Gain $C_\phi$ & Three-Point Dominance (`ACT.3a`, `ACT.4a`)
@@ -1305,6 +1300,8 @@ $$DN(k) = \frac{I}{r(k)} - \frac{k k^\top}{d\,r(k)^3}.$$
 Test its action on two orthogonal perturbation directions:
 - **Tangential perturbation ($h \perp k$):** $DN(k)h = \mathbf{\frac{h}{r(k)}}$! A token whose pre-norm RMS $r(k)$ is $10\times$ smaller has its directional perturbations **amplified $10\times$**!
 - **Radial perturbation (parallel to $k$):** $DN(k)k = \frac{\epsilon}{r(k)^3} k \to \mathbf{0}$ as $\epsilon \to 0$: radial scale changes vanish while angular changes survive!
+
+> **Figure 10.1 · What happens to the same sideways error on a smaller key?** For a tangential perturbation, reducing the stabilized RMS from 1 to 0.1 multiplies the local gain by ten. A radial perturbation follows a different law.
 
 With a learned gain vector $\gamma$, the Jacobian becomes $\operatorname{diag}(\gamma)DN(k)$. Chapter 17 tests the downstream effect in a particular model. Its measured trace share and loss change require data beyond this local derivative.
 
@@ -1767,6 +1764,8 @@ Swapping the factors and their rates swaps the next two factors. Induction prese
 The continuous-time limit explains where the signal goes. Differentiate $D=a^2/\eta_a-b^2/\eta_b$ to get $\dot D=0$. Also $\dot g=-(\eta_a b^2+\eta_b a^2)L'(g)$. For the supervised loss, each example contributes $v[\sigma(1.2u+gv)-\sigma(1.2u)]$ to $L'(g)$. For the policy loss it contributes $g\sigma'(1.2u+gv)$. Both have the sign of $g$. Starting from 1, the product decreases to zero since a nonzero limit would keep the speed bounded away from zero.
 
 With $(\eta_a,\eta_b)=(1/4,1)$, $D=3$ and the limiting encoder amplitude is $\sqrt{3}/2$. Reverse the rates and the encoder tends to zero. The prediction histories agree, yet the two hidden signals tolerate very different amounts of noise. At a nonzero amplitude, even a tiny noiseless sign still carries the bit. The invariant describes gradient flow. Finite updates retain the swap symmetry but generally change $D$. This is a scalar application of [layer balance](https://papers.nips.cc/paper_files/paper/2018/hash/fe131d7f5a6b38b23cc967316c13dae2-Abstract.html).
+
+> **[Figure 14.1 · Where did the old answer go?](https://localsymmetry.github.io/hidden-information-book/ch14.html#fig-readers)** Follow the two gradient flows to g = ab = 0. Both predict log-odds 1.2u. The slower encoder still sends ±√3/2, while the faster encoder sends zero for either sign. Even before the limit, a disturbance of size 0.1 can hide the sign in the second run once its encoder amplitude falls to 0.1.
 
 ##### A handwriting experiment with a failed prediction
 
@@ -2508,10 +2507,6 @@ Layer microscopy (`L = 32..35`) revealed the exact crime scene. On tokens $t > 0
 $$\frac{13 \times (0.1)^2}{32{,}755 + 13 \times (0.1)^2} \;\approx\; 3.97 \times 10^{-6} \;=\; \mathbf{0.0004\%\text{ of }\operatorname{Tr}(H_0)!!}$$
 The estimated trace share of `0.0004%` is small and positive. At sequence starts, post-normalization cosine fell from `0.982` to `0.849`. A key at that position can affect many later outputs when those queries give it substantial attention.
 
-
-> *Figure 17.1 — The `0.0004%` Attention-Sink Disaster & Rescue: unweighted Hessian `H_0` drops final attention output `0.9849 -> 0.0004`, while trace-normalized `H_sink` restores `0.9885` with zero extra calibration tokens.* *(Interactive SVG rendered in the web edition.)*
-
-
 #### Exact Mathematics Built From Basics
 
 ##### 1. Downstream Pullback & Attention-Key Sensitivity (`Q.2-PULLBACK`)
@@ -2549,6 +2544,8 @@ Evaluated on untouched `100,000` next-token positions (`T`: code, math, multilin
 
 ##### 4. Two Essential Failure Laws Every Practitioner Must Know
 
+> **Figure 17.1 · Did a better KL score protect the answer?** All four formats reduced mean KL across five domains. IQ3_XXS cut it by 25.10% and still lost 3.6 percentage points on MMLU-Pro-500, missing the guardrail.
+
 **Why can lower KL accompany lower accuracy?** In row 4 (`IQ3_XXS` against stock `L`), mean KL fell 25.10% across five domains and the `WT103` perplexity fell 3.71%. Yet `MMLU-Pro` lost 3.6 percentage points. There were 30 gains and 48 losses with a two-sided sign test giving $p=0.0535$. This failed the study's preregistered guardrail.
 
 The tie distribution below appears in [Jain et al., Appendix D](https://proceedings.mlr.press/v151/anand-jain22a/anand-jain22a.pdf#page=25). We use it to check when a lower average KL can still hide a changed answer.
@@ -2580,6 +2577,8 @@ A separable surrogate can omit cross-tensor interactions $2\sum_{i<j}\langle J_i
 The speed comparison needs its own measurement too. On the 35B MoE suite, `Gnomon-KL-IQ1M-10.82 GB` ran 20.98% faster at prefill and 5.85% faster at decode than the smaller 10.34 GB `IQ1_M`. In that test, ordering by size would have picked the slower model.
 
 #### Worked Example & Executable Python Lab (Lab 1 — The `0.0004%` Sink Rescue)
+
+> **[Figure 17.2 · When does the quantizer change its mind?](https://localsymmetry.github.io/hidden-information-book/ch17.html#fig-sink)** In the 2,501-token lab, give the first coordinate a fraction ω of the trace. The codeword that flips the sink costs 4ω and the one that preserves it costs 0.01(1 − ω). At ω = 1/401 the costs tie. Just below the tie the last token gives the first token 0.0004 of its attention. Just above it the share is 0.9885.
 
 ```python
 import numpy as np
@@ -2666,10 +2665,6 @@ Yet the moment you actually loop a quantized middle block $T$ times, **three sur
 2. **Naive stochastic cancellation fails iso-bit honesty!** Using two stochastic 3-bit codebooks `(A, Ā, A, Ā)` cut NLL excess by `-81.2%` (`15.3×` at $\alpha = 1.00$), **yet cost `4.58 bpw` and lost `4.5×` on KL to ordinary `4.00 bpw` deterministic RTN!**
 3. **More loop passes eventually make predictions worse — and passing information across a causal cut does NOT prove the network learned to reason with it!**
 
-
-> *Figure 18.1 — Looped Computation: Coherent Perturbation Resonance (`R_4 = 3.2 -> 0.0` via equal-index paired codebooks) and Finite Optimal Depth `T*(sigma)` even as observability `sigma_min(O_T)` strictly rises.* *(Interactive SVG rendered in the web edition.)*
-
-
 #### Exact Mathematics Built From Basics
 
 ##### 1. Coherent Perturbation Resonance (`L.4 / Q.10`) — Same Algebra as Chapter 17!
@@ -2695,6 +2690,8 @@ In a linear system $x_{s+1} = Ax_s, y_s = Cx_s$, stacking observations $\mathcal
 > **Theorem 18.2 (Finite Optimal Depth Under Compulsory Drift — `U.L4-B`).** *Take $A = \operatorname{diag}(\rho, 1)$ ($\rho > 1$), $C = I$, $S_T = \sum_{s=0}^{T-1}\rho^{2s}$, and centered observation noise with identity covariance across coordinates and times. Separately let $d_{s+1}=\rho d_s+\sigma\xi_s$ with $d_0=0$ and independent centered unit-variance innovations independent of the observations. Define risk as the expected squared error of the least-squares estimate of $x_0$ from $T$ observations plus $\mathbb E[d_T^2]$. The risk and its earliest minimizing depth for $\sigma>0$ are*
 > $$R_T(\sigma) = \frac{1}{T} + \frac{1}{S_T} + \sigma^2 S_T, \qquad T^\star(\sigma) = \min\left\{T \ge 1 : \sigma^2 \ge \frac{1}{S_T S_{T+1}} + \frac{1}{T(T+1)\rho^{2T}}\right\}.$$
 > *Subtract consecutive risks and use $S_{T+1}-S_T=\rho^{2T}$. The difference is nonnegative exactly at the displayed threshold, whose right side strictly decreases to zero. For every $\sigma > 0$, total risk has a **finite minimum $T^\star(\sigma)$** even while $\sigma_{\min}(\mathcal{O}_T) = \sqrt{T}$ strictly increases at every step!*
+
+> **Figure 18.1 · Does the eighth observation help?** From seven to eight passes, estimation error falls from 0.1472 to 0.1269. Drift more than offsets the gain. Total risk rises from 0.1704 to 0.1794.
 
 ##### 4. Communication Channel $\neq$ Learned Reasoning Circuit (Stage 2 Honest Post-Mortem)
 On pure full-attention `Qwen/Qwen3-4B` (`layers[15:17]`, clean zero-shortcut $S_5$ register swaps after catching v1's positional leak):
@@ -3039,9 +3036,7 @@ The stored keys and values form the dataset, and future queries probe it. Fix th
 
 Yet remember **Chapter 1**: we do not need to preserve raw rows — we only need to preserve the **future-query response function** $q \mapsto F_C(q)$ on the actual future-query support $Q$ within error tolerance $\epsilon$, and we are allowed to form **virtual slots** $(\widehat a_j, \widehat k_j, \widehat v_j)$!
 
-
-> *Figure 19.1 — Four-Axis KV-Cache Reduction vs. The Irreducible Floor: Smooth Moment Collapse (`R_g <= 8`, `120 -> 4` slots) vs. Tropical Needle Retention (`R_g > 8`, `32 -> 8` unbreakable `0.8648` RMS wall).* *(Interactive SVG rendered in the web edition.)*
-
+> **Figure 19.1 · When can two cache slots answer as one?** With equal projected keys, a mass of 2 at value 10 and a mass of 3 at value 20 can be replaced by mass 5 at value 16. Every query in the subspace gets the same answer, even with other slots present.
 
 #### Exact Mathematics Built From Basics
 
@@ -3215,6 +3210,8 @@ Consider this hypothetical packing plan for Chapter 19’s `4,096 MiB` example (
 > 3. **Fixed value readout (`KV.U2-R` and `KV.U2c`)** Stack the responses of a single head at the test queries. If $\widehat Y=\widehat A\widehat V$ uses the same $b$ value rows for every query, then $\|\widehat Y-Y\|_F^2\ge\sum_{j>b}\sigma_j(Y)^2$ by Eckart–Young. Take $K$ orthogonal keys, logits $sI_K$ with $s>0$, and orthonormal value rows $VV^\top=I_K$. Then $Y=\operatorname{softmax}(sI_K)V$ has singular values $1,\lambda,\ldots,\lambda$, where $\lambda=(e^s-1)/(e^s+K-1)$. Exact equality requires $b\ge K$. For $b<K$, RMS Euclidean error per query is at least $\lambda\sqrt{(K-b)/K}$, about 0.8648 when $K=32,s=10,b=8$. A separate chain-rule bound limits the cross-cut Jacobian rank to $r$ if all dependence factors differentiably through an $r$-dimensional transcript (`U.L2-A`).
 > 4. **Calibration nullspace (`KV.U2d`)** Suppose both $\Theta+U$ and $\Theta-U$ are admissible and $XU=0$. A fit using only the common calibration data cannot distinguish them. At feature row $x^\top$ the predictions differ by $2\|x^\top U\|$, so the worst error is at least $\|x^\top U\|$.
 
+> **[Figure 21.1 · What does a smaller value bank rule out?](https://localsymmetry.github.io/hidden-information-book/ch21.html#fig-needles)** With 32 orthogonal keys and orthonormal values, eight shared value rows leave 24 singular values in the tail. At s = 10 the lower bound on RMS error per query is about 0.8648. As s decreases toward zero, the tail shrinks continuously, although the response still has rank 32 at every positive s. At zero all queries agree.
+
 #### Worked Example & Executable Python Lab (Smooth Collapse `120 → 4` vs. Needle Floor `32 → 8`)
 
 ```python
@@ -3245,7 +3242,9 @@ rms_floor = float(lam * np.sqrt((K_n - b) / K_n))
 print(f"Smooth 120->4 error: {err_smooth:.6f} | Tropical 32->8 unbreakable RMS floor: {rms_floor:.4f}")
 assert err_smooth < 0.005 and abs(rms_floor - 0.8648) < 0.001
 ```
-*Verified output:* `Smooth 120->4 error: 0.001461 | Tropical 32->8 unbreakable RMS floor: 0.8648`.
+*One verified run gave* `Smooth 120->4 error: 0.001461 | Tropical 32->8 unbreakable RMS floor: 0.8648`.
+
+The simplex construction uses a three-dimensional eigenspace with eigenvalue 1. Different numerical libraries can choose different bases for it. The first-order match survives a rotation, while the error at a finite step can change. A second run gave `0.001590` for the smooth example. The separate 32-to-8 bound in Figure 21.1 is the same in both runs.
 
 #### The Natural-Context Hypothesis & Grand Synthesis
 

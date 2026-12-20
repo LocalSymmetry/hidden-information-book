@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chapter 3: Why Timing Is Information — Hidden Information</title>
   <meta name="description" content="Why Timing Is Information — Temporal Binding, Post-Pooling Impossibility, and the Two-Fiber Shift Paradox">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="assets/figures.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
@@ -58,48 +57,7 @@
 <p>We tested position features on three established datasets. The datasets come from <a href="https://aclanthology.org/C02-1150/" target="_blank" rel="noopener">Li and Roth (2002), TREC question classification</a>, <a href="https://aclanthology.org/2020.nlp4convai-1.5/" target="_blank" rel="noopener">Casanueva et al. (2020), Banking77</a> and <a href="https://doi.org/10.1109/5.726791" target="_blank" rel="noopener">LeCun et al. (1998), MNIST</a>. The comparisons below come from our IWSP field runs. Both text fits used 2,048 training examples. Reported <span class="math-inline">$p$</span>-values are two-sided exact paired tests on discordant clean predictions.</p>
 <ul><li>On <strong>TREC</strong> question classification (<code>N = 500</code>), the position model scored three more correct answers than bag-of-words on clean test data (<code>424</code> vs. <code>421</code>, <span class="math-inline">$p = 0.76$</span>). Then we prepended the single polite word <strong><code>&quot;please&quot;</code></strong> to every test question. Bag-of-words barely moved (<code>421 → 419</code>). The richer position-preserving model <strong>collapsed from <code>424 → 222</code></strong>!</li><li>On <strong>Banking77</strong> (<code>N = 3,080</code>), the primary training prefix covered only 17 of 77 intents. In the balanced secondary run the position model scored <code>2,150</code> correct versus <code>2,296</code> for bag-of-words, a deficit of 4.74 percentage points (<span class="math-inline">$p = 1.85 \times 10^{-14}$</span>).</li><li>On the same <strong>1,000 MNIST digits</strong>, the base and full models scored <code>927</code> and <code>934</code> correct before a one-pixel shift, then <code>926</code> and <code>925</code> after it.</li></ul>
 <p>A richer representation can always be ignored. A fitted predictor that relies on its extra coordinates can lose accuracy when those coordinates change.</p>
-<figure class="book-figure" id="fig-fig02_sandwich"><div class="svg-wrap"><svg viewBox="0 0 760 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two-Fiber Sandwich and TREC shift">
-  <rect x="0" y="0" width="760" height="248" rx="2" fill="#F1F7F7" stroke="#D1DBDD"/>
-  <line x1="0" y1="0" x2="760" y2="0" stroke="#001A20" stroke-width="2"/>
-  <text x="22" y="26" font-family="Atkinson Hyperlegible Mono, monospace" font-size="11" font-weight="600" fill="#001A20">1. THE REPRESENTATION SANDWICH</text>
-
-  <rect x="24" y="42" width="328" height="178" rx="2" fill="#FFFFFF" stroke="#001A20" stroke-width="1.6"/>
-  <text x="36" y="61" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#001A20">TARGET EQUIVALENCE E_T (COARSEST ALLOWED)</text>
-
-  <rect x="46" y="74" width="284" height="126" rx="2" fill="#FBF2CC" stroke="#001A20" stroke-width="1.8"/>
-  <text x="58" y="94" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#001A20">IDEAL ZONE E_M  (E_N ⊆ E_M ⊆ E_T)</text>
-  <text x="58" y="111" font-family="STIX Two Text, Georgia, serif" font-size="11.5" fill="#001A20">Zero blindness &amp; zero nuisance leakage</text>
-
-  <rect x="76" y="124" width="224" height="58" rx="2" fill="#FFFFFF" stroke="#7A4FB5" stroke-width="1.8"/>
-  <text x="188" y="146" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#7A4FB5">NUISANCE EQUIVALENCE E_N</text>
-  <text x="188" y="166" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="11" fill="#4C5B5F">"please" prefix · 1px shift · disk row order</text>
-
-  <line x1="372" y1="18" x2="372" y2="230" stroke="#D1DBDD"/>
-
-  <text x="394" y="26" font-family="Atkinson Hyperlegible Mono, monospace" font-size="11" font-weight="600" fill="#001A20">2. REAL SHIFT COLLAPSE (TREC, N = 500)</text>
-  <line x1="422" y1="194" x2="734" y2="194" stroke="#001A20" stroke-width="1.4"/>
-  <line x1="422" y1="54" x2="422" y2="194" stroke="#001A20" stroke-width="1.4"/>
-  <text x="414" y="60" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" fill="#4C5B5F">500</text>
-  <text x="414" y="127" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" fill="#4C5B5F">250</text>
-  <text x="414" y="197" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" fill="#4C5B5F">0</text>
-
-  <rect x="452" y="76" width="44" height="118" fill="#085550" rx="1"/>
-  <text x="474" y="70" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#001A20">421</text>
-  <rect x="502" y="77" width="44" height="117" fill="#7A4FB5" rx="1" stroke="#001A20" stroke-width="1.4" stroke-dasharray="4 2"/>
-  <text x="524" y="71" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#001A20">419</text>
-  <text x="499" y="211" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="600" fill="#001A20">Bag-of-Words</text>
-  <text x="499" y="226" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" fill="#0B6963">OBEYS E_N ⊆ E_M</text>
-
-  <rect x="602" y="75" width="44" height="119" fill="#085550" rx="1"/>
-  <text x="624" y="69" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#001A20">424</text>
-  <rect x="652" y="132" width="44" height="62" fill="#B33A0C" rx="1" stroke="#001A20" stroke-width="1.4" stroke-dasharray="4 2"/>
-  <text x="674" y="125" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#B33A0C">✕ 222</text>
-  <text x="649" y="211" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="600" fill="#001A20">Full Position</text>
-  <text x="649" y="226" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" fill="#B33A0C">✕ LEAKS INDEX SHIFT</text>
-
-  <rect x="546" y="38" width="10" height="10" fill="#085550"/><text x="560" y="47" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" fill="#4C5B5F">Clean</text>
-  <rect x="614" y="38" width="10" height="10" fill="#7A4FB5" stroke="#001A20" stroke-width="1.2" stroke-dasharray="2 1"/><text x="628" y="47" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" fill="#4C5B5F">+ "please" shift</text>
-</svg></div><figcaption>Figure 3.1 — The Two-Fiber Inclusion Sandwich (E_N ⊆ E_M ⊆ E_T) and the TREC &#x27;please&#x27;-prefix shift paradox.</figcaption></figure>
+<figure class="book-figure" id="fig-fig02_sandwich" aria-labelledby="fig02_sandwich-title"><figcaption><span class="track-tag">Figure 3.1</span><strong id="fig02_sandwich-title">What changed when we added “please”?</strong></figcaption><div class="drawing"><div class="test-plot"><div class="test-row"><span>Correct</span><div class="axis"><span>0</span><span>250</span><span>500</span></div></div><div class="test-pair"><strong>Bag of words</strong><span>2 fewer correct</span></div><div class="test-row"><span>Original</span><div><i style="width:84.2%"></i></div><b>421</b></div><div class="test-row"><span>With “please”</span><div><i style="width:83.8%"></i></div><b>419</b></div><div class="test-pair"><strong>Position features</strong><span>202 fewer correct</span></div><div class="test-row"><span>Original</span><div><i style="width:84.8%"></i></div><b>424</b></div><div class="test-row"><span>With “please”</span><div><i style="width:44.4%"></i></div><b>222</b></div></div></div><p class="takeaway">On the same 500 TREC questions, the position model lost 202 correct answers on balance. Bag of words lost two. Even that small change rules out exact invariance.</p></figure>
 <h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
 <p>First, how do we capture sequence order cheaply without storing raw timestamps or leaking disk row order? For timestamp-sorted events <span class="math-inline">$(a_1, b_1), \dots, (a_n, b_n)$</span> (say deposits and withdrawals), define the <strong>antisymmetric temporal binding</strong>:</p>
 <div class="math-block">$$R_{\mathrm{ord}} := \sum_{1 \le i &lt; j \le n} (a_i b_j - b_i a_j) = \sum_{j=1}^n \left[\left(\sum_{i &lt; j} a_i\right) b_j - \left(\sum_{i &lt; j} b_i\right) a_j\right].$$</div>

@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chapter 10: Why a Tiny Direction Can Dominate a Network — Hidden Information</title>
   <meta name="description" content="Why a Tiny Direction Can Dominate a Network — Normalized Probe Gain, $199\times$ Outlier Dominance, Small-Bias Collapse, and RMSNorm Angular Sensitivity">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="assets/figures.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
@@ -54,44 +53,6 @@
 <h4 id="opening-failure-intuition">Opening Failure &amp; Intuition</h4>
 <p>If both ReLU and sigmoid have trivial kernels with freely varying biases, why might a particular probe work much better on a given dataset?</p>
 <p>Algebraic visibility asks whether some probe responds. Normalized gain measures how much of a particular contrast a chosen probe captures. A sample interpretation requires a noise model and a statistic.</p>
-<figure class="book-figure" id="fig-fig05_outliers_rmsnorm"><div class="svg-wrap"><svg viewBox="0 0 760 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="199x outlier dominance and RMSNorm amplification">
-  <rect x="0" y="0" width="760" height="232" rx="2" fill="#F1F7F7" stroke="#D1DBDD"/>
-  <line x1="0" y1="0" x2="760" y2="0" stroke="#001A20" stroke-width="2"/>
-
-  <text x="22" y="26" font-family="Atkinson Hyperlegible Mono, monospace" font-size="11" font-weight="600" fill="#001A20">1. EFFICIENCY UNDER 1% OUTLIERS</text>
-  <text x="22" y="44" font-family="STIX Two Text, Georgia, serif" font-size="11.5" font-style="italic" fill="#4C5B5F">Target g(X) = sign(X); 99% at |X|=1, 1% at |X|=R → ∞</text>
-  <text x="22" y="84" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#00403C">tanh (bounded)</text>
-  <rect x="132" y="68" width="150" height="22" rx="1" fill="#00403C"/>
-  <text x="290" y="83" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#001A20">R² → 1.000</text>
-
-  <text x="22" y="128" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#B33A0C">ReLU (linear)</text>
-  <rect x="132" y="112" width="6" height="22" rx="1" fill="#B33A0C"/>
-  <text x="146" y="127" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#B33A0C">✕ R² → 0.005 (199× worse)</text>
-
-  <rect x="22" y="156" width="336" height="54" rx="2" fill="#FFFFFF" stroke="#001A20" stroke-width="1.2"/>
-  <text x="34" y="177" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#001A20">SMALL-BIAS COLLAPSE (ACT.3h–3j):</text>
-  <text x="34" y="197" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" fill="#4C5B5F">Raw s_min = Θ(b^1.5) · Norm λ_min = Θ(b) · Grid 7→5</text>
-
-  <line x1="380" y1="18" x2="380" y2="214" stroke="#D1DBDD"/>
-
-  <text x="400" y="26" font-family="Atkinson Hyperlegible Mono, monospace" font-size="11" font-weight="600" fill="#001A20">2. RMSNORM JACOBIAN: DN(k)h = h / r(k)</text>
-  <text x="400" y="44" font-family="STIX Two Text, Georgia, serif" font-size="11.5" font-style="italic" fill="#4C5B5F">Small pre-norm RMS r(k) magnifies angular perturbations</text>
-
-  <circle cx="508" cy="134" r="64" fill="#FFFFFF" stroke="#085550" stroke-width="1.8" stroke-dasharray="5 3"/>
-  <circle cx="508" cy="134" r="3.5" fill="#001A20"/>
-  <line x1="508" y1="134" x2="530" y2="122" stroke="#B33A0C" stroke-width="3"/>
-  <text x="582" y="150" text-anchor="end" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#B33A0C">small k (r=0.1)</text>
-  <line x1="530" y1="122" x2="526" y2="114" stroke="#001A20" stroke-width="2.4"/>
-  <line x1="508" y1="134" x2="564" y2="103" stroke="#085550" stroke-width="1.8" stroke-dasharray="3 2"/>
-  <line x1="508" y1="134" x2="547" y2="83" stroke="#B33A0C" stroke-width="2.2"/>
-  <path d="M 564 103 A 64 64 0 0 0 547 83" fill="none" stroke="#B33A0C" stroke-width="3.4"/>
-  <rect x="586" y="76" width="152" height="42" rx="2" fill="#FDEFE9" stroke="#B33A0C" stroke-width="1.5"/>
-  <text x="662" y="94" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#001A20">1/r(k) AMPLIFIED</text>
-  <text x="662" y="110" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#001A20">ANGULAR JUMP!</text>
-  <text x="588" y="150" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" fill="#0B6963">Radial error ‖ k:</text>
-  <text x="588" y="166" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" fill="#0B6963">crushed → 0</text>
-  <text x="588" y="198" font-family="STIX Two Text, Georgia, serif" font-size="11" font-style="italic" fill="#4C5B5F">Explains Ch. 17 sink crash</text>
-</svg></div><figcaption>Figure 10.1 — Why Tiny Directions Dominate: 199× Outlier Dominance (tanh vs. ReLU) and RMSNorm 1/r(k) Tangential Amplification.</figcaption></figure>
 <h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
 <h5 id="1-normalized-probe-gain-c-phi-three-point-dominance-act-3a-a">1. Normalized Probe Gain <span class="math-inline">$C_\phi$</span> &amp; Three-Point Dominance (<code>ACT.3a</code>, <code>ACT.4a</code>)</h5>
 <p>Fix <span class="math-inline">$n$</span> design points and use the empirical inner product <span class="math-inline">$\langle u,v\rangle=n^{-1}\sum_i u_i v_i$</span>. Center <span class="math-inline">$g$</span> and scale it to unit variance. In <span class="math-inline">$Y_i=\theta g_i+\varepsilon_i$</span>, take conditionally independent mean-zero errors of variance <span class="math-inline">$\sigma^2$</span>. Center each nonconstant <span class="math-inline">$h_\omega(X)=\phi(w^\top X+b)$</span> and divide by its standard deviation to get <span class="math-inline">$a_\omega$</span>. For a probe fixed independently of the errors, <span class="math-inline">$\langle a_\omega,Y\rangle$</span> has variance <span class="math-inline">$\sigma^2/n$</span> and squared signal-to-noise ratio <span class="math-inline">$n\theta^2G_\omega(g)/\sigma^2$</span>, where <span class="math-inline">$G_\omega(g)=\langle g,a_\omega\rangle^2$</span>. Averaging over probes gives <span class="math-inline">$\mathbb E_\mu G_\omega(g)=\langle g,C_\phi g\rangle$</span> with <span class="math-inline">$C_\phi=\mathbb E_\mu[a_\omega\otimes a_\omega]$</span>. The following population correlations use the stated input laws instead of empirical averages.</p>
@@ -107,6 +68,11 @@
 <div class="math-block">$$DN(k) = \frac{I}{r(k)} - \frac{k k^\top}{d\,r(k)^3}.$$</div>
 <p>Test its action on two orthogonal perturbation directions:</p>
 <ul><li><strong>Tangential perturbation (<span class="math-inline">$h \perp k$</span>):</strong> <span class="math-inline">$DN(k)h = \mathbf{\frac{h}{r(k)}}$</span>! A token whose pre-norm RMS <span class="math-inline">$r(k)$</span> is <span class="math-inline">$10\times$</span> smaller has its directional perturbations <strong>amplified <span class="math-inline">$10\times$</span></strong>!</li><li><strong>Radial perturbation (parallel to <span class="math-inline">$k$</span>):</strong> <span class="math-inline">$DN(k)k = \frac{\epsilon}{r(k)^3} k \to \mathbf{0}$</span> as <span class="math-inline">$\epsilon \to 0$</span>: radial scale changes vanish while angular changes survive!</li></ul>
+<figure class="book-figure" id="fig-fig05_outliers_rmsnorm" aria-labelledby="fig05_outliers_rmsnorm-title"><figcaption><span class="track-tag">Figure 10.1</span><strong id="fig05_outliers_rmsnorm-title">What happens to the same sideways error on a smaller key?</strong></figcaption><div class="drawing"><p>Take a small step perpendicular to the key. Compare the lengths of that step
+        and its image under the RMSNorm derivative, before learned gains.</p>
+        <div class="tangent-row"><span>RMS</span><span>Input</span><span>Output</span><span>Gain</span></div><div class="tangent-row"><b>r = 1</b>
+          <div><i></i></div><div><i style="width:10%"></i></div><strong>1×</strong></div><div class="tangent-row"><b>r = 0.1</b>
+          <div><i></i></div><div><i style="width:100%"></i></div><strong>10×</strong></div></div><p class="takeaway">For a tangential perturbation, reducing the stabilized RMS from 1 to 0.1 multiplies the local gain by ten. A radial perturbation follows a different law.</p></figure>
 <p>With a learned gain vector <span class="math-inline">$\gamma$</span>, the Jacobian becomes <span class="math-inline">$\operatorname{diag}(\gamma)DN(k)$</span>. Chapter 17 tests the downstream effect in a particular model. Its measured trace share and loss change require data beyond this local derivative.</p>
 <h4 id="when-this-works-and-where-it-breaks">When This Works — and Where It Breaks</h4>
 <ul><li><strong>Strengths:</strong> Bridges algebraic rank cleanly to finite-sample SNR, outlier robustness, bias conditioning, and RMSNorm amplification.</li><li><strong>Limitations &amp; Failure Boundaries:</strong> No single activation dominates globally (<code>ACT.MASTER</code> boundary): if the true target <em>is</em> proportional to magnitude <span class="math-inline">$|X|$</span> rather than <span class="math-inline">$\operatorname{sign}(X)$</span>, odd <span class="math-inline">$\tanh$</span> has zero correlation on a symmetric input law, while ReLU can respond. Likewise, RMSNorm amplification cuts both ways — it rescues tiny-RMS signals from vanishing, while also amplifying quantization noise on tiny-RMS keys.</li></ul>

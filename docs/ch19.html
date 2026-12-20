@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chapter 19: Attention Is a Reverse Measurement System — Hidden Information</title>
   <meta name="description" content="Attention Is a Reverse Measurement System — Exponential-Ratio Equality (`KV.U1-E`), Smooth Moment Collapse, Tropical Needles, and the Shift-Invariant Span $R_g$">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="assets/figures.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
@@ -58,57 +57,14 @@
 <div class="math-block">$$N(q) = \sum_{i=1}^L a_i e^{q^\top k_i} v_i, \qquad D(q) = \sum_{i=1}^L a_i e^{q^\top k_i}, \qquad F_C(q) = \frac{N(q)}{D(q)} = \sum_{i=1}^L p_i(q) v_i.$$</div>
 <p>The stored keys and values form the dataset, and future queries probe it. Fix the keys and positive masses. On an open set in <span class="math-inline">$S$</span>, equality of outputs identifies <span class="math-inline">$\sum_{i:P_S k_i=u}a_i v_i$</span> at each projected key <span class="math-inline">$u$</span>. It identifies the individual values when those projected keys are distinct. Problem 6.2 shows the repeated-key case.</p>
 <p>Yet remember <strong>Chapter 1</strong>: we do not need to preserve raw rows — we only need to preserve the <strong>future-query response function</strong> <span class="math-inline">$q \mapsto F_C(q)$</span> on the actual future-query support <span class="math-inline">$Q$</span> within error tolerance <span class="math-inline">$\epsilon$</span>, and we are allowed to form <strong>virtual slots</strong> <span class="math-inline">$(\widehat a_j, \widehat k_j, \widehat v_j)$</span>!</p>
-<figure class="book-figure" id="fig-fig08_kv_axes"><div class="svg-wrap"><svg viewBox="0 0 760 258" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four-axis KV reduction and needle floor">
-  <rect x="0" y="0" width="760" height="258" rx="2" fill="#F1F7F7" stroke="#D1DBDD"/>
-  <line x1="0" y1="0" x2="760" y2="0" stroke="#001A20" stroke-width="2"/>
-  <text x="22" y="26" font-family="Atkinson Hyperlegible Mono, monospace" font-size="11" font-weight="600" fill="#001A20">FOUR ORTHOGONAL REDUCTION AXES (CH. 19–20) VS. IRREDUCIBLE FLOOR (CH. 21)</text>
-
-  <g transform="translate(22,42)">
-    <rect width="168" height="108" rx="2" fill="#FFFFFF" stroke="#001A20" stroke-width="1.3"/>
-    <rect width="168" height="22" fill="#085550"/>
-    <text x="84" y="15" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">AXIS I · SMOOTH (R≤8)</text>
-    <text x="84" y="42" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="600" fill="#001A20">Moment-Matched Slots</text>
-    <text x="84" y="61" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#085550">b = 1 + rank(C_g)</text>
-    <text x="84" y="80" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="11" fill="#4C5B5F">Lab: 120 → 4 (0.0015)</text>
-    <text x="84" y="97" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">Err ≤ R³/(36√3)</text>
-  </g>
-
-  <g transform="translate(204,42)">
-    <rect width="168" height="108" rx="2" fill="#FFFFFF" stroke="#001A20" stroke-width="1.3"/>
-    <rect width="168" height="22" fill="#0B6963"/>
-    <text x="84" y="15" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">AXIS II · TROPICAL</text>
-    <text x="84" y="42" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="600" fill="#001A20">PA-AM + Coupled EB</text>
-    <text x="84" y="61" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#0B6963">Frozen V + 1.56% β</text>
-    <text x="84" y="80" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="11" fill="#4C5B5F">Qwen3 8×: 11.52 PPL</text>
-    <text x="84" y="97" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">QuALITY 10×: 59.22%</text>
-  </g>
-
-  <g transform="translate(386,42)">
-    <rect width="168" height="108" rx="2" fill="#FFFFFF" stroke="#001A20" stroke-width="1.3"/>
-    <rect width="168" height="22" fill="#085550"/>
-    <text x="84" y="15" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">AXIS III · CHANNELS</text>
-    <text x="84" y="42" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="600" fill="#001A20">V–O Gauge Truncation</text>
-    <text x="84" y="61" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#085550">Protect K(8b) &gt; V(4b)</text>
-    <text x="84" y="80" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="11" fill="#4C5B5F">K/V sens: 3.3→9.3×</text>
-    <text x="84" y="97" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">Exact MSE ∑ σ_j²</text>
-  </g>
-
-  <g transform="translate(568,42)">
-    <rect width="170" height="108" rx="2" fill="#FFFFFF" stroke="#001A20" stroke-width="1.3"/>
-    <rect width="170" height="22" fill="#00403C"/>
-    <text x="85" y="15" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">AXIS IV · HYBRID O(1)</text>
-    <text x="85" y="42" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12" font-weight="600" fill="#001A20">3:1 DeltaNet : Full</text>
-    <text x="85" y="61" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" font-weight="600" fill="#00403C">84% → 99.99% D Cut</text>
-    <text x="85" y="80" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="11" fill="#4C5B5F">Frozen KV: +0.25%</text>
-    <text x="85" y="97" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="9" fill="#4C5B5F">75% layers O(1) state</text>
-  </g>
-
-  <rect x="22" y="168" width="716" height="74" rx="2" fill="#FFFFFF" stroke="#B33A0C" stroke-width="1.8"/>
-  <rect x="22" y="168" width="716" height="22" fill="#B33A0C"/>
-  <text x="380" y="183" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10.5" font-weight="600" fill="#FFFFFF">✕ THE UNBREAKABLE IRREDUCIBILITY FLOOR (KV.U2 / KV.U2-R)</text>
-  <text x="380" y="209" text-anchor="middle" font-family="STIX Two Text, Georgia, serif" font-size="12.5" font-weight="600" fill="#001A20">K independent passkeys require ≥ K log₂ A bits &amp; b ≥ K slots (32 → 8 hits RMS ≥ 0.8648 exact)</text>
-  <text x="380" y="229" text-anchor="middle" font-family="Atkinson Hyperlegible Mono, monospace" font-size="10" fill="#4C5B5F">Compounding all 4 axes: 4,096 MiB → 48 MiB (85.3× incl. metadata) when K_needle + r_smooth ≪ L</text>
-</svg></div><figcaption>Figure 19.1 — Four-Axis KV-Cache Reduction vs. The Irreducible Needle Floor: intrinsic memory is O(K_needle + r_smooth), not sequence length L.</figcaption></figure>
+<figure class="book-figure" id="fig-fig08_kv_axes" aria-labelledby="fig08_kv_axes-title"><figcaption><span class="track-tag">Figure 19.1</span><strong id="fig08_kv_axes-title">When can two cache slots answer as one?</strong></figcaption><div class="drawing">
+    <p>The two keys have the same projection onto the query subspace. Each rectangle has width equal to its mass and height equal to its value. Its area gives their product.</p>
+    <div class="merge">
+      <span>Two slots</span><div><b>2 × 10</b><b>3 × 20</b></div><strong>80</strong>
+      <span>One slot</span><div><b>5 × 16</b></div><strong>80</strong>
+    </div>
+    <p>Every allowed query multiplies each term by the same factor. Before and after the merge,
+       the numerator gets 80 times that factor and the denominator gets 5 times it.</p></div><p class="takeaway">With equal projected keys, a mass of 2 at value 10 and a mass of 3 at value 20 can be replaced by mass 5 at value 16. Every query in the subspace gets the same answer, even with other slots present.</p></figure>
 <h4 id="exact-mathematics-built-from-basics">Exact Mathematics Built From Basics</h4>
 <h5 id="1-exact-exponential-ratio-equality-kv-u1-e">1. Exact Exponential-Ratio Equality (<code>KV.U1-E</code>)</h5>
 <p>When do two different KV caches <span class="math-inline">$(a_i, k_i, v_i)$</span> and <span class="math-inline">$(\widehat a_j, \widehat k_j, \widehat v_j)$</span> compute the <strong>exact same attention output</strong> on a query subspace <span class="math-inline">$S$</span>?</p>

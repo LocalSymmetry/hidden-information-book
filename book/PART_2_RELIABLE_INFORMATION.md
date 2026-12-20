@@ -250,6 +250,8 @@ Pause and admire `U.2-L` — it is the continuous counterpart of Chapter 5's Ham
 - **$\ker A \subseteq \ker B$** tells you whether information is **present**.
 - **$\|B A^\dagger\|_2$** tells you how **reliably** it can be recovered (for a single unit target $\ell$, $\|B A^\dagger\|_2 = \kappa(A, \ell) = \|(A^\top)^\dagger \ell\|_2$, bounded above by $1 / s_{\min}(A)$ from the SVD $A = U\Sigma V^\top$).
 
+<!-- EXPLORE:noise -->
+
 ##### 2. The $\chi^2$ Surplus Law & the `30 → 35 → 40` Phase Transition
 We now use $n$ for the number of rows and $m$ for the number of columns. For a fixed unit target $\ell\in\mathbb R^m$, let $\kappa(A,\ell)=\min_{A^\top u=\ell}\|u\|_2$, with value $+\infty$ if infeasible. With independent centered unit-variance reading errors independent of the design, $\kappa^2$ is the conditional MSE of the minimum-norm unbiased linear decoder. If $A$ has independent $N(0,1)$ entries and surplus $r=n-m\ge0$, then
 $$\kappa(A, \ell)^2 \;\overset{d}{=}\; \frac{1}{\chi^2_{r + 1}}.$$

@@ -1,0 +1,374 @@
+/* The figures inherit the book's type, label style, square corners and margin. */
+:is(.experiment, .book-figure) {
+  position: relative;
+  margin: calc(1.5 * var(--m)) 0;
+  border-block: var(--hair) solid var(--rule);
+  padding-block: 14px;
+  scroll-margin-top: 76px;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.4;
+}
+:is(.experiment, .book-figure) figcaption { font-size: 1.15em; line-height: 1.2; }
+:is(.experiment, .book-figure) .track-tag { display: block; margin-bottom: 6px; }
+:is(.experiment, .book-figure) p { margin: 8px 0 0; }
+.experiment form { font-size: 1rem; }
+.experiment form > p:first-child { font-size: 1.0625rem; margin-bottom: 18px; }
+.experiment .note, .experiment small, .experiment .ticks, .experiment .components {
+  font-size: .925rem; color: var(--slate);
+}
+.experiment .note { margin: 12px 0 0; }
+.experiment .finding { margin: 14px 0 0; padding: 12px 14px; background: var(--mist); font-size: 1.0625rem; }
+.experiment .visually-hidden {
+  position: absolute; height: 1px; width: 1px; margin: -1px; padding: 0;
+  clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+}
+.experiment.ready .static-example { display: none; }
+.experiment.ready figcaption { padding-right: 58px; }
+.experiment button {
+  cursor: pointer; font: inherit; color: inherit; background: var(--paper);
+  border: var(--hair) solid var(--rule); padding: 6px 12px; min-height: 40px;
+}
+.experiment button[aria-disabled="true"] { cursor: default; }
+.experiment .restore {
+  position: absolute; top: 6px; right: 0; border: none; color: var(--slate);
+  text-decoration: underline; text-underline-offset: 3px; padding: 0 0 0 8px;
+}
+.experiment .jumps { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 16px; }
+.experiment .settings { display: flex; gap: 12px 28px; flex-wrap: wrap; }
+.experiment fieldset { min-width: 0; padding: 0; border: none; margin: 0; flex: auto; }
+.experiment legend { padding: 0; color: var(--slate); margin-bottom: 4px; }
+.experiment .choices { display: flex; }
+.experiment .choices label { flex: 1; position: relative; cursor: pointer; }
+.experiment .choices label + label { margin-left: -1px; }
+.experiment .choices input { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; margin: 0; cursor: pointer; }
+.experiment .choices span {
+  display: block; text-align: center; padding: 8px 6px; white-space: nowrap;
+  border: 1px solid var(--rule); min-height: 40px;
+}
+.experiment .choices input:checked + span {
+  color: var(--green); font-weight: 600; background: var(--mist);
+  box-shadow: inset 0 calc(-1 * var(--firm)) var(--green);
+}
+.experiment button:focus-visible, .experiment .scale input:focus-visible,
+.experiment .choices input:focus-visible + span, #angle:focus-visible + svg {
+  position: relative; z-index: 2; outline: 2px solid var(--ink); outline-offset: 3px;
+}
+.experiment .restore:focus-visible { position: absolute; }
+.experiment .scale input:focus-visible { outline-offset: -3px; }
+@media (hover: hover) {
+  .experiment button:not([aria-disabled="true"]):hover,
+  .experiment .choices label:hover span { border-color: var(--ink); background-color: var(--mist); }
+}
+.experiment .pair-label, .experiment .scrub label, .experiment .floor-math {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; align-items: baseline;
+}
+.experiment .pair-label strong, .experiment .scrub strong, .experiment .floor-math strong {
+  color: var(--green); font-size: 1.25rem;
+}
+.experiment .key { display: flex; justify-content: space-between; gap: 10px; margin: 14px 0; }
+.experiment .key span::before {
+  content: ""; display: inline-block; width: 15px; height: 9px;
+  background: var(--green); margin-right: 7px;
+}
+.experiment .key span + span::before, .experiment .discarded, .experiment .intervals i + i {
+  background: repeating-linear-gradient(135deg, var(--violet), var(--violet) 2px, var(--violet-tint) 2px, var(--violet-tint) 4px);
+}
+.experiment .scrub { margin: 14px 0; }
+.experiment .scale { margin: 0 10px; }
+.experiment .scale input {
+  cursor: ew-resize; display: block; appearance: none; -webkit-appearance: none;
+  margin: 0 -10px; width: calc(100% + 20px); height: 38px;
+  background: linear-gradient(var(--slate), var(--slate)) center / calc(100% - 20px) 1px no-repeat;
+  border: 0; padding: 0;
+}
+.experiment .scale input::-webkit-slider-thumb {
+  appearance: none; width: 20px; height: 20px; background: var(--yellow); border: var(--firm) solid #001A20; border-radius: 0;
+}
+.experiment .scale input::-moz-range-thumb {
+  width: 16px; height: 16px; background: var(--yellow); border: var(--firm) solid #001A20; border-radius: 0;
+}
+.experiment .ticks { display: flex; justify-content: space-between; margin: -2px -8px 0; line-height: 1.1; }
+.experiment .ticks span { text-align: center; flex: 1; }
+.experiment .ticks span:first-child { text-align: left; flex: .5; }
+.experiment .ticks span:last-child { text-align: right; flex: .5; }
+.experiment .plot {
+  position: relative; height: 130px; margin-top: 10px; background: var(--mist);
+  cursor: ew-resize; touch-action: pan-y; user-select: none;
+}
+.experiment .plot svg { display: block; width: 100%; height: 100%; }
+.experiment .plot svg * { vector-effect: non-scaling-stroke; }
+.experiment .cursor {
+  position: absolute; left: var(--at); width: 1px; top: 0; bottom: -10px; background: var(--ink);
+}
+.experiment .pin {
+  position: absolute; z-index: 1; left: var(--at); transform: translate(-50%,50%);
+  width: 12px; height: 12px; background: var(--green); border: 2px solid var(--paper);
+}
+.experiment .pin.second { background: var(--violet); }
+.experiment .weight-plot :is(.floor, .ceiling, .zero), .experiment .loss-tick {
+  position: absolute; right: calc(100% + 9px); color: var(--slate); font-size: .875rem;
+  white-space: nowrap;
+}
+.experiment .floor { bottom: 0; }
+.experiment .ceiling { top: 0; }
+.experiment .zero { top: 50%; transform: translateY(-50%); }
+
+/* Chapter 2. Each square is a link. */
+.experiment .matrix { font-size: inherit; text-align: center; table-layout: fixed; }
+.experiment .matrix :is(td, th) {
+  text-align: center; padding: 2px; vertical-align: middle; font-weight: 400;
+  border: 0; font-variant-caps: normal; letter-spacing: normal;
+}
+.experiment .matrix :is(th, td):first-child { width: 19%; }
+.experiment .matrix :is(th, td):last-child { width: 16%; }
+.experiment .matrix tr:hover { background: transparent; }
+.experiment .matrix tbody tr:last-child, .experiment .matrix tbody td:last-child { background: var(--mist); }
+.experiment .matrix button {
+  position: relative; display: flex; align-items: center; justify-content: space-evenly; gap: 5px;
+  width: 100%; min-height: 74px; padding: 8px 4px;
+}
+.experiment .matrix button[aria-disabled="true"] { border-color: transparent; background: var(--mist); }
+.experiment .matrix button[aria-disabled="false"]::after {
+  content: "+"; position: absolute; top: 1px; right: 5px; color: var(--green); line-height: 1.1;
+  font-size: 1.2rem; font-weight: 600;
+}
+.experiment .matrix button b { width: 2ch; font-size: 1.35rem; }
+.experiment .units {
+  display: grid; grid-template-columns: repeat(5, 1fr); width: min(65%, 90px); gap: 3px;
+}
+.experiment .units i { aspect-ratio: 1; background: var(--rule); }
+.experiment .units .filled { background: var(--green); }
+.experiment [data-move="-1"] .filled { background: var(--violet); }
+.experiment .answers { display: grid; grid-template-columns: 1fr 1fr; margin-top: 18px; }
+.experiment .answers > div { text-align: center; }
+.experiment .answers > div + div { border-left: var(--hair) solid var(--rule); }
+.experiment .answers strong { display: block; font-size: 1.6rem; line-height: 1.25; }
+.experiment #product { color: var(--green); }
+
+/* Chapter 6. The circle is the boundary of the noise budget. */
+.experiment .noise-grid { display: grid; grid-template-columns: 42% 1fr; align-items: center; gap: 14px; }
+.experiment .noise-plane {
+  width: 100%; display: block; margin: 0 auto; max-width: 245px;
+  touch-action: none; cursor: crosshair; user-select: none;
+}
+.experiment .noise-plane text { font-size: 16px; fill: var(--ink); }
+.experiment .errors > div { border-bottom: var(--hair) solid var(--rule); padding: 8px 0; }
+.experiment .errors strong { display: block; color: var(--green); font-size: 1.45rem; line-height: 1.15; }
+.experiment .components { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; }
+.experiment .components b { font-weight: 400; color: var(--ink); }
+
+/* Chapter 7. The zero line is shared by all the signed contributions. */
+.experiment .settings + .pair-label { margin-top: 18px; }
+.experiment .terms { display: flex; text-align: center; margin: 10px 0; }
+.experiment .terms > div { flex: 1; }
+.experiment .stem {
+  position: relative; margin-block: 4px; height: 90px;
+  background: linear-gradient(var(--slate), var(--slate)) center / 100% 1px no-repeat;
+}
+.experiment .stem i { position: absolute; left: 32%; bottom: 50%; width: 36%; background: var(--green); }
+.experiment .stem i.below { top: 50%; background: var(--violet); }
+.experiment .weight-plot { margin-top: 0; }
+.experiment .scale:has(.weight-plot) { margin-left: 3rem; }
+
+/* Chapter 14. The states sit on a fixed coordinate system for the entire flow. */
+.experiment .shared { background: var(--mist); padding: 9px 14px; margin-bottom: 12px; text-align: center; }
+.experiment #logits { white-space: nowrap; }
+.experiment .run { padding-block: 10px; border-top: var(--hair) solid var(--rule); }
+.experiment .intervals {
+  position: relative; height: 46px; margin: 4px 1px 19px;
+  background: linear-gradient(var(--slate),var(--slate)) center / 100% 1px no-repeat,
+              linear-gradient(var(--slate),var(--slate)) center / 1px 100% no-repeat;
+}
+.experiment .intervals i {
+  position: absolute; width: var(--band); left: calc(50% - var(--amplitude));
+  transform: translateX(-50%); background: var(--green); height: 14px; top: 5px;
+}
+.experiment .intervals i + i { left: calc(50% + var(--amplitude)); top: 27px; }
+.experiment .intervals::after {
+  content: "0"; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  font-size: .925rem; color: var(--slate);
+}
+.experiment .intervals i::after {
+  content: ""; position: absolute; width: 2px; left: calc(50% - 1px); height: 22px; top: -4px;
+  background: var(--ink);
+}
+.experiment .separation { color: var(--green); }
+
+/* Chapter 17. The reference mark stays in place when the codeword changes. */
+.experiment .costs span::before { background: none; height: 3px; border-top: 2px solid var(--green); }
+.experiment .costs span + span::before { background: none; border-top: 2px dashed var(--violet); }
+.experiment .costs small { display: block; }
+.experiment .scale:has(.share-plot) { margin-left: 3.5rem; }
+.experiment .loss-tick { transform: translateY(50%); }
+.experiment .cost-label, .experiment .tie-marker {
+  position: absolute; top: 0; margin-left: 6px; font-size: .9rem; color: var(--slate);
+}
+.experiment .cost-label { left: 0; }
+.experiment .attention { position: relative; margin: 6px 0; background: var(--mist); height: 18px; }
+.experiment .attention i { display: block; background: var(--green); height: 100%; }
+.experiment .attention i.second { background: var(--violet); }
+.experiment .attention b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+
+/* Chapter 21. The first column always fits. Each range step admits one more. */
+.experiment .slots-plot { background: transparent; }
+.experiment .scrub:has(#slots) .scale { margin-left: calc(10px + (100% - 20px) / 32); }
+.experiment .spectrum {
+  position: absolute; inset: 0 0 0 calc(-100% / 31); display: flex; align-items: end;
+  background: var(--mist); border-bottom: var(--hair) solid var(--slate);
+}
+.experiment .spectrum i { width: 3.125%; height: var(--height); border-inline: 1px solid var(--paper); }
+.experiment .spectrum i:first-child { height: 100%; }
+.experiment .spectrum i:not(.discarded) { background: var(--green); }
+.experiment .floor-math { padding-top: 10px; border-top: var(--hair) solid var(--rule); }
+
+@container (min-width: 840px) {
+  :is(.experiment, .book-figure) .track-tag {
+    position: absolute; left: calc(-1 * (var(--margin-col) + var(--gap-col))); width: var(--margin-col);
+    text-align: right; line-height: 1.55;
+  }
+}
+@container (max-width: 455px) {
+  .experiment .matrix button { flex-direction: column-reverse; gap: 3px; }
+  .experiment .units { width: min(92%, 70px); }
+  .experiment .matrix th:first-child { font-size: .875rem; }
+  .experiment .terms { font-size: .875rem; }
+  .experiment .noise-grid { gap: 8px; grid-template-columns: 46% 1fr; }
+  .experiment .noise-plane text { font-size: 20px; }
+  .experiment #handle { transform-box: fill-box; transform-origin: center; transform: scale(1.5); }
+  .experiment .noise-grid .errors strong { font-size: 1.25rem; }
+  .experiment .jumps { gap: 6px; }
+  .experiment .jumps button { padding-inline: 7px; }
+  .experiment .costs { font-size: .95rem; }
+  .experiment .costs small { font-size: .875rem; }
+}
+@media print {
+  :is(.experiment, .book-figure) { break-inside: avoid; }
+  .experiment form { display: none; }
+  .experiment.ready .static-example { display: block; }
+  .experiment.ready figcaption { padding-right: 0; }
+}
+
+/* Reading map. Each row offers a part opening and a question to investigate. */
+#interactive-figures { scroll-margin-top: 76px; margin-top: 32px; }
+.roadmap ol { padding: 0; margin: 0; list-style: none; border-top: var(--hair) solid var(--ink); }
+.roadmap li { display: grid; grid-template-columns: 32% 1fr; border-bottom: var(--hair) solid var(--rule); }
+.roadmap a { display: block; text-decoration: none; padding: 10px 0; font-size: 1.05rem; line-height: 1.28; }
+.roadmap a + a { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 14px; }
+.roadmap a:hover, .roadmap a:focus-visible { background: var(--mist); }
+.roadmap svg { width: 100%; color: var(--green); }
+.roadmap .track-tag { display: block; color: var(--slate); font-size: 15px; }
+.roadmap a + a .track-tag { color: var(--green); }
+.mast-fig svg { width: 85%; max-width: 192px; }
+.mast-fig .mast-cap { margin-top: 12px; font-size: 1rem; }
+
+/* Chapter illustrations */
+.drawing { margin: 16px 0; font-size: 1rem; }
+.drawing > p { margin: 0 0 14px; }
+.drawing > :last-child { margin-bottom: 0; }
+.book-figure .takeaway { line-height: 1.45; color: var(--slate); font-size: 1.025rem; }
+.drawing .axis { display: flex; justify-content: space-between; color: var(--slate); }
+.drawing i { display: block; background: var(--green); }
+.ledger { display: grid; grid-template-columns: 23% 1fr 1fr; align-items: center; text-align: center; }
+.ledger > span { text-align: left; }
+.ledger > div { padding: 7px 8%; }
+.ledger i { height: 10px; margin-top: 4px; min-width: 1px; }
+.ledger > div:nth-child(3n) i { background: var(--violet); }
+.ledger svg, .ledger > strong { grid-column: 2 / -1; width: 100%; }
+.ledger svg { height: 26px; }
+.ledger > strong { padding: 10px 6px; background: var(--mist); }
+
+.test-row { display: grid; grid-template-columns: 7em 1fr 2em; align-items: center; gap: 6px; }
+.test-pair { display: flex; justify-content: space-between; border-top: 1px solid var(--rule); margin: 6px 0; padding-top: 10px; }
+.test-pair > span, .test-row:first-child { color: var(--slate); }
+.test-row { padding: 2px 0; }
+.test-row b { text-align: right; }
+.test-row div:not(.axis) { background: var(--mist); }
+.test-row i { height: 12px; }
+.test-row + .test-row i, .risk-stack i + i {
+  background: repeating-linear-gradient(135deg, var(--violet), var(--violet) 3px, var(--violet-tint) 3px, var(--violet-tint) 5px);
+}
+.word-pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.words { text-align: center; }
+.words > div { display: grid; grid-template-columns: 3ch 1.4em 1fr; align-items: center; padding: 7px 0; }
+.words > div + div { border-top: var(--hair) solid var(--rule); }
+.words > div > div { display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; gap: 3px; }
+.words > div > div span { padding: 3px 5px; border: 1px solid var(--rule); }
+.words > div > div .common { background: var(--yellow-tint); border-color: var(--yellow); }
+.words > div > div .common:first-child { grid-column: 2; }
+.words > span { color: var(--slate); }
+.parity-row, .decision-row, .tangent-row {
+  display: grid; grid-template-columns: 1fr repeat(4, minmax(0,1fr)); align-items: center;
+  gap: 10px; padding-block: 9px; border-top: var(--hair) solid var(--rule);
+}
+.parity-row > div, .parity-row > span { text-align: center; }
+.parity-row b { font-weight: 400; }
+.parity-row > div > span, .decision-row > div > span {
+  height: 10px; position: relative; display: block; margin-top: 4px; background: var(--mist);
+}
+.parity-row > div > span::after, .decision-row > div:last-child > span::after {
+  content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--slate);
+}
+.parity-row i, .decision-row i { height: 100%; position: relative; }
+.parity-row > div:nth-last-child(-n+2) i, .decision-row > div:last-child i { background: var(--violet); }
+.tangent-row { grid-template-columns: 4.5em 1fr 1fr 2.5em; }
+.tangent-row > strong, .tangent-row > span:last-child { text-align: right; }
+.tangent-row div { background: var(--mist); }
+.tangent-row i { height: 14px; width: 10%; }
+.tangent-row > div + div i { background: var(--violet); }
+
+.decision-row { grid-template-columns: 22% 1fr 1fr; gap: 18px; }
+.decision-row + .decision-row { border-top: none; padding-top: 3px; }
+.decision-row .decline { color: var(--red-orange); font-weight: 600; }
+.decision-row .decline:last-child i { background: var(--red-orange); }
+.decision-row small { color: var(--slate); font-size: .9rem; }
+.risk-key { display: flex; flex-wrap: wrap; gap: 16px; }
+.risk-key span::before { content: ""; display: inline-block; width: 16px; height: 10px; background: var(--green); margin-right: 6px; }
+.risk-key span + span::before { background: repeating-linear-gradient(135deg, var(--violet), var(--violet) 3px, var(--violet-tint) 3px, var(--violet-tint) 5px); }
+.risk {
+  margin: 24px 0 30px 2em; display: flex; position: relative; height: 224px; border-bottom: 1px solid var(--slate);
+  background: repeating-linear-gradient(to bottom,var(--rule) 0 1px,transparent 1px 25%);
+}
+.ruler {
+  position: absolute; right: 100%; margin-right: 6px; display: flex; flex-direction: column;
+  justify-content: space-between; height: calc(100% + 1.4em); top: -.7em; text-align: right; color: var(--slate);
+}
+.risk-stack { flex: 1; display: flex; flex-direction: column-reverse; align-items: center; position: relative; }
+.risk-stack i { width: 60%; }
+.risk-stack b { position: absolute; margin-bottom: 2px; background: var(--paper); font-weight: 400; }
+.risk-stack:nth-child(5) b { color: var(--green); font-weight: 600; background: var(--yellow-tint); }
+.risk-stack span { position: absolute; top: calc(100% + 2px); }
+.passes { text-align: center; margin-left: 2em; }
+
+.merge {
+  display: grid; grid-template-columns: 5em 1fr 2em; gap: 10px; align-items: center; margin: 12px 0;
+}
+.merge div { display: flex; height: 86px; align-items: end; border-bottom: 1px solid var(--slate); }
+.merge b { display: grid; place-items: center; width: 100%; height: 80%; background: var(--green); color: var(--paper); }
+.merge div:first-of-type b:first-child { width: 40%; height: 50%; }
+.merge div:first-of-type b + b { width: 60%; height: 100%; background: var(--violet); }
+.merge strong { text-align: right; }
+
+@container (max-width: 520px) {
+  .roadmap li { grid-template-columns: minmax(0, 35%) 1fr; gap: 14px; }
+  .roadmap a { font-size: 1rem; }
+  .roadmap .track-tag { font-size: .9rem; letter-spacing: .02em; }
+  .roadmap a + a { display: block; }
+  .roadmap svg { display: none; }
+  .word-pairs { grid-template-columns: 1fr; gap: 16px; }
+  .words > div { grid-template-columns: 4ch 1.8em 1fr; }
+  .decision-row { grid-template-columns: 24% 1fr 1fr; gap: 10px; font-size: .95rem; }
+  .parity-row { font-size: .9rem; gap: 5px; }
+  .tangent-row { gap: 6px; font-size: .95rem; }
+  .test-row { grid-template-columns: 6.2em 1fr 1.8em; }
+  .test-plot, .ledger { font-size: .95rem; }
+  .risk { font-size: .9rem; }
+  .merge { grid-template-columns: 4.2em 1fr 1.4em; font-size: .95rem; gap: 6px; }
+}
+@container (max-width: 355px) {
+  .risk-stack b { font-size: .8rem; }
+  .decision-row { font-size: .875rem; }
+}
+@media print {
+  .book-figure, .roadmap { break-inside: avoid; }
+  .drawing, .mast-fig { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

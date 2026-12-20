@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chapter 14: How to Know Whether a Hidden Signal Is Real — Hidden Information</title>
   <meta name="description" content="How to Know Whether a Hidden Signal Is Real — Empirical Whitening, Dense-Signal Floors, the Four-Certificate Gate, Denominator Traps, and BF16 Precision Audits">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="assets/figures.css">
+  <script defer src="assets/figures.js"></script>
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
@@ -80,6 +80,7 @@ $$</div>
 <p>Swapping the factors and their rates swaps the next two factors. Induction preserves the product. This compares the two rate schedules within each objective.</p>
 <p>The continuous-time limit explains where the signal goes. Differentiate <span class="math-inline">$D=a^2/\eta_a-b^2/\eta_b$</span> to get <span class="math-inline">$\dot D=0$</span>. Also <span class="math-inline">$\dot g=-(\eta_a b^2+\eta_b a^2)L&#x27;(g)$</span>. For the supervised loss, each example contributes <span class="math-inline">$v[\sigma(1.2u+gv)-\sigma(1.2u)]$</span> to <span class="math-inline">$L&#x27;(g)$</span>. For the policy loss it contributes <span class="math-inline">$g\sigma&#x27;(1.2u+gv)$</span>. Both have the sign of <span class="math-inline">$g$</span>. Starting from 1, the product decreases to zero since a nonzero limit would keep the speed bounded away from zero.</p>
 <p>With <span class="math-inline">$(\eta_a,\eta_b)=(1/4,1)$</span>, <span class="math-inline">$D=3$</span> and the limiting encoder amplitude is <span class="math-inline">$\sqrt{3}/2$</span>. Reverse the rates and the encoder tends to zero. The prediction histories agree, yet the two hidden signals tolerate very different amounts of noise. At a nonzero amplitude, even a tiny noiseless sign still carries the bit. The invariant describes gradient flow. Finite updates retain the swap symmetry but generally change <span class="math-inline">$D$</span>. This is a scalar application of <a href="https://papers.nips.cc/paper_files/paper/2018/hash/fe131d7f5a6b38b23cc967316c13dae2-Abstract.html" target="_blank" rel="noopener">layer balance</a>.</p>
+<figure class="experiment" id="fig-readers" data-experiment="readers" aria-labelledby="readers-title"><figcaption><span class="track-tag">Figure 14.1</span><strong id="readers-title">Where did the old answer go?</strong></figcaption><p class="static-example">Follow the two gradient flows to g = ab = 0. Both predict log-odds 1.2u. The slower encoder still sends ±√3/2, while the faster encoder sends zero for either sign. Even before the limit, a disturbance of size 0.1 can hide the sign in the second run once its encoder amplitude falls to 0.1.</p></figure>
 <h5 id="a-handwriting-experiment-with-a-failed-prediction">A handwriting experiment with a failed prediction</h5>
 <p>We trained a 64-input network with 32 tanh units and ten digit logits. Then we distributed 98% of each training target uniformly over the five digits of the correct parity and the rest over the other five. In the frozen condition we updated only the output layer. To ask what survived, we fitted a fresh linear reader with an intercept to reproduce the old training logits from the adapted hidden states. No test labels entered that fit.</p>
 <div class="table-wrap"><table><thead><tr><th style="text-align:left">Method</th><th style="text-align:right">Parity accuracy</th><th style="text-align:right">Parity log loss in nats</th><th style="text-align:right">Raw digit accuracy</th><th style="text-align:right">Digit accuracy after refit</th></tr></thead><tbody><tr><td style="text-align:left">Original model, group probabilities by parity</td><td style="text-align:right">98.91%</td><td style="text-align:right">0.030</td><td style="text-align:right">97.82%</td><td style="text-align:right">—</td></tr><tr><td style="text-align:left">Full SFT</td><td style="text-align:right">91.29%</td><td style="text-align:right">0.207</td><td style="text-align:right">36.35%</td><td style="text-align:right">78.64%</td></tr><tr><td style="text-align:left">SFT with frozen hidden layer</td><td style="text-align:right">92.46%</td><td style="text-align:right">0.199</td><td style="text-align:right">27.05%</td><td style="text-align:right">97.82%</td></tr></tbody></table></div>

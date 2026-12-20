@@ -6,8 +6,10 @@ import html
 import json
 import math
 import re
+import shutil
 from pathlib import Path
-from svg_figures import FIGURES
+from interactive_figures import FIGURES as INTERACTIVE
+from svg_figures import FIGURES, masthead, roadmap
 
 ROOT = Path(__file__).resolve().parent.parent
 BOOK_DIR = ROOT / "book"
@@ -260,17 +262,32 @@ def md_to_html(md: str) -> str:
             i += 1
             continue
 
-        # Embedded SVG figure marker <!-- FIG:key -->
+        # A responsive figure has HTML labels even when its marks are SVG.
         m_fig = re.match(r"^<!--\s*FIG:([a-zA-Z0-9_]+)\s*-->$", stripped)
         if m_fig:
             key = m_fig.group(1)
-            if key in FIGURES:
-                cap, svg = FIGURES[key]
-                out.append(
-                    f'<figure class="book-figure" id="fig-{key}">'
-                    f'<div class="svg-wrap">{svg}</div>'
-                    f'<figcaption>{html.escape(cap)}</figcaption></figure>'
-                )
+            diagram = FIGURES[key]
+            out.append(
+                f'<figure class="book-figure" id="fig-{key}" aria-labelledby="{key}-title">'
+                f'<figcaption><span class="track-tag">Figure {diagram.number}</span>'
+                f'<strong id="{key}-title">{html.escape(diagram.question)}</strong></figcaption>'
+                f'<div class="drawing">{diagram.body}</div>'
+                f'<p class="takeaway">{html.escape(diagram.takeaway)}</p></figure>'
+            )
+            i += 1
+            continue
+
+        # Progressive enhancement. Keep the worked example for print and no-script readers.
+        experiment = re.fullmatch(r"<!--\s*EXPLORE:(\w+)\s*-->", stripped)
+        if experiment:
+            key = experiment.group(1)
+            fig = INTERACTIVE[key]
+            out.append(
+                f'<figure class="experiment" id="fig-{key}" data-experiment="{key}" aria-labelledby="{key}-title">'
+                f'<figcaption><span class="track-tag">Figure {fig.number}</span>'
+                f'<strong id="{key}-title">{html.escape(fig.question)}</strong></figcaption>'
+                f'<p class="static-example">{html.escape(fig.example)}</p></figure>'
+            )
             i += 1
             continue
 
@@ -1035,6 +1052,11 @@ def render_page(
     read_html = f'<div class="read-meta">Estimated reading time: ~{read_min} min · Second Edition · Gnomon Series</div>' if read_min else ""
     open_tag = f'<header class="ch-open">{dial}' if dial else ""
     close_tag = "</header>" if dial else ""
+    figure_assets = ""
+    if '<figure ' in body_html:
+        figure_assets = '\n  <link rel="stylesheet" href="assets/figures.css">'
+    if 'data-experiment="' in body_html:
+        figure_assets += '\n  <script defer src="assets/figures.js"></script>'
 
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="light" data-font="serif">
@@ -1043,13 +1065,11 @@ def render_page(
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(title)} — Hidden Information</title>
   <meta name="description" content="{html.escape(meta_desc)}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
+  <link rel="stylesheet" href="assets/style.css">{figure_assets}
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
@@ -1180,6 +1200,9 @@ STYLE_CSS = """/* Hidden Information — Gnomon 'Square Tetrad' Open-Web Textboo
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font-family: var(--font-serif); font-size: 18px; line-height: 1.62;
@@ -1319,7 +1342,7 @@ p, li { overflow-wrap: break-word; }
 .dial-svg .d-band { fill: var(--yellow); stroke: currentColor; stroke-width: 0.75; }
 .d-part, .d-ch { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
 .d-part { fill: var(--slate); font-family: var(--font-serif); font-size: 12px; letter-spacing: 0.02em; }
-.d-part-cur { fill: currentColor; font-weight: 600; }
+.d-part-cur { fill: var(--green); font-size: 15px; font-weight: 600; }
 .d-ch { fill: var(--green); font-family: var(--font-serif); font-size: 15px; font-weight: 600; font-variant-numeric: lining-nums; }
 
 /* Masthead on index.html */
@@ -1416,12 +1439,6 @@ p, li { overflow-wrap: break-word; }
   padding: 4px 0 14px 1.1em; border: 0; font-size: 17px; min-width: 0; max-width: 100%;
 }
 .solution-body > :first-child, .proof-body > :first-child { margin-top: 0; }
-
-/* Figures */
-.book-figure { margin: var(--m) 0; padding: 0; }
-.svg-wrap { overflow-x: auto; border-radius: 0; -webkit-overflow-scrolling: touch; }
-.svg-wrap svg { display: block; width: 100%; height: auto; max-width: 860px; margin: 0 auto; }
-.book-figure figcaption { margin-top: 8px; font-size: 15px; color: var(--slate); line-height: 1.48; font-style: italic; text-align: left; }
 
 /* Tables */
 .table-wrap { overflow-x: auto; margin: var(--m) 0; -webkit-overflow-scrolling: touch; max-width: 100%; }
@@ -1580,6 +1597,7 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
     // 1. Render KaTeX safely
     if (typeof renderMathInElement === "function") {
       renderMathInElement(document.body, {
+        ignoredClasses: ["book-figure", "experiment"],
         delimiters: [
           { left: "$$", right: "$$", display: true },
           { left: "$", right: "$", display: false }
@@ -1730,16 +1748,19 @@ keywords:
 
 DEPLOY_README = """# Deploying *Hidden Information* to GitHub Pages (`github.io`)
 
-This `site/` directory is a **100% static, zero-build-step** GitHub Pages release styled in Gnomon's *Square Tetrad* system (`.nojekyll`, HTML5, CSS3, vanilla JS, KaTeX, 10 inline vector SVGs, 24 Practice Problems with collapsible worked solutions, client-side `search-index.json`, and machine-readable `evidence.json`).
+This static GitHub Pages release uses Gnomon's *Square Tetrad* system, local KaTeX and fonts, eight chapter diagrams, six interactive figures, 24 practice problems with collapsible worked solutions, client-side `search-index.json` and machine-readable `evidence.json`.
 """
 
 
 def main() -> None:
     SITE_DIR.mkdir(parents=True, exist_ok=True)
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(ROOT / "scripts" / "vendor", ASSETS_DIR / "vendor", dirs_exist_ok=True)
     (SITE_DIR / ".nojekyll").write_text("", encoding="utf-8")
     (ASSETS_DIR / "style.css").write_text(STYLE_CSS, encoding="utf-8")
     (ASSETS_DIR / "book.js").write_text(BOOK_JS, encoding="utf-8")
+    for filename in ("figures.css", "figures.js"):
+        shutil.copyfile(ROOT / "scripts" / filename, ASSETS_DIR / filename)
     (ROOT / "CITATION.cff").write_text(CITATION_CFF, encoding="utf-8")
 
     chapters, problem_sets = parse_all_parts()
@@ -1775,8 +1796,6 @@ def main() -> None:
     pref_start = next((idx for idx, l in enumerate(preface_lines) if l.startswith("## Preface")), 0)
     preface_body_html = md_to_html("\n".join(preface_lines[pref_start:]))
 
-    gn_cap, gn_svg = FIGURES["gnomon_mark"]
-    roadmap_cap, roadmap_svg = FIGURES["roadmap"]
     index_body = f"""
     <header class="mast">
       <div class="mast-grid">
@@ -1793,16 +1812,14 @@ def main() -> None:
           </div>
         </div>
         <figure class="mast-fig">
-          {gn_svg}
-          <figcaption class="mast-cap">{html.escape(gn_cap)}</figcaption>
+          {masthead()}
+          <figcaption class="mast-cap">The yellow L adds nine tiles.<br>4² + 9 = 5²</figcaption>
         </figure>
       </div>
     </header>
 
-    <figure class="book-figure">
-      <div class="svg-wrap">{roadmap_svg}</div>
-      <figcaption>{html.escape(roadmap_cap)}</figcaption>
-    </figure>
+    <h2 id="interactive-figures">The Six Parts &amp; Their Interactive Figures</h2>
+    {roadmap(INTERACTIVE, part_spans(chapters))}
 
     <h2 id="reading-tracks">Choose Your Reading Track</h2>
     <div class="track-grid">
@@ -1892,6 +1909,15 @@ def main() -> None:
             opening_html=ch_opening,
         )
         (SITE_DIR / ch["slug"]).write_text(page_html, encoding="utf-8")
+        # Give matches their own target, even when two figures share a chapter.
+        for kind, key in re.findall(r"<!--\s*(FIG|EXPLORE):(\w+)\s*-->", ch["body_md"]):
+            fig = FIGURES[key] if kind == "FIG" else INTERACTIVE[key]
+            search_docs.append({
+                "slug": f"{ch['slug']}#fig-{key}",
+                "title": f"Figure {fig.number} · {fig.question}",
+                "subtitle": "Diagram" if kind == "FIG" else "Interactive figure",
+                "text": fig.takeaway if kind == "FIG" else fig.example,
+            })
         search_docs.append({
             "slug": ch["slug"],
             "title": f"Ch. {ch['num']}: {ch['title']}",

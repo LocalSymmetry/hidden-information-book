@@ -22,7 +22,7 @@ python boundary.py
 python tree_blocks.py
 ```
 
-The first two scripts recompute the baseline and the selected edits. The third tests every mask on the conflicting grid. The fourth independently verifies the complete three-choice rule and writes a copy of the lab. Its links use the layout of the book website. The last two scripts check rational projections, arithmetic examples and orthogonal block counts on trees. They need no Python packages.
+The first two scripts recompute the baseline and the selected edits. The third tests every mask on the conflicting grid. The fourth independently verifies the complete three-choice rule and writes a copy of the lab. Its links and shared styles use the layout of the book website. Running `python scripts/build_site.py` at the repository root puts it in `docs/labs/` with the other recorded lab. The last two scripts check rational projections, arithmetic examples and orthogonal block counts on trees. They need no Python packages.
 
 ## What was measured
 

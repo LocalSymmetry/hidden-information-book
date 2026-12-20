@@ -2059,7 +2059,7 @@ The main test contained 64 fresh groups of four prompts, each with distinct fina
 
 The learned head beat the separate-chat control by 30.9 percentage points, with a paired 95% bootstrap interval of 23.4 to 38.7 points. This exploratory comparison gives the head task training. The chat control received none. A parser is the simplest solution for clean tables.
 
-**Did the native state transfer?** We selected block 30 from five candidates on 32 separate groups. A last-position transplant produced the desired crossed answer on 40 of 256 prompts. The cached identity control changed six predictions. Repeating the intervention with identical full-forward shapes reproduced every unpatched prediction and still gave 40 crossed answers. The corresponding chat test gave 39. With so few correct original pairs, these results give little evidence about how successful native computations work.
+**Did the native state transfer?** We selected block 30 from five candidates on 32 separate groups. A last-position transplant produced the desired crossed answer on 40 of 256 prompts. The cached identity control changed six predictions. Repeating the intervention with identical full-forward shapes reproduced every unpatched prediction and still gave 40 crossed answers. How many of those 40 responses actually changed? Hold the crossed target fixed and check the full-forward choices before and after the transplant. In 23 cases the decoder already gave that letter and kept it. In 17 it changed to that letter. Seven other answers changed away from it. The corresponding single-prompt chat test gave 39 crossed answers. With so few correct original pairs, these results give little evidence about how successful native computations work.
 
 **Did the designed state transfer?** All 256 crossed answers were correct. Exchanging the relevant first-table key with the key at the next letter's output slot redirected all 256 answers as predicted. An irrelevant exchange preserved all 256. Across every start in the 256 fixed contexts the smallest probability of the correct final answer was 0.9482. Theorem 14.3 guarantees at least 0.9453 mass on the corresponding internal symbol. We then checked those symbols against the actual intermediate letters. They agreed in all 2,048 cases.
 
@@ -2087,7 +2087,7 @@ Can we make the decoder answer the same way by copying positions of its memory? 
 
 The model was Qwen3-4B in chat mode with thinking disabled. We cached the text through the last letter. At each chosen token position we copied the donor's keys and values across all layers. Then we appended a question. We compared the first-token scores for A through D, or for Yes and No. The reference was a fresh run with the desired pair of letters.
 
-On all 16 clean pairs in both display orders, the model made all 96 choices correctly. We predicted that copying the first-written letter's position would transfer that letter in at least 80% of edits. It did so in **0 of 96**. Copying the last-written letter's position worked in **96 of 96**. In this second case the last letter is all that differs in the prefix, so this is also a replay check. Li's earlier work on prefill describes how later positions can retain the old information after an edit.
+In this experiment, *first* and *second* refer to display order. In the reverse order the first line describes Box 2. On all 16 clean pairs in both display orders, the model made all 96 choices correctly. We predicted that copying the first-written letter's position would transfer that letter in at least 80% of edits. It did so in **0 of 96**. Copying the last-written letter's position worked in **96 of 96**. In this second case the last letter is all that differs in the prefix, so this is also a replay check. Li's earlier work on prefill describes how later positions can retain the old information after an edit.
 
 ##### Measure the whole interaction
 
@@ -2095,7 +2095,7 @@ There were seven positions from the first letter through the second. They held a
 
 For discovery we displayed Box 1 first and changed its letter cyclically, A to B, B to C, C to D, D to A. We tried every combination of switches on all 16 pairs. The newline alone determined the first letter choice. The last position determined the comparison choice. Both switches together were the unique smallest edit that got all three questions right for every pair.
 
-We froze that choice before changing the other letter in the donor. The target kept the original second letter throughout.
+We froze the newline and last-position edit (mask 66) before changing the other letter in the donor. The target kept the original second letter throughout. There are $16 \times 2 \times 3=96$ ways to choose the original pair, the display order and a different first letter. Discovery used 16, leaving 80. Allow three different donor letters in the second position as well and we have $96 \times 3=288$ conflicts. These counts reuse the same prompts.
 
 | Donor condition | Edits | First letter right | Second letter preserved | Comparison right | All three |
 |---|---:|---:|---:|---:|---:|
@@ -2105,9 +2105,11 @@ We froze that choice before changing the other letter in the donor. The target k
 
 In the last row the edit always returned the donor's second letter. Agreement between donor and recipient had made a destructive edit look selective.
 
-Could a better choice of positions rescue it? In the second complete grid, we advanced **both** donor letters by one and tried every subset again. Eight of 16 pairs had no successful subset, even if an oracle could choose a different one for every pair. Both letters could still be recovered on all 16 pairs. In this grid the donor and recipient always agree on equality. The comparison choice never changed. A new comparison of the two reported letters would fix the two-letter example.
+**How much depends on the choice of positions?** We also tested copying the first letter and the newline (mask 3). On the 80 matched edits it recovered both letters 76 times and all three answers 40 times. On the 288 conflicts it recovered both letters 276 times and all three answers 144 times. The zero in the table belongs to mask 66.
 
-Across the two grids, a short rule reproduces every top choice. Let $a,b$ be the original letters, $c,d$ the donor letters, $u$ the newline switch and $v$ the last-position switch. The first choice selects $a$ or $c$ by $u$. The second selects $b$ or $d$ by $v$. The comparison selects “$a=b$” or “$c=d$” by $v$. Check that against [all 12,288 recorded choices](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/boundary). It describes the observed choices on these grids. It makes no claim that the logits, other wordings or other layers obey this rule.
+Could a better choice of positions rescue every pair? In the second complete grid, we advanced **both** donor letters by one and tried every subset again. Eight of 16 pairs had no successful subset, even if an oracle could choose a different one for every pair. Copying just the newline recovered both letters on all 16 pairs. The joint shift preserves equality, so every edit gave the original comparison. Why exactly eight failures? Write the original letters as $a,b$ and the new first letter as $c$. The target flips the comparison in four cases with $a=b$ and four with $c=b$. These sets are disjoint because $a\ne c$. Comparing the reported letters outside the decoder repairs all eight failures for the newline edit.
+
+Across the two grids, a short rule reproduces every top choice. Let $a,b$ be the original letters, $c,d$ the donor letters, $u$ the newline switch and $v$ the last-position switch. The first choice selects $a$ or $c$ by $u$. The second selects $b$ or $d$ by $v$. The comparison selects “$a=b$” or “$c=d$” by $v$. Check that against [all 12,288 recorded choices](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/boundary). How far does this rule travel? The four failures of mask 3 to preserve the second letter in the matched confirmation all occurred in the reverse order. The rule describes these two grids of choices only.
 
 The distinction matters when we design a network. If we transfer a fact, which derived answers must we recompute? [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#which-facts-can-we-move-separately) turns this question into a rank calculation for a specified class of linear edits.
 
@@ -2409,7 +2411,7 @@ Did the extra machinery help a decision? For an additive disturbance of length a
 
 A reader can report the contents of either of two boxes. A third reader reports whether the contents match. All three are perfectly accurate. You want to replace the first fact and leave the second alone. **What should happen to the third answer?**
 
-If you replace A by B in the pair (A,A), the answer must change from Yes to No. If you replace A by B in (A,C), the answer must stay No. So we need to know how a change combines with the surrounding facts. Chapter 14 found that copying a cached result of a comparison can be a poor way to update it.
+If you replace A by B in the pair (A,A), the answer must change from Yes to No. If you replace A by B in (A,C), the answer must stay No. So we need to know how a change combines with the surrounding facts. In [the two-box lab](https://localsymmetry.github.io/hidden-information-book/labs/two-boxes.html), the comparison followed the last position even when the reported letters changed. Those answers leave open how the decoder computes equality.
 
 ##### Keep the boundary visible
 
@@ -2450,11 +2452,13 @@ At $(x,y)=(3,1)$ one response loses a direction while the other remains invertib
 
 ##### Can a determinant find separate blocks?
 
-Here is a second use of a spectrum. Keep all the ports. Ask whether every port has two perpendicular sets of directions, with one part of the tensor using only the first set on every port and the other part using only the second. First remove unused directions on each port. Assume there are at least three ports.
+Take a nonzero real tensor with at least three ports. Fix an inner product on each port and use orthonormal coordinates. Ask whether every port has two perpendicular sets of directions, with one part of the tensor using only the first set on every port and the other part using only the second. First remove unused directions on each port by restricting to the column space of the unfolding with that port on the row side.
 
-Choose a symmetric matrix $X_i$ on each port. Let $X_i^{(i)}T$ mean that we apply the matrix on that port alone. Build a linear system $L$ requiring all these answers to agree. The common identity tuple $\iota$ always solves it. If a split exists, its projectors give a second solution. Conversely, diagonalize each $X_i$ of a second solution. Every nonzero entry of the tensor must meet the same eigenvalue at every port. Grouping by that value gives a split.
+Choose a symmetric matrix $X_i$ on each port. Let $X_i^{(i)}T$ mean that we apply the matrix on that port alone. Build a linear system $L$ requiring all these answers to agree. The common identity tuple $\iota$ always solves it. If a split exists, its projectors give a solution linearly independent of $\iota$. Conversely, take such a solution and diagonalize each $X_i$. Every nonzero entry of the tensor must meet the same eigenvalue at every port. Grouping by that value gives a split.
 
-Thus $\det(L^\top L+\iota\iota^\top)>0$ means there is only one block. In practice compute a rank. [The full proof](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Structure.md) shows that the nullity counts the finest blocks. For a tree, we can write the equations at each small tensor separately. Internal matrices can be oblique. A matrix at one end of a bond must meet its transpose at the other end.
+Thus $\det(L^\top L+\iota\iota^\top)>0$ means there is only one block. In practice compute a rank. [The full proof](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Structure.md) shows that the nullity of $L$ counts the finest blocks. Adding $\iota\iota^\top$ to $L^\top L$ removes just the identity direction.
+
+For a tree we can write the equations at each small tensor separately. Include every exterior port. Each internal edge must leave exterior ports on both sides when cut. At each small tensor, every unfolding with one port on the row side must have full row rank. Use symmetric matrices on the exterior ports. Allow an arbitrary matrix at one end of each internal bond and use its transpose at the other end.
 
 In the worked example, 98 small tensors form a chain with 100 binary exterior ports. The expanded table would contain $2^{100}$ numbers. The local system uses **688 unknowns**. Change the internal coordinates and the count stays at two blocks. Change the computation at just one junction and it drops to one.
 
@@ -2473,7 +2477,7 @@ U=\operatorname{span}\{h(c,b)-h(a,b)\},\qquad
 V=\operatorname{span}\{h(a,d)-h(a,b)\}.
 $$
 
-Each span uses every allowed setting of the displayed variables. A direction in both spaces would have to pass through the editor when it comes from the first fact and disappear when it comes from the second.
+Each span uses every allowed setting of the displayed variables. Take a direction $w$ in both spaces. Exact agreement through the reader requires $MPw=Mw$ for a change of the first fact and $MPw=0$ for a change of the second. A shared direction causes trouble precisely when the reader sees it. Two different directions can have the same reading, so intersect the spans **before** applying $M$.
 
 > **Theorem 15.4 · The unavoidable edit error.** Let $D(P)$ be the span of all measured edit errors over every recipient and donor. With $b_0=\dim M(U\cap V)$ and $u=\dim MU$, for every nonnegative integer $r$,
 >
@@ -2533,7 +2537,7 @@ The vectors in each component expand entirely in disjoint sets of basis vectors.
 
 Pairwise intersection tests can miss the whole obstruction. Three factors can change a state along $(1,0),(0,1),(1,1)$ respectively. No two lines intersect away from zero. The third direction lies in the span of the first two. All three must stay together for independent linear replacement. This is one reason to examine the whole tensor.
 
-The [companion proofs and checks](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/boundary) give a tree of compatible minimum-error projections, a spectrum measuring the size of the obstruction and an arithmetic example where exact integer storage needs five channels, exact real storage four and an arbitrarily close real fit three.
+The [companion proofs and checks](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/boundary) give a tree of compatible minimum-error projections, a spectrum measuring the size of the obstruction and an additive readout where exact integer coefficients require five channels, exact real coefficients four and an arbitrarily close real fit three. These widths count columns. The bit cost of the coefficients is a separate question.
 
 #### When This Works — and Where It Breaks
 - **Strengths:** Exploits exact zero-FLOP coordinate freedom on `V–O` bridges and delivers optimal continuous latent truncation (used directly for KV-cache compression in Chapter 20!).

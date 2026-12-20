@@ -104,6 +104,90 @@ def exercise(page: Page, key: str):
     assert get(".finding").inner_text() == initial
 
 
+def check_recorded_labs(page: Page, origin: str):
+    """Replay each setting through the same buttons a reader uses."""
+    page.set_viewport_size({"width": 320, "height": 850})
+    page.goto(origin + "labs/two-boxes.html")
+    cases = page.evaluate("""() => {
+      const choose = (id, value) => {
+        document.getElementById(id).value = value;
+        document.getElementById(id).dispatchEvent(new Event("change"));
+      };
+      const sites = document.querySelectorAll("#sites button");
+      const answer = document.getElementById("answer");
+      let checked = 0;
+      for (let rule = 0; rule <= 1; rule++) {
+        choose("family", rule);
+        for (let i = 0; i < 16; i++) {
+          choose("pair", i);
+          const a = Math.floor(i/4), b = i%4, c = (a+1)%4, d = (b+rule)%4;
+          document.querySelector('[data-m="0"]').click();
+          let successful = 0;
+          // Gray code traverses all subsets by changing a single switch.
+          for (let j = 0; j < 128; j++) {
+            if (j) sites[Math.log2(j & -j)].click();
+            const mask = j ^ (j >> 1);
+            const first = mask & 2 ? c : a, second = mask & 64 ? d : b;
+            const equal = mask & 64 ? c === d : a === b;
+            const expected = ["ABCD"[first], "ABCD"[second], equal ? "Yes" : "No"];
+            const actual = Array.from(answer.rows, r => r.cells[2].textContent.replace("× ", ""));
+            if (expected.join() !== actual.join()) throw Error([rule, i, mask, actual]);
+            if (first === c && second === b && equal === (c === b)) successful++;
+            checked++;
+          }
+          if (+document.querySelector("#counts .selected").textContent !== successful)
+            throw Error("Incorrect count for " + [rule,i]);
+        }
+      }
+      return checked;
+    }""")
+    assert cases == 4096
+    page.locator("#compare").click()
+    assert page.locator("#counts .empty").count() == 0
+    page.locator("#compare").click()
+    assert page.locator("#counts .empty").count() == 8
+    page.locator("details").last.locator("summary").click()
+    page.locator("#probability").click()
+    confidence = page.locator("#answer tr").nth(1).locator("td").last
+    assert confidence.inner_text() == "86.49%"
+    page.locator('[data-k="0"]').click()
+    assert confidence.inner_text() == "98.21%"
+
+    page.goto(origin + "labs/decoder-bridge.html")
+    tally = page.evaluate("""() => {
+      const pick = document.getElementById("pick");
+      let correct = 0, unchanged = 0, lost = 0, cases = 0;
+      for (let i = 0; i < 64; ++i) {
+        pick.value = i;
+        pick.dispatchEvent(new Event("change"));
+        for (let corner = 0; corner < 4; ++corner) {
+          document.querySelectorAll(".tile")[corner].click();
+          const w = worlds[4*i+corner], donor = worlds[4*i+(corner^3)];
+          const original = w.maps[1][w.maps[0][w.x]];
+          const target = w.maps[1][donor.maps[0][donor.x]];
+          if (w.fx === target) correct++;
+          if (w.f === target && w.fx === target) unchanged++;
+          if (w.f === target && w.fx !== target) lost++;
+          for (const swapped of [false, true]) {
+            const last = document.querySelector("#route b:last-child").textContent;
+            const head = document.querySelector("#read .result:last-child b").textContent;
+            const expected = "ABCDEFGH"[swapped ? target : original];
+            if (expected !== last || !head.endsWith(expected)) throw Error([i, corner, swapped]);
+            document.getElementById("switch").click();
+            cases++;
+          }
+        }
+      }
+      return [cases, correct, unchanged, lost];
+    }""")
+    assert tally == [512, 40, 23, 7]
+    page.locator('[data-show="bound"]').click()
+    assert page.locator("#guarantee").inner_text() == "94.53%"
+    page.locator("#eps").press("Home")
+    assert page.locator("#guarantee").inner_text() == "100.00%"
+    print("PASS 4,096 two-box edits, 512 decoder states and the code-mass bound")
+
+
 def check_site(browser, origin):
     failures = []
 
@@ -157,6 +241,7 @@ def check_site(browser, origin):
                 f => f.scrollWidth > f.clientWidth + 1).map(f => f.id || f.className)""")
             assert not overflow, (chapter, width, overflow)
     assert seen == {"fig-" + key for key in DIAGRAMS}
+    check_recorded_labs(page, origin)
     assert not failures, failures
     print(f"PASS {len(seen)} diagrams, {len(links)} experiments and home at 320, 390 and 1280 px")
 

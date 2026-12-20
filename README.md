@@ -124,11 +124,11 @@ python scripts/assemble_book.py
 python scripts/build_site.py
 ```
 
-The [reading map](docs/index.html#interactive-figures) links to each interactive figure. Readers can use a pointer, touch or the keyboard. Each experiment has a worked example for print, Markdown and browsers with JavaScript disabled.
+The [reading map](docs/index.html#interactive-figures) links to each interactive figure and both recorded labs. Search for a figure by its number to jump to it. Readers can use a pointer, touch or the keyboard. Each experiment has a worked example for print, Markdown and browsers with JavaScript disabled.
 
 Edit the diagrams in `scripts/svg_figures.py`, the interactive questions and worked examples in `scripts/interactive_figures.py`, and the controls and styles in `scripts/figures.js` and `scripts/figures.css`. Place a figure in a chapter with `<!-- FIG:key -->` or `<!-- EXPLORE:key -->`. [Third-party files and licenses](scripts/vendor/README.md) travel with the site.
 
-For the optional browser checks, install Playwright for Python and Chromium, then run `python scripts/check_figures.py`. The check serves `docs/` temporarily on loopback and blocks outbound requests.
+For the optional browser checks, install Playwright for Python and Chromium, then run `python scripts/check_figures.py`. The check serves `docs/` temporarily on loopback and blocks outbound requests. It covers all 4,096 two-box edits and 512 before-and-after decoder states. The two-box template lives in `labs/boundary/lab-base.html`. The decoder replay with its measured records lives in `labs/decoder_bridge/decoder-bridge.html`.
 
 When ready to publish publicly on GitHub Pages, enable **Settings → Pages → Source: `Deploy from a branch` → `main` / `/docs`**.
 

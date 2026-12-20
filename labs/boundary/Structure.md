@@ -86,7 +86,17 @@ Tree ranks, local gauges and symmetry transfer have a long history. See [Ye and 
 
 ### Numerical separation
 
-Use Frobenius norms on the blocks of the expanded external system. For a perturbation $E$ of $T$ and a unit tuple, summing $\|(X_i^{(i)}-X_1^{(1)})E\|_F^2$ gives an upper bound $2(d-1)\|E\|_F^2$. Hence a least singular value on $\iota^\perp$ larger than $\sqrt{2(d-1)}\,\|E\|_F$ certifies absence of a split throughout the ball, in those same dimensions. For the raw local system replace this perturbation bound by the norm of the perturbation of the local constraint matrix. Its nonzero singular values can change with the internal gauges. Small values alone do not establish an exact split.
+Use Frobenius norms on the blocks of the expanded external system. For a perturbation $E$ of $T$ and a unit tuple, summing $\|(X_i^{(i)}-X_1^{(1)})E\|_F^2$ gives an upper bound $2(d-1)\|E\|_F^2$. Hence a least singular value on $\iota^\perp$ larger than $\sqrt{2(d-1)}\,\|E\|_F$ certifies absence of a split throughout the ball, in those same dimensions. For the local system compare the least singular value on $\iota^\perp$ with the operator norm of the perturbation of the local constraint matrix. The comparison certifies the global conclusion only while the hypotheses of the tree composition theorem hold. In particular, preserve full row rank at every one-leg unfolding of every core. A sufficient check is to keep each core perturbation in Frobenius norm strictly below the smallest singular value of each such unfolding of that core. The nonzero singular values of the local system can change with the internal gauges. Small values alone do not establish an exact split.
+
+**What goes wrong at a rank drop?** Join two cores along a bond of dimension three. Each has two binary exterior ports. Write $E_{ij}=e_i e_j^\top$. In order along the bond, take the slices
+
+$$
+A(t)=(E_{00},E_{11},tE_{01}),\qquad B=(E_{00},E_{11},E_{01}).
+$$
+
+The two exterior actions on $B$ must agree on every slice. The first two slices force matching diagonal matrices. The third forces the two diagonal entries to agree. The three slices of $B$ are independent, so the bond action is the same scalar times the identity. On $A(t)$ the first two slices now force both exterior actions to be that scalar too. The local nullity is one even at $t=0$.
+
+For $t\ne0$ every one-leg unfolding has full row rank and the global tensor has one block. At zero the bond unfolding of $A(0)$ drops from rank three to rank two. The contraction becomes $e_0^{\otimes4}+e_1^{\otimes4}$, which has two blocks. The local constraint matrix varies continuously and its least singular value on the identity complement stays positive near zero. That local gap alone misses the split.
 
 ## 4. A spectrum for the editing question
 

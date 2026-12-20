@@ -7,6 +7,8 @@ import json
 import math
 import re
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 from interactive_figures import FIGURES as INTERACTIVE
 from svg_figures import FIGURES, masthead, roadmap
@@ -1775,8 +1777,15 @@ def main() -> None:
     (SITE_DIR / ".nojekyll").write_text("", encoding="utf-8")
     (ASSETS_DIR / "style.css").write_text(STYLE_CSS, encoding="utf-8")
     (ASSETS_DIR / "book.js").write_text(BOOK_JS, encoding="utf-8")
-    for filename in ("figures.css", "figures.js"):
+    for filename in ("figures.css", "figures.js", "labs.css"):
         shutil.copyfile(ROOT / "scripts" / filename, ASSETS_DIR / filename)
+    lab_dir = SITE_DIR / "labs"
+    lab_dir.mkdir(exist_ok=True)
+    shutil.copyfile(ROOT / "labs" / "decoder_bridge" / "decoder-bridge.html", lab_dir / "decoder-bridge.html")
+    subprocess.run(
+        [sys.executable, "render.py", "--output", str(lab_dir / "two-boxes.html")],
+        cwd=ROOT / "labs" / "boundary", check=True,
+    )
     (ROOT / "CITATION.cff").write_text(CITATION_CFF, encoding="utf-8")
 
     chapters, problem_sets = parse_all_parts()
@@ -1837,6 +1846,11 @@ def main() -> None:
     <h2 id="interactive-figures">The Six Parts &amp; Their Interactive Figures</h2>
     {roadmap(INTERACTIVE, part_spans(chapters))}
 
+    <h3 id="recorded-labs">Two recorded experiments from Chapter 14</h3>
+    <p>Follow a single answer through a frozen decoder.
+    <a href="labs/decoder-bridge.html">Swap an intermediate letter</a> between two problems,
+    or <a href="labs/two-boxes.html">change one fact</a> and check whether the comparison follows.</p>
+
     <h2 id="reading-tracks">Choose Your Reading Track</h2>
     <div class="track-grid">
       <a class="track-card" href="ch01.html">
@@ -1888,6 +1902,15 @@ def main() -> None:
         "subtitle": "Book home, 6-part roadmap, 4 reading tracks, citation",
         "text": strip_plain_text(preface_part)[:2500],
     })
+
+    search_docs.extend([
+        {"slug": "labs/decoder-bridge.html", "title": "The letter in the middle",
+         "subtitle": "Chapter 14 · Recorded decoder lab",
+         "text": "Swap intermediate messages, reverse the lookup order and bound the probability of a correct answer."},
+        {"slug": "labs/two-boxes.html", "title": "Can you change one fact?",
+         "subtitle": "Chapter 14 · Recorded two-box lab",
+         "text": "Two boxes, seven switches. Inspect all 128 edits of the keys and values for each original pair."},
+    ])
 
     # 2. Build All 21 Chapter Pages
     for ch in chapters:
@@ -2011,9 +2034,9 @@ def main() -> None:
         })
 
     (SITE_DIR / "search-index.json").write_text(json.dumps(search_docs, ensure_ascii=False), encoding="utf-8")
-    total_pages = len(chapters) + len(problem_sets) + 6
+    total_pages = len(chapters) + len(problem_sets) + 6 + 2
     print(f"BUILT GNOMON STATIC GITHUB.IO SITE: {SITE_DIR}")
-    print(f"Pages: {total_pages} HTML files ({len(chapters)} ch + {len(problem_sets)} practice sets + 6 home/hubs) | search-index: {len(search_docs)} docs")
+    print(f"Pages: {total_pages} HTML files ({len(chapters)} ch + {len(problem_sets)} practice sets + 6 home/hubs + 2 labs) | search-index: {len(search_docs)} docs")
 
 
 if __name__ == "__main__":

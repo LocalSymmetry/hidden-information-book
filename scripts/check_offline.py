@@ -75,6 +75,19 @@ def audit(reader, path):
     reader.keyboard.press("Escape")
     assert not frame.locator("#sidebar").is_visible()
     print("PASS reading guide, chapter return, river report and contents", flush=True)
+    frame.locator('a[href="sources.html#books-to-read-alongside-this-one"]').click()
+    ready("sources.html")
+    at("books-to-read-alongside-this-one")
+    assert frame.locator("#books-to-read-alongside-this-one ~ ul").first.locator("em a").count() == 9
+    frame.locator('a[href="ch19.html#fig-cache_corners"]').first.click()
+    ready("ch19.html")
+    at("fig-cache_corners")
+    corners = frame.locator('[data-visual="corners"]')
+    assert corners.locator("[data-answer]").all_text_contents() == ["5", "6", "5", "5"]
+    corners.locator('[data-set="1"]').click()
+    assert corners.locator("[data-answer]").all_text_contents() == ["6"] * 4
+    visit("index.html")
+    print("PASS related books, four corners and extra slot", flush=True)
     frame.locator('.mast a[href="ch08.html#fig-activation_atlas"]').click()
     ready("ch08.html")
     at("fig-activation_atlas")
@@ -150,7 +163,7 @@ def audit(reader, path):
             counts,
         )
         total.update(counts)
-    assert total["figures"] == 38 and total["lookups"] == 122 and total["math"] > 5000, total
+    assert total["figures"] == 39 and total["lookups"] == 122 and total["math"] > 5000, total
     assert not errors and requests == [url], (errors, requests[:8])
     print(
         "PASS",

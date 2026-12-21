@@ -121,6 +121,32 @@ To see the constant, center the $x_i$. Peel off mass at a negative point $-u$ an
 The two Taylor polynomials agree through degree two. Apply the remainder factor $1/6$ to each third-derivative bound and add.
 <!-- PROOF_END -->
 
+#### Which two slots would you keep?
+
+Put four keys at the corners $(\pm1,\pm2)$ of a rectangle. Give each mass 1 and use its horizontal coordinate as its value. You can afford two slots. Would you flatten the rectangle onto its horizontal axis or its vertical axis? Give each new slot mass 2.
+
+The rectangle is twice as tall as it is wide. But try a horizontal query. It changes the balance between $-1$ on the left and $+1$ on the right. Flatten the rectangle onto the vertical axis and both new values are zero.
+
+Write $q=(s,t)$. For the four corners we can sum over left and right separately from top and bottom. This gives
+$$Z_g=4\cosh s\cosh(2t),\qquad F_g=\frac{4\sinh s\cosh(2t)}{Z_g}=\tanh s.$$
+The horizontal pair gives $Z_g=4\cosh s$ and the same answer $\tanh s$ for **every** query. The vertical pair keeps the factor $\cosh(2t)$ but loses the horizontal slope.
+
+Now add a slot at the origin with mass 1 and value 30. Try a vertical query that doubles the weight of each top corner. Before you look at the table, predict which pair will give the right answer.
+
+<!-- FIG:cache_corners -->
+
+For $s=0$ and $t=(\log 2)/2$, the top two weights are 2 each and the bottom two are $1/2$ each. Left and right contributions cancel in the numerator. Including the new slot gives $30/(5+1)=5$. The horizontal pair gives $30/(4+1)=6$. The vertical pair gives 5 here, even though it fails the horizontal test.
+
+**Why three slots?** At zero the four corners have $C_g=(1,0)$ and $H=\operatorname{diag}(1,4)$. Their ranks are 1 and 2. Two slots suffice for the slope. To keep the curvature of the log mass as well we need three. The triangle in the last row puts half the mass at the top and a quarter at each lower key. How far apart should the lower keys be?
+
+<!-- PROOF_START: Check the triangle and find a query that exposes it -->
+Write the lower keys as $(\pm a,-2)$. They carry half the mass, so we need $a^2/2=1$. Put them $2\sqrt{2}$ apart, with mass 1 each, and put mass 2 at $(0,2)$. Again use the horizontal coordinate as the value. The mean is zero. The upper and lower rows each carry half the mass, so the vertical variance is 4. The two lower keys have opposite horizontal coordinates, so the cross terms cancel. This gives the required $H$ and its first row gives $C_g$.
+
+As the query moves up, the triangle puts more weight on its one upper key. Only the two lower keys contribute to the horizontal slope. Write $r=e^{2t}$. At $(0,t)$ their combined share is $1/(1+r^2)$, so the slope is $2/(1+r^2)$. With $r=2$ it is $0.4$. The corners still give slope 1. A small horizontal step now separates the two answers.
+<!-- PROOF_END -->
+
+[He and Yu](https://arxiv.org/html/2611.38381v2#Thmtheorem1) explain why adding a slot can reveal a difference in mass. [MoMA](https://arxiv.org/html/2612.24377v1#Thmproposition3) matches moments along selected key directions. The rectangle gives a reason to check the values when choosing those directions. Here the largest key variance is vertical and the entire change in the group answer is horizontal.
+
 #### Which rows can we delete?
 
 A large span can mean a single winning key. It can also mean a tie. In the **tropical limit**, scaling scores $(2,1,0)$ by a large positive number sends the first probability to 1. Scaling $(2,2,0)$ leaves the top two tied. Both spans grow at the same rate.
@@ -158,6 +184,8 @@ A separate all-layer test compressed the middle 640 slots of a GPT-2 prefix to 4
 - [Sharma, Devi, Kapoor, Ram & Barnett (2009), A brief note on some bounds connecting lower order moments for random variables defined on a finite interval](https://www.researchtrend.net/ijtas/tas12/20%20R%20SHARMA.pdf). Corollary 1, equation (9), bounds the signed third central moment given mean and variance. Optimizing over feasible moments and including the two-point endpoint law yields the range-cubed bound. Taylor’s factor 1/6 gives the log-mass remainder.
 - [Julier & Uhlmann (2002), Reduced sigma point filters for the propagation of means and covariances through nonlinear transformations](https://doi.org/10.1109/ACC.2002.1023128). The reduced sigma-point construction predates virtual KV slots. A centered simplex in r dimensions realizes isotropic covariance using r + 1 points.
 - [Li, Li & Lan (2026), MomentKV: Closing the Directional Gap in KV Cache Eviction for Long-Context Inference](https://arxiv.org/abs/2606.01563). MomentKV stores the evicted count, key and value means and value–key covariance to repair attention. This is direct precedent for moment summaries of a discarded tail.
+- [Bsmpx (2026), What Information Can Be Discarded?](https://zenodo.org/records/23943457). Table 6 tests merging identical key and value pairs on synthetic caches and retaining the count as a logit bias. With equal projected keys we can also merge different values by taking their mass-weighted mean.
+- [He and Yu (2026), Append-Observational Geometry and Nonlinear Widths of Softmax Attention States](https://arxiv.org/html/2611.38381v2#Thmtheorem1). Theorem 1 shows how two choices of a new value at one fixed key identify both numerator and denominator. The four-corner example uses a single new value to expose a specific difference in mass.
 - [Ying et al. (2026), MoMA: Query-Anchored Moment Merging for Reusable Video KV Caches](https://arxiv.org/html/2612.24377v1). The 15 December preprint gives equal-key merging in Proposition 1. Equation (7), Proposition 3 and Appendix A.8 give r + 1 regular-simplex slots with logit biases matching anchor mass, means, projected key covariance and output Jacobian. Their r counts selected key directions.
 - [Usami, Hara, Tsuboi & Matsuda (2026), Exact Fusion of Softmax Attention Heads Can Require Exponentially Many Atoms](https://arxiv.org/abs/2611.02943). The exact fusion problem also compares normalized exponential sums on an open query set. Its atom-count obstruction concerns fusing heads. Theorem 19.1 compares two fixed caches by grouping projected key sums.
 
@@ -339,6 +367,7 @@ Those percentages describe the effect of one intervention on these blocks. A rea
 
 ##### Earlier and related work
 
+- [Chen et al. (2026), The Pitfalls of KV Cache Compression](https://aclanthology.org/2026.acl-long.1926/). On multi-instruction IFEval prompts they compare five compression methods and find that some instructions fail much earlier than others. This makes a case for checking which requests failed alongside the average score.
 - [Zweiger, Fu, Guo & Kim (2026), Fast KV Compaction via Attention Matching](https://arxiv.org/abs/2602.16284). Pages 3–4 separate nonnegative least squares for attention mass from least squares for values. The Gnomon PG2 implementation and its zero-centered ridge ablation have separate results.
 - [Rasmussen & Williams (2006), Gaussian Processes for Machine Learning](https://gaussianprocess.org/gpml/chapters/RW2.pdf). Chapter 2, equation (2.38), gives the nonzero-mean update. A linear kernel recovers the prior-centered dual ridge formula. Orthogonal projection gives its nullspace identity.
 - [Lianjun Liu et al. (2026), KVSlimmer: Theoretical Insights and Practical Optimizations for Asymmetric KV Merging](https://arxiv.org/abs/2603.00907). Earlier asymmetric KV merging with Hessian-based closed-form optimization. The paper motivates separate treatment of keys and values.

@@ -6,7 +6,7 @@ from activation_reference import activation_reference
 from activation_atlas import activation_atlas, geometry_key
 from comparison_plates import (turn_triangles, box_grid, shear_paths, message_trees,
                                read_graphs, key_projection, grouped_queries)
-from visual_tables import (cache_swap, hinge_sweep, learning_modes, order_area, parity_readers,
+from visual_tables import (cache_corners, cache_swap, hinge_sweep, learning_modes, order_area, parity_readers,
                            quantizer_grid, reader_angle, slow_modes)
 
 from activation_geometry import activation_comparison, key_directions, ray_wall, same_radius
@@ -353,6 +353,14 @@ FIGURES = {
         setup="Take keys (1, 2) and (1, −3), masses 2 and 3, and values 10 and 20. "
               "For horizontal queries both projected keys equal 1. With a positive tilt and t = 1, "
               "the weight shifts toward the first value."),
+    "cache_corners": Diagram(
+        "19.3", "Which pair keeps the answer when another slot joins?", cache_corners(),
+        "The horizontal pair keeps the group’s answer for every query. "
+        "It changes how much weight the extra slot receives.",
+        setup="Four corners at (±1, ±2) carry their horizontal coordinates as values. "
+              "Double the weight of each top corner and halve the weight of each bottom corner. "
+              "With value 30 at the origin, the corners, vertical pair and triangle give 5. "
+              "The horizontal pair gives 6."),
     "cache_swap": Diagram(
         "20.1", "Which query notices the swap?", cache_swap(),
         "A calibration set containing only the middle query cannot distinguish these memories. "

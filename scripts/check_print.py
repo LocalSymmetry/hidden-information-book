@@ -68,7 +68,7 @@ def check_book(path):
         assert set(entries) == expected and len(entries) == len(expected)
         assert len(parts) == 6 and counts["chapters"] == 21
         assert counts["problems"] == counts["solutions"] == 24, counts
-        assert len(theorems) == 42 and len(figures) == 38
+        assert len(theorems) == 42 and len(figures) == 39
         assert set(figures.values()) <= {l.get("page", -1) + 1 for n in parts for l in links[n - 1]}
         preface = next(n for _, title, n, _ in toc if title == "Preface")
         first, second = page_text[preface - 1 : preface + 1]

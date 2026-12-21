@@ -289,6 +289,9 @@ SWEEP = """root => {
         cases.push([x, read("[data-a]"), coords("[data-point]")]); break;
       case "rounding":
         cases.push([x, read("[data-restored]"), coords("[data-selected]")]); break;
+      case "corners":
+        cases.push([x, read("tbody td"), [...root.querySelectorAll("circle")].map(dot =>
+          (+dot.getAttribute("r") / 18) ** 2)]); break;
       case "swap":
         cases.push([x, read("td[data-a],td[data-b]"), read("[data-ratio]")]); break;
     }
@@ -361,6 +364,28 @@ def check_partition(size, values, coords):
     assert abs(number(errors[-1]) - sqrt(total / 4)) <= 0.00005001
 
 
+def check_corner_keys(root):
+    """Independently verify the four key sets in the picture and the worked example."""
+    groups = root.locator("tbody tr").evaluate_all("""rows => rows.map(row =>
+      [...row.querySelectorAll("circle")].map(node => {
+        const {x, y, mass} = node.dataset;
+        return [+x, +y, +mass, +node.getAttribute("cx"), +node.getAttribute("cy")];
+      }))""")
+    assert list(map(len, groups)) == [4, 2, 2, 3]
+    for group, (xx, yy) in zip(groups, [(1, 4), (1, 0), (0, 4), (1, 4)], strict=True):
+        for x, y, a, cx, cy in group:
+            assert a > 0 and abs(cx - (60 + 20*x)) < 0.0001 and cy == 60 - 20*y
+        moments = [fsum(a * x**i * y**j for x, y, a, *_ in group)
+                   for i, j in [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2)]]
+        for value, expected in zip(moments, [4, 0, 0, 4*xx, 0, 4*yy], strict=True):
+            assert isclose(value, expected, abs_tol=1e-12)
+    for s, t in product((-2, -0.5, 0, 0.5, 2), repeat=2):
+        for group in groups[:2]:
+            z = fsum(a * exp(x*s + y*t) for x, y, a, *_ in group)
+            n = fsum(a * x * exp(x*s + y*t) for x, y, a, *_ in group)
+            assert isclose(n / z, tanh(s), abs_tol=1e-12)
+
+
 def check_sliders(page, base):
     for n, key, count in (
         (7, "tilt", 181),
@@ -369,6 +394,7 @@ def check_sliders(page, base):
         (13, "growth", 401),
         (16, "rounding", 101),
         (19, "project", 181),
+        (19, "corners", 61),
         (20, "swap", 46),
         (21, "groups", 3),
     ):
@@ -376,6 +402,8 @@ def check_sliders(page, base):
         root = page.locator(f'[data-visual="{key}"]')
         slider = root.locator("input")
         initial = slider.input_value()
+        if key == "corners":
+            check_corner_keys(root)
         points = root.evaluate(SWEEP)
         assert len(points) == count
         for x, values, coords in points:
@@ -410,6 +438,18 @@ def check_sliders(page, base):
                 assert [xy[0] for xy in coords] == [
                     152 + 66 * q for q in (x > 0.5, x > 0.25, 2 * (x > 0.5))
                 ]
+            elif key == "corners":
+                # Closed forms independent of the diagram's weighted sums.
+                mass = 2 * (x + 1/x)
+                answer = 30 / (mass + 1)
+                bottom = 1 / (1 + x**2)
+                top = 1 - bottom
+                expected = (1, mass, answer, 1, 4, 6, 0, mass, answer, 2 * bottom, mass, answer)
+                for v, want in zip(values, expected, strict=True):
+                    assert abs(float(v) - want) <= 0.000501, (x, v, want)
+                shares = (top/2, top/2, bottom/2, bottom/2, 0.5, 0.5, top, bottom, top, bottom/2, bottom/2)
+                for area, want in zip(coords, shares, strict=True):
+                    assert isclose(area, want, abs_tol=1e-12), (x, area, want)
             elif key == "swap":
                 q = 0.5 * log(x / (100 - x))
                 for i, t in enumerate((-q, 0, q)):
@@ -531,7 +571,11 @@ def main():
                     plain.goto(base + f"ch{n:02d}.html")
                     root = plain.locator("[data-visual]")
                     assert not root.locator(".vt-controls:visible, input:visible, button:visible").count()
-                    assert root.locator("[role=status]:visible").count() == 1
+                    assert root.locator("[role=status]:visible").count() == (2 if n == 19 else 1)
+                    if n == 19:
+                        corners = plain.locator('[data-visual="corners"]')
+                        assert corners.locator("[data-answer]").all_text_contents() == ["5", "6", "5", "5"]
+                        assert corners.locator("[data-slope]").all_text_contents() == ["1", "1", "0", "0.4"]
                     if n in (1, 8):
                         assert root.locator("td span:visible").count() == (30 if n == 1 else 60)
                 plain.close()

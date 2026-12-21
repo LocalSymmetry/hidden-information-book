@@ -32,7 +32,7 @@ Pick the problem closest to yours. Try the example first, then read the chapters
 
 **What you’ll need.** If you work in data science, applied statistics or machine learning, you probably use the math already. Matrix products, derivatives, means and variances are enough to start. [Appendix A](https://localsymmetry.github.io/hidden-information-book/appendix.html#appendix-a-four-calculations-used-throughout-the-book) reviews four calculations. [Appendix C](https://localsymmetry.github.io/hidden-information-book/appendix.html#appendix-c-nine-python-labs) lists the nine Python labs.
 
-**Check the evidence.** A [theorem](https://localsymmetry.github.io/hidden-information-book/theorems.html) gives a guarantee under stated assumptions. An [experiment](https://localsymmetry.github.io/hidden-information-book/evidence.html) reports what happened in a particular test. Check the [failed predictions](https://localsymmetry.github.io/hidden-information-book/negative-results.html) and [source notes](https://localsymmetry.github.io/hidden-information-book/sources.html) before you generalize.
+**Check the evidence.** A [theorem](https://localsymmetry.github.io/hidden-information-book/theorems.html) gives a guarantee under stated assumptions. An [experiment](https://localsymmetry.github.io/hidden-information-book/evidence.html) reports what happened in a particular test. See the [failed predictions](https://localsymmetry.github.io/hidden-information-book/negative-results.html), [source notes](https://localsymmetry.github.io/hidden-information-book/sources.html) and [related books](https://localsymmetry.github.io/hidden-information-book/sources.html#books-to-read-alongside-this-one).
 
 ## What can you afford to forget?
 

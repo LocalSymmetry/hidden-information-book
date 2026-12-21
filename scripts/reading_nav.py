@@ -62,6 +62,7 @@ def preview(key: str) -> str:
             "M39 35L44 26L54 17L61 35M44 26L49 35M54 17L56 35",
         ),
         "read_graphs": ("M3 6L17 20L31 6M17 20V35", "M35 28L43 10L51 28L61 10"),
+        "cache_corners": ("M6 5H21V35H6Z", "M44 5L33 35H55Z"),
         "key_projection": ("M6 22H58", "M40 5V35", "M8 34L54 6"),
         "grouped_queries": ("M5 8H14M13 16H22M21 24H30M29 32H38", "M40 7H49M40 14H49M50 24H59M50 31H59"),
         "river_table": ("M4 4L32 32", "M38 16H54V32", "M4 32H32M4 32V4M38 32H61M38 32V8"),
@@ -109,6 +110,7 @@ def preview(key: str) -> str:
     if key == "geometry_key":
         marks += '<circle cx="46" cy="20" r="17"/><circle cx="46" cy="20" r="9"/>'
     dots = {
+        "cache_corners": [(6, 5), (21, 5), (6, 35), (21, 35), (44, 5), (33, 35), (55, 35)],
         "key_projection": [(40, 5), (40, 35)],
         "read_graphs": [(3, 6), (17, 20), (31, 6), (17, 35), (35, 28), (43, 10), (51, 28), (61, 10)],
         "fig02_sandwich": [(3, 12), (61, 12), (61, 32)],

@@ -32,7 +32,7 @@ Pick the problem closest to yours. Try the example first, then read the chapters
 
 **What you’ll need.** If you work in data science, applied statistics or machine learning, you probably use the math already. Matrix products, derivatives, means and variances are enough to start. [Appendix A](#section-appendix-a-four-calculations-used-throughout-the-book) reviews four calculations. [Appendix C](#section-appendix-c-nine-python-labs) lists the nine Python labs.
 
-**Check the evidence.** A [theorem](#theorems) gives a guarantee under stated assumptions. An [experiment](#measurements) reports what happened in a particular test. Check the [failed predictions](#failed-predictions) and [source notes](#sources) before you generalize.
+**Check the evidence.** A [theorem](#theorems) gives a guarantee under stated assumptions. An [experiment](#measurements) reports what happened in a particular test. See the [failed predictions](#failed-predictions), [source notes](#sources) and [related books](#section-books-to-read-alongside-this-one).
 
 ## What can you afford to forget?
 
@@ -176,6 +176,8 @@ Write $h$ for the amount spent at the high-risk merchant and $s$ for the other a
 
 The last row shows why agreement on two examples can mislead us. One conflicting pair proves failure. To establish recovery we must account for *every* pair that could have produced the same report.
 
+<a id="section-fibers-and-determinacy"></a>
+
 #### Fibers and determinacy
 
 Let $\mathcal A$ be the set of admissible states. A state might be the two amounts above or an entire transaction history. The measurement $M:\mathcal A\to\mathcal Y$ produces a report. The target $T:\mathcal A\to\mathcal Z$ gives the answer we want.
@@ -183,6 +185,8 @@ Let $\mathcal A$ be the set of admissible states. A state might be the two amoun
 The **fiber** over report $y$ consists of all states that could have produced it.
 $$M^{-1}(y)=\{x\in\mathcal A:M(x)=y\}.$$
 If purchases must be positive whole numbers of dollars, our fiber consists of 1,009 points on the line, one for each $h=1,\ldots,1009$. A constraint on the purchases can shorten that list.
+
+**How many bits would you add?** For this report, an auditor who wants the exact value of $h$ needs to distinguish all 1,009 possibilities. A fixed-width field takes at least ten bits since $2^9<1009\le 2^{10}$. Storing $h$ in binary works. If the bank only asks whether $h\ge 500$, a single bit works. We need that bit because both answers occur on the line.
 
 Write $E_M$ for the set of pairs $(x,x')$ with equal measurements and $E_T$ for the pairs with equal targets. Treating the members of each nonempty fiber as one object gives the **quotient** $\mathcal A/E_M$. There is one such object per report that can actually occur. The question of **determinacy** is whether each of these objects has a single answer.
 
@@ -371,8 +375,10 @@ Two cautions matter on a real dataset. Conflicting labels may reflect mistakes i
 ##### Earlier and related work
 
 - [Cornell Math 4330, Universal Mapping Properties](https://pi.math.cornell.edu/~kassabov/math4330.fall19/cornell-only/Universal.pdf#page=2) (course access). Theorem 1 gives the quotient property behind Theorem 1.1(1). The [Lean Language Reference on quotients](https://lean-lang.org/doc/reference/latest/The-Type-System/Quotients/#Quotient___lift) states the same construction in terms of functions that respect an equivalence relation. Here the quotient corresponds to the attainable reports. The decoder is unique on those reports.
+- [Traub and Woźniakowski (1992), Perspectives on Information-Based Complexity](https://arxiv.org/html/math/9201269v1#C0.Sx3). Section 3 takes the radius of the set of possible answers after a measurement. Two answers a distance $\Delta$ apart force that radius to be at least $\Delta/2$, as in Theorem 1.1(2).
+- [Bsmpx (2026), What Information Must Be Kept?](https://zenodo.org/records/23933793). Equations (8) and (9) count the extra symbols needed to reconstruct every state on a finite support. Our ten-bit field distinguishes all states on one line. The review flag only distinguishes the two decisions.
 - [Stéphane Grumbach and Leonardo Tininini (2003), On the Content of Materialized Aggregate Views](https://www.sciencedirect.com/science/article/pii/S0022000002000338). Their notion of subsumption asks whether materialized views contain enough information to answer a query. The bank rollup is a counterexample to subsumption.
-- [Alan Nash, Luc Segoufin and Victor Vianu (2010), Views and Queries: Determinacy and Rewriting](https://doi.org/10.1145/1806907.1806913). Section 1 states the same equal-views-imply-equal-answers criterion as U.1-R for databases. Expressibility of a rewriting in a particular language is a further question.
+- [Alan Nash, Luc Segoufin and Victor Vianu (2010), Views and Queries: Determinacy and Rewriting](https://www.di.ens.fr/~segoufin/Papers/Mypapers/views.pdf). Section 1 states the same equal-views-imply-equal-answers criterion as U.1-R for databases. Expressibility of a rewriting in a particular language is a further question.
 - [David N. C. Tse, Munther A. Dahleh and John N. Tsitsiklis (1993), Optimal Asymptotic Identification Under Bounded Disturbances](https://www.mit.edu/~jnt/Papers/J043-93-tse-ident.pdf#page=4). Section III uses the classical radius-of-information bound by half the diameter under bounded disturbances. Theorem 1.1(2) applies its two-point triangle-inequality argument to overlapping observation sets. Problem 1.1 attains the bound on the real line.
 
 ##### Project records
@@ -1065,6 +1071,7 @@ When we care only about the light, a third sensor could report $X_1X_2$. That al
 
 ##### Earlier and related work
 
+- [Tishby, Pereira and Bialek (1999), The Information Bottleneck Method](https://arxiv.org/abs/physics/0004057). They trade the information a description retains about the input against the information it preserves about a target. [Tishby and Zaslavsky (2015)](https://arxiv.org/abs/1503.02406) apply this idea to deep networks. Both quantities depend on a probability law. The bank’s exact test asks whether even one admissible pair can disagree.
 - [Ralph V. L. Hartley (1928), Transmission of Information](https://onlinelibrary.wiley.com/doi/10.1002/j.1538-7305.1928.tb01236.x). The logarithm of a count of possibilities. Maximizing over surviving sensor readings is an additional conditional convention.
 - [Girish N. Nair (2013), A Nonstochastic Information Theory for Communication and State Estimation](https://arxiv.org/abs/1112.3471). Equation (10) gives the worst-case conditional order-zero entropy, crediting Shingin and Ohta [8]. On a finite support it is the log of the largest fiber.
 - [Claude E. Shannon (1948), A Mathematical Theory of Communication](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf). Part I defines entropy and conditional entropy and derives the chain rule. Problem 2.1(a) averages over the retained reading.
@@ -2221,6 +2228,8 @@ The weights matter too. Restrict a sine probe on the integers to weights in $\pi
 - [P. M. Anselone and J. Korevaar (1964), Translation invariant subspaces of finite dimension](https://doi.org/10.1090/S0002-9939-1964-0169048-7). Their classification by exponential polynomials becomes the finite dilation-span classification in ACT.1c under s = exp(x). One finite relation between translates need not imply finite-dimensional span.
 - [Didier Sornette (1998), Discrete scale invariance and complex dimensions](https://arxiv.org/abs/cond-mat/9707012). The review explains log-periodic modulation of power laws under discrete rescaling. ACT.1e and Exercise 3.1 turn that known symmetry into explicit invisible signed contrasts.
 - [Luís Carvalho, João L. Costa, José Mourão and Gonçalo Oliveira (2024), The Positivity of the Neural Tangent Kernel](https://arxiv.org/abs/2404.12928). Theorems 2–5 use finite differences and obtain strict positivity without biases under a nonproportionality hypothesis. The same-line radial relations treated here fall outside that hypothesis.
+- [Ferrone and Oussa (2012 preprint), Linear Independence of a Finite Set of Dilations by a One-Parameter Matrix Lie Group](https://arxiv.org/abs/1210.6825). Corollary 15 treats continuous $L^p$ functions under the paper’s group hypotheses. Theorem 8.2 uses an expansion at zero and allows growth at infinity. For example, $e^{-1/s^2}$ tends to 1 at infinity and lies outside every finite $L^p$ on the positive half-line.
+- [Leyang Zhang (2024), Linear Independence of Generalized Neurons and Related Functions](https://arxiv.org/html/2410.03693v1#S5.SS1). Sections 5.1 and 5.2 give conditions for linear independence. To compare with our table, fix the input points and vary the weight. A nonzero assignment of signed masses that vanishes at every weight gives a linear dependence. Theorem 8.2 asks when dilations on a single half-line can combine to give a polynomial.
 - [Leyang Zhang, Yaoyu Zhang and Tao Luo (2023), Geometry and Local Recovery of Global Minima of Two-layer Neural Networks at Overparameterization](https://arxiv.org/abs/2309.00508). The analytic activation assumptions and associated neuron independence argument already exploit infinitely many nonzero Taylor coefficients of both parities. Theorem 8.2 treats a single half-line profile with a full asymptotic expansion and also handles flat remainders.
 
 ---
@@ -3064,6 +3073,7 @@ In the sign example, learning $x$ quickly did nothing to slow down $y$. Their up
 
 ##### Earlier and related work
 
+- [Xu, Zhao, Song, Stewart and Ermon (2020), A Theory of Usable Information Under Computational Constraints](https://arxiv.org/abs/2002.10689). Predictive $\mathcal V$-information measures the improvement in expected log loss available to a chosen family of predictors. Here we fix a training rule and ask how quickly it can reduce the error in one direction.
 - [Jacot, Gabriel & Hongler (2018), Neural Tangent Kernel: Convergence and Generalization in Neural Networks](https://arxiv.org/abs/1806.07572). Section 5 gives least-squares kernel flow and spectral decay. ACT.3b uses its fixed-feature case. A moving tangent kernel requires the time-dependent equation.
 - [Shazeer (2020), GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202). Defines the SwiGLU and GEGLU feed-forward variants. The Gaussian cubic target and curvature calculation are separate.
 - [Janzamin, Sedghi & Anandkumar (2014), Score Function Features for Discriminative Learning: Matrix and Tensor Framework](https://arxiv.org/abs/1412.2863). Theorem 6 gives higher-order integration by parts. For a standard Gaussian the third score in a unit direction is the probabilists’ Hermite polynomial H₃.
@@ -4020,6 +4030,8 @@ The matching argument draws on [optimal transport and robust classification](htt
 
 ##### Earlier and related work
 
+- [Elazar et al. (2021), Amnesic Probing](https://aclanthology.org/2021.tacl-1.10/). They remove linearly decodable information from a representation and measure the effect on prediction. Our transfer experiment asks what happens when we replace a recording with one from another prompt.
+- [Sharma, Dawes and Raval (2026), Dissociating Decodability and Causal Use in Bracket-Sequence Transformers](https://arxiv.org/abs/2604.22128). Their models encode several facts about a stack of brackets. Masking attention to the top of the stack hurt long-distance accuracy more than removing the tested low-dimensional signals from the residual stream.
 - [Eckart & Young (1936), The Approximation of One Matrix by Another of Lower Rank](https://doi.org/10.1007/BF02288367). Best low-rank approximation in Frobenius norm. The Gaussian quadratic variance identity turns the discarded squared singular values into Problem 4.4’s prediction error.
 - [Clopper & Pearson (1934), The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial](https://doi.org/10.1093/biomet/26.4.404). Gate II uses a one-sided exact binomial limit with a separate Bonferroni adjustment. Shared-entity comparisons need their own dependence analysis.
 - [Chernozhukov et al. (2018), Double/debiased machine learning for treatment and structural parameters](https://doi.org/10.1111/ectj.12097). Orthogonal scores and cross-fitting explain the product of nuisance errors under suitable conditions. A single residual alone can have first-order bias.
@@ -5615,6 +5627,7 @@ One key can affect many token predictions. A weight in a looped network can affe
 
 ##### Earlier and related work
 
+- [Shlezinger and Eldar (2021), Deep Task-Based Quantization](https://doi.org/10.3390/e23010104). They design a quantized measurement system for a downstream task. In this chapter we quantize model weights and check which individual decisions change at the same storage cost.
 - [Guangxuan Xiao et al. (2024), Efficient Streaming Language Models with Attention Sinks](https://arxiv.org/abs/2309.17453). The initial tokens attracting substantial attention are the attention-sink phenomenon. The paper studies streaming inference. How much leverage a particular key has depends on the head and the input.
 - [Yi-Lin Sung, Prateek Yadav, Jialu Li, Jaehong Yoon and Mohit Bansal (2025), RSQ: Learning from Important Tokens Leads to Better Quantized LLMs](https://arxiv.org/abs/2503.01820). RSQ scales tokens by importance before forming second-order GPTQ statistics. Its attention-based rule is a direct predecessor to reweighting calibration curvature. Here the rule uses three position strata and normalizes each trace.
 - [Yongkang Yang et al. (2026), Round the Sink, Not the Basis: Learned Sink Rounding for Low-Bit LLM Quantization](https://arxiv.org/abs/2612.21533). The December 14 preprint describes learning rounding offsets for the attention sink. It addresses the same vulnerable position with a different intervention.
@@ -6359,6 +6372,43 @@ The two Taylor polynomials agree through degree two. Apply the remainder factor 
 
 </details>
 
+<a id="section-which-two-slots-would-you-keep"></a>
+
+#### Which two slots would you keep?
+
+Put four keys at the corners $(\pm1,\pm2)$ of a rectangle. Give each mass 1 and use its horizontal coordinate as its value. You can afford two slots. Would you flatten the rectangle onto its horizontal axis or its vertical axis? Give each new slot mass 2.
+
+The rectangle is twice as tall as it is wide. But try a horizontal query. It changes the balance between $-1$ on the left and $+1$ on the right. Flatten the rectangle onto the vertical axis and both new values are zero.
+
+Write $q=(s,t)$. For the four corners we can sum over left and right separately from top and bottom. This gives
+$$Z_g=4\cosh s\cosh(2t),\qquad F_g=\frac{4\sinh s\cosh(2t)}{Z_g}=\tanh s.$$
+The horizontal pair gives $Z_g=4\cosh s$ and the same answer $\tanh s$ for **every** query. The vertical pair keeps the factor $\cosh(2t)$ but loses the horizontal slope.
+
+Now add a slot at the origin with mass 1 and value 30. Try a vertical query that doubles the weight of each top corner. Before you look at the table, predict which pair will give the right answer.
+
+<a id="figure-cache_corners"></a>
+
+**[Figure 19.3 · Which pair keeps the answer when another slot joins?](../docs/ch19.html#fig-cache_corners)**
+
+![Four corners at (±1, ±2) carry their horizontal coordinates as values. Double the weight of each top corner and halve the weight of each bottom corner. With value 30 at the origin, the corners, vertical pair and triangle give 5. The horizontal pair gives 6.](figures/cache_corners.png)
+
+The horizontal pair keeps the group’s answer for every query. It changes how much weight the extra slot receives.
+
+For $s=0$ and $t=(\log 2)/2$, the top two weights are 2 each and the bottom two are $1/2$ each. Left and right contributions cancel in the numerator. Including the new slot gives $30/(5+1)=5$. The horizontal pair gives $30/(4+1)=6$. The vertical pair gives 5 here, even though it fails the horizontal test.
+
+**Why three slots?** At zero the four corners have $C_g=(1,0)$ and $H=\operatorname{diag}(1,4)$. Their ranks are 1 and 2. Two slots suffice for the slope. To keep the curvature of the log mass as well we need three. The triangle in the last row puts half the mass at the top and a quarter at each lower key. How far apart should the lower keys be?
+
+<details>
+<summary><strong>Check the triangle and find a query that exposes it</strong></summary>
+
+Write the lower keys as $(\pm a,-2)$. They carry half the mass, so we need $a^2/2=1$. Put them $2\sqrt{2}$ apart, with mass 1 each, and put mass 2 at $(0,2)$. Again use the horizontal coordinate as the value. The mean is zero. The upper and lower rows each carry half the mass, so the vertical variance is 4. The two lower keys have opposite horizontal coordinates, so the cross terms cancel. This gives the required $H$ and its first row gives $C_g$.
+
+As the query moves up, the triangle puts more weight on its one upper key. Only the two lower keys contribute to the horizontal slope. Write $r=e^{2t}$. At $(0,t)$ their combined share is $1/(1+r^2)$, so the slope is $2/(1+r^2)$. With $r=2$ it is $0.4$. The corners still give slope 1. A small horizontal step now separates the two answers.
+
+</details>
+
+[He and Yu](https://arxiv.org/html/2611.38381v2#Thmtheorem1) explain why adding a slot can reveal a difference in mass. [MoMA](https://arxiv.org/html/2612.24377v1#Thmproposition3) matches moments along selected key directions. The rectangle gives a reason to check the values when choosing those directions. Here the largest key variance is vertical and the entire change in the group answer is horizontal.
+
 #### Which rows can we delete?
 
 A large span can mean a single winning key. It can also mean a tie. In the **tropical limit**, scaling scores $(2,1,0)$ by a large positive number sends the first probability to 1. Scaling $(2,2,0)$ leaves the top two tied. Both spans grow at the same rate.
@@ -6403,6 +6453,8 @@ A separate all-layer test compressed the middle 640 slots of a GPT-2 prefix to 4
 - [Sharma, Devi, Kapoor, Ram & Barnett (2009), A brief note on some bounds connecting lower order moments for random variables defined on a finite interval](https://www.researchtrend.net/ijtas/tas12/20%20R%20SHARMA.pdf). Corollary 1, equation (9), bounds the signed third central moment given mean and variance. Optimizing over feasible moments and including the two-point endpoint law yields the range-cubed bound. Taylor’s factor 1/6 gives the log-mass remainder.
 - [Julier & Uhlmann (2002), Reduced sigma point filters for the propagation of means and covariances through nonlinear transformations](https://doi.org/10.1109/ACC.2002.1023128). The reduced sigma-point construction predates virtual KV slots. A centered simplex in r dimensions realizes isotropic covariance using r + 1 points.
 - [Li, Li & Lan (2026), MomentKV: Closing the Directional Gap in KV Cache Eviction for Long-Context Inference](https://arxiv.org/abs/2606.01563). MomentKV stores the evicted count, key and value means and value–key covariance to repair attention. This is direct precedent for moment summaries of a discarded tail.
+- [Bsmpx (2026), What Information Can Be Discarded?](https://zenodo.org/records/23943457). Table 6 tests merging identical key and value pairs on synthetic caches and retaining the count as a logit bias. With equal projected keys we can also merge different values by taking their mass-weighted mean.
+- [He and Yu (2026), Append-Observational Geometry and Nonlinear Widths of Softmax Attention States](https://arxiv.org/html/2611.38381v2#Thmtheorem1). Theorem 1 shows how two choices of a new value at one fixed key identify both numerator and denominator. The four-corner example uses a single new value to expose a specific difference in mass.
 - [Ying et al. (2026), MoMA: Query-Anchored Moment Merging for Reusable Video KV Caches](https://arxiv.org/html/2612.24377v1). The 15 December preprint gives equal-key merging in Proposition 1. Equation (7), Proposition 3 and Appendix A.8 give r + 1 regular-simplex slots with logit biases matching anchor mass, means, projected key covariance and output Jacobian. Their r counts selected key directions.
 - [Usami, Hara, Tsuboi & Matsuda (2026), Exact Fusion of Softmax Attention Heads Can Require Exponentially Many Atoms](https://arxiv.org/abs/2611.02943). The exact fusion problem also compares normalized exponential sums on an open query set. Its atom-count obstruction concerns fusing heads. Theorem 19.1 compares two fixed caches by grouping projected key sums.
 
@@ -6614,6 +6666,7 @@ Those percentages describe the effect of one intervention on these blocks. A rea
 
 ##### Earlier and related work
 
+- [Chen et al. (2026), The Pitfalls of KV Cache Compression](https://aclanthology.org/2026.acl-long.1926/). On multi-instruction IFEval prompts they compare five compression methods and find that some instructions fail much earlier than others. This makes a case for checking which requests failed alongside the average score.
 - [Zweiger, Fu, Guo & Kim (2026), Fast KV Compaction via Attention Matching](https://arxiv.org/abs/2602.16284). Pages 3–4 separate nonnegative least squares for attention mass from least squares for values. The Gnomon PG2 implementation and its zero-centered ridge ablation have separate results.
 - [Rasmussen & Williams (2006), Gaussian Processes for Machine Learning](https://gaussianprocess.org/gpml/chapters/RW2.pdf). Chapter 2, equation (2.38), gives the nonzero-mean update. A linear kernel recovers the prior-centered dual ridge formula. Orthogonal projection gives its nullspace identity.
 - [Lianjun Liu et al. (2026), KVSlimmer: Theoretical Insights and Practical Optimizations for Asymmetric KV Merging](https://arxiv.org/abs/2603.00907). Earlier asymmetric KV merging with Hessian-based closed-form optimization. The paper motivates separate treatment of keys and values.
@@ -7185,7 +7238,25 @@ The book’s [Lean source](https://github.com/LocalSymmetry/hidden-information-b
 
 Who established the result, what did we do with it, and how much can we claim? Each chapter links a claim to its antecedents, identifies our work and separates project records from independent sources. Follow a chapter title below for the references and the precise scope of each source.
 
+<a id="section-books-to-read-alongside-this-one"></a>
+
+## Books to read alongside this one
+
+In [Chapter 1](#section-fibers-and-determinacy) one extra bit settles the bank’s decision. The auditor needs ten bits for the exact amount. Where you go next depends on which part of that problem interests you.
+
+- **Which details can I drop?** Bsmpx’s *[What Information Can Be Discarded?](https://zenodo.org/records/23943457)* asks which states a system can treat alike while preserving specified outcomes. Compare the database experiment in Table 36 with the synthetic attention experiment in Table 6. The companion *[What Information Must Be Kept?](https://zenodo.org/records/23933793)* asks how much extra information lets you recover the original state. Equations (8) and (9) explain why the largest fiber matters.
+- **What error is unavoidable?** Traub, Wasilkowski and Woźniakowski’s *[Information-Based Complexity](https://books.google.com/books/about/Information_based_complexity.html?id=Fx1PAQAAIAAJ)* studies the answers consistent with a measurement. Try [§3 of the shorter survey](https://arxiv.org/html/math/9201269v1#C0.Sx3) after Theorem 1.1. Our pair of accounts gives a lower bound. Their radius of information asks how well a single answer can serve the entire set.
+- **How do I measure what a summary keeps?** Start with the examples of coding and inference in MacKay’s *[Information Theory, Inference, and Learning Algorithms](https://www.inference.org.uk/mackay/itila/toc.html)*. For statistical sufficiency and data processing, turn to §3.5 of Polyanskiy and Wu’s *[Information Theory: From Coding to Learning](https://doi.org/10.1017/9781108966351)*.
+- **Why do some neurons give identical readings?** Chapters 3 and 4 of Pinkus’s *[Ridge Functions](https://doi.org/10.1017/CBO9781316408124)* treat uniqueness and identification. In [Figure 8.3](#figure-activation_atlas), try to tell two rows apart. Then read Theorem 8.1 with the weight as the variable and each input as a direction.
+- **How can compression teach a network what to represent?** Buchanan, Pai, Wang and Ma’s *[Principles and Practice of Deep Representation Learning](https://arxiv.org/abs/2606.06624)* builds from [compression of a distribution](https://ma-lab-berkeley.github.io/deep-representation-learning-book/Ch4.html) to [Transformer architectures](https://ma-lab-berkeley.github.io/deep-representation-learning-book/Ch5.html). Compare their learning objective with the question we ask in Chapter 12 about the time it takes to learn one component of a target.
+- **Which inputs influence a prediction?** Molnar’s *[Interpretable Machine Learning](https://christophm.github.io/interpretable-ml-book/)* explains how to choose and interpret feature importance measures. Compare permuting a feature with the Chapter 14 experiment that transfers a recorded signal from one prompt to another.
+- **What will the change cost in production?** Reddi’s *[Machine Learning Systems](https://mlsysbook.ai/)* follows the costs from [data engineering](https://mlsysbook.ai/vol1/04_data_engineering/04_data_engineering.html) through [quantization](https://mlsysbook.ai/vol1/10_model_compression/10_model_compression.html#sec-model-compression-precision-reduction-strategies-db83). Read the [Volume II preview on KV caches](https://mlsysbook.ai/vol2/10_inference/10_inference.html#sec-inference-scale-kv-cache-compression-943a) alongside [the four corners in Chapter 19](#section-which-two-slots-would-you-keep).
+
 ## Where the distinction matters most
+
+Our contribution begins with a way to carry a test from one field into another. Pick two cases that need different answers. Follow them until the system loses the distinction. Then try the smallest repair you can justify.
+
+In [Figure 8.3](#figure-activation_atlas) twelve rows give nine different answer patterns. Four of the five tests suffice to tell all nine patterns apart. Three binary tests can separate at most eight patterns. In [Figure 19.3](#figure-cache_corners) two slots preserve the slope of an answer at the origin. A third is needed to preserve the curvature of the log mass as well. Both counts depend on the question.
 
 - **Measurement budgets.** [Chapter 6](#section-sources-and-contributions-for-chapter-6) gives the Gaussian family result with its positive-cut condition and an example where charging an empty private dimension overprices the bank. The structured moment threshold comes from Gnomon working notes. The chapter now includes the volume and projection argument, the partition proof and the reduction to a fixed target. Independent review of the result and its priority remains open.
 - **Neural activations.** [Chapter 8](#section-sources-and-contributions-for-chapter-8) credits ridge uniqueness to Buhmann and Pinkus. Theorem 8.2 addresses a different issue. Can a single identity between dilations force a profile with a full one-sided expansion to be polynomial even away from zero? [Chapter 10](#section-sources-and-contributions-for-chapter-10) gives a second concrete calculation comparing a continuum of probes with a grid.

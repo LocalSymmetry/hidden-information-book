@@ -16,9 +16,11 @@ Put a mass of +1 at each vertex of an equilateral triangle centered at zero. Giv
 
 [![Figure 8.3. A single ReLU layer misses both patterns. Two layers can detect the triangles. A variable bias also reveals the balanced ray.](book/figures/activation_atlas.png)](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#figure-activation_atlas)
 
-The [figure index](http://localhost:8000/figures.html) lists 38 comparisons, including 18 you can change. In [Figure 8.3](http://localhost:8000/ch08.html#fig-activation_atlas), select a cell to see a calculation or the reason every permitted measurement gives zero. Use the arrow keys to compare neighbors. In the manuscript, expand the text table below the figure. [Figure 8.4](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#figure-activation_reference) gives the quantities each family recovers and one change it misses when such a change exists.
+The [figure index](http://localhost:8000/figures.html) lists 39 comparisons, including 19 you can change. In [Figure 8.3](http://localhost:8000/ch08.html#fig-activation_atlas), select a cell to see a calculation or the reason every permitted measurement gives zero. Use the arrow keys to compare neighbors. In the manuscript, expand the text table below the figure. [Figure 8.4](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#figure-activation_reference) gives the quantities each family recovers and one change it misses when such a change exists.
 
 ## Finding your way
+
+The [reading guide](book/SOURCES.md#books-to-read-alongside-this-one) pairs nine related books with questions from the chapters. In [Figure 19.3](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#figure-cache_corners), try replacing four keys with two. Can another slot reveal which memory you used?
 
 For another example of the geometry, compare [six river reports](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#figure-river_table). The dots, line segments and open endpoint show exactly which days would give the same reading as Monday.
 

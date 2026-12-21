@@ -328,6 +328,33 @@
     return String(w);
   }
 
+  function corners(root, ratio) {
+    const weight = node => +node.dataset.mass * ratio ** (+node.dataset.y / 2);
+    root.querySelector("[data-query]").textContent =
+      `Each top corner weighs ${decimal(ratio)} and each bottom corner weighs ${decimal(1/ratio, 3)}.`;
+    const answers = [];
+    for (const row of root.querySelectorAll("tbody tr")) {
+      const keys = [...row.querySelectorAll("circle[data-mass]")];
+      const mass = keys.reduce((sum, node) => sum + weight(node), 0);
+      // Left-right symmetry gives a zero group mean, so the slope is E[x²].
+      let slope = 0;
+      for (const node of keys) {
+        const share = weight(node) / mass;
+        node.setAttribute("r", 18 * Math.sqrt(share));
+        slope += share * (+node.dataset.x) ** 2;
+      }
+      row.querySelector("[data-slope]").textContent = decimal(slope, 3);
+      row.querySelector("[data-total]").textContent = decimal(mass, 3);
+      const answer = decimal(30 / (1 + mass), 3);
+      row.querySelector("[data-answer]").textContent = answer;
+      answers.push(answer);
+    }
+    root.querySelector("[role=status]").textContent = ratio === 1 ?
+      "All four groups give 6. The vertical pair alone has zero horizontal slope." :
+      `The horizontal pair gives ${answers[1]}. The four corners give ${answers[0]}.`;
+    return decimal(ratio) + "×";
+  }
+
   function swap(root, percent) {
     const p = percent/100, q = .5*Math.log(p/(1-p));
     root.querySelector("[data-q]").textContent =
@@ -352,7 +379,7 @@
       atlas(root);
     } else {
       const input = root.querySelector("input"), label = root.querySelector("[data-reading]");
-      const render = {tilt, hinge, rates, growth, rounding, project, swap, groups}[key];
+      const render = {tilt, hinge, rates, growth, rounding, project, corners, swap, groups}[key];
       function update() {
         const text = render(root, input.valueAsNumber);
         input.setAttribute("aria-valuetext", text);

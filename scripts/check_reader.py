@@ -70,8 +70,8 @@ def check_manuscript(full, pages, idx):
     assert set(labs) <= set(anchors) and full.count("```python") == 9
 
     figures = [e for e in idx if "#fig-" in e["slug"]]
-    assert len(figures) == 38
-    assert sum(e["subtitle"] == "Interactive figure" for e in figures) == 18
+    assert len(figures) == 39
+    assert sum(e["subtitle"] == "Interactive figure" for e in figures) == 19
     assert all(any(s.startswith("fig-") for s in ch.ids) for ch in chapters.values())
     targets = [href for href in pages[SITE / "figures.html"].paths if "#fig-" in href]
     assert targets[1:] == [e["slug"] for e in figures]
@@ -90,7 +90,7 @@ def check_manuscript(full, pages, idx):
         assert not re.search(r"\u2014|&mdash;|&#(?:8212|x2014);", f.read_text(encoding="utf8"), re.I), (
             f.name
         )
-    print("21 illustrated chapters, 38 figures, 42 theorems, 9 labs and 24 problems checked")
+    print("21 illustrated chapters, 39 figures, 42 theorems, 9 labs and 24 problems checked")
 
 
 def check():

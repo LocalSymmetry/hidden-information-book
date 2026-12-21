@@ -38,6 +38,17 @@
 .vt-table :is(th,td):first-child, .atlas th:first-child { text-align: left; padding-left: 0; }
 .vt-table th[scope=row], .atlas th[scope=row] { font-weight: 600; }
 .vt-table thead th { font-size: .975em; }
+.corner-table th:first-child { width: 34%; }
+.corner-table th span { display: flex; align-items: center; gap: 8px; }
+.corner-table svg { width: 82px; margin: 0; }
+.corner-table td { font-variant-numeric: tabular-nums; }
+.corner-table td:last-child { font-weight: 600; }
+.corner-table tbody tr:first-child { background: var(--mist); }
+@container (max-width: 540px) {
+  .corner-table th:first-child { width: 34%; text-align: center; }
+  .corner-table th span { flex-direction: column; gap: 2px; }
+  .corner-table svg { width: 62px; max-width: 100%; }
+}
 .parity-readers th:first-child { width: 30%; }
 .parity-readers svg { max-width: 78px; }
 .vt-values { display: flex; justify-content: space-around; text-align: center; flex-wrap: wrap; gap: 8px; }
@@ -147,7 +158,7 @@
   .vt-values { font-size: .9rem; gap: 4px; }
 }
 @container (max-width: 380px) {
-  .growth-table, .grid-table, .cache-table, .atlas table { font-size: .855rem; }
+  .growth-table, .grid-table, .cache-table, .corner-table, .atlas table { font-size: .855rem; }
   .atlas th:first-child { width: 30%; }
   .vt-values { flex-direction: column; }
   .vt-values > div { display: flex; gap: 6px; justify-content: space-between; }

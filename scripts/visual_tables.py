@@ -1,6 +1,6 @@
 """Small, printable comparisons. Scripts attach controls to the same drawings."""
 
-from math import cos, exp, pi, sin
+from math import cos, exp, pi, sin, sqrt
 
 
 def plot(contents, label, *, view="0 0 230 164", cls=""):
@@ -310,6 +310,42 @@ def quantizer_grid():
         <tbody>{"".join(rows)}</tbody></table>
         <p class="vt-answer" role="status">At w = 0.4, doubling only the point moves it across 0.5.
         Doubling the grid moves that boundary to 1.</p></div>"""
+
+
+def cache_corners():
+    """At q=(0, log(2)/2), draw each key with area proportional to its share."""
+    corners = ((-1, 2, 1), (1, 2, 1), (-1, -2, 1), (1, -2, 1))
+    rows = []
+    for name, keys, label in (
+        ("Corners", corners, "Four corners at x = ±1 and y = ±2"),
+        ("Horizontal", ((-1, 0, 2), (1, 0, 2)), "Left and right at x = ±1"),
+        ("Vertical", ((0, 2, 2), (0, -2, 2)), "Top and bottom at y = ±2"),
+        ("Triangle", ((0, 2, 2), (-sqrt(2), -2, 1), (sqrt(2), -2, 1)), "One upper key and two lower keys"),
+    ):
+        weights = [a * 2 ** (y / 2) for _, y, a in keys]
+        mass = sum(weights)
+        slope = sum(w * x * x for w, (x, _, _) in zip(weights, keys)) / mass
+        marks = '<path d="M8 60H112M60 4V116" class="vt-grid"/><path d="M40 20H80V100H40Z" class="vt-rule"/>'
+        for (x, y, a), w in zip(keys, weights):
+            color = "green" if x > 0 else "violet" if x < 0 else "ink"
+            marks += (f'<circle cx="{60 + 20 * x:g}" cy="{60 - 20 * y}" r="{18 * sqrt(w / mass):g}" '
+                      f'data-x="{x}" data-y="{y}" data-mass="{a}" fill="var(--{color})"/>')
+        drawing = plot(marks, label, view="0 0 120 120")
+        rows.append(f"""<tr><th scope="row"><span>{drawing}{name}</span></th>
+            <td data-slope>{slope:g}</td><td data-total>{mass:g}</td>
+            <td data-answer>{30 / (1 + mass):g}</td></tr>""")
+    return f"""<div data-visual="corners">
+        <p>The dashed rectangle marks the four corners. As the query moves up,
+        each disk’s area shows its share of the group’s weight.</p>
+        {slider("corner-ratio", "Weight of a top corner", 1, 4, 2, 0.05, [(1, "Equal"), (2, "Double"), (4, "Quadruple")], unit="×")}
+        <p class="vt-caption" data-query>Each top corner weighs 2 and each bottom corner weighs 0.5.</p>
+        <table class="vt-table corner-table" aria-label="Local horizontal slope, group mass and answer after adding value 30">
+        <thead><tr><th scope="col">Group</th><th scope="col">Slope</th>
+        <th scope="col">Mass</th><th scope="col">Answer</th></tr></thead>
+        <tbody>{"".join(rows)}</tbody></table>
+        <p class="vt-answer" role="status">The horizontal pair gives 6. The four corners give 5.</p>
+        <p class="vt-caption">Slope and mass refer to the group alone. Slope measures the change in its answer
+        per unit step to the right. Only the last column includes the extra slot of value 30.</p></div>"""
 
 
 def cache_swap():

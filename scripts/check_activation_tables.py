@@ -4,7 +4,7 @@ Needs NumPy and SciPy. These tests catch inconsistent figures or examples.
 Proofs of cancellation at *all* weights are in Chapters 7–9.
 """
 
-from math import fsum
+from math import exp, expm1, fsum
 
 import numpy as np
 from activation_atlas import PATTERNS, PROBES, contributions
@@ -39,6 +39,12 @@ def evaluate(z, u, bias):
 
 
 def compare():
+    def ray(a):
+        return exp(a) * expm1(a) ** 2
+
+    assert round(ray(1), 6) == 8.025707
+    assert ray(0.0001) > 0 and round(ray(0.0001), 6) == 0
+    assert abs(ray(0.0002) / ray(0.0001) - 4) < 0.001
     rng = np.random.default_rng(817)
     n = 1024
     weights = rng.standard_normal((n, 2))

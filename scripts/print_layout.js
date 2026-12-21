@@ -2,7 +2,7 @@
 // elements, so the web reader and all of its controls are left unchanged.
 async input => {
   "use strict";
-  const {slug, guide, numericKey, extra}=input;
+  const {slug, guide, extra}=input;
   const HEIGHT = 899;
   const source = document.querySelector("article.prose").cloneNode(true);
   const find = (where, selector) => [...where.querySelectorAll(selector)];
@@ -180,11 +180,6 @@ async input => {
       return;
     }
     add(el,opts);
-    if (el.id==="fig-activation_atlas" && numericKey) {
-      const section = typeset(numericKey);
-      const contents = kids(section);
-      for(const item of contents) read(item);
-    }
   }
 
   // Typeset the book text in a full-width galley before choosing page breaks.

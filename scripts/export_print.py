@@ -17,7 +17,6 @@ from threading import Thread
 from urllib.parse import unquote, urljoin, urlsplit
 
 import fitz
-from activation_atlas import markdown_readings
 from build_site import SITE_DIR, md_to_html, parse_all_parts
 from playwright.sync_api import sync_playwright
 from print_frontmatter import REFERENCES, Plates, diagram_svg
@@ -30,7 +29,6 @@ TITLE = "Hidden Information: What Data, Neural Networks, and Transformers Can an
 NOTE = """### Reading on paper
 
 The figures show worked examples at the starting settings. In the web edition you can change the measurements, turn the weights and try new inputs. In this edition the six part openers link to the figures and the index of terms links to the chapter glossaries. Select a page number in the footer to return to the contents."""
-NUMERIC = "##### A set of readings for Figure 8.3\n\n" + markdown_readings()
 
 
 def plan(chapters):
@@ -106,7 +104,7 @@ def typeset(sections, temp):
                 guide = page.locator(".guide-page").evaluate("e=>e.innerHTML")
             page.goto(base + slug)
             page.add_style_tag(content=style)
-            inputs = dict(slug=slug, guide=guide, numericKey=md_to_html(NUMERIC), extra=md_to_html(NOTE))
+            inputs = dict(slug=slug, guide=guide, extra=md_to_html(NOTE))
             meta = page.evaluate(paginate, inputs)
             path = temp / Path(slug).stem
             path.with_suffix(".json").write_text(

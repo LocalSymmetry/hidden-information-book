@@ -211,6 +211,19 @@ A polynomial with $n$ nonzero monomials has at most $n-1$ distinct positive root
 
 <!-- FIG:activation_atlas -->
 
+Can a calculator display $0.000000$ for a contrast that the probe sees? Compare ReLU and the exponential on the **Ray** column. Start with weight $a=1$ along the ray, then try $a=0.0001$.
+
+<!-- PROOF_START: Check the two readings before rounding -->
+The three positions are $1,2,3$ and the masses are $+1,-2,+1$. Write $R(s)=\max(s,0)$. For any real $a$,
+$$R(a)-2R(2a)+R(3a)=(1-4+3)R(a)=0.$$
+
+For the exponential the same three terms give
+$$e^a-2e^{2a}+e^{3a}=e^a(e^a-1)^2.$$
+At $a=1$ the reading is about $8.025707$. At $a=0.0001$ it is about $1.0002\times10^{-8}$, which rounds to zero at six decimal places. The factored expression is positive for every $a\ne0$.
+
+Near zero, $e^a-1$ is close to $a$. What happens if you double a small weight? The reading grows by a factor close to four. This is the effect of curvature we will calculate in [Chapter 11](https://localsymmetry.github.io/hidden-information-book/ch11.html#fig-hinge_sweep).
+<!-- PROOF_END -->
+
 You have time to run only four of the five tests. Can you drop a column and still tell apart every pair of rows that the full table distinguishes? Would three tests do?
 
 <!-- PROOF_START: Find two ways to save a test -->

@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from activation_atlas import markdown_readings
 from static_examples import paper_example
 from reading_nav import figure_directory, heading_id, is_interactive, list_figures, outline, river_illustration
 from chapter_guides import directory, load_guides
@@ -309,6 +310,12 @@ def md_to_html(md: str) -> str:
                 f'<div class="drawing">{diagram.body}</div>'
                 f'<p class="takeaway">{html.escape(diagram.takeaway)}</p></figure>'
             )
+            if key == "activation_atlas":
+                out.append(
+                    '<details class="proof-drawer" id="activation-readings">'
+                    '<summary>A set of readings for Figure 8.3</summary><div class="proof-body">'
+                    + md_to_html(markdown_readings()) + '</div></details>'
+                )
             i += 1
             continue
 

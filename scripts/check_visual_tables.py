@@ -171,6 +171,24 @@ def check_atlas(page, base):
                 assert symbol == "0" and label.endswith("silent")
                 assert reason.startswith("Zero for every choice of weights.") and len(reason) > 70
 
+    # Match the worked numbers in the extra table with all of the individual
+    # cell explanations. Read the values before adding mobile column labels.
+    panel = page.locator("#activation-readings")
+    panel.locator("summary").press("Enter")
+    numeric = panel.locator("tbody tr").evaluate_all("""rows => rows.map(row => [...row.cells].map(
+        cell => (cell.querySelector(".column-value") || cell).textContent.trim()))""")
+    assert len(numeric) == len(ANSWERS)
+    for i, (probe, expected) in enumerate(ANSWERS.items()):
+        row = numeric[i]
+        assert row[0] == probe and len(row) == 7
+        for j, char in enumerate(expected):
+            reading = float(row[2 + j].replace("−", "-"))
+            if char == "0":
+                assert reading == 0
+            else:
+                answer = cells[5 * i + j][1].split()[-1]
+                assert reading == float(answer.replace("−", "-")), (probe, j, reading, answer)
+    panel.locator("summary").press("Enter")
     headers = root.locator(".cover-test")
     assert headers.count() == len(patterns)
     # Check all 32 choices of columns. The hatch must not disclose the answer.

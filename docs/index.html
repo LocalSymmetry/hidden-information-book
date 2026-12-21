@@ -4,32 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Home and preface · Hidden Information</title>
-  <meta name="description" content="What can we recover from a summary, and how accurately? Worked examples from data tables, neural activations, quantization and Transformer memory.">
+  <meta name="description" content="Should you change the data or retrain the model? Try two examples and follow a practical path through data pipelines, neural networks, quantization or Transformer memory.">
   <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/figures.css">
+  <link rel="stylesheet" href="assets/preface.css">
+  <script defer src="assets/preface.js"></script>
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <script defer src="assets/vendor/katex/katex.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
-<body>
+<body class="home">
   <header class="topbar">
     <div class="topbar-left">
-      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
-      <a class="brand" href="index.html" aria-label="Hidden Information home"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
-    </div>
-    <div class="topbar-right">
-      <div class="search-box">
-        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
-        <div id="search-results" class="search-results" hidden></div>
-      </div>
-      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
-      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
-    </div>
-  </header>
-
-  <div class="layout">
-    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <details class="home-contents">
+        <summary id="menu-toggle"><span aria-hidden="true">☰</span> Contents</summary>
+            <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
       <div class="sidebar-inner">
         <a class="nav-link active" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
 <a class="nav-link" href="figures.html"><strong>Figures by chapter</strong></a>
@@ -43,51 +33,127 @@
 <div class="nav-part"><div class="nav-part-title">Reference</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Tools and notation</a></li><li><a class="nav-link" href="sources.html">Sources and contributions</a></li><li><a class="nav-link" href="theorems.html">Theorems and proof checks</a></li><li><a class="nav-link" href="negative-results.html">Failed predictions and counterexamples</a></li><li><a class="nav-link" href="evidence.html">Experiments and measurements</a></li></ul></div>
       </div>
     </aside>
+      </details>
+      <a class="brand" href="index.html" aria-label="Hidden Information home"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+    </div>
+    <div class="topbar-right"><a href="figures.html">Figures</a><a href="glossary.html">Glossary</a>
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+
 
     <main class="content">
       <article class="prose">
         
 
         
-    <header class="mast">
+    <header class="mast" id="preface" aria-label="Preface">
       <div class="mast-grid">
-        <div>
-          <div class="page-kicker">LocalSymmetry · Gnomon Research Series</div>
+        <div class="mast-title">
+          <p class="page-kicker">A mathematical guide for practitioners <span>· Second edition</span></p>
           <h1>Hidden Information</h1>
           <p class="mast-lede">What Data, Neural Networks, and Transformers Can and Cannot See</p>
-          <div class="read-meta">Second edition · 21 chapters in six parts</div>
         </div>
-        <figure class="mast-fig">
-          <a href="ch07.html#fig-turn_triangles" aria-label="Project the two triangles at different angles">
+        <div class="mast-copy">
+          <h2 id="why-this-book-exists"><span id="preface-why-this-book-exists">Why this book exists</span></h2>
+          <p>It’s Tuesday afternoon. Your bank’s model missed an account it should have flagged. Do you change a line of SQL or retrain overnight?</p>
+<p>Compare two accounts that need opposite decisions. If the model sees identical inputs, fix the query. Training alone can’t separate them.</p>
+<p>We wrote this book to help you tell what a model <em>can’t see</em> from what it <em>hasn’t learned yet</em>.</p>
+        </div>
+        <figure class="cover-geometry">
+          <a href="ch07.html#fig-turn_triangles" aria-label="Turn the axis through the two triangles in Figure 7.4">
             <svg viewBox="-113 -105 226 210" role="img" aria-label="Two opposite triangles with alternating positive and negative vertices on the unit circle."><circle r="42" fill="none" stroke="var(--rule)" stroke-width=".9"/><circle r="84" fill="none" stroke="var(--rule)" stroke-width=".9"/><circle r="98" fill="none" stroke="var(--rule)" stroke-width=".9"/><g stroke="var(--slate)" stroke-width="1"><path d="M98 0h4" transform="rotate(0)"/><path d="M98 0h4" transform="rotate(10)"/><path d="M98 0h4" transform="rotate(20)"/><path d="M98 0h4" transform="rotate(30)"/><path d="M98 0h4" transform="rotate(40)"/><path d="M98 0h4" transform="rotate(50)"/><path d="M98 0h4" transform="rotate(60)"/><path d="M98 0h4" transform="rotate(70)"/><path d="M98 0h4" transform="rotate(80)"/><path d="M98 0h4" transform="rotate(90)"/><path d="M98 0h4" transform="rotate(100)"/><path d="M98 0h4" transform="rotate(110)"/><path d="M98 0h4" transform="rotate(120)"/><path d="M98 0h4" transform="rotate(130)"/><path d="M98 0h4" transform="rotate(140)"/><path d="M98 0h4" transform="rotate(150)"/><path d="M98 0h4" transform="rotate(160)"/><path d="M98 0h4" transform="rotate(170)"/><path d="M98 0h4" transform="rotate(180)"/><path d="M98 0h4" transform="rotate(190)"/><path d="M98 0h4" transform="rotate(200)"/><path d="M98 0h4" transform="rotate(210)"/><path d="M98 0h4" transform="rotate(220)"/><path d="M98 0h4" transform="rotate(230)"/><path d="M98 0h4" transform="rotate(240)"/><path d="M98 0h4" transform="rotate(250)"/><path d="M98 0h4" transform="rotate(260)"/><path d="M98 0h4" transform="rotate(270)"/><path d="M98 0h4" transform="rotate(280)"/><path d="M98 0h4" transform="rotate(290)"/><path d="M98 0h4" transform="rotate(300)"/><path d="M98 0h4" transform="rotate(310)"/><path d="M98 0h4" transform="rotate(320)"/><path d="M98 0h4" transform="rotate(330)"/><path d="M98 0h4" transform="rotate(340)"/><path d="M98 0h4" transform="rotate(350)"/></g><g stroke="var(--rule)" stroke-dasharray="2 2"><path d="M-111 0H111" transform="rotate(0)"/><path d="M-111 0H111" transform="rotate(60)"/><path d="M-111 0H111" transform="rotate(120)"/></g><path d="M84 0L-42 -72.746V72.746Z" transform="rotate(0)" fill="none" stroke="var(--paper)" stroke-width="5"/><path d="M84 0L-42 -72.746V72.746Z" transform="rotate(0)" fill="none" stroke="var(--green)" stroke-width="1.85"/><path d="M84 0L-42 -72.746V72.746Z" transform="rotate(180)" fill="none" stroke="var(--paper)" stroke-width="5"/><path d="M84 0L-42 -72.746V72.746Z" transform="rotate(180)" fill="none" stroke="var(--violet)" stroke-width="1.85"/><g transform="translate(84.000 0.000)"><circle r="11.5" fill="var(--green)" stroke="var(--paper)" stroke-width="2"/><path d="M-4 0H4M0 -4V4" stroke="var(--paper)" stroke-width="1.7"/></g><g transform="translate(42.000 72.746)"><circle r="11.5" fill="var(--violet)" stroke="var(--paper)" stroke-width="2"/><path d="M-4 0H4" stroke="var(--paper)" stroke-width="1.7"/></g><g transform="translate(-42.000 72.746)"><circle r="11.5" fill="var(--green)" stroke="var(--paper)" stroke-width="2"/><path d="M-4 0H4M0 -4V4" stroke="var(--paper)" stroke-width="1.7"/></g><g transform="translate(-84.000 0.000)"><circle r="11.5" fill="var(--violet)" stroke="var(--paper)" stroke-width="2"/><path d="M-4 0H4" stroke="var(--paper)" stroke-width="1.7"/></g><g transform="translate(-42.000 -72.746)"><circle r="11.5" fill="var(--green)" stroke="var(--paper)" stroke-width="2"/><path d="M-4 0H4M0 -4V4" stroke="var(--paper)" stroke-width="1.7"/></g><g transform="translate(42.000 -72.746)"><circle r="11.5" fill="var(--violet)" stroke="var(--paper)" stroke-width="2"/><path d="M-4 0H4" stroke="var(--paper)" stroke-width="1.7"/></g><circle r="2.7" fill="var(--ink)"/></svg>
           </a>
-          <figcaption class="mast-cap"><a href="ch07.html#fig-turn_triangles">Can you tell them apart?</a></figcaption>
+          <figcaption>
+            <span>Can a neuron tell these triangles apart?</span>
+            <a href="ch08.html#fig-activation_atlas">Compare activations</a>
+          </figcaption>
         </figure>
+        <nav class="begin" aria-label="Ways into the book">
+          <a href="ch01.html">Start with Chapter 1 <span aria-hidden="true">→</span></a>
+          <a href="#reading-tracks">Reading guide</a>
+          <a href="#river-gauge">Try the river gauge</a>
+        </nav>
       </div>
-      <nav class="begin" aria-label="Ways into the book">
-        <a href="ch01.html">Start with Chapter 1</a>
-        <a href="ch08.html#fig-activation_atlas">Compare activations</a>
-        <a href="figures.html">Browse all 38 figures</a>
-      </nav>
     </header>
 
-    <h2 id="preface">Preface</h2>
-<p>A river gauge reports an average depth of four feet for the day. It took one reading at noon and one at dusk. Did the water rise between the two readings?</p>
-<div class="table-wrap"><table class="river-log"><thead><tr><th scope="col" style="text-align:left">Day</th><th scope="col" style="text-align:right">Noon</th><th scope="col" style="text-align:right">Dusk</th><th scope="col" style="text-align:right">Mean</th></tr></thead><tbody><tr><td style="text-align:left"><span class="river-day">Monday<svg class="river-plot" width="90" height="48" viewBox="0 0 90 48" aria-hidden="true">
+    <section class="reading-paths" aria-labelledby="reading-tracks">
+      <h2 id="reading-tracks"><span id="four-reading-tracks-start-where-your-problem-lives">Four reading tracks</span></h2>
+      <p>Pick the problem closest to yours. Try the example first, then read the chapters that explain it.</p>
+        <table role="table" class="track-list" aria-labelledby="reading-tracks">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Your work</th>
+          <th role="columnheader" scope="col">A first check</th><th role="columnheader" scope="col">Chapters</th></tr></thead>
+          <tbody role="rowgroup"><tr role="row">
+          <th role="rowheader" scope="row"><span><svg viewBox="0 0 64 40" fill="none" stroke="var(--green)" aria-hidden="true"><path d="M2 12H28M2 27H5" stroke="var(--green)" stroke-width="5"/><path d="M36 12H39M36 27H62" stroke="var(--violet)" stroke-width="5"/></svg><strong>Data pipelines</strong></span></th>
+          <td role="cell"><a href="ch01.html#fig-fig01_fibers">Swap two purchase amounts</a>. Can the decision change while the SQL report stays the same?</td>
+          <td role="cell"><span class="inline-head" aria-hidden="true">Chapters </span><a href="ch01.html">1–6</a>, then <a href="ch13.html">13–14</a></td>
+        </tr><tr role="row">
+          <th role="rowheader" scope="row"><span><svg viewBox="0 0 64 40" fill="none" stroke="var(--green)" aria-hidden="true"><path d="M3 9C16 9 11 34 28 34H61" stroke="var(--green)" stroke-width="2.4"/><path d="M3 6H38C55 6 45 34 61 34" stroke="var(--violet)" stroke-width="2.4"/><path d="M3 4H61" stroke="var(--slate)" stroke-width="1.2" stroke-dasharray="3 2"/></svg><strong>Neural networks</strong></span></th>
+          <td role="cell"><a href="ch12.html#fig-learning_modes">Advance the training clock</a>. Which error shrinks slowly? Which one never moves?</td>
+          <td role="cell"><span class="inline-head" aria-hidden="true">Chapters </span><a href="ch01.html">1</a>, <a href="ch04.html">4</a>, then <a href="ch06.html">6–14</a></td>
+        </tr><tr role="row">
+          <th role="rowheader" scope="row"><span><svg viewBox="0 0 64 40" fill="none" stroke="var(--green)" aria-hidden="true"><path d="M4 10H59M4 26H51" stroke="var(--green)" stroke-width="2.4"/><path d="M4 15H49M4 31H56" stroke="var(--violet)" stroke-width="2.4"/></svg><strong>Model compression</strong></span></th>
+          <td role="cell"><a href="ch17.html#fig-fig06_attention_sink">Compare two ways to compress a model</a>. How many right answers turned into wrong ones?</td>
+          <td role="cell"><span class="inline-head" aria-hidden="true">Chapters </span><a href="ch01.html">1</a>, <a href="ch06.html">6</a>, <a href="ch10.html">10</a>, then <a href="ch14.html">14–18</a></td>
+        </tr><tr role="row">
+          <th role="rowheader" scope="row"><span><svg viewBox="0 0 64 40" fill="none" stroke="var(--green)" aria-hidden="true"><path d="M4 9H45M4 20H32M4 31H18" stroke="var(--green)" stroke-width="5"/><path d="M45 9H60M32 20H60M18 31H60" stroke="var(--violet)" stroke-width="5"/></svg><strong>Transformer memory</strong></span></th>
+          <td role="cell"><a href="ch20.html#fig-cache_swap">Swap two stored values</a>. Which query reveals the swap?</td>
+          <td role="cell"><span class="inline-head" aria-hidden="true">Chapters </span><a href="ch19.html">19–21</a>, with <a href="ch01.html">1</a>, <a href="ch06.html">6</a> and <a href="ch15.html">15</a> for background</td>
+        </tr></tbody>
+        </table>
+    </section>
+
+    <section class="practice-intro" aria-labelledby="how-to-use-this-book">
+      <h2 id="how-to-use-this-book">How to use this book</h2>
+<p><strong>At work</strong>, start with a chapter’s opening example. Predict what will change in the figure, then try the test on two cases of your own. Read the proof to see which assumptions matter.</p>
+<p><strong>For a course</strong>, start with <a href="ch01.html">Chapter 1</a> and work with a pencil. Each chapter has an <a href="glossary.html">illustrated guide</a> with a question and a worked answer. Each part ends with four problems and their solutions.</p>
+<p><strong>What you’ll need.</strong> If you work in data science, applied statistics or machine learning, you probably use the math already. Matrix products, derivatives, means and variances are enough to start. <a href="appendix.html#appendix-a-four-calculations-used-throughout-the-book">Appendix A</a> reviews four calculations. <a href="appendix.html#appendix-c-nine-python-labs">Appendix C</a> lists the nine Python labs.</p>
+<p><strong>Check the evidence.</strong> A <a href="theorems.html">theorem</a> gives a guarantee under stated assumptions. An <a href="evidence.html">experiment</a> reports what happened in a particular test. Check the <a href="negative-results.html">failed predictions</a> and <a href="sources.html">source notes</a> before you generalize.</p>
+      <h2 id="river-gauge">What can you afford to forget?</h2>
+      <p>A data scientist summarizes a million purchases. An engineer compresses a Transformer’s memory to fit on a GPU. What each can safely discard depends on the next question.</p>
+<p>A river gauge records the depth in feet at noon and at dusk. Your database keeps the daily mean. A colleague asks for a list of days when the river rose.</p>
+<p>Read one column at a time, starting on the left. When can you answer?</p>
+    <fieldset class="river-view">
+      <legend class="inline-head">What does the database keep?</legend>
+      <label><input type="radio" name="report" value="mean" checked>Mean only</label>
+      <label><input type="radio" name="report" value="bit">Add one bit</label>
+      <label><input type="radio" name="report" value="both">Both readings</label>
+    </fieldset>
+    <div class="table-wrap"><table class="river-log" aria-label="River depth in feet">
+      <thead><tr><th scope="col">Day</th><th scope="col">Mean</th><th scope="col">Rose?</th><th scope="col">Noon to dusk</th></tr></thead>
+      <tbody><tr>
+            <th scope="row">Monday</th><td>4</td>
+            <td class="river-bit"><span>Yes</span></td>
+            <td class="river-pair"><span>2<span class="inline-head"> to </span><svg class="river-plot" width="90" height="48" viewBox="0 0 90 48" aria-hidden="true">
           <path d="M5 24H85" stroke="var(--slate)" stroke-dasharray="3 3"/>
           <path d="M8 34L82 14" stroke="var(--green)" stroke-width="2.5"/>
           <circle cx="8" cy="34" r="4" fill="var(--green)"/>
-          <circle cx="82" cy="14" r="4" fill="var(--green)"/></svg></span></td><td style="text-align:right">2</td><td style="text-align:right">6</td><td style="text-align:right">4</td></tr><tr><td style="text-align:left"><span class="river-day">Tuesday<svg class="river-plot" width="90" height="48" viewBox="0 0 90 48" aria-hidden="true">
+          <circle cx="82" cy="14" r="4" fill="var(--green)"/></svg>6</span></td>
+          </tr><tr>
+            <th scope="row">Tuesday</th><td>4</td>
+            <td class="river-bit"><span>No</span></td>
+            <td class="river-pair"><span>6<span class="inline-head"> to </span><svg class="river-plot" width="90" height="48" viewBox="0 0 90 48" aria-hidden="true">
           <path d="M5 24H85" stroke="var(--slate)" stroke-dasharray="3 3"/>
           <path d="M8 14L82 34" stroke="var(--violet)" stroke-width="2.5"/>
           <circle cx="8" cy="14" r="4" fill="var(--violet)"/>
-          <circle cx="82" cy="34" r="4" fill="var(--violet)"/></svg></span></td><td style="text-align:right">6</td><td style="text-align:right">2</td><td style="text-align:right">4</td></tr></tbody></table></div>
-<p>On Monday the water rose four feet between readings. On Tuesday it fell four feet. The gauge gave the right average both days. What would you ask it to keep?</p>
-<p>Suppose we can afford one more number. If we care only about the direction of change, its sign will do. If we want to reconstruct both readings, keep the difference, dusk minus noon. The mean plus half the difference gives the depth at dusk. Subtract half the difference to get the depth at noon.</p>
-<p>Now suppose the gauge reports a second average that gives the later reading three times as much weight as the earlier one. On Monday it reports <span class="math-inline">$(2+3\cdot6)/4=5$</span>. On Tuesday it reports <span class="math-inline">$(6+3\cdot2)/4=3$</span>. Can you recover the change from the two averages?</p>
-<p>The second average minus the first equals one quarter of the change. Multiply the gap by four. That factor of four also multiplies any error in the gap. If the gauge gave the later reading only a little more weight, the arithmetic would be less forgiving still.</p>
-<p><strong>What can we recover, and how accurately?</strong> A reader is a rule that turns the available measurements into an answer. Much of this book starts with two cases like Monday and Tuesday. Make them agree on everything a reader can see. Then find a question on which they disagree.</p>
-<p>In <a href="ch01.html">Chapter 1</a>, a bank knows how much a customer spent but has lost track of where the money went. In <a href="ch08.html#fig-activation_atlas">Chapter 8</a>, the reader is a single ReLU neuron with no bias. Two triangles can give it the same answer at every angle. Change the activation or add a layer and try again. By <a href="ch20.html#fig-cache_swap">Chapter 20</a> the river readings reappear as two values in a Transformer’s memory. The model must decide what to keep before it knows which average someone will ask for.</p>
+          <circle cx="82" cy="34" r="4" fill="var(--violet)"/></svg>2</span></td>
+          </tr></tbody>
+    </table></div>
+    <p>Both means are four feet. <strong>One extra bit</strong> settles the question. Record <em>yes</em> if the water was higher at dusk and <em>no</em> otherwise.</p>
+<p>Now your colleague asks <em>how far</em> the river rose. You’ll need the change in feet. Subtract noon from dusk to get +4 on Monday and −4 on Tuesday.</p>
+<p>The mean and the change let you recover both readings. On Monday, add half the change to the mean to get 6 feet at dusk. Subtract it to get 2 feet at noon. Try it for Tuesday.</p>
+<p><a href="ch01.html#fig-river_table">Chapter 1</a> compares six reports. In <a href="ch20.html#fig-cache_swap">Chapter 20</a> a Transformer stores 2 and 6. What if a query gives the second number three times the weight of the first?</p>
+      <h2 id="five-questions-to-take-back-to-work">Five questions to take back to work</h2>
+<ol><li><strong>What answer do you need?</strong> Can you get it from the original records?</li><li><strong>Where is the difference lost?</strong> When do cases that need different answers first look alike?</li><li><strong>How much error can you tolerate?</strong> Round the inputs. Can you still tell the cases apart?</li><li><strong>Does the model use the difference?</strong> Change just that detail and watch the decision.</li><li><strong>How little can you keep?</strong> List the questions a smaller report must still answer.</li></ol>
+<p>One pair with identical inputs and different required answers rules out exact recovery. Finding no such pair in a sample leaves the question open.</p>
+    </section>
 
     <h2 id="interactive-figures">One experiment from each part</h2>
     <nav class="roadmap" aria-label="Parts and interactive figures"><ol><li>
@@ -115,36 +181,7 @@
           <a href="ch21.html#fig-needles"><svg viewBox="0 0 64 40" fill="none" stroke="currentColor" aria-hidden="true"><path d="M7 36V4" stroke-width="5" stroke="var(--green)"/><path d="M14 36V15" stroke-width="5" stroke="var(--green)"/><path d="M21 36V15" stroke-width="5" stroke="var(--violet)"/><path d="M28 36V15" stroke-width="5" stroke="var(--violet)"/><path d="M35 36V15" stroke-width="5" stroke="var(--violet)"/><path d="M42 36V15" stroke-width="5" stroke="var(--violet)"/><path d="M49 36V15" stroke-width="5" stroke="var(--violet)"/><path d="M56 36V15" stroke-width="5" stroke="var(--violet)"/></svg>
           <span><span class="track-tag">Figure 21.1</span>What does a smaller value bank rule out?</span></a>
         </li></ol></nav>
-    <p><a href="figures.html">See every figure in chapter order</a></p>
-
-    <h2 id="reading-tracks"><span id="four-reading-tracks-start-where-your-problem-lives">Four reading tracks</span></h2>
-    <div class="track-grid">
-      <a class="track-card" href="ch01.html">
-        <div class="track-tag">Data and measurement · Chapters 1–6</div>
-        <h4>Which step lost the answer?</h4>
-        <p>Follow a pair of purchases through a database. Then find out what happens when a measurement is missing or noisy.</p>
-      </a>
-      <a class="track-card" href="ch07.html">
-        <div class="track-tag">Activations and learning · Chapters 7–14</div>
-        <h4>Can a network learn this pattern?</h4>
-        <p>Try to separate two triangles. Then compare a feature that learns slowly with one that stays invisible.</p>
-      </a>
-      <a class="track-card" href="ch15.html">
-        <div class="track-tag">Model changes · Chapters 15–18</div>
-        <h4>Which edits preserve a decision?</h4>
-        <p>Double a weight, round it and divide by two. Trace the difference through a model that uses the same weights twice.</p>
-      </a>
-      <a class="track-card" href="ch19.html">
-        <div class="track-tag">Transformer memory · Chapters 19–21</div>
-        <h4>What can a smaller cache forget?</h4>
-        <p>Swap the values of two slots. Find one query that hides the swap and another that reveals it.</p>
-      </a>
-    </div>
-
-    <h2 id="how-to-use-this-book">How to use this book</h2>
-<p>Read the opening example with a pencil. Before you move a slider or uncover a solution, predict which quantity will change and which will stay fixed. If a table says that a distinction is invisible, choose a measurement allowed by that row and try to separate the two cases. One successful measurement is a counterexample.</p>
-<p>The main calculations use matrix multiplication, derivatives, expectations and conditional probabilities. The <a href="glossary.html">illustrated glossary</a> has a short example for each term. The longer proofs can wait until you need them. Each of the six parts ends with four problems and worked solutions. The <a href="appendix.html">appendix</a> collects notation and the nine Python labs.</p>
-<p>A chapter can contain a theorem, a numerical check and a result from a trained model. The labels at the top tell you which kinds of evidence appear. The <a href="sources.html">source notes</a> trace the arguments. The <a href="theorems.html">theorem index</a> identifies the steps checked in Lean. Read the <a href="evidence.html">experiments</a> alongside the <a href="negative-results.html">failed predictions</a>. In Chapter 17, the same model edit improves average predictions and costs the model correct answers on a multiple-choice test.</p>
+    <p><a href="figures.html">Browse all 38 figures</a></p>
 
     <h2 id="recorded-labs">Experiments by chapter</h2>
 

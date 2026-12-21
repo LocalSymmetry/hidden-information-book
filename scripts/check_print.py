@@ -70,6 +70,14 @@ def check_book(path):
         assert counts["problems"] == counts["solutions"] == 24, counts
         assert len(theorems) == 42 and len(figures) == 38
         assert set(figures.values()) <= {l.get("page", -1) + 1 for n in parts for l in links[n - 1]}
+        preface = next(n for _, title, n, _ in toc if title == "Preface")
+        first, second = page_text[preface - 1 : preface + 1]
+        for phrase in ("Why this book exists", "Tuesday afternoon", "Four reading tracks", "How to use this book"):
+            assert phrase in first, phrase
+        for phrase in ("What can you afford to forget?", "Monday", "Tuesday", "Five questions to take back to work"):
+            assert phrase in second, phrase
+        targets = {link.get("page", -1) + 1 for link in links[preface - 1]}
+        assert {figures["Figure " + key] for key in ("1.1", "12.1", "17.1", "20.1")} <= targets
         assert "A set of readings for Figure 8.3" in page_text[figures["Figure 8.3"]]
         assert "Index of terms" in page_text[-1]
         glossary = [l for actions in links[-2:] for l in actions if l["from"].y0 < 735]

@@ -5,41 +5,65 @@
 
 ## Preface
 
-A river gauge reports an average depth of four feet for the day. It took one reading at noon and one at dusk. Did the water rise between the two readings?
+### Why this book exists
 
-| Day | Noon | Dusk | Mean |
-|---|---:|---:|---:|
-| Monday | 2 | 6 | 4 |
-| Tuesday | 6 | 2 | 4 |
+It’s Tuesday afternoon. Your bank’s model missed an account it should have flagged. Do you change a line of SQL or retrain overnight?
 
-On Monday the water rose four feet between readings. On Tuesday it fell four feet. The gauge gave the right average both days. What would you ask it to keep?
+Compare two accounts that need opposite decisions. If the model sees identical inputs, fix the query. Training alone can’t separate them.
 
-Suppose we can afford one more number. If we care only about the direction of change, its sign will do. If we want to reconstruct both readings, keep the difference, dusk minus noon. The mean plus half the difference gives the depth at dusk. Subtract half the difference to get the depth at noon.
+We wrote this book to help you tell what a model *can’t see* from what it *hasn’t learned yet*.
 
-Now suppose the gauge reports a second average that gives the later reading three times as much weight as the earlier one. On Monday it reports $(2+3\cdot6)/4=5$. On Tuesday it reports $(6+3\cdot2)/4=3$. Can you recover the change from the two averages?
+## Four reading tracks
 
-The second average minus the first equals one quarter of the change. Multiply the gap by four. That factor of four also multiplies any error in the gap. If the gauge gave the later reading only a little more weight, the arithmetic would be less forgiving still.
+Pick the problem closest to yours. Try the example first, then read the chapters that explain it.
 
-**What can we recover, and how accurately?** A reader is a rule that turns the available measurements into an answer. Much of this book starts with two cases like Monday and Tuesday. Make them agree on everything a reader can see. Then find a question on which they disagree.
-
-In [Chapter 1](#chapter-1), a bank knows how much a customer spent but has lost track of where the money went. In [Chapter 8](#figure-activation_atlas), the reader is a single ReLU neuron with no bias. Two triangles can give it the same answer at every angle. Change the activation or add a layer and try again. By [Chapter 20](#figure-cache_swap) the river readings reappear as two values in a Transformer’s memory. The model must decide what to keep before it knows which average someone will ask for.
-
-## Four Reading Tracks
-
-| Start with a question | Chapters to read |
-|---|---|
-| Which part of a data pipeline lost the answer? | 1–3, then 4–6 for errors and noise |
-| Can a network see the pattern, and will it learn it? | 7–14, with 4 and 6 for background |
-| Which changes to a model preserve its decisions? | 15–18, with 10 and 14 for background |
-| What can we leave out of a Transformer’s memory? | 19–21, with 1, 6 and 15 for background |
+| Your work | A first check | Chapters |
+|---|---|---|
+| **Data pipelines** | [Swap two purchase amounts](#figure-fig01_fibers). Can the decision change while the SQL report stays the same? | [1–6](#chapter-1), then [13–14](#chapter-13) |
+| **Neural networks** | [Advance the training clock](#figure-learning_modes). Which error shrinks slowly? Which one never moves? | [1](#chapter-1), [4](#chapter-4), then [6–14](#chapter-6) |
+| **Model compression** | [Compare two ways to compress a model](#figure-fig06_attention_sink). How many right answers turned into wrong ones? | [1](#chapter-1), [6](#chapter-6), [10](#chapter-10), then [14–18](#chapter-14) |
+| **Transformer memory** | [Swap two stored values](#figure-cache_swap). Which query reveals the swap? | [19–21](#chapter-19), with [1](#chapter-1), [6](#chapter-6) and [15](#chapter-15) for background |
 
 ## How to use this book
 
-Read the opening example with a pencil. Before you move a slider or uncover a solution, predict which quantity will change and which will stay fixed. If a table says that a distinction is invisible, choose a measurement allowed by that row and try to separate the two cases. One successful measurement is a counterexample.
+**At work**, start with a chapter’s opening example. Predict what will change in the figure, then try the test on two cases of your own. Read the proof to see which assumptions matter.
 
-The main calculations use matrix multiplication, derivatives, expectations and conditional probabilities. The [illustrated glossary](../docs/glossary.html) has a short example for each term. The longer proofs can wait until you need them. Each of the six parts ends with four problems and worked solutions. The [appendix](#appendix) collects notation and the nine Python labs.
+**For a course**, start with [Chapter 1](#chapter-1) and work with a pencil. Each chapter has an [illustrated guide](../docs/glossary.html) with a question and a worked answer. Each part ends with four problems and their solutions.
 
-A chapter can contain a theorem, a numerical check and a result from a trained model. The labels at the top tell you which kinds of evidence appear. The [source notes](#sources) trace the arguments. The [theorem index](#theorems) identifies the steps checked in Lean. Read the [experiments](#measurements) alongside the [failed predictions](#failed-predictions). In Chapter 17, the same model edit improves average predictions and costs the model correct answers on a multiple-choice test.
+**What you’ll need.** If you work in data science, applied statistics or machine learning, you probably use the math already. Matrix products, derivatives, means and variances are enough to start. [Appendix A](#section-appendix-a-four-calculations-used-throughout-the-book) reviews four calculations. [Appendix C](#section-appendix-c-nine-python-labs) lists the nine Python labs.
+
+**Check the evidence.** A [theorem](#theorems) gives a guarantee under stated assumptions. An [experiment](#measurements) reports what happened in a particular test. Check the [failed predictions](#failed-predictions) and [source notes](#sources) before you generalize.
+
+## What can you afford to forget?
+
+A data scientist summarizes a million purchases. An engineer compresses a Transformer’s memory to fit on a GPU. What each can safely discard depends on the next question.
+
+A river gauge records the depth in feet at noon and at dusk. Your database keeps the daily mean. A colleague asks for a list of days when the river rose.
+
+Read one column at a time, starting on the left. When can you answer?
+
+| Day | Mean | Rose? | Noon to dusk |
+|---|---:|---|---|
+| Monday | 4 | Yes | 2 to 6 |
+| Tuesday | 4 | No | 6 to 2 |
+
+Both means are four feet. **One extra bit** settles the question. Record *yes* if the water was higher at dusk and *no* otherwise.
+
+Now your colleague asks *how far* the river rose. You’ll need the change in feet. Subtract noon from dusk to get +4 on Monday and −4 on Tuesday.
+
+The mean and the change let you recover both readings. On Monday, add half the change to the mean to get 6 feet at dusk. Subtract it to get 2 feet at noon. Try it for Tuesday.
+
+[Chapter 1](#figure-river_table) compares six reports. In [Chapter 20](#figure-cache_swap) a Transformer stores 2 and 6. What if a query gives the second number three times the weight of the first?
+
+## Five questions to take back to work
+
+1. **What answer do you need?** Can you get it from the original records?
+2. **Where is the difference lost?** When do cases that need different answers first look alike?
+3. **How much error can you tolerate?** Round the inputs. Can you still tell the cases apart?
+4. **Does the model use the difference?** Change just that detail and watch the decision.
+5. **How little can you keep?** List the questions a smaller report must still answer.
+
+One pair with identical inputs and different required answers rules out exact recovery. Finding no such pair in a sample leaves the question open.
 
 ## Table of Contents
 
@@ -7003,6 +7027,8 @@ The total is $120+6+3+12=141$ MiB. The compression factor is $12{,}288/141\appro
 <a id="appendix"></a>
 
 # Appendix · Calculations, notation and evidence
+
+<a id="section-appendix-a-four-calculations-used-throughout-the-book"></a>
 
 ## Appendix A · Four calculations used throughout the book
 

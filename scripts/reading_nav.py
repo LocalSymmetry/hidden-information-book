@@ -151,16 +151,59 @@ def figure_directory(chapters: list[dict]) -> str:
     <nav class="figure-index" aria-label="Figures">{groups}</nav>"""
 
 
-def river_illustration(preface: str) -> str:
-    """Draw the change next to each day, keeping the numerical table as the text equivalent."""
-    for name, a, b, color in (("Monday", 2, 6, "green"), ("Tuesday", 6, 2, "violet")):
+def river_illustration(markdown, cells, render) -> str:
+    """Read the measurements from the manuscript. Print always shows the full report."""
+    before, rest = markdown.split("\n\n|", 1)
+    table, after = rest.split("\n\n", 1)
+    titles, _, *rows = table.splitlines()
+    head = "".join(f'<th scope="col">{escape(title)}</th>' for title in cells(titles))
+    body = []
+    for row in rows:
+        day, mean, rose, readings = cells(row)
+        a, b = (int(v) for v in readings.split(" to "))
+        color = "green" if b > a else "violet"
         y, z = 44 - 5 * a, 44 - 5 * b
         drawing = f'''<svg class="river-plot" width="90" height="48" viewBox="0 0 90 48" aria-hidden="true">
           <path d="M5 24H85" stroke="var(--slate)" stroke-dasharray="3 3"/>
           <path d="M8 {y}L82 {z}" stroke="var(--{color})" stroke-width="2.5"/>
           <circle cx="8" cy="{y}" r="4" fill="var(--{color})"/>
           <circle cx="82" cy="{z}" r="4" fill="var(--{color})"/></svg>'''
-        preface = preface.replace(
-            f">{name}</td>", f'><span class="river-day">{name}{drawing}</span></td>'
-        )
-    return preface.replace("<table>", '<table class="river-log">', 1)
+        body.append(f'''<tr>
+            <th scope="row">{escape(day)}</th><td>{escape(mean)}</td>
+            <td class="river-bit"><span>{escape(rose)}</span></td>
+            <td class="river-pair"><span>{a}<span class="inline-head"> to </span>{drawing}{b}</span></td>
+          </tr>''')
+    return f'''{render(before)}
+    <fieldset class="river-view">
+      <legend class="inline-head">What does the database keep?</legend>
+      <label><input type="radio" name="report" value="mean" checked>Mean only</label>
+      <label><input type="radio" name="report" value="bit">Add one bit</label>
+      <label><input type="radio" name="report" value="both">Both readings</label>
+    </fieldset>
+    <div class="table-wrap"><table class="river-log" aria-label="River depth in feet">
+      <thead><tr>{head}</tr></thead>
+      <tbody>{"".join(body)}</tbody>
+    </table></div>
+    {render(after)}'''
+
+
+def reading_tracks(markdown, cells, inline, render) -> str:
+    """Give each practical test its own picture from the linked figure."""
+    intro, table = markdown.rsplit("\n\n", 1)
+    titles, _, *rows = table.splitlines()
+    head, check, path = cells(titles)
+    items = []
+    for row in rows:
+        work, experiment, chapters = cells(row)
+        key = re.search(r"#fig-(\w+)\)", experiment)[1]
+        items.append(f"""<tr role="row">
+          <th role="rowheader" scope="row"><span>{preview(key)}{inline(work)}</span></th>
+          <td role="cell">{inline(experiment)}</td>
+          <td role="cell"><span class="inline-head" aria-hidden="true">{escape(path)} </span>{inline(chapters)}</td>
+        </tr>""")
+    return f"""{render(intro)}
+        <table role="table" class="track-list" aria-labelledby="reading-tracks">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">{escape(head)}</th>
+          <th role="columnheader" scope="col">{escape(check)}</th><th role="columnheader" scope="col">{escape(path)}</th></tr></thead>
+          <tbody role="rowgroup">{''.join(items)}</tbody>
+        </table>"""

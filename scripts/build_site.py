@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from activation_atlas import markdown_readings
 from static_examples import paper_example
-from reading_nav import figure_directory, heading_id, is_interactive, list_figures, outline, river_illustration
+from reading_nav import figure_directory, heading_id, is_interactive, list_figures, outline, river_illustration, reading_tracks
 from chapter_guides import directory, load_guides
 from interactive_figures import FIGURES as INTERACTIVE, PART_FIGURES
 from comparison_plates import cover_drawing
@@ -757,6 +757,14 @@ def render_page(
     read_html = f'<div class="read-meta">About {read_min} minutes</div>' if read_min else ""
     open_tag = f'<header class="ch-open">{dial}' if dial else ""
     close_tag = "</header>" if dial else ""
+    home = active_slug == "index.html"
+    menu = '<button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>'
+    nav = f'''    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        {sidebar}
+      </div>
+    </aside>'''
+    quick_links = ""
     figure_assets = ""
     if '<figure ' in body_html:
         figure_assets = '\n  <link rel="stylesheet" href="assets/figures.css">'
@@ -769,6 +777,17 @@ def render_page(
     if active_slug.startswith(("ch", "guide", "glossary")):
         figure_assets += '\n  <link rel="stylesheet" href="assets/guides.css">'
         figure_assets += '\n  <script defer src="assets/guides.js"></script>'
+
+    if home:
+        # Keep all chapter links within reach, even without scripts.
+        menu = f'''<details class="home-contents">
+        <summary id="menu-toggle"><span aria-hidden="true">☰</span> Contents</summary>
+        {nav}
+      </details>'''
+        nav = ""
+        quick_links = '<a href="figures.html">Figures</a><a href="glossary.html">Glossary</a>'
+        figure_assets += '\n  <link rel="stylesheet" href="assets/preface.css">'
+        figure_assets += '\n  <script defer src="assets/preface.js"></script>'
 
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="light" data-font="serif">
@@ -783,13 +802,13 @@ def render_page(
   <script defer src="assets/vendor/katex/katex.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
-<body>
+<body{' class="home"' if home else ''}>
   <header class="topbar">
     <div class="topbar-left">
-      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      {menu}
       <a class="brand" href="index.html" aria-label="Hidden Information home">{MINI_GNOMON_ICON}<span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
     </div>
-    <div class="topbar-right">
+    <div class="topbar-right">{quick_links}
       <div class="search-box">
         <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
         <div id="search-results" class="search-results" hidden></div>
@@ -800,11 +819,7 @@ def render_page(
   </header>
 
   <div class="layout">
-    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
-      <div class="sidebar-inner">
-        {sidebar}
-      </div>
-    </aside>
+{nav}
 
     <main class="content">
       <article class="prose">
@@ -924,7 +939,7 @@ body {
    all-small-caps calms the labels that are typed in capitals (badges, PROBLEM 1.1) as well as the mixed-case ones. */
 .page-kicker, .badge, .problem-id, .problem-diff, thead th,
 .proof-drawer summary, .solution-drawer summary, .nav-part-title, .pager-dir,
-.track-tag, h5, .brand-ed, .prob-tag, .code-head, .mast-cap {
+.track-tag, h5, .brand-ed, .prob-tag, .code-head {
   font-family: var(--font-serif);
   font-variant-caps: all-small-caps;
   font-variant-numeric: lining-nums;
@@ -934,7 +949,7 @@ body {
 }
 [data-font="sans"] :is(.page-kicker, .badge, .problem-id, .problem-diff, thead th,
 .proof-drawer summary, .solution-drawer summary, .nav-part-title, .pager-dir, .track-tag, h5, .brand-ed,
-.prob-tag, .code-head, .mast-cap) { font-family: var(--font-sans); }
+.prob-tag, .code-head) { font-family: var(--font-sans); }
 
 /* Top bar */
 .topbar {
@@ -1055,17 +1070,6 @@ p, li { overflow-wrap: break-word; }
 .d-part { fill: var(--slate); font-family: var(--font-serif); font-size: 12px; letter-spacing: 0.02em; }
 .d-part-cur { fill: var(--green); font-size: 15px; font-weight: 600; }
 .d-ch { fill: var(--green); font-family: var(--font-serif); font-size: 15px; font-weight: 600; font-variant-numeric: lining-nums; }
-
-/* Masthead on index.html */
-.mast { border-bottom: var(--hair) solid var(--rule); padding: 4px 0 var(--m); margin-bottom: var(--m); }
-.mast-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr); gap: var(--m); align-items: center; }
-.mast h1 { font-size: clamp(2.4rem, 5vw, 3.35rem); line-height: 1.02; margin: 8px 0 8px; }
-.mast-lede { font-size: 1.18rem; line-height: 1.42; font-style: italic; color: var(--ink); margin: 0 0 12px; }
-.mast-desc { font-size: 16px; color: var(--slate); margin: 0 0 14px; }
-.mast-fig { margin: 0; }
-.mast-fig > a { display: block; }
-.mast-fig svg { width: 100%; max-width: 240px; height: auto; display: block; margin: 0 auto; }
-.mast-cap { font-size: 14px; color: var(--slate); margin-top: 8px; line-height: 1.45; text-align: center; }
 
 /* Status badges: the fill and the word travel together; no slab of letterspaced capitals */
 .badge-bar { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 14px 0 20px; }
@@ -1210,29 +1214,14 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
 .prose .katex-display { margin: .36em 0 !important; }
 .math-inline { overflow-wrap: normal; }
 
-/* Track cards on the index: a firm top rule, no box */
-.track-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--m) 20px; margin: var(--m) 0; }
-.track-card {
-  display: block; text-decoration: none; color: var(--ink); background: transparent;
-  border: 0; border-top: var(--firm) solid var(--ink); border-radius: 0; padding: 10px 0 4px;
-}
-.track-card:hover { background: var(--mist); }
 .track-tag { font-size: 16px; color: var(--slate); }
-.track-card h4 { margin: 4px 0 6px; font-size: 17px; font-style: normal; color: var(--ink); }
-.track-card p { margin: 0; font-size: 15px; color: var(--slate); line-height: 1.45; }
 
 /* Navigation belongs to the page margin and never obscures the calculation. */
 .prose :is(h2, h3, h4, h5, .code-wrap)[id] { scroll-margin-top: 76px; }
 .part-intro { margin-top: 12px; font-style: italic; }
 .part-intro p { margin: 0; }
-.begin, .figure-parts { display: flex; align-items: baseline; gap: 6px 26px; flex-wrap: wrap; }
-.begin { margin-top: 16px; }
-.begin a, .figure-parts a, .outline a { color: var(--green); font-size: 1.02rem; }
-.begin a:first-child { font-weight: 600; }
-.mast + h2 { margin-top: 20px; }
-.river-day { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 215px; }
-.river-log :is(td, th) { vertical-align: middle; font-size: 1.03rem; font-variant-numeric: tabular-nums; }
-.river-log td:last-child { font-weight: 600; }
+.figure-parts { display: flex; align-items: baseline; gap: 6px 26px; flex-wrap: wrap; }
+.figure-parts a, .outline a { color: var(--green); font-size: 1.02rem; }
 .figure-index ul, .outline ol { padding: 0; list-style: none; margin: 0; }
 .figure-index li { border-bottom: var(--hair) solid var(--rule); margin: 0; }
 .figure-index a {
@@ -1256,22 +1245,12 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
 .outline-figures a { display: grid; grid-template-columns: 2.4em 1fr; }
 .outline-figures b { font-variant-numeric: lining-nums tabular-nums; margin-right: .4em; }
 @media (max-width: 600px) {
-  .mast .mast-grid { grid-template-columns: minmax(0,1fr) 82px; gap: 8px; align-items: start; }
-  .mast .mast-grid .mast-fig { margin-top: 36px; }
-  .mast .mast-grid .mast-fig svg { width: 100%; }
-  .mast .mast-grid .mast-cap { font-size: .8rem; margin-top: 4px; }
-  .mast .mast-lede { font-size: 1.05rem; }
-  .mast h1 { font-size: 2.35rem; }
-  .begin, .figure-parts { gap: 6px 16px; }
-  .begin { margin-top: 4px; }
-  .river-day { gap: 4px; }
-  .river-plot { width: 54px; height: 34px; }
-  .river-log :is(td, th) { font-size: .95rem; padding-right: 4px; }
+  .figure-parts { gap: 6px 16px; }
   .figure-index a { grid-template-columns: 64px 1fr; gap: 16px; font-size: 1.05rem; }
 }
 @media print {
-  .outline, .begin, .figure-parts { display: none !important; }
-  .figure-index li, .river-log { break-inside: avoid; }
+  .outline, .figure-parts { display: none !important; }
+  .figure-index li { break-inside: avoid; }
 }
 
 @media (max-width: 428px) {
@@ -1345,8 +1324,6 @@ table code { overflow-wrap: anywhere; }
   .sidebar.collapsed { margin-left: -304px; }
   #search-input { width: 148px; }
   .content { padding: 22px 16px 48px; }
-  .mast-grid { grid-template-columns: 1fr; }
-  .mast-fig svg { max-width: 200px; }
 }
 
 @media (max-width: 600px) {
@@ -1507,7 +1484,7 @@ BOOK_JS = """// Hidden Information · Gnomon Static Book UX (KaTeX, Theme/Font, 
     // 3. Sidebar toggle (and auto-close on outside click on mobile)
     const menuBtn = document.getElementById("menu-toggle");
     const sidebar = document.getElementById("sidebar");
-    if (menuBtn && sidebar) {
+    if (menuBtn && sidebar && menuBtn.tagName === "BUTTON") {
       menuBtn.addEventListener("click", function (ev) {
         ev.stopPropagation();
         if (window.innerWidth <= 920) {
@@ -1680,7 +1657,7 @@ def main() -> None:
     (SITE_DIR / ".nojekyll").write_text("", encoding="utf-8", newline="\n")
     (ASSETS_DIR / "style.css").write_text(STYLE_CSS, encoding="utf-8", newline="\n")
     (ASSETS_DIR / "book.js").write_text(BOOK_JS, encoding="utf-8", newline="\n")
-    for filename in ("figures.css", "figures.js", "visual_tables.css", "visual_tables.js", "labs.css", "guides.css", "guides.js"):
+    for filename in ("preface.css", "preface.js", "figures.css", "figures.js", "visual_tables.css", "visual_tables.js", "labs.css", "guides.css", "guides.js"):
         shutil.copyfile(ROOT / "scripts" / filename, ASSETS_DIR / filename)
     lab_dir = SITE_DIR / "labs"
     lab_dir.mkdir(exist_ok=True)
@@ -1726,70 +1703,66 @@ def main() -> None:
         nx = linear_seq[idx + 1] if idx + 1 < len(linear_seq) else ("index.html", "Back to the preface")
         return pv, nx
 
-    # The cover problem, reading tracks, preface and table of contents.
+    # Use the manuscript for the opening, the examples and all four routes.
     preface_raw = (BOOK_DIR / "00_PREFACE_AND_TOC.md").read_text(encoding="utf-8")
     preface_part = preface_raw.split("## Table of Contents")[0].strip()
-    preface_lines = preface_part.splitlines()
-    pref_start = next((idx for idx, l in enumerate(preface_lines) if l.startswith("## Preface")), 0)
-    introduction, reading = "\n".join(preface_lines[pref_start:]).split("## Four Reading Tracks", 1)
-    preface_body_html = river_illustration(md_to_html(introduction.strip()))
-    # The linked cards below cover the same four routes as the manuscript's table.
-    how_to_read = md_to_html("## How to use this book" + reading.split("## How to use this book", 1)[1])
-
+    title, subtitle = preface_part.splitlines()[:2]
+    # Keep the section titles editable in Markdown. Older bookmarks for
+    # the preface and the reading tracks still need stable destinations.
+    intro = preface_part.split("## Preface\n", 1)[1].strip()
+    opening, routes, how, example, questions = re.split(r"^## ", intro, flags=re.M)
+    why_title, why = opening.removeprefix("### ").split("\n", 1)
+    tracks_title, tracks = routes.split("\n", 1)
+    gauge_title, problem = example.split("\n", 1)
+    leading = md_to_html(why.strip())
+    tracks_html = reading_tracks(tracks.strip(), _table_cells, _inline_md, md_to_html)
+    how_html = md_to_html("## " + how)
+    gauge_html = river_illustration(problem.strip(), _table_cells, md_to_html)
+    practice_html = md_to_html("## " + questions)
     index_body = f"""
-    <header class="mast">
+    <header class="mast" id="preface" aria-label="Preface">
       <div class="mast-grid">
-        <div>
-          <div class="page-kicker">LocalSymmetry · Gnomon Research Series</div>
-          <h1>Hidden Information</h1>
-          <p class="mast-lede">What Data, Neural Networks, and Transformers Can and Cannot See</p>
-          <div class="read-meta">Second edition · 21 chapters in six parts</div>
+        <div class="mast-title">
+          <p class="page-kicker">A mathematical guide for practitioners <span>· Second edition</span></p>
+          <h1>{html.escape(title.removeprefix("# "))}</h1>
+          <p class="mast-lede">{html.escape(subtitle.removeprefix("## "))}</p>
         </div>
-        <figure class="mast-fig">
-          <a href="ch07.html#fig-turn_triangles" aria-label="Project the two triangles at different angles">
+        <div class="mast-copy">
+          <h2 id="why-this-book-exists"><span id="preface-why-this-book-exists">{html.escape(why_title)}</span></h2>
+          {leading}
+        </div>
+        <figure class="cover-geometry">
+          <a href="ch07.html#fig-turn_triangles" aria-label="Turn the axis through the two triangles in Figure 7.4">
             {cover_drawing()}
           </a>
-          <figcaption class="mast-cap"><a href="ch07.html#fig-turn_triangles">Can you tell them apart?</a></figcaption>
+          <figcaption>
+            <span>Can a neuron tell these triangles apart?</span>
+            <a href="ch08.html#fig-activation_atlas">Compare activations</a>
+          </figcaption>
         </figure>
+        <nav class="begin" aria-label="Ways into the book">
+          <a href="ch01.html">Start with Chapter 1 <span aria-hidden="true">→</span></a>
+          <a href="#reading-tracks">Reading guide</a>
+          <a href="#river-gauge">Try the river gauge</a>
+        </nav>
       </div>
-      <nav class="begin" aria-label="Ways into the book">
-        <a href="ch01.html">Start with Chapter 1</a>
-        <a href="ch08.html#fig-activation_atlas">Compare activations</a>
-        <a href="figures.html">Browse all {len(FIGURES) + len(INTERACTIVE)} figures</a>
-      </nav>
     </header>
 
-    {preface_body_html}
+    <section class="reading-paths" aria-labelledby="reading-tracks">
+      <h2 id="reading-tracks"><span id="four-reading-tracks-start-where-your-problem-lives">{html.escape(tracks_title)}</span></h2>
+      {tracks_html}
+    </section>
+
+    <section class="practice-intro" aria-labelledby="{heading_id(how.splitlines()[0])}">
+      {how_html}
+      <h2 id="river-gauge">{html.escape(gauge_title)}</h2>
+      {gauge_html}
+      {practice_html}
+    </section>
 
     <h2 id="interactive-figures">One experiment from each part</h2>
     {roadmap(PART_FIGURES, part_spans(chapters))}
-    <p><a href="figures.html">See every figure in chapter order</a></p>
-
-    <h2 id="reading-tracks"><span id="four-reading-tracks-start-where-your-problem-lives">Four reading tracks</span></h2>
-    <div class="track-grid">
-      <a class="track-card" href="ch01.html">
-        <div class="track-tag">Data and measurement · Chapters 1–6</div>
-        <h4>Which step lost the answer?</h4>
-        <p>Follow a pair of purchases through a database. Then find out what happens when a measurement is missing or noisy.</p>
-      </a>
-      <a class="track-card" href="ch07.html">
-        <div class="track-tag">Activations and learning · Chapters 7–14</div>
-        <h4>Can a network learn this pattern?</h4>
-        <p>Try to separate two triangles. Then compare a feature that learns slowly with one that stays invisible.</p>
-      </a>
-      <a class="track-card" href="ch15.html">
-        <div class="track-tag">Model changes · Chapters 15–18</div>
-        <h4>Which edits preserve a decision?</h4>
-        <p>Double a weight, round it and divide by two. Trace the difference through a model that uses the same weights twice.</p>
-      </a>
-      <a class="track-card" href="ch19.html">
-        <div class="track-tag">Transformer memory · Chapters 19–21</div>
-        <h4>What can a smaller cache forget?</h4>
-        <p>Swap the values of two slots. Find one query that hides the swap and another that reveals it.</p>
-      </a>
-    </div>
-
-    {how_to_read}
+    <p><a href="figures.html">Browse all {len(FIGURES) + len(INTERACTIVE)} figures</a></p>
 
     <h2 id="recorded-labs">Experiments by chapter</h2>
 
@@ -1823,7 +1796,7 @@ def main() -> None:
     pv, nx = prev_next("index.html")
     index_html = render_page(
         title="Home and preface",
-        meta_desc="What can we recover from a summary, and how accurately? Worked examples from data tables, neural activations, quantization and Transformer memory.",
+        meta_desc="Should you change the data or retrain the model? Try two examples and follow a practical path through data pipelines, neural networks, quantization or Transformer memory.",
         active_slug="index.html",
         chapters=chapters,
         problem_sets=problem_sets,
@@ -1835,8 +1808,8 @@ def main() -> None:
     search_docs.append({
         "slug": "index.html",
         "title": "Preface and reading tracks",
-        "subtitle": "Book home, 6-part roadmap, 4 reading tracks, citation",
-        "text": strip_plain_text(preface_part)[:2500],
+        "subtitle": "Why this book exists, four reading tracks and five questions for practitioners",
+        "text": strip_plain_text(preface_part),
     })
 
     search_docs.extend([

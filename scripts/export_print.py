@@ -28,7 +28,7 @@ WEB = "https://localsymmetry.github.io/hidden-information-book/"
 TITLE = "Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See"
 NOTE = """### Reading on paper
 
-The figures show worked examples at the starting settings. In the web edition you can change the measurements, turn the weights and try new inputs. In this edition the six part openers link to the figures and the index of terms links to the chapter glossaries. Select a page number in the footer to return to the contents."""
+In the PDF, each part opens with links to its figures. The index links terms to chapter glossaries. Select a page number in the footer to return to the contents."""
 
 
 def plan(chapters):

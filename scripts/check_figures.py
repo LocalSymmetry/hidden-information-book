@@ -307,6 +307,58 @@ def check_memory_labs(page: Page, origin: str):
     print("PASS 16,384 memory states, shared edits and 448 attention gain cases")
 
 
+def check_preface(page: Page, origin: str, js: bool):
+    """Check that the controls work with a keyboard, on paper and without scripts."""
+    page.goto(origin)
+    heading = page.locator("#reading-tracks")
+    paths = page.locator(".track-list tbody td:first-of-type a")
+    assert paths.evaluate_all("items => items.map(a => a.getAttribute('href'))") == [
+        "ch01.html#fig-fig01_fibers", "ch12.html#fig-learning_modes",
+        "ch17.html#fig-fig06_attention_sink", "ch20.html#fig-cache_swap",
+    ]
+    assert page.locator(".practice-intro ol li").count() == 5
+    for w, h, font in [(320, 660, "sans"), (390, 810, "serif"), (608, 780, "sans"), (1280, 800, "serif")]:
+        page.set_viewport_size(dict(width=w, height=h))
+        page.evaluate("""async font => {
+            document.documentElement.dataset.font = font;
+            document.body.offsetHeight;
+            await document.fonts.ready;
+            window.scrollTo(0, 0);
+        }""", font)
+        box = page.locator('.begin a[href="#reading-tracks"]').bounding_box()
+        assert box and box["y"] + box["height"] <= h, (w, h, box)
+        assert page.locator('.mast a[href="ch08.html#fig-activation_atlas"]').is_visible()
+        overflow = page.locator(
+            ".topbar-left,.topbar-right,.mast h1,.begin,.track-list,.track-list td,.river-view,.river-log"
+        ).evaluate_all("items => items.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.outerHTML.slice(0,60))")
+        assert not overflow, (w, font, overflow)
+        menu = page.locator("#menu-toggle")
+        menu.press("Enter")
+        assert page.locator('#sidebar a[href="ch01.html"]').is_visible()
+        menu.press("Escape" if js else "Enter")
+        assert not page.locator("#sidebar").is_visible()
+        page.locator('.begin a[href="#reading-tracks"]').click()
+        assert 51 <= heading.bounding_box()["y"] < h
+    page.set_viewport_size(dict(width=390, height=830))
+    bit, chart = page.locator(".river-bit > span"), page.locator(".river-pair > span")
+    assert page.locator(".river-log tbody td:first-of-type").all_inner_texts() == ["4", "4"]
+    mean = page.locator('.river-view input[value="mean"]')
+    assert mean.is_checked() and not bit.first.is_visible() and not chart.first.is_visible()
+    mean.press("ArrowRight")
+    assert bit.first.is_visible() and bit.all_inner_texts() == ["Yes", "No"]
+    assert not chart.first.is_visible()
+    page.locator(".river-view label:last-child").tap()
+    assert chart.first.is_visible()
+    assert [" ".join(t.split()) for t in chart.all_inner_texts()] == ["2 to 6", "6 to 2"]
+    page.locator(".river-view label:first-of-type").tap()
+    assert mean.is_checked() and not chart.first.is_visible()
+    page.emulate_media(media="print")
+    assert page.locator(".river-view").is_hidden()
+    assert bit.first.is_visible() and chart.first.is_visible()
+    page.emulate_media(media="screen")
+    print("PASS reading tracks, contents and river exercise", "with scripts" if js else "without scripts")
+
+
 def check_site(browser, origin):
     failures = []
 
@@ -328,6 +380,9 @@ def check_site(browser, origin):
         return page
 
     page, plain = connect(True), connect(False)
+    check_preface(page, origin, True)
+    check_preface(plain, origin, False)
+    page.set_viewport_size(dict(width=1280, height=820))
     page.goto(origin)
     links = page.locator('.roadmap a[href*="#fig-"]').evaluate_all("links => links.map(a => a.getAttribute('href'))")
     assert links == [f"ch{x.chapter:02d}.html#fig-{key}" for key, x in PART_FIGURES.items()]

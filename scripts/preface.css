@@ -1,0 +1,258 @@
+/* A title spread for the preface. Chapters retain their running margin. */
+@media screen {
+  .home {
+    --cover: #faf9f3;
+    --spread: 62rem;
+    --gutter: clamp(1.25rem, 5vw, 6rem);
+  }
+  [data-theme="dark"] .home { --cover: #062128; }
+  .home .topbar { background: var(--cover); border-color: var(--rule); padding-inline: clamp(1rem, 3vw, 3.5rem); }
+  .home .topbar-left, .home .topbar-right { gap: 1.3rem; }
+  .home .icon-btn, .home #search-input { background: transparent; transition: none; }
+  .home .topbar-right > a { text-decoration: none; font-size: 1rem; }
+  .home .topbar-right > a:hover { text-decoration: underline; }
+  .home .brand { padding-left: 1.1rem; border-left: 1px solid var(--rule); }
+  .home .brand-ed { display: none; }
+  .home-contents summary {
+    display: flex; gap: .6rem; align-items: center; cursor: pointer;
+    list-style: none; font-size: 1rem; min-height: 2.5rem; padding: 0 3px;
+  }
+  .home-contents summary::-webkit-details-marker { display: none; }
+  .home-contents summary span { font: 1.1rem/1 var(--font-sans); }
+  .home-contents summary:hover { color: var(--green); }
+  .home-contents[open] .sidebar {
+    position: fixed; top: 56px; left: 0; margin: 0; z-index: 1; visibility: visible;
+    width: min(22rem, 93vw); height: calc(100dvh - 56px); overscroll-behavior: contain;
+    box-shadow: 4px 8px 24px #001a2014;
+  }
+  .home-contents .nav-link { font-size: 1rem; padding-block: 6px; }
+  .home .content { padding: 0 var(--gutter) 4rem; }
+  .home .prose, .home .pager, .home .site-footer {
+    max-width: var(--text-col); margin-inline: auto; padding-inline: 0;
+  }
+  .home .prose { max-width: var(--spread); }
+  .home .prose > :not(.mast, .reading-paths) {
+    max-width: var(--text-col); margin-inline: auto;
+  }
+  .home .prose :is(p, li, td) { text-wrap: pretty; }
+  .home .prose :is(h1,h2,h3,h4) { text-wrap: balance; }
+  .home :is(a, button, summary, input):focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+  .home .prose :is(h2, h3) { font-size: 1.8rem; letter-spacing: -.015em; }
+  .home .prose a:not(.begin a, .cover-geometry a, .roadmap a) { color: var(--green); }
+  .home .prose :is([id], .track-list) { scroll-margin-top: 4.8rem; }
+  .home .mast {
+    --paper: var(--cover);
+    background: var(--cover); box-shadow: 0 0 0 100vmax var(--cover);
+    clip-path: inset(0 -100vmax);
+    margin: 0; padding: clamp(2.25rem, 4.2vw, 4rem) 0 2.75rem;
+    border: 0;
+  }
+  .mast-grid {
+    display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0,1fr);
+    gap: 0 clamp(1.8rem,5vw,5rem); align-items: center;
+  }
+  .mast-title, .mast-copy, .home .begin { grid-column: 1; }
+  .mast .page-kicker { margin: 0; line-height: 1.25; letter-spacing: .075em; }
+  .mast h1 { font-size: clamp(2.9rem, 6vw, 4.35rem); letter-spacing: -.035em; line-height: 1.04; margin: .7rem 0 .46rem; }
+  .home .mast .mast-lede { font-size: clamp(1.22rem, 1.95vw, 1.46rem); font-style: italic; color: var(--green); line-height: 1.29; margin: 0; text-wrap: balance; max-width: 24em; }
+  .mast-copy { margin-top: 1.6rem; line-height: 1.48; font-size: 1.125rem; }
+  .mast-copy p { margin: .75rem 0 0; }
+  .home .prose .mast-copy h2 {
+    margin: 0 0 .5rem; color: var(--green); font-weight: 400;
+    font-size: 1.03rem; font-variant-caps: all-small-caps; letter-spacing: .065em; line-height: 1.1;
+  }
+  .mast-copy h2::before { content: "Preface · "; }
+  .home .prose .mast-copy p:last-child { text-wrap: balance; }
+  .inline-head {
+    position: absolute; height: 1px; width: 1px; padding: 0;
+    overflow: hidden; white-space: nowrap; clip-path: inset(50%); margin: 0;
+  }
+  .mast-copy p:first-of-type { font-size: 1.35rem; margin-top: 0; line-height: 1.36; }
+  .cover-geometry { grid-column: 2; grid-row: 1 / 4; margin: 0; text-align: center; }
+  .cover-geometry > a { display: block; }
+  .home .cover-geometry svg { max-width: 21rem; width: 100%; height: auto; margin-inline: auto; display: block; }
+  .cover-geometry figcaption { display: flex; flex-direction: column; align-items: center; line-height: 1.35; margin: 1.25rem 0 0; gap: .35rem; }
+  .cover-geometry figcaption span { font-size: 1.07rem; font-style: italic; }
+  .cover-geometry figcaption a { font-size: 1rem; color: var(--green); }
+  .home .begin { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1.5rem; margin-top: 1.5rem; line-height: 1.35; }
+  .home .begin a { color: var(--green); font-size: 1.02rem; padding: .5rem 0; }
+  .home .begin a:first-child { padding: .73rem 1.05rem; color: var(--cover); background: var(--green); font-weight: 600; text-decoration: none; }
+  .home .begin a:first-child:hover { background: var(--ink); }
+  .home .begin a:first-child span { margin-inline-start: .65rem; }
+  .home .prose .reading-paths { margin-block: 2.4rem 4.5rem; }
+  .home #reading-tracks { margin: 0; font-size: 2rem; }
+  .reading-paths > p { margin: .6rem 0 1.2rem; color: var(--slate); line-height: 1.45; }
+  .home .track-list { width: 100%; line-height: 1.4; font-size: 1.08rem; }
+  .home .track-list :is(td,th) { padding: 1rem 1.25rem 1rem 0; vertical-align: middle; text-align: left; }
+  .home .track-list thead th { padding-block: .25rem .5rem; font-size: 1.04rem; border-bottom: 1px solid var(--green); }
+  .track-list tbody th { border-bottom: 1px solid var(--rule); width: 28%; font-size: 1.15rem; }
+  .track-list tbody th span { display: flex; align-items: center; gap: 1rem; line-height: 1.22; }
+  .track-list svg { flex: none; width: 4.5rem; height: auto; }
+  .home .track-list :is(th,td):last-child { width: 23%; padding-inline-end: 0; font-variant-numeric: lining-nums; }
+  .track-list td:last-child a { white-space: nowrap; }
+  .track-list tbody tr:hover, .track-list tbody tr:focus-within { background: var(--mist); }
+  .practice-intro :is(p,li) { margin-block: .85rem; }
+  .practice-intro ol { padding-left: 1.35em; }
+  .practice-intro ol li { padding-left: .45rem; }
+  .practice-intro li::marker { color: var(--green); font-variant-numeric: lining-nums; font-weight: 600; }
+  .practice-intro + #interactive-figures { border-top: 1px solid var(--rule); padding-top: 2rem; margin-top: 3.4rem; }
+  .home .prose #recorded-labs ~ h3 { font-size: 1.12rem; }
+}
+
+@media screen and (max-width: 1060px) {
+  .home { --gutter: 3.8vw; }
+  .home .begin { gap: .5rem 1.1rem; }
+  .home .track-list tbody th { width: 27%; }
+  .track-list svg { width: 3.5rem; }
+  .track-list tbody th span { gap: .85rem; }
+}
+@media screen and (max-width: 960px) {
+  .home .begin a { font-size: .98rem; }
+  .home .begin { gap: .3rem 1rem; }
+  .home .cover-geometry figcaption { margin-top: .5rem; }
+  .home .cover-geometry figcaption span { text-wrap: balance; }
+  .home .mast-grid { column-gap: 1.5rem; }
+  .home .topbar-right { gap: .75rem; }
+  .home .track-list :is(th,td) { font-size: 1rem; }
+  .home .track-list tbody th span { display: block; }
+  .home .track-list svg { display: block; margin-bottom: .4rem; }
+}
+@media screen and (max-width: 820px) {
+  .home .topbar-right > a { display: none; }
+  .home .mast-title { grid-column: 1 / -1; }
+  .home .cover-geometry { grid-row: 2; margin-top: 1.3rem; }
+  .home .begin { grid-column: 1 / -1; gap: .5rem 1.8rem; }
+  .home .mast-title h1 { font-size: 3.5rem; }
+  .home .mast-title .mast-lede { max-width: none; }
+}
+@media screen and (max-width: 710px) {
+  .home { --gutter: clamp(1rem,5vw,2rem); }
+  .home .mast { padding-block: 1.6rem 2rem; }
+  .home .mast-grid { grid-template-columns: minmax(0, 1fr) minmax(5.3rem, 30%); column-gap: 1rem; }
+  .home .mast-title { display: contents; }
+  .home .mast-title .page-kicker { grid-column: 1 / -1; margin-bottom: 1rem; font-size: .95rem; }
+  .home .mast-title .page-kicker span { white-space: nowrap; }
+  .home .mast-title h1 { grid-column: 1; font-size: clamp(2.5rem, 11.6vw, 3.6rem); line-height: .98; margin: 0; }
+  .home .mast-title .mast-lede { grid-column: 1/-1; margin-top: .85rem; font-size: 1.19rem; text-wrap: balance; }
+  .home .cover-geometry { grid-column: 2; grid-row: 2; margin-top: 0; }
+  .home .cover-geometry figcaption span { display: none; }
+  .home .cover-geometry figcaption a { font-size: .85rem; line-height: 1.17; text-wrap: balance; }
+  .home .mast-copy { grid-column: 1/-1; font-size: 1.04rem; margin-top: 1.14rem; }
+  .home .prose .mast-copy h2 { font-size: .95rem; margin-bottom: .3rem; }
+  .home .mast-copy p:first-of-type { font-size: 1.17rem; line-height: 1.38; }
+  .home .begin { margin-top: 1.25rem; column-gap: 1.2rem; }
+  .home .begin a:first-child { padding: .74rem .9rem; }
+  .home .prose .reading-paths { margin: 1.8rem 0 3rem; }
+  .home #reading-tracks { font-size: 1.65rem; }
+  .home .track-list thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .home .track-list { display: block; border-top: 1px solid var(--green); }
+  .home .track-list :is(tbody, th, td) { display: block; }
+  .home .track-list tbody tr {
+    display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: .25rem 1rem;
+    position: relative; padding-block: 1.15rem; border-bottom: 1px solid var(--rule);
+  }
+  .home .track-list tbody tr :is(td,th) {
+    grid-column: 2; padding: 0; width: 100%; border: 0;
+  }
+  .home .track-list tbody th { font-size: 1.1rem; }
+  .home .track-list tbody svg { position: absolute; left: 0; top: 1.4rem; }
+  .home .track-list tbody tr td:last-child { width: auto; padding-top: .18rem; font-size: .96rem; color: var(--slate); }
+  .track-list .inline-head { position: static; clip-path: none; width: auto; height: auto; }
+}
+@media screen and (min-width: 601px) and (max-width: 680px) {
+  .home .topbar-left, .home .topbar-right { gap: .7rem; }
+  .home .brand { padding-left: .65rem; }
+  .home #search-input { width: 7rem; }
+}
+@media screen and (max-width: 600px) {
+  .home .topbar .brand { display: none; }
+  .home .topbar { padding-inline: .9rem; }
+  .home .topbar-right { gap: .45rem; flex: 1 1 auto; }
+  .home .topbar-left { flex: 0 0 auto; }
+  .home .topbar .search-box { flex: 1; min-width: 0; }
+  .home #search-input { width: 100%; }
+  .home-contents summary { font-size: .98rem; gap: .36rem; }
+  .home-contents[open] .sidebar { top: 52px; height: calc(100dvh - 52px); }
+  .home .mast-title .page-kicker span { display: none; }
+}
+@media screen and (max-width: 564px) {
+  .home .begin { display: grid; grid-template-columns: auto 1fr; gap: .45rem 1rem; }
+  .home .begin a:last-child { display: none; }
+  .home .begin a { text-align: center; }
+}
+@media screen and (max-width: 375px) {
+  .home .begin { gap: .18rem .55rem; }
+  .home .begin a:first-child { padding-inline: .65rem; }
+  .home .begin a:first-child span { display: none; }
+  .home .mast-title .page-kicker { font-size: .875rem; letter-spacing: .04em; }
+  .home .mast-title h1 { font-size: 11.3vw; }
+  .home .mast-copy { font-size: 1rem; line-height: 1.42; }
+  .home .mast-copy p:first-of-type { font-size: 1.1rem; }
+  .home .mast { padding-block: 1.2rem 1.4rem; }
+  .home .mast-title .page-kicker { margin-bottom: .55rem; }
+  .home .mast-title .mast-lede { font-size: 1.1rem; }
+  .home .begin { margin-top: 1rem; }
+  .home .track-list tbody tr { column-gap: .8rem; grid-template-columns: 2.8rem minmax(0,1fr); }
+  .home .track-list tbody svg { width: 2.8rem; }
+}
+@media screen and (max-width: 350px), screen and (max-height: 720px) and (max-width: 420px) {
+  .home .mast { padding-block: 1rem 1.3rem; }
+  .home .mast-title .page-kicker { margin-bottom: .45rem; }
+  .home .mast-copy, .home .begin { margin-top: .85rem; }
+  .home .mast-copy p + p { margin-top: .55rem; }
+  .home .begin a { font-size: .93rem; }
+  .home .cover-geometry figcaption { margin-top: .3rem; }
+  .home .mast-title .mast-lede { margin-top: .6rem; }
+}
+
+/* In print and older browsers the whole table is visible, left to right.
+   Hide the numbers and the line together. The line alone gives away the answer. */
+.river-view { display: none; }
+.river-log { break-inside: avoid; }
+.river-log :is(th,td) { vertical-align: middle; text-align: center; font-size: 1.04rem; font-variant-numeric: tabular-nums lining-nums; }
+.river-log th:first-child { text-align: left; }
+.river-log .river-pair > span { display: flex; align-items: center; justify-content: center; gap: .7em; font-weight: 600; }
+@media screen {
+  .river-log .river-pair { width: 36%; }
+  .river-log .river-plot { width: clamp(3rem, 15vw, 5.6rem); }
+  .river-log :is(th,td):last-child { padding-right: 0; }
+  @supports selector(:has(input:checked)) {
+    .river-view {
+      display: flex; align-items: stretch; gap: 0; padding: 0; margin: 1.15rem 0 0; min-width: 0;
+      border: 1px solid var(--green); color: var(--green); font-size: 1.02rem;
+    }
+    .river-view label {
+      flex: 1; display: grid; place-items: center; cursor: pointer;
+      line-height: 1.2; text-align: center; padding: .7rem .25rem; text-wrap: balance;
+    }
+    .river-view label + label { border-left: 1px solid var(--green); }
+    .river-view input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); margin: 0; }
+    .river-view label:hover { background: var(--mist); }
+    .river-view label:has(:checked) { color: var(--paper); background: var(--green); font-weight: 600; }
+    .river-view label:has(:focus-visible) { outline: 2px solid var(--violet); outline-offset: 3px; }
+    .river-view + .table-wrap { margin-top: .7rem; }
+    .river-log :is(.river-bit, .river-pair) { position: relative; }
+    .river-view:has([value="mean"]:checked) + .table-wrap .river-bit > span,
+    .river-view:not(:has([value="both"]:checked)) + .table-wrap .river-pair > span { visibility: hidden; }
+    .river-view:has([value="mean"]:checked) + .table-wrap .river-bit::after,
+    .river-view:not(:has([value="both"]:checked)) + .table-wrap .river-pair::after {
+      content: "?"; content: "?" / "Not stored";
+      position: absolute; inset: 0; display: grid; place-items: center; color: var(--slate);
+    }
+  }
+}
+@media screen and (max-width: 520px) {
+  .river-view { font-size: .96rem; }
+  .river-log :is(th,td) { font-size: .97rem; padding-right: .25rem; }
+  .river-log .river-pair > span { gap: .3rem; }
+}
+@media print {
+  .home .begin, .home-contents, .inline-head, .mast-copy h2 { display: none; }
+  .cover-geometry { text-align: center; }
+  .cover-geometry svg { width: 10rem; }
+  .track-list { break-inside: avoid; }
+  .track-list tbody th { width: 28%; }
+  .track-list :is(td,th):last-child { width: 23%; }
+  .track-list tbody th span { display: flex; align-items: center; gap: .6rem; }
+  .track-list svg { width: 2.8rem; flex: none; }
+}

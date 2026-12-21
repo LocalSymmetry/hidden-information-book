@@ -8,7 +8,7 @@ Two sets of transactions have the same total. Two triangles give the same answer
 
 [Read the illustrated manuscript](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md) · [Open the published site](https://localsymmetry.github.io/hidden-information-book/) · [Browse the labs](labs/README.md)
 
-The examples use calculus, linear algebra, probability and statistics. Start with the [river gauge in the preface](book/00_PREFACE_AND_TOC.md). For the new diagrams and controls in this checkout, serve the included site with `python -m http.server 8000 --directory docs` and open [localhost:8000](http://localhost:8000/).
+Use the [four reading tracks](book/00_PREFACE_AND_TOC.md#four-reading-tracks) to find a check for your own work. The [river gauge](book/00_PREFACE_AND_TOC.md#what-can-you-afford-to-forget) shows how one extra bit changes what you can answer. For the new diagrams and controls in this checkout, serve the included site with `python -m http.server 8000 --directory docs` and open [localhost:8000](http://localhost:8000/).
 
 ## A question from Chapter 8
 

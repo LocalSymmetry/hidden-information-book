@@ -339,8 +339,6 @@
 .roadmap svg { width: 100%; color: var(--green); }
 .roadmap .track-tag { display: block; color: var(--slate); font-size: 15px; }
 .roadmap a + a .track-tag { color: var(--green); }
-.mast-fig svg { width: 85%; max-width: 192px; }
-.mast-fig .mast-cap { margin-top: 12px; font-size: 1rem; }
 
 /* Chapter illustrations */
 .drawing { margin: 16px 0; font-size: 1rem; }
@@ -451,7 +449,7 @@
 }
 @media print {
   .book-figure, .roadmap { break-inside: avoid; }
-  .drawing, .mast-fig { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .drawing, .cover-geometry { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 
 /* The two bars use the same full probability scale. */

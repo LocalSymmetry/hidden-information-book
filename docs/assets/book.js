@@ -115,7 +115,7 @@
     // 3. Sidebar toggle (and auto-close on outside click on mobile)
     const menuBtn = document.getElementById("menu-toggle");
     const sidebar = document.getElementById("sidebar");
-    if (menuBtn && sidebar) {
+    if (menuBtn && sidebar && menuBtn.tagName === "BUTTON") {
       menuBtn.addEventListener("click", function (ev) {
         ev.stopPropagation();
         if (window.innerWidth <= 920) {

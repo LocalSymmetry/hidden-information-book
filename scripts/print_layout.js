@@ -39,7 +39,7 @@ async input => {
     if (options.className) leaf.classList.add(options.className);
     const heading = el.matches("h1,h2,h3,h4,h5,.folio-title,.proof-title,.problem-head,.gloss-title");
     const display = el.matches(".math-block");
-    const plate = el.matches("figure,.theorem-box,.table-wrap,.code-wrap,.guide-check");
+    const plate = el.matches("figure,.theorem-box,.table-wrap,.track-list,.code-wrap,.guide-check");
     const block = {
       leaf, el, heading, display, plate, kind: el.className || el.tagName,
       gap: heading ? 19 : plate ? 14 : display ? 5 : 8,
@@ -61,7 +61,7 @@ async input => {
   }
 
   function read(el, opts={}) {
-    if (el.matches("nav,hr,.read-meta,.table-choice,.page-kicker,.outline,.guide-trail,script,style")) return;
+    if (el.matches("nav,hr,.read-meta,.table-choice,.river-view,.page-kicker,.outline,.guide-trail,script,style")) return;
     if (el.matches(".moved-heading")) {
       redirects[el.id] = el.getAttribute("href");
       return;
@@ -186,14 +186,14 @@ async input => {
   const elements = kids(source);
   if (slug==="index.html") {
     title = "Preface";
-    const first = elements.indexOf(source.querySelector("#preface"));
-    const end = elements.indexOf(source.querySelector("#interactive-figures"));
-    const track = elements.indexOf(source.querySelector("#reading-tracks"));
-    const labs = elements.indexOf(source.querySelector("#recorded-labs"));
-    const opener = make("header","folio-title",'<div class="page-kicker">Hidden Information · Second edition</div><h1 id="preface">Preface</h1>');
+    const opener = make("header","folio-title",'<div class="page-kicker">Preface · Hidden Information</div><h1 id="preface"></h1>');
+    const heading = source.querySelector(".mast-copy h2");
+    opener.querySelector("h1").append(...heading.childNodes);
+    heading.remove();
     add(opener);
-    for(const e of elements.slice(first+1,end)) read(e);
-    for(const e of elements.slice(track,labs)) read(e);
+    for (const container of find(source, ".mast-copy,.reading-paths,.practice-intro")) {
+      for (const e of kids(container)) read(e);
+    }
     if (extra) for(const e of kids(typeset(extra))) read(e);
   } else {
     for (const e of elements) read(e);

@@ -91,7 +91,7 @@ body {
    all-small-caps calms the labels that are typed in capitals (badges, PROBLEM 1.1) as well as the mixed-case ones. */
 .page-kicker, .badge, .problem-id, .problem-diff, thead th,
 .proof-drawer summary, .solution-drawer summary, .nav-part-title, .pager-dir,
-.track-tag, h5, .brand-ed, .prob-tag, .code-head, .mast-cap {
+.track-tag, h5, .brand-ed, .prob-tag, .code-head {
   font-family: var(--font-serif);
   font-variant-caps: all-small-caps;
   font-variant-numeric: lining-nums;
@@ -101,7 +101,7 @@ body {
 }
 [data-font="sans"] :is(.page-kicker, .badge, .problem-id, .problem-diff, thead th,
 .proof-drawer summary, .solution-drawer summary, .nav-part-title, .pager-dir, .track-tag, h5, .brand-ed,
-.prob-tag, .code-head, .mast-cap) { font-family: var(--font-sans); }
+.prob-tag, .code-head) { font-family: var(--font-sans); }
 
 /* Top bar */
 .topbar {
@@ -222,17 +222,6 @@ p, li { overflow-wrap: break-word; }
 .d-part { fill: var(--slate); font-family: var(--font-serif); font-size: 12px; letter-spacing: 0.02em; }
 .d-part-cur { fill: var(--green); font-size: 15px; font-weight: 600; }
 .d-ch { fill: var(--green); font-family: var(--font-serif); font-size: 15px; font-weight: 600; font-variant-numeric: lining-nums; }
-
-/* Masthead on index.html */
-.mast { border-bottom: var(--hair) solid var(--rule); padding: 4px 0 var(--m); margin-bottom: var(--m); }
-.mast-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr); gap: var(--m); align-items: center; }
-.mast h1 { font-size: clamp(2.4rem, 5vw, 3.35rem); line-height: 1.02; margin: 8px 0 8px; }
-.mast-lede { font-size: 1.18rem; line-height: 1.42; font-style: italic; color: var(--ink); margin: 0 0 12px; }
-.mast-desc { font-size: 16px; color: var(--slate); margin: 0 0 14px; }
-.mast-fig { margin: 0; }
-.mast-fig > a { display: block; }
-.mast-fig svg { width: 100%; max-width: 240px; height: auto; display: block; margin: 0 auto; }
-.mast-cap { font-size: 14px; color: var(--slate); margin-top: 8px; line-height: 1.45; text-align: center; }
 
 /* Status badges: the fill and the word travel together; no slab of letterspaced capitals */
 .badge-bar { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 14px 0 20px; }
@@ -377,29 +366,14 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
 .prose .katex-display { margin: .36em 0 !important; }
 .math-inline { overflow-wrap: normal; }
 
-/* Track cards on the index: a firm top rule, no box */
-.track-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--m) 20px; margin: var(--m) 0; }
-.track-card {
-  display: block; text-decoration: none; color: var(--ink); background: transparent;
-  border: 0; border-top: var(--firm) solid var(--ink); border-radius: 0; padding: 10px 0 4px;
-}
-.track-card:hover { background: var(--mist); }
 .track-tag { font-size: 16px; color: var(--slate); }
-.track-card h4 { margin: 4px 0 6px; font-size: 17px; font-style: normal; color: var(--ink); }
-.track-card p { margin: 0; font-size: 15px; color: var(--slate); line-height: 1.45; }
 
 /* Navigation belongs to the page margin and never obscures the calculation. */
 .prose :is(h2, h3, h4, h5, .code-wrap)[id] { scroll-margin-top: 76px; }
 .part-intro { margin-top: 12px; font-style: italic; }
 .part-intro p { margin: 0; }
-.begin, .figure-parts { display: flex; align-items: baseline; gap: 6px 26px; flex-wrap: wrap; }
-.begin { margin-top: 16px; }
-.begin a, .figure-parts a, .outline a { color: var(--green); font-size: 1.02rem; }
-.begin a:first-child { font-weight: 600; }
-.mast + h2 { margin-top: 20px; }
-.river-day { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 215px; }
-.river-log :is(td, th) { vertical-align: middle; font-size: 1.03rem; font-variant-numeric: tabular-nums; }
-.river-log td:last-child { font-weight: 600; }
+.figure-parts { display: flex; align-items: baseline; gap: 6px 26px; flex-wrap: wrap; }
+.figure-parts a, .outline a { color: var(--green); font-size: 1.02rem; }
 .figure-index ul, .outline ol { padding: 0; list-style: none; margin: 0; }
 .figure-index li { border-bottom: var(--hair) solid var(--rule); margin: 0; }
 .figure-index a {
@@ -423,22 +397,12 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
 .outline-figures a { display: grid; grid-template-columns: 2.4em 1fr; }
 .outline-figures b { font-variant-numeric: lining-nums tabular-nums; margin-right: .4em; }
 @media (max-width: 600px) {
-  .mast .mast-grid { grid-template-columns: minmax(0,1fr) 82px; gap: 8px; align-items: start; }
-  .mast .mast-grid .mast-fig { margin-top: 36px; }
-  .mast .mast-grid .mast-fig svg { width: 100%; }
-  .mast .mast-grid .mast-cap { font-size: .8rem; margin-top: 4px; }
-  .mast .mast-lede { font-size: 1.05rem; }
-  .mast h1 { font-size: 2.35rem; }
-  .begin, .figure-parts { gap: 6px 16px; }
-  .begin { margin-top: 4px; }
-  .river-day { gap: 4px; }
-  .river-plot { width: 54px; height: 34px; }
-  .river-log :is(td, th) { font-size: .95rem; padding-right: 4px; }
+  .figure-parts { gap: 6px 16px; }
   .figure-index a { grid-template-columns: 64px 1fr; gap: 16px; font-size: 1.05rem; }
 }
 @media print {
-  .outline, .begin, .figure-parts { display: none !important; }
-  .figure-index li, .river-log { break-inside: avoid; }
+  .outline, .figure-parts { display: none !important; }
+  .figure-index li { break-inside: avoid; }
 }
 
 @media (max-width: 428px) {
@@ -512,8 +476,6 @@ table code { overflow-wrap: anywhere; }
   .sidebar.collapsed { margin-left: -304px; }
   #search-input { width: 148px; }
   .content { padding: 22px 16px 48px; }
-  .mast-grid { grid-template-columns: 1fr; }
-  .mast-fig svg { max-width: 200px; }
 }
 
 @media (max-width: 600px) {

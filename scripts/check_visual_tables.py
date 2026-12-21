@@ -84,16 +84,24 @@ def check_river(page, base):
 
 def check_short_screens(page, base):
     for n in (1, 8):
-        page.goto(base + f"ch{n:02d}.html")
         for width in (320, 390, 1320):
+            # Begin each case at its own width. Browser scroll anchoring after
+            # resizing can move the intended cell between scrolling and clicking.
             page.set_viewport_size(dict(width=width, height=720))
+            page.goto(base + f"ch{n:02d}.html")
             page.evaluate("""async ()=>{
+              document.body.getBoundingClientRect();
               await document.fonts.ready;
               await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
             }""")
             root = page.locator(".atlas")
             target = root.locator("tbody tr").nth(4).locator("td button").nth(2)
-            target.evaluate("e=>e.scrollIntoView({block:'start',behavior:'instant'})")
+            target.evaluate("""async e=>{
+              e.scrollIntoView({block:'start',behavior:'instant'});
+              await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+              if (e.getBoundingClientRect().top>170)
+                e.scrollIntoView({block:'start',behavior:'instant'});
+            }""")
             target.click()
             row = root.locator("thead").bounding_box()
             assert abs(row["y"] - page.locator(".topbar").bounding_box()["height"]) < 2, (

@@ -3,22 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fitting a smaller memory — Hidden Information</title>
-  <meta name="description" content="Suppose you have examples of the questions a memory will receive. Use them to fit a smaller memory, then look for directions the examples never tested.">
+  <title>Fitting a smaller memory · Hidden Information</title>
+  <meta name="description" content="Two memories can agree on every question used for fitting. Which new question would tell them apart?">
   <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/guides.css">
   <script defer src="assets/guides.js"></script>
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <script defer src="assets/vendor/katex/katex.min.js"></script>
-  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
-      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+      <a class="brand" href="index.html" aria-label="Hidden Information home"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
     </div>
     <div class="topbar-right">
       <div class="search-box">
@@ -34,6 +33,7 @@
     <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
       <div class="sidebar-inner">
         <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link" href="figures.html"><strong>Figures by chapter</strong></a>
 <a class="nav-link active" href="glossary.html"><strong>Illustrated glossary</strong></a>
 <div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
@@ -41,7 +41,7 @@
 <div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="sources.html">Sources &amp; Contributions</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Tools and notation</a></li><li><a class="nav-link" href="sources.html">Sources and contributions</a></li><li><a class="nav-link" href="theorems.html">Theorems and proof checks</a></li><li><a class="nav-link" href="negative-results.html">Failed predictions and counterexamples</a></li><li><a class="nav-link" href="evidence.html">Experiments and measurements</a></li></ul></div>
       </div>
     </aside>
 
@@ -54,12 +54,12 @@
             <a href="glossary.html">All glossary guides</a>
             <a href="ch20.html">Read Chapter 20 →</a>
           </nav>
-          <h1>Fitting a smaller memory</h1><p class="guide-intro">Suppose you have examples of the questions a memory will receive. Use them to fit a smaller memory, then look for directions the examples never tested.</p>
+          <h1>Fitting a smaller memory</h1><p class="guide-intro">Two memories can agree on every question used for fitting. Which new question would tell them apart?</p>
           <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide20.html#attention-matching" data-aliases="">Attention matching</a><a href="guide20.html#ridge-regression" data-aliases="ridge|dual-ridge">Ridge regression</a><a href="guide20.html#calibration-nullspace" data-aliases="">Calibration nullspace</a><a href="guide20.html#grouped-query-attention" data-aliases="GQA">Grouped-query attention</a><a href="guide20.html#empirical-bayes" data-aliases="">Empirical Bayes</a></div></nav>
           <section id="attention-matching" class="definition">
           <h2>Attention matching</h2>
           <div class="word-body">
-            <div><p>Choose a smaller set of slots and adjust them so the new attention outputs agree with the old ones on calibration queries. Those are the queries used for fitting.</p><p>If every calibration query is zero, equal-mass values 2 and 6 always average to 4. A single value of 4 fits perfectly. A later query that selects 6 exposes the loss.</p></div>
+            <div><p>Choose a smaller set of slots and adjust them so the new attention outputs agree with the old ones on calibration queries. Those are the queries used for fitting.</p><p>At query zero the equal-mass slots in <a href="ch20.html#fig-cache_swap">Figure 20.1</a> give <span class="math-inline">$4$</span>. A single slot of value <span class="math-inline">$4$</span> fits perfectly. At weights <span class="math-inline">$(1/4,3/4)$</span> the original slots give <span class="math-inline">$5$</span> and the replacement still gives <span class="math-inline">$4$</span>.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/2602.16284" target="_blank" rel="noopener">Zweiger, Fu, Guo and Kim</a> describe fast KV compaction via attention matching.</p>
@@ -73,14 +73,14 @@
         </section><section id="calibration-nullspace" class="definition">
           <h2>Calibration nullspace</h2>
           <div class="word-body">
-            <div><p>These are changes in the fitted parameters that produce zero change on the calibration set. The data cannot determine their coefficients.</p><p>If the only observation is <span class="math-inline">$x+y=6$</span>, both <span class="math-inline">$(3,3)$</span> and <span class="math-inline">$(1,5)$</span> fit. A later query for <span class="math-inline">$x-y$</span> separates them. Centered ridge keeps the prior component in the undetected direction.</p></div>
+            <div><p>These are changes in the fitted parameters that produce zero change on the calibration set. The data cannot determine their coefficients.</p><p>If the only observation is <span class="math-inline">$x+y=6$</span>, both <span class="math-inline">$(3,3)$</span> and <span class="math-inline">$(1,5)$</span> fit. The change <span class="math-inline">$(-2,2)$</span> lies in the nullspace. Centered ridge keeps the prior component along this line.</p></div>
 <figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="Two equally good fits can disagree on the difference x − y." font-family="Georgia,serif"><path d="M30 154L218 154" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M30 154L30 7" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M30 22L162 154" fill="none" stroke="var(--green)" stroke-width="2.6"/><text x="205" y="74" text-anchor="middle" fill="var(--green)" font-size="16">x + y = 6</text><circle cx="96" cy="88" r="4" fill="var(--green)"/><text x="134" y="83" text-anchor="middle" fill="var(--ink)" font-size="16">(3, 3)</text><text x="30" y="174" text-anchor="middle" fill="var(--ink)" font-size="16">0</text><text x="224" y="159" text-anchor="start" fill="var(--slate)" font-size="16">x</text><text x="14" y="17" text-anchor="middle" fill="var(--ink)" font-size="16">y</text><circle cx="52" cy="44" r="4" fill="var(--violet)"/><text x="92" y="38" text-anchor="middle" fill="var(--violet)" font-size="16">(1, 5)</text></svg><figcaption>Two equally good fits can disagree on the difference x − y.</figcaption></figure>
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="ch20.html#sources-and-contributions-for-chapter-20">Gnomon</a> applies the standard nullspace identity to retained cache parameters under a fixed unconstrained design.</p>
         </section><section id="grouped-query-attention" class="definition">
           <h2>Grouped-query attention</h2>
           <div class="word-body">
-            <div><p>Several query heads share a smaller number of key and value heads. Any edit to shared memory affects all the readers in that group.</p><p>With eight query heads evenly sharing two KV heads, four readers use each stored bank. Calibration on only one reader can miss the other three.</p></div>
+            <div><p>Several query heads read the same bank of keys and values. An edit to the shared bank can affect any reader in the group.</p><p>With eight query heads evenly sharing two KV heads, four readers use each stored bank. Calibration on only one reader can miss the other three.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/2305.13245" target="_blank" rel="noopener">Ainslie and colleagues</a> introduced grouped-query attention as an intermediate design between multi-head and multi-query attention.</p>
@@ -93,8 +93,8 @@
           <p class="word-credit"><span class="track-tag">Credit</span> Herbert Robbins developed the empirical Bayes approach. <a href="ch20.html#sources-and-contributions-for-chapter-20">The chapter</a> investigates sharing estimates across related heads.</p>
         </section>
           <section class="guide-check">
-            <h2>Check yourself</h2><p>A fitted memory reproduces every calibration answer. What query should you try next?</p>
-            <details><summary>Show the reasoning</summary><p>Look for a query sensitive to a direction that the calibration data ignore. In the two-parameter example, ask for the difference after fitting only the sum.</p></details>
+            <h2>Check yourself</h2><p>Both <span class="math-inline">$(3,3)$</span> and <span class="math-inline">$(1,5)$</span> fit the observation <span class="math-inline">$x+y=6$</span>. Can a query with positive weights tell them apart?</p>
+            <details><summary>Show the reasoning</summary><p>Yes. Ask for <span class="math-inline">$(x+3y)/4$</span>. The answers are <span class="math-inline">$3$</span> and <span class="math-inline">$4$</span>. Unequal weights make the query sensitive to the direction that the sum missed.</p></details>
           </section>
           <nav class="guide-trail" aria-label="Continue reading">
             <a href="ch20.html#sources-and-contributions-for-chapter-20">Chapter sources</a>

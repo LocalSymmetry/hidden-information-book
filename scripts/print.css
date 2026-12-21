@@ -1,0 +1,200 @@
+/* The letter-size reading copy is typeset at 96 CSS pixels per inch.
+   export_print.py adds the running heads, folios and linked contents. */
+@page { size: 8.5in 11in; margin: 0; }
+html[data-theme], html { font-size: 15.5px !important; background: white; scroll-behavior: auto; }
+body {
+  font-size: 1rem; line-height: 1.44; margin: 0; min-width: 0;
+  --m: 14px; --rule: #becdcd; --slate: #39535a; --ink: #0c292e;
+  --green: #005c56; --mist: #eef5f3; --violet: #6f489b;
+  color: var(--ink); background: white; overflow: visible;
+  print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+* { animation: none !important; transition: none !important; }
+.sheet {
+  position: relative; width: 816px; height: 1056px; margin: 0; box-sizing: border-box;
+  break-after: page; padding: 78px 90px 0;
+}
+.sheet:last-child { break-after: auto; }
+.sheet .prose, .galley.prose {
+  width: 636px; max-width: 636px; padding: 0; margin: 0; font-size: 1rem;
+  line-height: 1.43; container-type: inline-size; display: block;
+  overflow: visible; font-weight: 400;
+}
+.galley.prose { position: absolute; left: 90px; top: 0; }
+.leaf { display: flow-root; margin: 0; padding: 0; box-sizing: border-box; position: relative; }
+.leaf > *:first-child { margin-top: 0 !important; }
+.leaf > *:last-child { margin-bottom: 0 !important; }
+.leaf p, .leaf li { font-size: 1rem; line-height: 1.43; text-wrap: pretty; }
+.leaf p { margin-block: 6px; }
+.leaf ul, .leaf ol { padding-inline-start: 1.3em; }
+.leaf li { margin: 0; padding-left: 2px; }
+.leaf a, .leaf a:visited { color: var(--green); text-decoration: none; }
+.leaf a.term-link { font-weight: 600; }
+.leaf li a { overflow-wrap: anywhere; }
+.leaf code { font-size: .84em; background: transparent; color: #17383e; padding: 0; }
+.leaf strong { font-weight: 600; }
+.leaf h1, .leaf h2, .leaf h3, .leaf h4, .leaf h5, .leaf .problem-title {
+  font-variant-caps: normal; line-height: 1.17; text-wrap: balance; font-weight: 600;
+  letter-spacing: -.012em; color: var(--ink); text-transform: none; margin: 0;
+}
+.leaf h1 { font-size: 2.25rem; }
+.leaf h2 { font-size: 1.68rem; }
+.leaf h3 { font-size: 1.46rem; }
+.leaf h4 { font-size: 1.27rem; }
+.leaf h5 { font-size: 1.09rem; color: var(--green); }
+.leaf .page-kicker, .folio-label {
+  color: var(--green); font-size: .96rem; margin: 0 0 5px;
+  font-variant-caps: all-small-caps; letter-spacing: .075em;
+}
+.leaf .folio-title {
+  position: relative; display: block; margin: 0; padding: 0 0 15px;
+  border-bottom: 1.25px solid var(--ink);
+}
+.leaf .folio-title h1 { margin: 5px 0; font-size: 2.3rem; line-height: 1.09; max-width: 96%; }
+.leaf .folio-title h3 { font-size: 1.16rem; margin-top: 9px; font-weight: 400; color: var(--slate); }
+.leaf .folio-title .page-kicker { margin: 0 0 11px; font-size: 1rem; }
+.leaf .folio-title .chapter-label { color: var(--green); font-weight: 600; }
+.leaf .folio-title .badge-bar { margin: 12px 0 0; gap: 7px; }
+.leaf .folio-title .badge {
+  display: inline-block; color: var(--slate); padding: 0; font-weight: 400; font-size: .9rem;
+  border: none; background: transparent; box-shadow: none; min-height: auto; line-height: 1.2;
+}
+.leaf .folio-title .badge + .badge::before { content: "·"; padding-right: 7px; }
+.leaf .math-block, .leaf .katex-display, .leaf .math-display {
+  overflow: visible !important; margin: 0 !important; max-width: 100%; padding: 0;
+  line-height: 1.25;
+}
+.leaf .katex, .leaf .katex-display { font-size: 1em; }
+.leaf .math-inline .katex { font-size: .995em; }
+.leaf .katex-display > .katex { white-space: nowrap; font-size: 1.06em; }
+.leaf .math-block { padding-block: 2px; text-align: center; }
+.leaf .math-block .katex-html { line-height: 1.25; }
+.leaf .table-wrap { margin: 0; padding: 0; overflow: visible; line-height: 1.29; }
+.leaf .table-wrap table { table-layout: auto; margin: 0; width: 100%; font-size: .89rem; }
+.leaf .table-wrap :is(th,td) {
+  padding: 5px 7px; font-size: 1em; vertical-align: top; line-height: 1.31;
+  border-bottom: 1px solid var(--rule); overflow-wrap: normal;
+}
+.leaf .table-wrap th {
+  font-variant-caps: normal; letter-spacing: 0; font-weight: 600; font-size: .99em;
+  border-bottom: 1px solid var(--ink); color: var(--ink); background: var(--mist);
+}
+.leaf .table-wrap table.tight-table { font-size: .84rem; }
+.leaf .table-wrap table.tight-table :is(th,td) { padding: 4px; }
+.leaf .table-wrap .column-label { display: none; }
+.leaf .table-wrap .column-value { display: inline; }
+.leaf .table-wrap table.widest { font-size: .81rem; }
+.leaf .table-wrap .widest :is(th,td) { padding: 4px 3px; }
+.leaf .table-wrap td :is(code,a) { overflow-wrap: anywhere; }
+.leaf .table-wrap .river-log td { font-size: 1.1em; vertical-align: middle; }
+.leaf .table-wrap .river-log th { font-size: 1em; }
+.leaf .table-wrap .river-plot { height: 34px; width: 65px; }
+
+.leaf .code-wrap {
+  overflow: visible; border: 0; border-left: 2px solid var(--green);
+  background: #f4f7f6; padding: 10px 13px; line-height: 1.27; margin: 0;
+}
+.leaf .code-wrap .code-head {
+  padding: 0; margin: 0 0 6px; line-height: 1.15; background: transparent; border: none;
+  color: var(--green); font-size: .93rem; font-weight: 600;
+}
+.leaf pre, .leaf pre > code {
+  font-family: var(--font-mono); font-size: 12.25px; line-height: 1.35;
+  tab-size: 4; padding: 0; overflow: visible !important; white-space: pre-wrap;
+  overflow-wrap: anywhere; margin: 0; border: 0; background: transparent; color: var(--ink);
+}
+.leaf pre > code { display: block; }
+.leaf .compact-code pre, .leaf .compact-code pre > code { font-size: 11.6px; line-height: 1.32; }
+.leaf .code-lang { font-size: inherit; }
+
+/* Arguments are set in the measure of the text. The rule continues over
+   several paragraphs when an argument needs to cross a page. */
+.leaf.in-proof, .leaf.in-solution { padding-left: 15px; border-left: 2px solid #bdd9d5; }
+.leaf.in-proof .proof-title, .leaf.in-solution .proof-title {
+  font-size: 1.05rem; color: var(--green); font-weight: 600; line-height: 1.33;
+}
+.leaf.in-solution { border-color: #d9caec; }
+.leaf.in-solution .proof-title { color: #58377e; }
+.leaf .theorem-box {
+  background: var(--mist); padding: 11px 15px 12px; border: none; border-top: 1.4px solid var(--green);
+  margin: 0;
+}
+.leaf .theorem-box :is(p,li) { font-size: 1rem; line-height: 1.4; }
+.leaf .theorem-box > *:first-child { margin-top: 0; }
+.leaf .theorem-box > *:last-child { margin-bottom: 0; }
+.leaf .theorem-box > :is(ol,ul) { margin: 6px 0; }
+.leaf .theorem-box .thm-no { color: var(--green); margin: 0; position: static; font-size: inherit; }
+.leaf .theorem-box .math-block { margin-top: 7px !important; margin-bottom: 7px !important; }
+.leaf .problem-head { border-top: 1.25px solid var(--ink); background: #fcf6df; padding: 10px 14px; }
+.leaf .problem-head .problem-title { font-size: 1.35rem; }
+.leaf .problem-head .problem-meta {
+  display: flex; align-items: baseline; gap: 13px; margin-bottom: 2px; position: static;
+}
+.leaf .problem-head .problem-id, .leaf .problem-head .problem-diff { font-size: .92rem; line-height: 1.3; }
+.leaf .callout { border-left-color: var(--green); font-size: 1rem; padding-block: 0; }
+.leaf .callout > :first-child { margin-top: 0; }
+.leaf .callout > :last-child { margin-bottom: 0; }
+.leaf.bibliography li { font-size: .93rem; line-height: 1.34; }
+.leaf.bibliography li::marker { color: var(--green); font-size: .88em; }
+.leaf .definition { padding: 8px 0 0; border-top: 1px solid var(--rule); }
+.leaf .definition h2 { color: var(--green); font-size: 1.2rem; line-height: 1.2; margin-bottom: 5px; }
+.leaf .definition p { margin: 0; line-height: 1.33; font-size: .96rem; }
+.leaf .definition .word-body { display: flex; align-items: center; flex-wrap: nowrap; gap: 15px; }
+.leaf .definition .word-body > div { min-width: 0; flex: auto; }
+.leaf .word-body figure { flex: 0 0 181px; width: 181px; margin: 0; align-self: center; }
+.leaf .word-body svg { width: 100%; max-width: 181px; aspect-ratio: auto; }
+.leaf .definition figure figcaption {
+  color: var(--slate); line-height: 1.15; font-size: .83rem; margin: 5px 0 0;
+}
+.leaf .definition p + p { margin-top: 4px; }
+.leaf .definition p.word-credit { font-size: .84rem; line-height: 1.24; margin-top: 6px; color: var(--slate); }
+.leaf .definition p.word-credit .credit-label { font-size: 1em; }
+.leaf .guide-check { background: var(--mist); border: 0; padding: 10px 14px; }
+.leaf .guide-check h2 { font-size: 1.2rem; margin: 0; }
+.leaf .guide-check p { font-size: .965rem; line-height: 1.38; }
+.leaf .guide-check p:last-child { margin-bottom: 0; }
+.leaf .gloss-title { padding-top: 6px; border-top: 2px solid var(--green); }
+.leaf .gloss-title h2 { margin-top: 0; font-size: 1.5rem; }
+.leaf .gloss-title p { font-size: .98rem; color: var(--slate); margin: 5px 0 0; }
+.leaf .gloss-title .folio-label { margin-bottom: 3px; }
+
+.leaf figure.book-figure, .leaf figure.experiment {
+  padding: 12px 0; margin: 0; border-top: 1px solid #81a39f; border-bottom: 1px solid var(--rule);
+  font-size: .96rem; background: transparent; line-height: 1.36;
+}
+.leaf figure :is(.drawing,.paper-example) { margin: 8px 0 0; padding: 0; line-height: 1.34; }
+.leaf :is(.book-figure, .experiment) > figcaption {
+  font-size: 1.11rem; line-height: 1.22; margin: 0 0 8px; padding: 0;
+}
+.leaf :is(.book-figure,.experiment) > figcaption strong { display: inline; font-size: 1em; padding: 0; margin: 0; }
+.leaf :is(.book-figure,.experiment) > figcaption .track-tag {
+  display: inline; margin: 0 9px 0 0; font-size: .95rem; font-weight: 600; color: var(--green);
+}
+.leaf figure p, .leaf .drawing p { font-size: .96rem; line-height: 1.36; margin: 7px 0 0; }
+.leaf figure .takeaway, .leaf .experiment .static-example {
+  color: var(--slate); margin-top: 9px; font-size: .94rem; line-height: 1.36; padding: 0;
+}
+.leaf figure .vt-caption { color: var(--slate); margin-top: 7px; font-size: .91rem; }
+.leaf .atlas table { font-size: .95rem; margin-block: 9px; }
+.leaf .atlas th, .leaf .atlas td { padding-block: 3px; }
+.leaf .atlas td { padding: 0; }
+.leaf .atlas td button { line-height: 1; padding: 1px; }
+.leaf .atlas-result { padding: 7px 12px; margin-top: 10px; }
+.leaf .atlas-result svg { max-width: 104px; margin: 0 auto; }
+.leaf .atlas-result p { font-size: .94rem; margin-top: 4px; }
+.leaf .atlas thead svg { max-width: 65px; margin-top: 0; }
+.leaf .geo-key { margin: 9px 0; }
+.leaf .geo-key > div { padding: 8px 13px; }
+.leaf .geo-key svg { max-width: 180px; }
+.leaf .geo-key p { margin: 2px 0 0; font-size: .94rem; }
+.leaf .vt-plot { max-height: 275px; }
+.leaf .vt-answer { margin: 8px 0; }
+.leaf .vt-table { margin-block: 10px; }
+.leaf .table-choice, .leaf .vt-controls, .leaf .restore { display: none !important; }
+.leaf .static-example { display: block !important; }
+.leaf .track-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 20px; }
+.leaf .track-card { padding: 7px 0; }
+.leaf .track-card h4 { font-size: 1.14rem; }
+.leaf .track-card p { font-size: .97rem; line-height: 1.3; color: var(--ink); }
+.leaf .track-card .track-tag { font-size: .9rem; }
+.leaf .track-card::after { content: none; }

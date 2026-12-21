@@ -1,12 +1,12 @@
 # Sources & Contributions
 
-*Hidden Information · LocalSymmetry / Gnomon Research Series · 20 December 2026*
+*Hidden Information · LocalSymmetry / Gnomon Research Series · December 2026*
 
 Who established the result, what did we do with it, and how much can we claim? Each chapter links a claim to its antecedents, identifies our work and separates project records from independent sources. Follow a chapter title below for the references and the precise scope of each source.
 
 ## Where the distinction matters most
 
-- **Measurement budgets.** [Chapter 6](https://localsymmetry.github.io/hidden-information-book/ch06.html#sources-and-contributions-for-chapter-6) gives the Gaussian family result with its positive-cut condition and an example where charging an empty private dimension overprices the bank. The structured moment threshold comes from Gnomon working notes. A separate proof review is warranted.
+- **Measurement budgets.** [Chapter 6](https://localsymmetry.github.io/hidden-information-book/ch06.html#sources-and-contributions-for-chapter-6) gives the Gaussian family result with its positive-cut condition and an example where charging an empty private dimension overprices the bank. The structured moment threshold comes from Gnomon working notes. The chapter now includes the volume and projection argument, the partition proof and the reduction to a fixed target. Independent review of the result and its priority remains open.
 - **Neural activations.** [Chapter 8](https://localsymmetry.github.io/hidden-information-book/ch08.html#sources-and-contributions-for-chapter-8) credits ridge uniqueness to Buhmann and Pinkus. Theorem 8.2 addresses a different issue. Can a single identity between dilations force a profile with a full one-sided expansion to be polynomial even away from zero? [Chapter 10](https://localsymmetry.github.io/hidden-information-book/ch10.html#sources-and-contributions-for-chapter-10) gives a second concrete calculation comparing a continuum of probes with a grid.
 - **Rank and order.** [Chapter 14](https://localsymmetry.github.io/hidden-information-book/ch14.html#sources-and-contributions-for-chapter-14) starts from established pooling and connected-design arguments. Our derivations address prescribed rank losses in disjoint groups and give a sharp contrast error of $4h(k-h)\varepsilon/k$ for two cyclic orders. Binary swap cancellation and the one-rival forward KL calculation have direct precedents.
 - **Two readers.** The trace optimum in [Chapter 15](https://localsymmetry.github.io/hidden-information-book/ch15.html#sources-and-contributions-for-chapter-15) recovers the binary state-discrimination dual. Two-reader fair PCA in [Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#sources-and-contributions-for-chapter-18) also has a published solution. Our focus is the construction of feature banks and the joint feasibility test with width, gain, energy and error constraints.
@@ -52,9 +52,9 @@ The chapter translates function correction into a test for a sensor bank and pai
 
 #### [6. Why Some Recoverable Answers Are Practically Unrecoverable](https://localsymmetry.github.io/hidden-information-book/ch06.html#sources-and-contributions-for-chapter-6)
 
-The chapter connects a target-specific recovery bound to sensor allocation after erasures. The Gnomon treatises supply the proposed Gaussian thresholds for overlapping families and individual targets. The paired bank experiment and the orthogonal helper calculation illustrate how an extra row can stabilize a particular answer.
+The chapter connects a target-specific recovery bound to sensor allocation after erasures. Gnomon working notes state the Gaussian moment thresholds for overlapping families and individual targets. The chapter derives them for independent Gaussian rows with full support in each family’s subspace. The paired bank experiment and the orthogonal helper calculation illustrate how an extra row can stabilize a particular answer.
 
-**Assessment.** Classical optimal recovery, Wishart theory and partition truncation support the derivation. The overlapping-family moment threshold and the target-specific exponent are identifiable project results. Their full proofs and independent priority remain to be established by a dedicated review.
+**Assessment.** Classical optimal recovery, Wishart theory and partition truncation support the derivation. The overlapping-family moment threshold and the target-specific exponent are identifiable project results. The written proofs in Chapter 6 have no corresponding Lean check in the cited files. Independent priority remains open.
 
 ### III · Activation geometry
 
@@ -150,7 +150,7 @@ Gnomon uses retained masses and values as the center for two calibration fits, t
 
 #### [21. The Limit: What No Compression Method Can Remove](https://localsymmetry.github.io/hidden-information-book/ch21.html#sources-and-contributions-for-chapter-21)
 
-The chapter puts the response-covering, bit-counting and rank tests side by side, with an explicit softmax spectrum for orthonormal values. It pairs these tests with a reproducible 120-to-4 example and a byte ledger for hypothetical hybrid caches.
+The chapter puts the response-covering, bit-counting and rank tests side by side, with an explicit softmax spectrum for orthonormal values. It pairs these tests with a reproducible 120-to-4 example and a byte ledger for hypothetical hybrid caches. The grouping calculation gives a softmax construction that attains the row bound on the specified finite queries with unrestricted virtual keys and values.
 
 **Assessment.** A worked synthesis of classical bounds and earlier attention-space results. The proposed needle-plus-rank budget is a testable design hypothesis. Its accuracy and storage cost across natural workloads remain unresolved.
 
@@ -162,4 +162,4 @@ The guide reports a targeted literature review. It cannot establish worldwide pr
 
 ## Citing this edition
 
-LocalSymmetry / Gnomon Research Series (2026). *Hidden Information: What Data, Neural Networks, and Transformers Can See — and What They Cannot*. Second edition, chapter and result number. Include the [revision](https://github.com/LocalSymmetry/hidden-information-book/commits/main/) you used. For a result credited to earlier authors, cite their paper directly. Cite this book for its derivation, example, implementation or measured comparison when you use it.
+LocalSymmetry / Gnomon Research Series (2026). *Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See*. Second edition, chapter and result number. Include the [revision](https://github.com/LocalSymmetry/hidden-information-book/commits/main/) you used. For a result credited to earlier authors, cite their paper directly. Cite this book for its derivation, example, implementation or measured comparison when you use it.

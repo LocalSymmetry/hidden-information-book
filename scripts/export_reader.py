@@ -1,9 +1,10 @@
 """Make a local, single-file reading copy of the generated HTML edition."""
+
 import base64
 import json
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "docs"
@@ -15,29 +16,34 @@ def pack():
             src = (path.parent / match[1].strip("\"'")).resolve()
             assert src.is_relative_to(SITE)
             data = base64.b64encode(src.read_bytes()).decode()
-            return f'url(data:font/{src.suffix[1:]};base64,{data})'
-        return re.sub(r'url\(([^)]+)\)', embed, path.read_text(encoding='utf8'))
+            return f"url(data:font/{src.suffix[1:]};base64,{data})"
+
+        return re.sub(r"url\(([^)]+)\)", embed, path.read_text(encoding="utf8"))
 
     pages, assets, licenses = {}, {}, {}
-    for f in sorted(SITE.rglob('*')):
+    for f in sorted(SITE.rglob("*")):
         if not f.is_file():
             continue
         name = f.relative_to(SITE).as_posix()
-        if f.suffix == '.html':
-            pages[name] = f.read_text(encoding='utf8')
-        elif f.suffix == '.css':
+        if f.suffix == ".html":
+            pages[name] = f.read_text(encoding="utf8")
+        elif f.suffix == ".css":
             assets[name] = css(f)
-        elif f.suffix == '.js' and f.name != 'local-index.js':
-            assets[name] = f.read_text(encoding='utf8')
-        elif f.name.endswith('OFL.txt') or f.name == 'LICENSE':
-            licenses[name] = f.read_text(encoding='utf8')
-    licenses["Book"] = (ROOT / 'LICENSE').read_text(encoding='utf8')
-    return dict(pages=pages, assets=assets, licenses=licenses,
-                search=json.loads((SITE/'search-index.json').read_bytes()),
-                evidence=json.loads((SITE/'evidence.json').read_bytes()))
+        elif f.suffix == ".js" and f.name != "local-index.js":
+            assets[name] = f.read_text(encoding="utf8")
+        elif f.name.endswith("OFL.txt") or f.name == "LICENSE":
+            licenses[name] = f.read_text(encoding="utf8")
+    licenses["Book"] = (ROOT / "LICENSE").read_text(encoding="utf8")
+    return dict(
+        pages=pages,
+        assets=assets,
+        licenses=licenses,
+        search=json.loads((SITE / "search-index.json").read_bytes()),
+        evidence=json.loads((SITE / "evidence.json").read_bytes()),
+    )
 
 
-SHELL = r'''<!doctype html>
+SHELL = r"""<!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hidden Information · Gnomon</title>
@@ -62,6 +68,7 @@ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 let current=null;
 function anchor(dest){
   const doc=frame.contentDocument;
+  if (!doc) return;
   const target=doc.getElementById(dest);
   if(target?.matches(".moved-heading")){
     location.replace("#/"+target.getAttribute("href"));
@@ -83,10 +90,11 @@ function route(){
   frame.onload=()=>{
     if(page!==current)return;
     const doc=frame.contentDocument;
+    if(!doc || doc.documentElement.dataset.readerPage!==page)return;
     document.title=doc.title;
     doc.addEventListener("click",ev=>{
       const link=ev.target.closest("a[href]");
-      if(!link||ev.defaultPrevented||link.hasAttribute("data-lookup")||link.hasAttribute("download"))return;
+      if(!link||ev.defaultPrevented||link.hasAttribute("download"))return;
       const raw=link.getAttribute("href");
       if(!raw||/^(?:https?:|mailto:|blob:|data:)/i.test(raw))return;
       const to=new URL(raw,base+page), path=to.pathname.split("/").slice(-2);
@@ -109,25 +117,30 @@ function route(){
       l.href=licenses;l.download="Licenses.txt";l.textContent="Book, fonts and KaTeX licenses";
       footer.append(" · ",l);
     }
-    anchor(location.hash.slice(2).split("#")[1]||"");
+    // Wait for the math and body fonts before measuring an anchor near the end.
+    doc.fonts.ready.then(()=>{
+      if(page===current && doc===frame.contentDocument)
+        anchor(location.hash.slice(2).split("#")[1]||"");
+    });
   };
-  const preload='<script>window.localBookIndex=parent.dataIndex;<\/script>';
-  frame.srcdoc=source.replace("</head>",preload+"</head>");
+  const preload='<script>document.documentElement.dataset.readerPage='+JSON.stringify(page)+';window.localBookIndex=parent.dataIndex;<\/script>';
+  // All chapters and labs have a title. Some omit the optional head end tag.
+  frame.srcdoc=source.replace("</title>","</title>"+preload);
 }
 window.dataIndex=data.search;
 window.addEventListener("hashchange",route);
 route();
-</script></html>'''
+</script></html>"""
 
 
 def main(target):
     data = pack()
-    payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<',r'\u003c')
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     path = Path(target)
     if path.exists():
         raise FileExistsError("Choose a fresh output path for the reader")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(SHELL.replace('__PACKAGE__', payload).encode('utf8'))
+    path.write_bytes(SHELL.replace("__PACKAGE__", payload).encode("utf8"))
     print(len(data["pages"]), "pages and", len(data["assets"]), "assets in", path)
 
 

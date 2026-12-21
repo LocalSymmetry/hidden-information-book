@@ -3,22 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Which distinctions survive a change? — Hidden Information</title>
-  <meta name="description" content="Changing coordinates, editing a fact and updating a memory are three different operations. Follow what each one promises to preserve.">
+  <title>Which distinctions survive a change? · Hidden Information</title>
+  <meta name="description" content="Changing coordinates should preserve every output. Editing a fact may need to change several answers. Updating a memory has to leave the next question answerable too.">
   <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/guides.css">
   <script defer src="assets/guides.js"></script>
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <script defer src="assets/vendor/katex/katex.min.js"></script>
-  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
-      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+      <a class="brand" href="index.html" aria-label="Hidden Information home"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
     </div>
     <div class="topbar-right">
       <div class="search-box">
@@ -34,6 +33,7 @@
     <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
       <div class="sidebar-inner">
         <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link" href="figures.html"><strong>Figures by chapter</strong></a>
 <a class="nav-link active" href="glossary.html"><strong>Illustrated glossary</strong></a>
 <div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
@@ -41,7 +41,7 @@
 <div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="sources.html">Sources &amp; Contributions</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Tools and notation</a></li><li><a class="nav-link" href="sources.html">Sources and contributions</a></li><li><a class="nav-link" href="theorems.html">Theorems and proof checks</a></li><li><a class="nav-link" href="negative-results.html">Failed predictions and counterexamples</a></li><li><a class="nav-link" href="evidence.html">Experiments and measurements</a></li></ul></div>
       </div>
     </aside>
 
@@ -54,26 +54,26 @@
             <a href="glossary.html">All glossary guides</a>
             <a href="ch15.html">Read Chapter 15 →</a>
           </nav>
-          <h1>Which distinctions survive a change?</h1><p class="guide-intro">Changing coordinates, editing a fact and updating a memory are three different operations. Follow what each one promises to preserve.</p>
+          <h1>Which distinctions survive a change?</h1><p class="guide-intro">Changing coordinates should preserve every output. Editing a fact may need to change several answers. Updating a memory has to leave the next question answerable too.</p>
           <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide15.html#gauge-symmetry" data-aliases="gauge|gauges">Gauge symmetry</a><a href="guide15.html#hankel-singular-values" data-aliases="">Hankel singular values</a><a href="guide15.html#projector" data-aliases="projection|projectors">Projector</a><a href="guide15.html#tensor-unfolding" data-aliases="unfolding">Tensor unfolding</a><a href="guide15.html#reduced-gram-matrix" data-aliases="reduced Gram matrices|Gram matrix">Reduced Gram matrix</a><a href="guide15.html#future-equivalence" data-aliases="">Future equivalence</a><a href="guide15.html#linear-readout" data-aliases="">Linear readout</a><a href="guide15.html#polynomial-readout" data-aliases="polynomial answer|binary products">Polynomial readout</a><a href="guide15.html#output-gain" data-aliases="minimum gain|gain">Output gain</a><a href="guide15.html#routed-binary-tree" data-aliases="binary tree|pair tree">Routed binary tree</a><a href="guide15.html#residual-connection" data-aliases="">Residual connection</a><a href="guide15.html#suffix-map" data-aliases="">Suffix map</a><a href="guide15.html#antichain" data-aliases="">Antichain</a><a href="guide15.html#key-contrast" data-aliases="">Key contrast</a><a href="guide15.html#shared-path" data-aliases="">Shared path</a><a href="guide15.html#addressed-read" data-aliases="">Addressed read</a><a href="guide15.html#read-budget" data-aliases="">Read budget</a></div></nav>
           <section id="gauge-symmetry" class="definition">
           <h2>Gauge symmetry</h2>
           <div class="word-body">
-            <div><p>A gauge here is an internal change of coordinates that leaves the external computation unchanged. A scale introduced in one linear map can be undone in the next.</p><p>Multiply by 4, then by <span class="math-inline">$1/4$</span>. The output is still the input. Inserting a threshold between those maps can destroy the equivalence.</p></div>
+            <div><p>A gauge here is an internal change of coordinates that leaves the external computation unchanged. A scale introduced in one linear map can be undone in the next.</p><p>Multiplying by 4 and then by <span class="math-inline">$1/4$</span> sends 3 back to 3. Now insert a clip at 5 between the maps. The original pair of identity maps with the clip returns 3, but the rescaled pair returns <span class="math-inline">$5/4$</span>.</p></div>
 <figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="The middle numbers differ. Both paths return 3." font-family="Georgia,serif"><text x="44" y="22" text-anchor="middle" fill="var(--slate)" font-size="15">Input</text><text x="144" y="22" text-anchor="middle" fill="var(--slate)" font-size="15">Hidden</text><text x="244" y="22" text-anchor="middle" fill="var(--slate)" font-size="15">Output</text><rect x="5" y="40" width="78" height="46" fill="var(--mist)"/><text x="44" y="69" text-anchor="middle" fill="var(--green)" font-size="17">3</text><path d="M85 63L101 63" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M93 59L101 63L93 67" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="105" y="40" width="78" height="46" fill="var(--mist)"/><text x="144" y="69" text-anchor="middle" fill="var(--green)" font-size="17">12</text><path d="M185 63L201 63" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M193 59L201 63L193 67" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="205" y="40" width="78" height="46" fill="var(--mist)"/><text x="244" y="69" text-anchor="middle" fill="var(--green)" font-size="17">3</text><rect x="5" y="110" width="78" height="46" fill="var(--violet-tint)"/><text x="44" y="139" text-anchor="middle" fill="var(--violet)" font-size="17">3</text><path d="M85 133L101 133" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M93 129L101 133L93 137" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="105" y="110" width="78" height="46" fill="var(--violet-tint)"/><text x="144" y="139" text-anchor="middle" fill="var(--violet)" font-size="17">3</text><path d="M185 133L201 133" fill="none" stroke="var(--slate)" stroke-width="2"/><path d="M193 129L201 133L193 137" fill="none" stroke="var(--slate)" stroke-width="2"/><rect x="205" y="110" width="78" height="46" fill="var(--violet-tint)"/><text x="244" y="139" text-anchor="middle" fill="var(--violet)" font-size="17">3</text></svg><figcaption>The middle numbers differ. Both paths return 3.</figcaption></figure>
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://doi.org/10.1109/TCS.1976.1084254" target="_blank" rel="noopener">Mullis and Roberts</a> studied sensitivity under different realizations. <a href="ch15.html#sources-and-contributions-for-chapter-15">The chapter</a> checks which neural layers permit such changes.</p>
         </section><section id="hankel-singular-values" class="definition">
           <h2>Hankel singular values</h2>
           <div class="word-body">
-            <div><p>In a balanced linear system, these numbers describe how strongly a state direction can be reached and then observed. They are the square roots of the eigenvalues of the product of the two Gramians.</p><p>For a scalar direction with reachability weight 9 and observability weight 4, the value is <span class="math-inline">$\sqrt{9\cdot4}=6$</span>. A coordinate rescaling can balance both weights at 6.</p></div>
+            <div><p>In a balanced linear system, these numbers describe how strongly a state direction can be reached and then observed. They are the square roots of the eigenvalues of the product of the two Gramians.</p><p>For a scalar direction with reachability weight 9 and observability weight 4, the value is <span class="math-inline">$\sqrt{9\cdot4}=6$</span>. Rescaling the coordinate by <span class="math-inline">$\sqrt{2/3}$</span> changes the weights to <span class="math-inline">$9(2/3)=6$</span> and <span class="math-inline">$4/(2/3)=6$</span>.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://doi.org/10.1109/TAC.1981.1102568" target="_blank" rel="noopener">Bruce Moore (1981)</a> developed balanced realizations for model reduction.</p>
         </section><section id="projector" class="definition">
           <h2>Projector</h2>
           <div class="word-body">
-            <div><p>A linear map <span class="math-inline">$P$</span> is a projector when <span class="math-inline">$P^2=P$</span>. It selects the part to keep or replace. The discarded direction need not be perpendicular to the retained one.</p><p>Take <span class="math-inline">$P(x,y)=(x,0)$</span>. Apply it to donor <span class="math-inline">$(8,9)$</span> and take the remainder of original <span class="math-inline">$(2,3)$</span>. The edited state is <span class="math-inline">$(8,3)$</span>.</p></div>
+            <div><p>A linear map <span class="math-inline">$P$</span> is a projector when <span class="math-inline">$P^2=P$</span>. It selects the part to keep or replace. The discarded direction need not be perpendicular to the retained one.</p><p>Take <span class="math-inline">$P(x,y)=(x,0)$</span>. To replace the first coordinate of <span class="math-inline">$(2,3)$</span> with the first coordinate of donor <span class="math-inline">$(8,9)$</span>, compute <span class="math-inline">$(2,3)+P(6,6)=(8,3)$</span>.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://proceedings.mlr.press/v236/geiger24a.html" target="_blank" rel="noopener">Geiger and colleagues</a> study representation interventions. <a href="ch15.html#sources-and-contributions-for-chapter-15">Gnomon</a> analyzes the dimension of the resulting error span for a fixed linear edit.</p>
@@ -101,7 +101,7 @@
         </section><section id="linear-readout" class="definition">
           <h2>Linear readout</h2>
           <div class="word-body">
-            <div><p>A fixed linear readout takes a weighted sum of the stored features. Permitting one final division can change how many features exact updates require.</p><p>For two bits, <span class="math-inline">$2/(4+x_1+x_2)$</span> takes values <span class="math-inline">$1/2,2/5,2/5,1/3$</span>. With exact linear writes the constant and both bits suffice with division. A linear answer also needs a fourth direction.</p></div>
+            <div><p>A fixed linear readout takes a weighted sum of the stored features. Permitting one final division can change how many features exact updates require.</p><p>For two bits, <span class="math-inline">$2/(4+x_1+x_2)$</span> takes values <span class="math-inline">$1/2,2/5,2/5,1/3$</span>. With division, storing the constant and both bits suffices. For a linear answer, the first three values predict <span class="math-inline">$3/10$</span> at <span class="math-inline">$11$</span>. Adding the term <span class="math-inline">$x_1x_2/30$</span> repairs that corner.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Writes.md" target="_blank" rel="noopener">Gnomon’s write analysis</a> proves the width separation under the stated update rules. Width counts real coordinates. The byte cost also depends on precision.</p>
@@ -143,14 +143,14 @@
         </section><section id="antichain" class="definition">
           <h2>Antichain</h2>
           <div class="word-body">
-            <div><p>An antichain in a tree is a set of nodes where no member lies above another on a path to the root.</p><p>The two children of one parent form an antichain. A node and its parent do not. Errors injected in different branches of a bilinear network can multiply when those branches meet.</p></div>
+            <div><p>An antichain in a tree is a set of nodes where no member lies above another on a path to the root.</p><p>The two children of a parent form an antichain. Errors <span class="math-inline">$a,b$</span> injected in those branches can produce the term <span class="math-inline">$ab$</span> when the branches meet. If the same errors enter in succession on one linear path, no such term appears.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Selectivity.md" target="_blank" rel="noopener">The proof for bilinear trees</a> uses antichains to count the products of errors.</p>
         </section><section id="key-contrast" class="definition">
           <h2>Key contrast</h2>
           <div class="word-body">
-            <div><p>A key contrast is the difference between two key vectors. Its dot product with a query tells us how that query compares the two keys, before scaling or adding a bias.</p><p>Suppose the two keys are <span class="math-inline">$(3,1)$</span> and <span class="math-inline">$(1,1)$</span>. The contrast is <span class="math-inline">$(2,0)$</span>. Changing the second entry of the query cannot change this comparison.</p></div>
+            <div><p>A key contrast is the difference between two key vectors. Its dot product with a query tells us how that query compares the two keys, before scaling or adding a bias.</p><p>For keys <span class="math-inline">$(3,1)$</span> and <span class="math-inline">$(1,1)$</span>, the contrast is <span class="math-inline">$(2,0)$</span>. A query <span class="math-inline">$(u,v)$</span> therefore gives a score difference <span class="math-inline">$2u$</span> before scaling. Changing <span class="math-inline">$v$</span> cannot affect the comparison.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Vaswani et al.</a> define scaled dot-product attention. <a href="labs/selectivity.html#sharing">Compare three heads</a>.</p>
@@ -171,14 +171,14 @@
         </section><section id="read-budget" class="definition">
           <h2>Read budget</h2>
           <div class="word-body">
-            <div><p>A read budget says how many stored cells a request can inspect before answering. Include any cells used to decide what to read next.</p><p>Suppose two possible answers are 13 and 7. Their average is 10 and half their difference is 3. A machine that must be ready for either answer already has enough information for both numbers. If the sign arrives before the read, it can sometimes look up just the one answer instead.</p></div>
+            <div><p>A read budget says how many stored cells a request can inspect before answering. Include any cells used to decide what to read next.</p><p>Suppose two possible answers are <span class="math-inline">$x+b=13$</span> and <span class="math-inline">$x-b=7$</span>. If reads end before we choose the sign, the record must determine both <span class="math-inline">$x=(13+7)/2=10$</span> and <span class="math-inline">$b=(13-7)/2=3$</span>. An earlier sign could let the reader look up one precomputed answer.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="labs/cells.html">Open the memory lab</a>. <a href="https://arxiv.org/abs/1404.5743" target="_blank" rel="noopener">Wang and Yin</a> describe sets of cells sufficient to certify an answer.</p>
         </section>
           <section class="guide-check">
             <h2>Check yourself</h2><p>Two groups of values are all zero, with total weights 1 and 4. Add a value of 1 with weight 2 to each group. Can the old averages alone predict the new ones?</p>
-            <details><summary>Show the reasoning</summary><p>Both old averages were zero. The new averages are 2/3 and 1/3. The missing quantity is the total weight.</p></details>
+            <details><summary>Show the reasoning</summary><p>Both old averages were zero. The new weighted sums are both 2, but the new total weights are 3 and 6. The new averages are <span class="math-inline">$2/3$</span> and <span class="math-inline">$1/3$</span>. Keeping the old total weight alongside each old average would suffice.</p></details>
           </section>
           <nav class="guide-trail" aria-label="Continue reading">
             <a href="ch15.html#sources-and-contributions-for-chapter-15">Chapter sources</a>

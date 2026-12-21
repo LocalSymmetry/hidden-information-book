@@ -1,7 +1,7 @@
 {
-  "edition": "2.0-public",
+  "edition": "Second edition",
   "organization": "LocalSymmetry / Gnomon Research Series",
-  "note": "Study status is claim-specific. Inspected panels are historical. New confirmation requires an independent split.",
+  "note": "Status applies to each named study. Previously inspected data can support a reanalysis. A new confirmatory test needs independent data.",
   "claims": [
     {
       "claim_id": "Q-SINK-IQ2XXS-001",
@@ -28,7 +28,8 @@
       "mmlu_pro_mean_margin_delta_nats": 7.17602,
       "tg128_ratio": 1.0014,
       "guardrails_pass": true,
-      "status": "PREREGISTERED / PASS"
+      "status": "PREREGISTERED / PASS",
+      "section": "ch17.html#what-happened-on-the-held-out-questions"
     },
     {
       "claim_id": "Q-SINK-IQ2XS-002",
@@ -55,7 +56,8 @@
       "mmlu_pro_mean_margin_delta_nats": 5.30293,
       "tg128_ratio": 1.001,
       "guardrails_pass": true,
-      "status": "PREREGISTERED / PASS"
+      "status": "PREREGISTERED / PASS",
+      "section": "ch17.html#what-happened-on-the-held-out-questions"
     },
     {
       "claim_id": "Q-SINK-Q4KM-003",
@@ -82,7 +84,8 @@
       "mmlu_pro_mean_margin_delta_nats": 0.75056,
       "tg128_ratio": 0.9904,
       "guardrails_pass": true,
-      "status": "PREREGISTERED / PASS"
+      "status": "PREREGISTERED / PASS",
+      "section": "ch17.html#what-happened-on-the-held-out-questions"
     },
     {
       "claim_id": "Q-SINK-IQ3XXS-004-FAIL",
@@ -109,7 +112,8 @@
       "mmlu_pro_sign_test_two_sided_p": 0.05354,
       "mmlu_pro_mean_margin_delta_nats": -1.16957,
       "guardrails_pass": false,
-      "status": "PREREGISTERED / FAILED GATE (MMLU-Pro guardrail)"
+      "status": "PREREGISTERED / FAILED GATE (MMLU-Pro guardrail)",
+      "section": "ch17.html#what-happened-on-the-held-out-questions"
     },
     {
       "claim_id": "Q-RD-MILP-005-FAIL",
@@ -128,7 +132,15 @@
       ],
       "mmlu_pro_dacc_pp": -1.2,
       "guardrails_pass": false,
-      "status": "PREREGISTERED / FAILED GATE (Uniform encoder beat MILP)"
+      "status": "PREREGISTERED / FAILED GATE (Uniform encoder beat MILP)",
+      "cvar95_improvement_pct": -5.88,
+      "wt103_ppl_rel_pct": -5.09,
+      "mmlu_pro_wins_losses": [
+        41,
+        47
+      ],
+      "mmlu_pro_mean_margin_delta_nats": -4.15,
+      "section": "ch17.html#where-should-we-spend-the-available-bytes"
     },
     {
       "claim_id": "LOOP-PQ4-27B-006",
@@ -146,7 +158,10 @@
       "alpha_100_nll_delta_vs_fit16": -0.00688,
       "alpha_100_wins_vs_fit16": "19/24 (Wilcoxon p=0.00175; 1-sided sign test p=0.00331)",
       "guardrails_pass": true,
-      "status": "PREREGISTERED / PASS at alpha=1.00 (Gates 3.1-3.2 PASS at alpha=0.30)"
+      "status": "PREREGISTERED / PASS at alpha=1.00 (Gates 3.1-3.2 PASS at alpha=0.30)",
+      "alpha_note": "The available summary labels the settings 0.30 and 1.00 without defining alpha.",
+      "payload_note": "The separate 64-page packing check concerns the payload. Complete files use about 4.125 bits per weight.",
+      "section": "ch18.html#what-happened-at-equal-file-size"
     },
     {
       "claim_id": "KV-EB-VFREEZE-007",
@@ -178,7 +193,10 @@
         240,
         184
       ],
-      "scored_transitions_per_continuation": 127
+      "scored_transitions_per_continuation": 127,
+      "wins_vs_frozen_rms_16x": 13,
+      "paired_wilcoxon_vs_frozen_rms_16x": 0.143,
+      "section": "ch20.html#what-did-the-comparisons-show"
     },
     {
       "claim_id": "KV-HYBRID-CUT-008",
@@ -203,7 +221,8 @@
       ],
       "frozen_kv_T3_ppl_cost_nats": 0.00247,
       "guardrails_pass": true,
-      "status": "PREREGISTERED / PASS (Gate 3 FP32 max=0.0030)"
+      "status": "PREREGISTERED / PASS (Gate 3 FP32 max=0.0030)",
+      "section": "ch20.html#what-did-a-recurrent-layer-carry"
     },
     {
       "claim_id": "READ-DIGITS-009",
@@ -215,7 +234,8 @@
       "full_refit_pct": 78.64,
       "prediction_pct": 80,
       "frozen_refit_pct": 97.82,
-      "source": "labs/digits_results.json"
+      "source": "labs/digits_results.json",
+      "section": "ch14.html#a-handwriting-experiment-with-a-failed-prediction"
     },
     {
       "claim_id": "READ-PAIR-010",
@@ -227,7 +247,8 @@
         1.55024,
         0.00314
       ],
-      "source": "labs/reader_geometry.json"
+      "source": "labs/reader_geometry.json",
+      "section": "ch18.html#how-much-did-the-two-fitted-readers-share"
     },
     {
       "claim_id": "DECODER-MESSAGE-011",
@@ -244,7 +265,8 @@
       "scheduled_cross": 256,
       "followup_separate_chat": 177,
       "symbolic": 256,
-      "source": "labs/decoder_bridge/results.json"
+      "source": "labs/decoder_bridge/results.json",
+      "section": "ch14.html#what-happened-on-a-frozen-decoder"
     },
     {
       "claim_id": "TWO-BOXES-012",
@@ -276,7 +298,152 @@
         8,
         16
       ],
-      "source": "labs/boundary/README.md"
+      "source": "labs/boundary/README.md",
+      "section": "ch14.html#can-we-change-one-fact"
+    },
+    {
+      "claim_id": "Q-SINK-U-IQ2XXS",
+      "chapter": 17,
+      "model": "Qwen/Qwen3-4B",
+      "candidate": "Gnomon-v2.1-IQ2_XXS",
+      "comparator": "Unsloth UD_IQ2_XXS",
+      "delta_MB_rounded": -8.7,
+      "split": "T (100,000 scored positions, 5 domains)",
+      "kl_improvement_pct": 40.11,
+      "kl_ci95_pct": [
+        34.8,
+        45.3
+      ],
+      "cvar95_improvement_pct": 29.78,
+      "wt103_ppl_rel_pct": -25.92,
+      "mmlu_pro_wins_losses": [
+        55,
+        39
+      ],
+      "mmlu_pro_dacc_pp": 3.2,
+      "mmlu_pro_mean_margin_delta_nats": 10.73,
+      "guardrails_pass": true,
+      "status": "REPORTED / PASS",
+      "section": "ch17.html#what-happened-on-the-held-out-questions"
+    },
+    {
+      "claim_id": "Q-SINK-U-IQ3XXS",
+      "chapter": 17,
+      "model": "Qwen/Qwen3-4B",
+      "candidate": "Gnomon-v2.1-IQ3_XXS",
+      "comparator": "Unsloth UD_IQ3_XXS",
+      "delta_MB_rounded": -4.2,
+      "split": "T (100,000 scored positions, 5 domains)",
+      "kl_improvement_pct": 30.83,
+      "kl_ci95_pct": [
+        29.5,
+        32.2
+      ],
+      "cvar95_improvement_pct": 25.78,
+      "wt103_ppl_rel_pct": -8.96,
+      "mmlu_pro_wins_losses": [
+        29,
+        23
+      ],
+      "mmlu_pro_dacc_pp": 1.2,
+      "mmlu_pro_mean_margin_delta_nats": 0.71,
+      "guardrails_pass": true,
+      "status": "REPORTED / PASS",
+      "section": "ch17.html#what-happened-on-the-held-out-questions"
+    },
+    {
+      "claim_id": "Q-SINK-U-Q4KM",
+      "chapter": 17,
+      "model": "Qwen/Qwen3-4B",
+      "candidate": "Gnomon-v2.1-Q4_K_M",
+      "comparator": "Unsloth UD_Q4_K_XL",
+      "delta_MB_rounded": -49.1,
+      "split": "T (100,000 scored positions, 5 domains)",
+      "kl_improvement_pct": 16.01,
+      "kl_ci95_pct": [
+        13.3,
+        18.7
+      ],
+      "cvar95_improvement_pct": 15.54,
+      "wt103_ppl_rel_pct": -1.83,
+      "mmlu_pro_wins_losses": [
+        18,
+        13
+      ],
+      "mmlu_pro_dacc_pp": 1.0,
+      "mmlu_pro_mean_margin_delta_nats": 0.52,
+      "guardrails_pass": true,
+      "status": "REPORTED / PASS",
+      "section": "ch17.html#what-happened-on-the-held-out-questions"
+    },
+    {
+      "claim_id": "KV-QUALITY-007b",
+      "chapter": 20,
+      "model": "Qwen/Qwen3-4B",
+      "questions": 179,
+      "records": 20,
+      "articles": 12,
+      "status": "HISTORICAL REANALYSIS",
+      "section": "ch20.html#what-did-the-comparisons-show",
+      "full_attention": 121,
+      "methods": [
+        "PG2",
+        "TopK-RMS",
+        "PA-AM",
+        "Combined"
+      ],
+      "correct": {
+        "passage_10x": [
+          63,
+          100,
+          103,
+          106
+        ],
+        "passage_20x": [
+          76,
+          95,
+          93,
+          101
+        ],
+        "recent_10x": [
+          75,
+          94,
+          96,
+          91
+        ],
+        "recent_20x": [
+          57,
+          81,
+          81,
+          84
+        ]
+      }
+    },
+    {
+      "claim_id": "STABLE-CUT-04-C",
+      "chapter": 6,
+      "model": "Gaussian row families on even30",
+      "paired_seeds": 5,
+      "section": "ch06.html#where-should-five-extra-rows-go",
+      "status": "PRIMARY THRESHOLD MET / TWO SECONDARY PREDICTIONS MISSED",
+      "rows": [
+        30,
+        35,
+        38,
+        40
+      ],
+      "erasures": 4,
+      "target": "m123",
+      "median_amplification": [
+        922531,
+        61.95,
+        21.61,
+        10.62
+      ],
+      "separate_private_target": {
+        "median_paired_ratio_38_to_35": 1.458,
+        "ratios_above_one": 3
+      }
     },
     {
       "claim_id": "ROLE-014E",

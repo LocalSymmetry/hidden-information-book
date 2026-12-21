@@ -3,21 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Home &amp; Preface — Hidden Information</title>
-  <meta name="description" content="A practitioner&#x27;s mathematical guide to hidden information, activation geometry, quantization, looped transformers, and KV-cache compression.">
+  <title>Home and preface · Hidden Information</title>
+  <meta name="description" content="What can we recover from a summary, and how accurately? Worked examples from data tables, neural activations, quantization and Transformer memory.">
   <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/figures.css">
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <script defer src="assets/vendor/katex/katex.min.js"></script>
-  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
-      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+      <a class="brand" href="index.html" aria-label="Hidden Information home"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
     </div>
     <div class="topbar-right">
       <div class="search-box">
@@ -33,6 +32,7 @@
     <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
       <div class="sidebar-inner">
         <a class="nav-link active" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link" href="figures.html"><strong>Figures by chapter</strong></a>
 <a class="nav-link" href="glossary.html"><strong>Illustrated glossary</strong></a>
 <div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
@@ -40,7 +40,7 @@
 <div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="sources.html">Sources &amp; Contributions</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Tools and notation</a></li><li><a class="nav-link" href="sources.html">Sources and contributions</a></li><li><a class="nav-link" href="theorems.html">Theorems and proof checks</a></li><li><a class="nav-link" href="negative-results.html">Failed predictions and counterexamples</a></li><li><a class="nav-link" href="evidence.html">Experiments and measurements</a></li></ul></div>
       </div>
     </aside>
 
@@ -52,27 +52,44 @@
     <header class="mast">
       <div class="mast-grid">
         <div>
-          <div class="page-kicker">LocalSymmetry · Gnomon Research Series · Second Edition</div>
+          <div class="page-kicker">LocalSymmetry · Gnomon Research Series</div>
           <h1>Hidden Information</h1>
-          <p class="mast-lede">What Data, Neural Networks, and Transformers Can See — and What They Cannot.</p>
-          <p class="mast-desc">A free, practitioner-first mathematical guide assuming strictly <strong>linear algebra, calculus, probability, and statistics</strong> — from SQL fibers and fault-tolerant probes to the General Activation Structure Theorem, attention-sink quantization, looped computation, and Transformer KV-cache compression.</p>
-          <div class="badge-bar">
-            <span class="badge badge-note">21 CHAPTERS · 6 PARTS</span>
-            <span class="badge badge-note">SELECTED LEAN PROOFS</span>
-            <span class="badge badge-note">24 PRACTICE PROBLEMS</span>
-            <span class="badge badge-note">NEGATIVE RESULTS FIRST</span>
-          </div>
+          <p class="mast-lede">What Data, Neural Networks, and Transformers Can and Cannot See</p>
+          <div class="read-meta">Second edition · 21 chapters in six parts</div>
         </div>
         <figure class="mast-fig">
-          <svg viewBox="0 0 204 204" role="img" aria-label="Four rows of four dotted tiles, with five new tiles across the top and four down the right side."><rect x="4" y="164" width="36" height="36" fill="var(--paper)" stroke="var(--slate)"/><circle cx="22" cy="182" r="3.4" fill="var(--ink)"/><rect x="44" y="164" width="36" height="36" fill="var(--paper)" stroke="var(--slate)"/><circle cx="62" cy="182" r="3.4" fill="var(--ink)"/><rect x="84" y="164" width="36" height="36" fill="var(--paper)" stroke="var(--slate)"/><circle cx="102" cy="182" r="3.4" fill="var(--ink)"/><rect x="124" y="164" width="36" height="36" fill="var(--paper)" stroke="var(--slate)"/><circle cx="142" cy="182" r="3.4" fill="var(--ink)"/><rect x="164" y="164" width="36" height="36" fill="var(--yellow)" stroke="var(--slate)"/><rect x="4" y="124" width="36" height="36" fill="var(--paper)" stroke="var(--slate)"/><circle cx="22" cy="142" r="3.4" fill="var(--ink)"/><rect x="44" y="124" width="36" height="36" fill="var(--paper)" stroke="var(--slate)"/><circle cx="62" cy="142" r="3.4" fill="var(--ink)"/><rect x="84" y="124" width="36" height="36" fill="var(--paper)" stroke="var(--slate)"/><circle cx="102" cy="142" r="3.4" fill="var(--ink)"/><rect x="124" y="124" width="36" height="36" fill="var(--paper)" stroke="var(--slate)"/><circle cx="142" cy="142" r="3.4" fill="var(--ink)"/><rect x="164" y="124" width="36" height="36" fill="var(--yellow)" stroke="var(--slate)"/><rect x="4" y="84" width="36" height="36" fill="var(--paper)" stroke="var(--slate)"/><circle cx="22" cy="102" r="3.4" fill="var(--ink)"/><rect x="44" y="84" width="36" height="36" fill="var(--paper)" stroke="var(--slate)"/><circle cx="62" cy="102" r="3.4" fill="var(--ink)"/><rect x="84" y="84" width="36" height="36" fill="var(--paper)" stroke="var(--slate)"/><circle cx="102" cy="102" r="3.4" fill="var(--ink)"/><rect x="124" y="84" width="36" height="36" fill="var(--paper)" stroke="var(--slate)"/><circle cx="142" cy="102" r="3.4" fill="var(--ink)"/><rect x="164" y="84" width="36" height="36" fill="var(--yellow)" stroke="var(--slate)"/><rect x="4" y="44" width="36" height="36" fill="var(--paper)" stroke="var(--slate)"/><circle cx="22" cy="62" r="3.4" fill="var(--ink)"/><rect x="44" y="44" width="36" height="36" fill="var(--paper)" stroke="var(--slate)"/><circle cx="62" cy="62" r="3.4" fill="var(--ink)"/><rect x="84" y="44" width="36" height="36" fill="var(--paper)" stroke="var(--slate)"/><circle cx="102" cy="62" r="3.4" fill="var(--ink)"/><rect x="124" y="44" width="36" height="36" fill="var(--paper)" stroke="var(--slate)"/><circle cx="142" cy="62" r="3.4" fill="var(--ink)"/><rect x="164" y="44" width="36" height="36" fill="var(--yellow)" stroke="var(--slate)"/><rect x="4" y="4" width="36" height="36" fill="var(--yellow)" stroke="var(--slate)"/><rect x="44" y="4" width="36" height="36" fill="var(--yellow)" stroke="var(--slate)"/><rect x="84" y="4" width="36" height="36" fill="var(--yellow)" stroke="var(--slate)"/><rect x="124" y="4" width="36" height="36" fill="var(--yellow)" stroke="var(--slate)"/><rect x="164" y="4" width="36" height="36" fill="var(--yellow)" stroke="var(--slate)"/><path d="M2 162h40v40" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="M2 122h80v80" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="M2 82h120v120" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="M2 42h160v160" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="M2 2h200v200" fill="none" stroke="var(--ink)" stroke-width="2.5"/></svg>
-          <figcaption class="mast-cap">The yellow L adds nine tiles.<br>4² + 9 = 5²</figcaption>
+          <a href="ch07.html#fig-turn_triangles" aria-label="Project the two triangles at different angles">
+            <svg viewBox="-113 -105 226 210" role="img" aria-label="Two opposite triangles with alternating positive and negative vertices on the unit circle."><circle r="42" fill="none" stroke="var(--rule)" stroke-width=".9"/><circle r="84" fill="none" stroke="var(--rule)" stroke-width=".9"/><circle r="98" fill="none" stroke="var(--rule)" stroke-width=".9"/><g stroke="var(--slate)" stroke-width="1"><path d="M98 0h4" transform="rotate(0)"/><path d="M98 0h4" transform="rotate(10)"/><path d="M98 0h4" transform="rotate(20)"/><path d="M98 0h4" transform="rotate(30)"/><path d="M98 0h4" transform="rotate(40)"/><path d="M98 0h4" transform="rotate(50)"/><path d="M98 0h4" transform="rotate(60)"/><path d="M98 0h4" transform="rotate(70)"/><path d="M98 0h4" transform="rotate(80)"/><path d="M98 0h4" transform="rotate(90)"/><path d="M98 0h4" transform="rotate(100)"/><path d="M98 0h4" transform="rotate(110)"/><path d="M98 0h4" transform="rotate(120)"/><path d="M98 0h4" transform="rotate(130)"/><path d="M98 0h4" transform="rotate(140)"/><path d="M98 0h4" transform="rotate(150)"/><path d="M98 0h4" transform="rotate(160)"/><path d="M98 0h4" transform="rotate(170)"/><path d="M98 0h4" transform="rotate(180)"/><path d="M98 0h4" transform="rotate(190)"/><path d="M98 0h4" transform="rotate(200)"/><path d="M98 0h4" transform="rotate(210)"/><path d="M98 0h4" transform="rotate(220)"/><path d="M98 0h4" transform="rotate(230)"/><path d="M98 0h4" transform="rotate(240)"/><path d="M98 0h4" transform="rotate(250)"/><path d="M98 0h4" transform="rotate(260)"/><path d="M98 0h4" transform="rotate(270)"/><path d="M98 0h4" transform="rotate(280)"/><path d="M98 0h4" transform="rotate(290)"/><path d="M98 0h4" transform="rotate(300)"/><path d="M98 0h4" transform="rotate(310)"/><path d="M98 0h4" transform="rotate(320)"/><path d="M98 0h4" transform="rotate(330)"/><path d="M98 0h4" transform="rotate(340)"/><path d="M98 0h4" transform="rotate(350)"/></g><g stroke="var(--rule)" stroke-dasharray="2 2"><path d="M-111 0H111" transform="rotate(0)"/><path d="M-111 0H111" transform="rotate(60)"/><path d="M-111 0H111" transform="rotate(120)"/></g><path d="M84 0L-42 -72.746V72.746Z" transform="rotate(0)" fill="none" stroke="var(--paper)" stroke-width="5"/><path d="M84 0L-42 -72.746V72.746Z" transform="rotate(0)" fill="none" stroke="var(--green)" stroke-width="1.85"/><path d="M84 0L-42 -72.746V72.746Z" transform="rotate(180)" fill="none" stroke="var(--paper)" stroke-width="5"/><path d="M84 0L-42 -72.746V72.746Z" transform="rotate(180)" fill="none" stroke="var(--violet)" stroke-width="1.85"/><g transform="translate(84.000 0.000)"><circle r="11.5" fill="var(--green)" stroke="var(--paper)" stroke-width="2"/><path d="M-4 0H4M0 -4V4" stroke="var(--paper)" stroke-width="1.7"/></g><g transform="translate(42.000 72.746)"><circle r="11.5" fill="var(--violet)" stroke="var(--paper)" stroke-width="2"/><path d="M-4 0H4" stroke="var(--paper)" stroke-width="1.7"/></g><g transform="translate(-42.000 72.746)"><circle r="11.5" fill="var(--green)" stroke="var(--paper)" stroke-width="2"/><path d="M-4 0H4M0 -4V4" stroke="var(--paper)" stroke-width="1.7"/></g><g transform="translate(-84.000 0.000)"><circle r="11.5" fill="var(--violet)" stroke="var(--paper)" stroke-width="2"/><path d="M-4 0H4" stroke="var(--paper)" stroke-width="1.7"/></g><g transform="translate(-42.000 -72.746)"><circle r="11.5" fill="var(--green)" stroke="var(--paper)" stroke-width="2"/><path d="M-4 0H4M0 -4V4" stroke="var(--paper)" stroke-width="1.7"/></g><g transform="translate(42.000 -72.746)"><circle r="11.5" fill="var(--violet)" stroke="var(--paper)" stroke-width="2"/><path d="M-4 0H4" stroke="var(--paper)" stroke-width="1.7"/></g><circle r="2.7" fill="var(--ink)"/></svg>
+          </a>
+          <figcaption class="mast-cap"><a href="ch07.html#fig-turn_triangles">Can you tell them apart?</a></figcaption>
         </figure>
       </div>
+      <nav class="begin" aria-label="Ways into the book">
+        <a href="ch01.html">Start with Chapter 1</a>
+        <a href="ch08.html#fig-activation_atlas">Compare activations</a>
+        <a href="figures.html">Browse all 38 figures</a>
+      </nav>
     </header>
 
-    <p>Need a reminder? The <a href="glossary.html">illustrated glossary</a> follows all 21 chapters.
-    Start with <a href="guide01.html#fiber">a fiber</a> or <a href="guide07.html">compare five activation curves</a>.</p>
-    <h2 id="interactive-figures">The Six Parts &amp; Their Interactive Figures</h2>
+    <h2 id="preface">Preface</h2>
+<p>A river gauge reports an average depth of four feet for the day. It took one reading at noon and one at dusk. Did the water rise between the two readings?</p>
+<div class="table-wrap"><table class="river-log"><thead><tr><th scope="col" style="text-align:left">Day</th><th scope="col" style="text-align:right">Noon</th><th scope="col" style="text-align:right">Dusk</th><th scope="col" style="text-align:right">Mean</th></tr></thead><tbody><tr><td style="text-align:left"><span class="river-day">Monday<svg class="river-plot" width="90" height="48" viewBox="0 0 90 48" aria-hidden="true">
+          <path d="M5 24H85" stroke="var(--slate)" stroke-dasharray="3 3"/>
+          <path d="M8 34L82 14" stroke="var(--green)" stroke-width="2.5"/>
+          <circle cx="8" cy="34" r="4" fill="var(--green)"/>
+          <circle cx="82" cy="14" r="4" fill="var(--green)"/></svg></span></td><td style="text-align:right">2</td><td style="text-align:right">6</td><td style="text-align:right">4</td></tr><tr><td style="text-align:left"><span class="river-day">Tuesday<svg class="river-plot" width="90" height="48" viewBox="0 0 90 48" aria-hidden="true">
+          <path d="M5 24H85" stroke="var(--slate)" stroke-dasharray="3 3"/>
+          <path d="M8 14L82 34" stroke="var(--violet)" stroke-width="2.5"/>
+          <circle cx="8" cy="14" r="4" fill="var(--violet)"/>
+          <circle cx="82" cy="34" r="4" fill="var(--violet)"/></svg></span></td><td style="text-align:right">6</td><td style="text-align:right">2</td><td style="text-align:right">4</td></tr></tbody></table></div>
+<p>On Monday the water rose four feet between readings. On Tuesday it fell four feet. The gauge gave the right average both days. What would you ask it to keep?</p>
+<p>Suppose we can afford one more number. If we care only about the direction of change, its sign will do. If we want to reconstruct both readings, keep the difference, dusk minus noon. The mean plus half the difference gives the depth at dusk. Subtract half the difference to get the depth at noon.</p>
+<p>Now suppose the gauge reports a second average that gives the later reading three times as much weight as the earlier one. On Monday it reports <span class="math-inline">$(2+3\cdot6)/4=5$</span>. On Tuesday it reports <span class="math-inline">$(6+3\cdot2)/4=3$</span>. Can you recover the change from the two averages?</p>
+<p>The second average minus the first equals one quarter of the change. Multiply the gap by four. That factor of four also multiplies any error in the gap. If the gauge gave the later reading only a little more weight, the arithmetic would be less forgiving still.</p>
+<p><strong>What can we recover, and how accurately?</strong> A reader is a rule that turns the available measurements into an answer. Much of this book starts with two cases like Monday and Tuesday. Make them agree on everything a reader can see. Then find a question on which they disagree.</p>
+<p>In <a href="ch01.html">Chapter 1</a>, a bank knows how much a customer spent but has lost track of where the money went. In <a href="ch08.html#fig-activation_atlas">Chapter 8</a>, the reader is a single ReLU neuron with no bias. Two triangles can give it the same answer at every angle. Change the activation or add a layer and try again. By <a href="ch20.html#fig-cache_swap">Chapter 20</a> the river readings reappear as two values in a Transformer’s memory. The model must decide what to keep before it knows which average someone will ask for.</p>
+
+    <h2 id="interactive-figures">One experiment from each part</h2>
     <nav class="roadmap" aria-label="Parts and interactive figures"><ol><li>
           <a href="ch01.html"><span class="track-tag">Part I · Ch. 1–3</span>Data models</a>
           <a href="ch02.html#fig-cycles"><svg viewBox="0 0 64 40" fill="none" stroke="currentColor" aria-hidden="true"><rect x="13" y="3" width="7" height="6" fill="var(--green)"/><rect x="33" y="3" width="7" height="6" fill="var(--violet)"/><rect x="43" y="3" width="7" height="6" fill="var(--violet)"/><rect x="23" y="12" width="7" height="6" fill="var(--green)"/><rect x="33" y="12" width="7" height="6" fill="var(--violet)"/><rect x="43" y="12" width="7" height="6" fill="var(--violet)"/><rect x="13" y="21" width="7" height="6" fill="var(--violet)"/><rect x="23" y="21" width="7" height="6" fill="var(--violet)"/><rect x="33" y="21" width="7" height="6" fill="var(--green)"/><rect x="13" y="30" width="7" height="6" fill="var(--violet)"/><rect x="23" y="30" width="7" height="6" fill="var(--violet)"/><rect x="43" y="30" width="7" height="6" fill="var(--green)"/></svg>
@@ -98,51 +115,36 @@
           <a href="ch21.html#fig-needles"><svg viewBox="0 0 64 40" fill="none" stroke="currentColor" aria-hidden="true"><path d="M7 36V4" stroke-width="5" stroke="var(--green)"/><path d="M14 36V15" stroke-width="5" stroke="var(--green)"/><path d="M21 36V15" stroke-width="5" stroke="var(--violet)"/><path d="M28 36V15" stroke-width="5" stroke="var(--violet)"/><path d="M35 36V15" stroke-width="5" stroke="var(--violet)"/><path d="M42 36V15" stroke-width="5" stroke="var(--violet)"/><path d="M49 36V15" stroke-width="5" stroke="var(--violet)"/><path d="M56 36V15" stroke-width="5" stroke="var(--violet)"/></svg>
           <span><span class="track-tag">Figure 21.1</span>What does a smaller value bank rule out?</span></a>
         </li></ol></nav>
+    <p><a href="figures.html">See every figure in chapter order</a></p>
 
-    <h2 id="preface-why-this-book-exists">Preface: Why This Book Exists</h2>
-<p>If you work as a data scientist, machine learning engineer, or applied statistician, you already know enough mathematics to understand the deepest mechanisms of modern AI. You know how to multiply matrices, check rank, and read a singular value decomposition. You know derivatives, Taylor approximations, and gradient descent. You know expectations, variance, covariance, ridge regression, and hypothesis testing.</p>
-<p>Yet when a real system fails on Tuesday afternoon — a SQL dashboard hides a fraud ring, a design matrix blows up under measurement noise, ReLU stalls while Sigmoid flies, a 2-bit quantizer cuts calibration loss in half while wrecking perplexity, a looped Transformer peaks at depth 2, or a KV cache runs out of GPU memory — the literature fragments into six mutually incomprehensible dialects. Database theorists talk about functional dependencies and joins. Coding theorists talk about Hamming balls and proximity gaps. Deep-learning theorists talk about Hermite polynomials and neural tangent kernels. Systems engineers talk about Hadamard rotations, GPTQ, attention sinks, and FlashAttention.</p>
-<p><strong>This book rests on one thesis: all of these failures are instances of the same underlying problem, and four undergraduate tools — linear algebra, calculus, probability, and statistics — are enough to master every single one of them.</strong></p>
-<blockquote class="callout"><p><strong>The Unifying Question:</strong> <em>Which distinctions in the world survive a representation, under which measurements, at what precision, in the presence of which errors, and at what storage or computational cost?</em></p></blockquote>
-<p>Every chapter returns to <strong>five recurring diagnostic questions</strong>:</p>
-<ol><li><strong>What information is present</strong> in the underlying state?</li><li><strong>What distinctions can the representation see</strong> (and what falls into its invisible fibers)?</li><li><strong>How stable are those distinctions</strong> under noise, corruption, or rounding?</li><li><strong>What does the actual computation use</strong> (vs. what merely sits in the representation unused)?</li><li><strong>What is the minimum memory or structure that must be retained</strong> to preserve the answer?</li></ol>
-
-    <h2 id="reading-tracks"><span id="four-reading-tracks-start-where-your-problem-lives">Choose Your Reading Track</span></h2>
+    <h2 id="reading-tracks"><span id="four-reading-tracks-start-where-your-problem-lives">Four reading tracks</span></h2>
     <div class="track-grid">
       <a class="track-card" href="ch01.html">
-        <div class="track-tag">Track 1 · Data &amp; Analytics</div>
-        <h4>Data &amp; Feature Pipelines</h4>
-        <p>Chapters 1–6, then 13–14. Fix silent SQL loss, join fanout, distribution shift, coded sensor banks, and noisy design matrices.</p>
+        <div class="track-tag">Data and measurement · Chapters 1–6</div>
+        <h4>Which step lost the answer?</h4>
+        <p>Follow a pair of purchases through a database. Then find out what happens when a measurement is missing or noisy.</p>
       </a>
       <a class="track-card" href="ch07.html">
-        <div class="track-tag">Track 2 · Deep Learning</div>
-        <h4>Activations &amp; Training</h4>
-        <p>Chapters 1, 4, 6–14. Master ReLU vs. Sigmoid vs. GELU vs. SwiGLU, outlier dominance, Riccati dynamics, and 4-gate certification.</p>
+        <div class="track-tag">Activations and learning · Chapters 7–14</div>
+        <h4>Can a network learn this pattern?</h4>
+        <p>Try to separate two triangles. Then compare a feature that learns slowly with one that stays invisible.</p>
       </a>
       <a class="track-card" href="ch15.html">
-        <div class="track-tag">Track 3 · LLM Systems</div>
-        <h4>Quantization &amp; Loops</h4>
-        <p>Chapters 1, 6, 10, 14–18. Gauge falsification, the 0.0004% attention-sink rescue, MILP regret, equal-storage paired codebooks, and finite loop depth.</p>
+        <div class="track-tag">Model changes · Chapters 15–18</div>
+        <h4>Which edits preserve a decision?</h4>
+        <p>Double a weight, round it and divide by two. Trace the difference through a model that uses the same weights twice.</p>
       </a>
       <a class="track-card" href="ch19.html">
-        <div class="track-tag">Track 4 · Full Climax</div>
-        <h4>KV-Cache Compression</h4>
-        <p>Chapters 1–21 end to end. Smooth virtual slots, prior-anchored dual-ridge, GQA empirical Bayes, 3:1 hybrid cuts, and the exact needle floor.</p>
+        <div class="track-tag">Transformer memory · Chapters 19–21</div>
+        <h4>What can a smaller cache forget?</h4>
+        <p>Swap the values of two slots. Find one query that hides the swap and another that reveals it.</p>
       </a>
     </div>
 
-    <h2 id="how-every-chapter-works">How Every Chapter Works</h2>
-<p>To make this guide fast to navigate both as a textbook and as a desk reference, every chapter follows the same predictable rhythm:</p>
-<ol><li><strong>Evidence Badges</strong> — telling you at a glance what is <code>[PROVED]</code>, <code>[FORMALIZED]</code>, <code>[NUMERICALLY CHECKED]</code>, <code>[PREREGISTERED]</code>, <code>[EMPIRICAL]</code>, <code>[COUNTEREXAMPLE]</code>, <code>[FAILED GATE]</code>, or <code>[OPEN]</code>.</li><li><strong>Diagnostic Summary Card (TL;DR)</strong> — the real-world symptom, hidden cause, core mathematical law, and 5-minute check.</li><li><strong>Opening Failure &amp; Plain-English Intuition</strong> — why the problem hurts in practice, before any heavy symbols appear.</li><li><strong>Visual Diagram or Compact Comparison Table</strong> — geometric intuition on one visual plane.</li><li><strong>Exact Mathematics Built From Basics</strong> — short whiteboard proofs (<span class="math-inline">$\le 6$</span> lines) right in the text; longer technical derivations tucked cleanly into optional proof drawers so practitioners never hit a wall while mathematicians can inspect every step.</li><li><strong>Worked Example &amp; Executable Pure-Python/NumPy Lab</strong> — tiny, deterministic, <code>&lt; 1s</code> scripts with exact verified outputs so you can watch each theorem and counterexample happen live.</li><li><strong>When This Works — and Where It Breaks</strong> — honest failure boundaries, negative results, and a concrete practitioner checklist.</li></ol>
-<h3 id="mathematical-prerequisites-notation-guard">Mathematical Prerequisites &amp; Notation Guard</h3>
-<p>The main text assumes strictly <strong>linear algebra, calculus, probability theory, and statistics</strong>. Whenever a specialized term appears (<em>quotient, dilation module, Hasse derivative, Hermite polynomial, Riccati equation, Schur complement, tropical limit, Krylov plateau</em>), we introduce it first through a <span class="math-inline">$2 \times 2$</span> matrix, a 3-point table, or a 15-line Python script.</p>
-<p>To prevent symbol collisions across six subfields, this book enforces a <strong>Notation Guard</strong> throughout:</p>
-<ul><li><strong><span class="math-inline">$H_{\mathrm{Sh}}(X)$</span> or <span class="math-inline">$H_{\mathrm{Sh}}(X \mid Y)$</span>:</strong> Shannon entropy / conditional entropy (never confused with a matrix).</li><li><strong><span class="math-inline">$H_0, H_{\mathrm{sink}}, H_{\mathrm{reg}}$</span>:</strong> Activation covariance / curvature (Hessian) matrices.</li><li><strong><span class="math-inline">$P_{\mathrm{check}}$</span>:</strong> Binary parity-check matrix of a fault-tolerant probe code.</li><li><strong><span class="math-inline">$\mathcal{O}_\phi$</span> / <span class="math-inline">$\mathcal{O}_T$</span>:</strong> Observation operators (activation probe vs. <span class="math-inline">$T$</span>-step recurrent observability stack).</li></ul>
-<h3 id="evidence-discipline">Evidence Discipline</h3>
-<p>Each chapter closes with sources and an account of what we contribute. The <a href="sources.html">chapter guide</a> separates established results, our examples and experiments, and mathematical questions of priority. Appendix E names the formal steps.</p>
-<p>We refuse to blur algebraic theorems, formal proof checks, toy simulations, and live language-model benchmarks into one generic claim of &quot;proven.&quot; Throughout this book and its companion web reference hubs (<code>/theorems.html</code>, <code>/evidence.html</code>, <code>/negative-results.html</code>):</p>
-<ul><li>A <strong>formalized algebraic core</strong> proves an exact mathematical statement under stated hypotheses; it does not prove that a specific neural network satisfies those hypotheses.</li><li>An <strong>empirical finding</strong> reports exact preregistered budgets, byte counts, comparators, and statistical tests — and <strong>failed gates appear right beside wins</strong> as first-class scientific discoveries.</li></ul>
-<hr>
+    <h2 id="how-to-use-this-book">How to use this book</h2>
+<p>Read the opening example with a pencil. Before you move a slider or uncover a solution, predict which quantity will change and which will stay fixed. If a table says that a distinction is invisible, choose a measurement allowed by that row and try to separate the two cases. One successful measurement is a counterexample.</p>
+<p>The main calculations use matrix multiplication, derivatives, expectations and conditional probabilities. The <a href="glossary.html">illustrated glossary</a> has a short example for each term. The longer proofs can wait until you need them. Each of the six parts ends with four problems and worked solutions. The <a href="appendix.html">appendix</a> collects notation and the nine Python labs.</p>
+<p>A chapter can contain a theorem, a numerical check and a result from a trained model. The labels at the top tell you which kinds of evidence appear. The <a href="sources.html">source notes</a> trace the arguments. The <a href="theorems.html">theorem index</a> identifies the steps checked in Lean. Read the <a href="evidence.html">experiments</a> alongside the <a href="negative-results.html">failed predictions</a>. In Chapter 17, the same model edit improves average predictions and costs the model correct answers on a multiple-choice test.</p>
 
     <h2 id="recorded-labs">Experiments by chapter</h2>
 
@@ -170,7 +172,7 @@
     <div class="code-wrap">
       <div class="code-head"><span class="code-lang">BibTeX</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button></div>
       <pre><code>@book{localsymmetry2026hiddeninfo,
-  title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
+  title     = {Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See},
   author    = {{LocalSymmetry / Gnomon Research Series}},
   edition   = {2nd, revision 2.1.12},
   year      = {2026},
@@ -182,7 +184,7 @@
       </article>
       <nav class="pager" aria-label="Chapter navigation">
         <div></div>
-        <a class="pager-card next" href="ch01.html"><span class="pager-dir">Next →</span><span class="pager-title">Chapter 1 — Where Information First Disappears</span></a>
+        <a class="pager-card next" href="ch01.html"><span class="pager-dir">Next →</span><span class="pager-title">Chapter 1 · Where Information First Disappears</span></a>
       </nav>
       <footer class="site-footer">
         <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>

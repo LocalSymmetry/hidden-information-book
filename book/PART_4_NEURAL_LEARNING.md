@@ -1,58 +1,146 @@
-# PART IV — HOW NEURAL NETWORKS LEARN HIDDEN INFORMATION
+# Part IV · How Neural Networks Learn Hidden Information
 
-Part III asked what a fixed bank of neurons can *see*. Now we turn the optimizer on. Why does gradient descent learn some visible signals $1{,}000\times$ faster than others? Why does an overparameterized neural network starve weak signals even from isotropic initialization? Why do fast shortcuts hijack training? And once a model *does* converge, how do you prove statistically — without fooling yourself via data leakage, wrong denominators, or floating-point floors — that it discovered something real?
+A reader gives two inputs the same answer. Are their features identical? Will more training help? Has the reader found an easier way to guess? Each explanation suggests a different experiment.
 
 ---
 
-## Chapter 12 — What Neural Networks Learn First
-### *Spectral Learning Speed, the SwiGLU Binding Leap, and Fidelity Debt*
+## Chapter 12 · What Neural Networks Learn First
+### *Learning rates, a cubic target and the cost of an imperfect signal*
 
 > **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[EMPIRICAL]`
 
 [Sources and contributions](#sources-and-contributions-for-chapter-12)
 
-> **TL;DR — Diagnostic Card**
-> - **Symptom:** Two patterns are both 100% visible to your architecture, yet gradient descent masters one in 10 steps while the other stalls indefinitely.
-> - **Hidden Cause:** Fixed-feature residuals decay on time scales $1/\lambda_j$ for positive eigenvalues. In our one-gate model a positive parent alignment changes the loss near $z=0$ from third order or flatter to negative quadratic curvature.
-> - **Core Law (SwiGLU Binding Leap):** With $\alpha=u^\top w_*>0$, the loss has curvature $-6c_2\alpha$ along the target geodesic at $z=0$. In a chain that transmits only a scalar fraction $\alpha_j$ per step, the retained fraction is $\prod_{j=1}^{k-1}\alpha_j$.
-> - **5-Minute Check:** Check whether target interactions have observable lower-order parents; use multiplicative gating (SwiGLU/GEGLU) when a hierarchical staircase exists, and verify parent fidelity before stacking depth.
+#### Which errors will disappear if we wait?
 
-#### Opening Failure & Intuition
+Two independent fair signs $x,y$ give four equally likely inputs. We want to learn $g=x+y+xy$. Our reader can adjust two weights, starting at zero.
 
-Train a wide fixed-feature neural network by gradient descent on squared loss $\mathcal{L} = \frac{1}{2}\mathbb{E}[(f(X) - g(X))^2]$. Suppose the true target $g$ contains two completely observable components: Component 1 has normalized probe eigenvalue $\lambda_1 = 10$, and Component 2 has eigenvalue $\lambda_2 = 0.01$. Both modes have positive eigenvalues. With step size $\eta=0.001$, the residual multiplier after 1,000 steps is $(1-\eta\lambda_j)^{1000}$. The fast mode retains about 0.0043% of its initial residual and the slow mode retains 99.005%.
+$$f_w(x,y)=w_1\sqrt{10}\,x+w_2(0.1)y.$$
 
-Now switch to a *trainable* SwiGLU layer trying to learn the 3-way cubic interaction $g(X) = H_3(w_*^\top X) = (w_*^\top X)^3 - 3(w_*^\top X)$ in $d = 64$ dimensions:
-- Starting from random weights with zero parent alignment ($\alpha = 0$): **0 out of 128 runs** escape the origin.
-- Giving the gate's multiplier $u$ an imperfect, noisy "parent" alignment $\alpha = u^\top w_* = 0.7$: **128 out of 128 runs** snap cleanly onto $w_*$ in median time **`3.16`**!
+After a thousand small steps, the reader has learned almost all of $x$. It has barely touched $y$ or $xy$. Which of those two terms would another million steps help?
 
-#### Exact Mathematics Built From Basics
+| $x$ | $y$ | $xy$ | $g$ |
+|---:|---:|---:|---:|
+| $+1$ | $+1$ | $+1$ | $3$ |
+| $+1$ | $-1$ | $-1$ | $-1$ |
+| $-1$ | $+1$ | $-1$ | $-1$ |
+| $-1$ | $-1$ | $+1$ | $-1$ |
 
-##### 1. Fixed-Feature Spectral Learning Speed (`ACT.3b`)
-In the continuous-time small-step limit (**gradient flow**) on a fixed feature space with normalized Gram operator $C_\phi$, the prediction residual $e_t := f_t - g$ obeys the linear differential equation:
-$$\dot e_t = -C_\phi\, e_t \quad \Longrightarrow \quad e_t = e^{-t C_\phi}\, e_0.$$
-In the eigenvector basis $C_\phi e_j = \lambda_j e_j$, each mode decays independently as $\langle e_t, e_j\rangle = e^{-\lambda_j t}\langle e_0, e_j\rangle$. Reducing error on mode $j$ to fraction $\epsilon$ takes time
-$$t_\epsilon = \frac{\log(1/\epsilon)}{\lambda_j}.$$
-So $\lambda_1 = 10$ vs. $\lambda_2 = 0.01$ is a literal **$1{,}000\times$ training-time gap**. When internal weights also train (true feature learning), the operator evolves as $\dot e_t = -J_t J_t^* e_t$, letting networks escape fixed-kernel limits — and also creating nonlinear saddles.
+Multiply any two of the first three columns row by row and average. The result is zero. Each column has mean square one. These are three orthonormal directions for the inner product $\langle u,v\rangle=\mathbb E[uv]$. The reader can reproduce $y$ by setting $w_2=10$. Every possible prediction has zero inner product with $xy$.
 
-##### 2. The SwiGLU Partial-Parent Binding Leap
-For $X \sim \mathcal{N}(0, I_d)$, target $g(X) = H_3(w_*^\top X)$, and a unit-norm SwiGLU neuron $B_{u,v}(X) = (u^\top X)\operatorname{SiLU}(v^\top X)$ with parent alignment $\alpha = u^\top w_*$, gate alignment $z = v^\top w_*$, and cross-overlap $h = u^\top v$, exact Gaussian integration yields:
-$$\mathcal{C}(u, v) = \mathbb{E}\bigl[g(X)\,B_{u,v}(X)\bigr] = 3 c_2 \alpha z^2 + D_\sigma h z^3,$$
-Take $u,v,w_*$ to be unit vectors, $G\sim\mathcal N(0,1)$ and $\sigma=\operatorname{SiLU}$. Three Gaussian integrations by parts along $w_*$ differentiate the linear factor either once or zero times. In the second case, integrating the remaining $u^\top X$ factor by parts gives the term containing $h$. Thus $c_2=\mathbb E[\sigma''(G)]\approx0.350845$ and $D_\sigma=\mathbb E[\sigma^{(4)}(G)]\approx-0.185206$.
+Write the residual $g-f_w$ as $r_x x+r_y y+r_{xy}xy$. Orthogonality turns the loss into a sum of three squares.
 
-Evaluate the negative-correlation loss $\mathcal{J}(v) = -\mathcal{C}(u, v)$ moving away from an orthogonal start ($z = 0$) along $v(t) = v_0 \cos t + w_* \sin t$:
-- **Without a parent ($\alpha=0$).** Write $h_0=u^\top v_0$. Then $\mathcal J(v(t))=-D_\sigma h_0 t^3+O(t^4)$. The cubic term requires $h_0\ne0$. Along this one-dimensional path, growth from a small seed on the side $D_\sigma h_0 z_0>0$ takes time $\Theta(1/|z_0|)$ to reach a fixed small threshold. The opposite side approaches zero.
-- **With ANY imperfect parent ($\alpha > 0$):** the second derivative immediately turns strictly negative:
-  $$\left.\frac{d^2}{dt^2}\mathcal{J}(v(t))\right|_{t=0} = -6 c_2 \alpha < 0.$$
-  With $u$ fixed, an exactly orthogonal gate remains stationary in noiseless gradient flow. For fixed $\alpha>0$ and $0<z_0<z_1$ in a sufficiently small neighborhood, the leading escape law is $T=\log(z_1/z_0)/(6c_2\alpha)+O(1)$ as $z_0\downarrow0$. At $\alpha=0.7$ the curvature is $-1.473551$. The linearized flow predicts $3.125$ time units from $10^{-3}$ to $0.1$ and our reported $d = 64$ experiment (`PARITY-DYN-02`) measured curvature **`-1.473551`** (error `7.5e-9`) and **`128/128`** escapes at median time **`3.16`** vs. **`0/128`** at $\alpha = 0$.
+$$\mathcal L=\tfrac12\mathbb E[(g-f_w)^2]=\tfrac12\bigl[(1-\sqrt{10}\,w_1)^2+(1-0.1w_2)^2+1\bigr].$$
 
-#### When This Works — and Where It Breaks
-- **Strengths.** A fixed, positively aligned multiplier gives a direct route to faster local escape for this Gaussian cubic target.
-- **Limitations (Fidelity Debt).** Suppose each transition transmits just $\alpha_j$ times the preceding signal. Then $\alpha_{\mathrm{eff}}=\prod_{j=1}^{k-1}\alpha_j$. For a sample mean at fixed per-sample variance, matching the original signal-to-noise ratio takes $\alpha_{\mathrm{eff}}^{-2}$ times as many samples. Nine transitions at $0.5$ cost a factor of $4^9=262{,}144$. Separately, statistical-query lower bounds apply to large parity families at specified tolerances. There are only $\binom{d}{k}$ possible supports of size $k$, polynomial in $d$ for fixed $k$.
+A gradient step increases $w_2$ by $\eta(0.1)r_y$. The prediction along $y$ changes by another factor of $0.1$, so its residual shrinks by the factor $1-0.01\eta$. The scale of the feature enters **twice**. Doing the same for $x$ gives
 
-#### Practitioner Checklist & Next Bridge
-- **Separate *representability* (Part III) from *learning speed* (Part IV).** An activation can represent a function and still take infeasible steps to learn it.
-- **Verify whether intermediate parent signals exist before adding multiplicative depth.**
-- *Next.* Two learnable signals can arrive at different times. We will separate this delay from a shortcut that suppresses learning of another feature.
+$$r_x^+=(1-10\eta)r_x,\qquad r_y^+=(1-0.01\eta)r_y,\qquad r_{xy}^+=r_{xy}.$$
+
+All three residuals start at one. With $\eta=0.001$, after 1,000 steps they are approximately $0.0000432$, $0.99005$ and $1$. A million more steps reduce the second to about $0.000045$ and leave the third at one.
+
+#### What sets the time scale?
+
+The same calculation works when the columns of the feature matrix are correlated. Let $A$ map weights to predictions, with adjoint $A^*$ taking inner products with the features. On $n$ equally weighted rows, $A^*=A^\top/n$ when the weights use the ordinary Euclidean inner product. With $r=g-Aw$, the gradient of the loss is $-A^*r$, so
+
+$$w^+=w+\eta A^*r,\qquad r^+=(I-\eta K)r,\qquad K=AA^*.$$
+
+Choose an orthonormal eigenbasis of $K$. Each residual coefficient $r_j$ changes by a factor $1-\eta\lambda_j$. A positive eigenvalue gives decay when $0<\eta\lambda_j<2$. A zero eigenvalue leaves the initial error intact. In the limit of small steps with elapsed time $t$ equal to step count times $\eta$, we get **gradient flow**.
+
+$$\dot r=-Kr,\qquad r_j(t)=r_j(0)e^{-\lambda_j t}.$$
+
+<!-- FIG:learning_modes -->
+
+For a positive rate, reducing the residual amplitude to a fraction $0<\epsilon<1$ takes $\log(1/\epsilon)/\lambda_j$. To reach one tenth takes about $0.23$ time units for $x$ and $230$ for $y$. The contribution to squared loss has then fallen to one hundredth of its original size.
+
+This is the fixed-feature result `ACT.3b`. In Chapter 10 each normalized probe has unit mean square, and $C_\phi$ averages their outer products. Here the training operator **sums** the outer products of the scaled features. With probabilities $1000/1001$ and $1/1001$ for the unit probes $x$ and $y$, respectively, we have $K=10.01\,C_\phi$. A common scale changes the units of time. Scaling the two features differently changes which term we learn first.
+
+**Try a change of units.** Replace $0.1y$ by $y$, reset both weights to zero and keep the step size. Which of the three errors changes its learning curve? What is the smallest attainable loss?
+
+<!-- PROOF_START: Compare the new rates and the limiting loss -->
+Only the rate for $y$ changes, from $0.01$ to $1$. The new residual coefficient after 1,000 steps is $0.999^{1000}\approx0.368$. Either feature scale lets the reader fit $x+y$ exactly. The residual $xy$ still has mean square one, so the minimum loss stays at $1/2$. Adding a third feature $xy$ would remove that last error.
+<!-- PROOF_END -->
+
+With trainable features, write $J_t$ for the Jacobian of predictions with respect to all trainable weights. The chain rule still gives $\dot r=-J_t J_t^*r$ for squared loss. Now the eigendirections themselves may move. To see how a new direction starts to grow, we can study a single gate.
+
+#### How does a multiplier help a gate learn?
+
+In Chapter 11 a product of three signs became easier to detect when we supplied one sign as a multiplier. We can measure the same effect on a smooth target. Let $X\sim\mathcal N(0,I_d)$ and let $w_*,u,v$ be unit vectors. Take
+
+$$g(X)=H_3(w_*^\top X),\qquad H_3(s)=s^3-3s,\qquad B_{u,v}(X)=(u^\top X)\,\sigma(v^\top X),$$
+
+where $\sigma=\operatorname{SiLU}$. We use the unnormalized Hermite polynomial $H_3=\sqrt{6}\,h_3$ in the notation of Chapter 11. Subtracting $3s$ makes it orthogonal to the linear feature $s$ under the standard normal law. The multiplier $u^\top X$ represents a feature supplied by an earlier stage, often called the *parent*. Keep $u$ fixed for now and train $v$.
+
+We will minimize the negative raw correlation $\mathcal J=-\mathbb E[gB_{u,v}]$. This choice isolates the target term in squared loss. The full squared loss would also depend on $\mathbb E[B_{u,v}^2]$. Three inner products describe the calculation.
+
+| Quantity | Meaning |
+|---|---|
+| $\alpha=u^\top w_*$ | Alignment already supplied by the parent |
+| $z=v^\top w_*$ | Alignment the gate needs to acquire |
+| $h=u^\top v$ | Overlap between parent and gate |
+
+For $G\sim\mathcal N(0,1)$, put $c_2=\mathbb E[\sigma''(G)]\approx0.35084544$ and $D_\sigma=\mathbb E[\sigma^{(4)}(G)]\approx-0.18520596$. Here $c_2$ denotes a derivative average. Divide it by $\sqrt{2!}$ for the coefficient in Chapter 11's orthonormal convention. Then
+
+$$\mathcal C(u,v)=\mathbb E[gB_{u,v}]=3c_2\alpha z^2+D_\sigma h z^3.$$
+
+<!-- PROOF_START: Where do the two powers of z come from? -->
+Let $\partial_*$ denote differentiation along $w_*$. Integrate by parts three times in the Gaussian coordinate $w_*^\top X$. The derivatives of the Gaussian density supply $H_3$ with the required sign, giving $\mathbb E[gB_{u,v}]=\mathbb E[\partial_*^3 B_{u,v}]$. The Gaussian density makes the boundary terms vanish.
+
+The linear multiplier can be differentiated at most once. Choosing which of the three derivatives hits it gives the factor of three.
+
+$$\partial_*^3 B_{u,v}=3\alpha z^2\sigma''(v^\top X)+(u^\top X)z^3\sigma'''(v^\top X).$$
+
+For the second term, integrate by parts once in the direction $u$. Differentiating $\sigma'''(v^\top X)$ contributes $h\sigma^{(4)}(v^\top X)$. Taking expectations gives the formula.
+<!-- PROOF_END -->
+
+Start at a gate $v_0$ perpendicular to $w_*$. Turn it through a small angle $\theta$ along the unit sphere by taking $v(\theta)=v_0\cos\theta+w_*\sin\theta$. Then $z=\sin\theta$ and $h=h_0\cos\theta+\alpha\sin\theta$, where $h_0=u^\top v_0$. Substitution gives
+
+$$\mathcal J(v(\theta))=-3c_2\alpha\theta^2-D_\sigma h_0\theta^3+O(\theta^4).$$
+
+With $\alpha=0$ the leading term is cubic if $h_0\ne0$. Along this circle, a small initial tilt on the side $D_\sigma h_0 z_0>0$ grows at a rate proportional to $z^2$. Reaching a fixed small threshold in magnitude takes time of order $1/|z_0|$. The opposite tilt shrinks. For $\alpha=h_0=0$ the correlation vanishes along the entire circle.
+
+For $\alpha>0$ the curvature at zero is $-6c_2\alpha$. Either small tilt lowers the loss. The gate stays put at **exactly** zero alignment in noiseless gradient flow. With a small positive seed the leading equation is $\dot z=6c_2\alpha z+O(z^2)$. The change from cubic to quadratic loss near zero is the effect called the *SwiGLU binding leap*.
+
+<!-- PROOF_START: Check the speed on the full sphere -->
+The angular calculation lets $v$ move in one plane. To let it turn freely, differentiate the correlation as a function of $z$ and $h$, then project its gradient onto the tangent plane with $I-vv^\top$.
+
+$$\dot v=(I-vv^\top)\big[(6c_2\alpha z+3D_\sigma h z^2)w_*+D_\sigma z^3u\big].$$
+
+Taking the inner product with $w_*$ gives
+
+$$\dot z=(1-z^2)(6c_2\alpha z+3D_\sigma h z^2)+D_\sigma z^3(\alpha-hz).$$
+
+Since $|h|\le1$, the leading term is $6c_2\alpha z$ for any nonzero $\alpha$. Reversing the parent reverses the sign of this rate. A small tilt then shrinks if the reversed parent has negative alignment.
+<!-- PROOF_END -->
+
+#### How long until the gate reaches 0.1?
+
+Take $\alpha=0.7$. The curvature is about $-1.473551$. The linearized flow from $z_0=0.001$ to $z_1=0.1$ takes
+
+$$T_{\mathrm{lin}}=\frac{\log(z_1/z_0)}{6c_2\alpha}\approx3.125.$$
+
+For fixed positive $\alpha$ and a sufficiently small fixed $z_1$, the true time differs by $O(1)$ as $z_0\downarrow0$. Indeed, the reciprocal speed differs from $1/(6c_2\alpha z)$ by a bounded function over that interval.
+
+In `PARITY-DYN-02` we took 600 projected gradient steps of size 0.01 in dimension 64, renormalizing after each step. Every gate started at $z_0=0.001$. The experiment used the population formula above, so randomness came from the starting vectors. A separate finite difference check gave curvature $-1.47355086$, within $7.6\times10^{-9}$ of the formula.
+
+| Parent | Reached $z=0.1$ by time 6 | Median first crossing |
+|---|---:|---:|
+| Fixed, $\alpha=0.7$ | 128 of 128 | 3.16 |
+| Fixed, $\alpha=0$ | 0 of 128 | None |
+| Random, trained with the gate | 0 of 128 | None |
+
+The last row changes what we train. The short run tells us how often a positive crossing occurred within this budget. It leaves open what a longer run or another loss would do.
+
+#### What survives a chain of gates?
+
+Suppose each stage can pass along only a fraction $\alpha_j$ of the incoming signal. Then $k-1$ transitions retain $\alpha_{\mathrm{eff}}=\prod_{j=1}^{k-1}\alpha_j$. This accumulated loss is called *fidelity debt*. Nine transitions at $1/2$ leave one part in 512.
+
+For example, try to recover $xy$ from two noisy signs $xN_1,yN_2$. Suppose $N_1,N_2$ are independent signs, independent of the inputs, and each flips its input with probability $1/4$. Each has mean $1/2$. The product agrees with $xy$ when neither sign flips or when both flip, with probability $(3/4)^2+(1/4)^2=5/8$. Its correlation with $xy$ is $2(5/8)-1=1/4$, the product of the two mean signs. Shared noise would change this calculation. If the same sign flips both inputs, their product is always right.
+
+For a mean estimated from $n$ independent samples of fixed variance $s^2$, the standard error is $s/\sqrt n$. To compensate for a signal 512 times smaller requires $512^2=262{,}144$ times as many samples. A second route carrying the original feature would invalidate the scalar model. A change in noise variance would change the sample calculation.
+
+A different question is how many noisy statistical queries it takes to find an unknown Boolean parity. Lower bounds for the family of **all** parities need not apply at fixed degree $k$, where there are only $\binom{d}{k}$ candidate supports, polynomial in $d$.
+
+In the sign example, learning $x$ quickly did nothing to slow down $y$. Their updates were independent. How could we tell if early success on one feature actually suppressed another?
 
 #### Sources and contributions for Chapter 12
 
@@ -70,58 +158,146 @@ Evaluate the negative-correlation loss $\mathcal{J}(v) = -\mathcal{C}(u, v)$ mov
 ##### Project records
 
 - [LocalSymmetry / Gnomon (2026), PARITY-DYN-02 outcomes](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_neural_lab.json#L483-L510). The recorded finite difference is −1.47355086. Hit fractions are 1 and 0 for a partial anchor and a frozen orthogonal parent. The median time for the first condition is 3.16.
-- [LocalSymmetry / Gnomon (2026), Neural discovery lab](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/neural_discovery_lab.py#L349-L418). The code sets dimension 64 and 128 repetitions and records the first crossing of 0.1. The result file records a protocol hash. This review did not establish when the protocol was frozen.
+- [LocalSymmetry / Gnomon (2026), Neural discovery lab](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/neural_discovery_lab.py#L349-L418). The code uses dimension 64 and 128 starts and records the first crossing of 0.1. The protocol hash in the result file cannot date the protocol independently.
 
 ---
 
-## Chapter 13 — When Learning One Pattern Prevents Learning Another
-### *Riccati Dynamics and Unequal Learning Times, Coverage vs. Weight Decay, Environment Agreement, and the `ShiftDepth` Shortcut Catch*
+## Chapter 13 · When Learning One Pattern Prevents Learning Another
+### *Delayed growth, regularization and shortcuts across environments*
 
 > **Badges:** `[PROVED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
 
 [Sources and contributions](#sources-and-contributions-for-chapter-13)
 
-> **TL;DR — Diagnostic Card**
-> - **Symptom:** A wide neural network fits the training set cleanly — even achieving 100% validation accuracy — yet collapses to 0% under a slight change in task depth or deployment environment.
-> - **Hidden Cause:** Even independent quadratic modes can reach their targets at very different times. Weight decay can drive a weak mode to zero, and a shortcut shared by the training and validation splits can hide a failure under a change in depth.
-> - **Core Law.** At the strong mode’s halfway time, the weaker mode scales as $\Theta(c_0^{1-\alpha_2/\alpha_1})$ for fixed teacher eigenvalues. In the standardized two-feature model, the coefficient on the squared invariant residual becomes $C_{\mathrm{env}}=1-\bar\rho^2+\lambda\operatorname{Var}_\omega(\rho_e)$.
-> - **5-Minute Check:** Always include an equal-parameter baseline AND a depth/environment-shifted control (`ShiftDepth`) before celebrating 100% benchmark accuracy.
+#### Did the first feature hold the second one back?
 
-#### Opening Failure & Intuition
+At time $2.30$ a network has learned half of one pattern and only about $12\%$ of another. Remove the stronger pattern from the task and start over. When will the weaker one reach the same point?
 
-Suppose you train a 256-neuron network from perfectly isotropic random weights on a task with two genuine signals: strong $\alpha_1 = 1.0$ and weaker $\alpha_2 = 0.2$. Surely 256 neurons keep ample capacity on $\alpha_2$? By the time the stronger mode is half-learned, the weaker one can still be tiny. It grows throughout the run. Its value at this checkpoint tends to zero as the initialization scale tends to zero.
+In our first model it gets there at precisely the same time. In the second, an easy predictor can slow the other feature down. To tell the two cases apart, we need to see where the gradient comes from.
 
-Even more vividly, consider a real bug we caught in our own Stage 2 looped-Transformer benchmark (`Qwen/Qwen3-4B` register-tracking pilot, 2026):
-- In **v1** of our synthetic multi-hop register-tracking generator, both a looped model (`G3`) and an equal-parameter nonrecurrent control (`B3`) shot straight to **`100.0%` accuracy** on in-distribution validation (`confirm_id`) AND **`100.0%` accuracy** on a reformatted prompt (`shifted_format`)!
-- Yet on the reported **`shifted_depth`** split (changing hop count from $5 \to 7$), **BOTH models collapsed to `0.0%`!!**
-- Why? One subtle line in the data generator (`chain_vars = [vars_used[i % n_vars] ...]`) caused the target variable to inherit the *first printed digit* whenever `hops < n_vars`, and always overwrite it when `hops == n_vars`. Both models’ scores are consistent with that shortcut. To identify the rule they used, vary the first digit while holding the correct final value fixed. Without our equal-parameter `B3` control and `ShiftDepth` anti-shortcut gate, a naive evaluation would have reported a spurious `100%` breakthrough.
+#### Two quadratic features that learn independently
 
-#### Exact Mathematics Built From Basics
+Let $X_1,X_2$ be independent standard normal variables. The features $U_j=(X_j^2-1)/\sqrt2$ have mean zero and variance one. A teacher gives the answer $U_1+0.2U_2$. Our student predicts $c_1U_1+c_2U_2$, where $c_j=w_j^2$. Here $w_j$ is what we train. We will write $\alpha_j$ for the target coefficient, so $\alpha_1=1$ and $\alpha_2=0.2$.
 
-##### 1. The Riccati Equation and Unequal Learning Times
-For $X\sim\mathcal N(0,I_d)$ and symmetric $D$ with $\alpha_1>\alpha_2>\cdots>0$, define $Y_D=(X^\top D X-\operatorname{tr}D)/\sqrt2$. Use the same formula for the student $C=W^\top W$. The Gaussian second moment gives $\mathcal L=\tfrac14\mathbb E[(Y_C-Y_D)^2]=\tfrac14\|C-D\|_F^2$, so $\dot W=W(D-C)$. Differentiating $C$ gives the matrix equation below. For $C(0)=c_0 I$ with $0<c_0<\min(\alpha_1/2,\alpha_2)$, the matrices commute and each mode follows its own logistic curve.
-$$\dot C = D C + C D - 2 C^2 \quad \Longleftrightarrow \quad \dot c_j = 2\alpha_j c_j - 2 c_j^2, \qquad c_j(t) = \frac{\alpha_j c_0}{c_0 + (\alpha_j - c_0)e^{-2\alpha_j t}}.$$
-At time $T_1 = \frac{1}{2\alpha_1}\log((\alpha_1 - c_0)/c_0)$ when dominant mode $\alpha_1$ reaches half-saturation ($c_1(T_1) = \alpha_1/2$), weaker mode $\alpha_2$ sits at:
-$$c_2(T_1)\sim \alpha_1^{\alpha_2/\alpha_1} c_0^{\,1-\alpha_2/\alpha_1}\xrightarrow{c_0\downarrow0}0.$$
-Now compare two regularizers:
-- **Ordinary weight decay** $\frac{\lambda}{2}\|W\|_F^2$ shifts every growth rate to $\alpha_j - \lambda$ — **permanently killing** every genuine mode with $\alpha_j \le \lambda$.
-- **Coverage regularization** $\frac{\gamma}{4}\|C - \tau I\|_F^2$ produces steady state $C_\infty = \frac{D + \gamma\tau I}{1 + \gamma}$, guaranteeing a strict measurement floor $\lambda_{\min}(C_\infty) \ge \frac{\gamma\tau}{1 + \gamma} > 0$ in every direction!
+Measure loss by one quarter of the mean squared error. This choice fixes the unit of time. Independence removes the cross term, giving
 
-##### 2. Shortcut Starvation & Unit-Normalized Environment Agreement
-Let $S,G$ have mean zero and unit variance in each environment, with $\rho_e=\mathbb E_e[SG]$, and let $\bar\rho=\sum_e\omega_e\rho_e$ for nonnegative weights summing to one. For residual $r=aS-bG$, the shortcut optimum is $a=b\bar\rho$. The pooled mean square is then $b^2(1-\bar\rho^2)$. The normalized population moment $g_e=\mathbb E_e[Sr]/\mathbb E_e[S^2]=a-b\rho_e$ has variance $b^2\operatorname{Var}_\omega(\rho_e)$. Hence the minimized objective below is $b^2 C_{\mathrm{env}}/2$. The sample normalization needs a positive second moment in each environment. The same correlation formula holds exactly for samples standardized within each environment.
+$$\mathcal L=\tfrac14\left[(w_1^2-\alpha_1)^2+(w_2^2-\alpha_2)^2\right].$$
 
-When training spans multiple environments with *same-sign* varying correlations — e.g., $\rho_1 = +0.995$ and $\rho_2 = +0.85$ (so environment reweighting cannot cancel them!) — normalize the shortcut per environment via $P_i := S_i / \widehat{\mathbb{E}}_{e(i)}[S^2]$ so $\frac{1}{n_e}\sum_{i \in e} P_i S_i = 1$ identically in every environment, and penalize inter-environment variance of $g_e := \frac{1}{n_e}\sum_{i \in e} P_i r_{\theta, i}$:
-$$\mathcal{J}(\theta) = \frac{1}{2}\sum_e \omega_e \mathbb{E}_e[r_\theta^2] + \frac{\lambda}{2}\operatorname{Var}_\omega(g_e) \quad \Longrightarrow \quad C_{\mathrm{env}} = 1 - \bar\rho^2 + \lambda\operatorname{Var}_\omega(\rho_e).$$
-In our reported benchmark `SHORTCUT-CAP-03B` ($\rho = +0.995, +0.85$), both pooled ERM and balanced ERM stalled at shifted MSE **`3.7704`**, while unit-normalized environment agreement slashed shifted MSE **`28,498×`** to **`0.000132`** (`cos = 0.99999`).
+Differentiating with respect to $w_j$ gives $\dot w_j=w_j(\alpha_j-w_j^2)$ under gradient flow. Applying the chain rule once more gives a scalar **Riccati equation** with a logistic solution. For $c_j(0)=c_0>0$ and $\alpha_j>0$,
 
-#### When This Works — and Where It Breaks
-- **Strengths.** With unequal correlations of the same sign, the penalty increases the coefficient of the remaining invariant error even when no mixture cancels the shortcut.
-- **Limits.** Equal correlations across training environments give this penalty zero lift. Different causal models can agree on the observed training distribution, in which case distinguishing them requires additional information. A large penalty also changes the stable step-size range.
+$$\dot c_j=2c_j(\alpha_j-c_j),\qquad c_j(t)=\frac{\alpha_j c_0}{c_0+(\alpha_j-c_0)e^{-2\alpha_j t}}.$$
 
-#### Practitioner Checklist & Next Bridge
-- **Never trust an in-distribution 100% score without a symmetry/depth-shifted control (`ShiftDepth`) and an equal-parameter baseline.**
-- **Compare coverage and weight decay on held-out weak signals.** A positive Gram floor preserves directions, including ones that may carry only noise.
-- *Next:* Chapter 14 shows how to check a discovery for selection bias, numerical error and lost signal.
+One way to solve it is to set $p=1/c_j$. Then $\dot p=2-2\alpha_jp$, the same linear decay as in Chapter 12 after subtracting $1/\alpha_j$. The other mode never enters the equation. Even a student trained on $0.2U_2$ alone follows exactly this curve for $c_2$.
+
+It will help to write the weights as a matrix $W$. In this example $W=\operatorname{diag}(w_1,w_2)$, its Gram matrix is $C=W^\top W=\operatorname{diag}(c_1,c_2)$ and the teacher matrix is $D=\operatorname{diag}(1,0.2)$. A wider student with $C(0)=c_0I$ follows the same two curves.
+
+<!-- PROOF_START: Why the same curves describe a wide quadratic network -->
+For $X\sim\mathcal N(0,I_d)$ and symmetric $M$, put $Y_M=(X^\top M X-\operatorname{tr}M)/\sqrt2$. Rotate into an eigenbasis of $M$. The coordinates are again independent standard normals. Each squared coordinate has variance $3-1=2$, so $\mathbb E[Y_M^2]=\sum_j\lambda_j(M)^2=\|M\|_F^2$.
+
+Take a positive semidefinite teacher $D$ and a student $C=W^\top W$, where each row of $W$ is a hidden unit's weight vector. Then $\mathcal L=\tfrac14\mathbb E[(Y_C-Y_D)^2]=\tfrac14\|C-D\|_F^2$. Since $dC=(dW)^\top W+W^\top(dW)$, the gradient is $W(C-D)$. Differentiating $W^\top W$ gives the matrix Riccati equation
+
+$$\dot W=W(D-C),\qquad \dot C=DC+CD-2C^2.$$
+
+If $C(0)=c_0I$, the flow stays diagonal in a fixed eigenbasis of $D$. Each diagonal entry satisfies the equation above with the corresponding teacher eigenvalue. This initialization requires at least $d$ rows in $W$ and exactly orthogonal columns of equal length. Random columns with this Gram matrix only **in expectation** need not give the same independent curves.
+<!-- PROOF_END -->
+
+#### How far apart are their halfway times?
+
+Start both modes at $c_0=0.01$. For $c_0<\alpha_j/2$, setting $c_j=\alpha_j/2$ gives
+
+$$T_j=\frac{1}{2\alpha_j}\log\frac{\alpha_j-c_0}{c_0}.$$
+
+The first mode gets halfway at $T_1=\log(99)/2\approx2.30$. At that time $c_2=0.02331$, only $11.66\%$ of $0.2$. The second mode reaches its own halfway point at $T_2=\log(19)/0.4\approx7.36$. A checkpoint between these times can make the learner look selective.
+
+The gap grows as we reduce $c_0$. At $T_1$, the exponential in the second curve is $(c_0/(\alpha_1-c_0))^{\alpha_2/\alpha_1}$. For fixed $0<\alpha_2<\alpha_1$ this term tends to zero more slowly than $c_0$. Keeping the leading term in the denominator gives
+
+$$c_2(T_1)\sim\alpha_1^{\alpha_2/\alpha_1}c_0^{1-\alpha_2/\alpha_1}\quad(c_0\downarrow0).$$
+
+As we reduce the starting scale, the second mode is smaller at this checkpoint. Yet in every run with $0<c_0<0.1$ it eventually reaches half its own target.
+
+#### What changes the final answer?
+
+Ordinary weight decay with $\lambda\ge0$ adds $\tfrac\lambda2\|W\|_F^2$ to the loss. It subtracts $\lambda W$ from $\dot W$. A coverage penalty with $\gamma\ge0$ adds $\tfrac\gamma4\|C-\tau I\|_F^2$ instead, pulling the squared strengths toward $\tau>0$. Its contribution to $\dot W$ is $\gamma W(\tau I-C)$. Each mode now follows $\dot c=2c(a-bc)$ with the following constants.
+
+| Penalty | $a$ | $b$ | Limit from $c_0>0$ |
+|---|---|---|---|
+| None | $\alpha$ | $1$ | $\alpha$ |
+| Weight decay | $\alpha-\lambda$ | $1$ | $\max(\alpha-\lambda,0)$ |
+| Coverage | $\alpha+\gamma\tau$ | $1+\gamma$ | $(\alpha+\gamma\tau)/(1+\gamma)$ |
+
+For the two features above, predict the limiting coefficients with decay $\lambda=0.3$ and with coverage $\gamma=1$, $\tau=0.2$. Does either choice recover the original teacher?
+
+<!-- FIG:slow_modes -->
+
+<!-- PROOF_START: Check the two limits and the boundary case -->
+Decay gives $(0.7,0)$ and coverage gives $(0.6,0.2)$. Both bias the stronger mode. Coverage preserves the weaker coefficient here because its target happens to equal $\tau$.
+
+To check the limit, note the sign of $a-bc$. For $a>0$, a positive coefficient approaches $a/b$. For $a\le0$ it approaches zero. At $a=0$ the curve is $c_0/(1+2bc_0t)$, which decays more slowly than any exponential with positive rate.
+<!-- PROOF_END -->
+
+In the aligned full-rank model, coverage with $\gamma,\tau>0$ yields $C_\infty=(D+\gamma\tau I)/(1+\gamma)$. Its smallest eigenvalue is at least $\gamma\tau/(1+\gamma)$. Even a direction absent from the teacher gets positive weight. This buys the ability to measure that direction at the cost of bias on the present task. A mode initialized at exactly zero in this diagonal model stays there under **all three** rules.
+
+#### When does a shortcut reduce the gradient?
+
+Suppose a scanner leaves a mark $S$ on an image. The actual target $G$ can be learned from the tissue, but the mark already predicts much of it. In each hospital $e$ take $S,G$ to have mean zero, variance one and correlation $\rho_e$. Average hospitals with nonnegative weights $\omega_e$ summing to one, and write $\bar\rho=\sum_e\omega_e\rho_e$.
+
+Consider a learner that predicts $aS+(1-b)G$. The coefficient $b$ measures how much of the target remains to be learned. This simple model lets us ask what would happen if the scanner coefficient were easy to fit. For each fixed $b$ the residual is $r=aS-bG$. Complete the square to get
+
+$$\sum_e\omega_e\mathbb E_e[r^2]=(a-b\bar\rho)^2+b^2(1-\bar\rho^2).$$
+
+At the best scanner coefficient $a=b\bar\rho$, the gradient of half the mean square with respect to $b$ is $b(1-\bar\rho^2)$. Without the scanner term it would be $b$. When $\bar\rho=0.99$, only $1.99\%$ of this gradient remains. If we refit $a$ continuously to its optimum, reducing $b$ by a given factor takes about 50 times as long. At $\bar\rho=1$ the observed data cannot distinguish the two routes. This time the competing predictor changes the learning signal itself.
+
+#### Can the hospitals disagree usefully?
+
+For two equally weighted hospitals with correlations $+0.995$ and $+0.85$, even changing the weights cannot make the average zero. But look at the slope of the loss in each hospital separately. Set
+
+$$g_e=\frac{\mathbb E_e[Sr]}{\mathbb E_e[S^2]}=a-b\rho_e.$$
+
+When $b$ is large, those slopes disagree. Penalizing the variance of the slopes gives
+
+$$\mathcal J=\tfrac12\sum_e\omega_e\mathbb E_e[r^2]+\tfrac\lambda2\operatorname{Var}_\omega(g_e).$$
+
+The common $a$ drops out of the variance, so the best $a$ is unchanged. The minimum over $a$ becomes $b^2 C_{\mathrm{env}}/2$, with
+
+$$C_{\mathrm{env}}=1-\bar\rho^2+\lambda\operatorname{Var}_\omega(\rho_e).$$
+
+Here $\bar\rho=0.9225$ and the variance is $0.0725^2$. Choosing $\lambda=0.8/0.0725^2$ raises the coefficient from about $0.149$ to $0.949$. If all hospitals have the same correlation, the penalty adds nothing. With nearly equal correlations a large $\lambda$ can amplify estimation noise and require a smaller step size.
+
+For samples, divide $S_i$ by the positive sample second moment of $S$ in its own environment to obtain $P_i$. Then $g_e=n_e^{-1}\sum_{i\in e}P_i r_i$ has derivative one with respect to $a$ in every environment. The penalty cannot favor one value of $a$ merely because sample scales differ. The correlation formula holds exactly for samples centered and standardized within each environment.
+
+**A synthetic test.** In `SHORTCUT-CAP-03B` the learner had to find an unknown unit vector $w_*$ in 24 dimensions, up to sign. Take $X\sim\mathcal N(0,I_{24})$. The clean target is $G=((w_*^\top X)^2-1)/\sqrt2$. We added an independent baseline term and noise to $G$. On each fold we subtracted a baseline prediction fitted on other folds. We fitted the following predictor to the resulting residuals.
+
+$$aS+\frac{(w^\top X)^2-\|w\|^2}{\sqrt2}.$$
+
+We used 3,072 observations at each training correlation above. All three fits started at $a=0$ with the same random $w$ of length $0.04$. The step sizes were $0.8$ for $a$ and $0.10$ for $w$. After 80 updates we compared predictions with the clean $G$ on 12,000 fresh examples where the shortcut correlation was $-0.999$.
+
+| Training objective | Fitted shortcut coefficient $a$ | Mean squared error after the shift |
+|---|---:|---:|
+| Pooled least squares | 0.9184 | 3.7704 |
+| Equal weight per environment | 0.9184 | 3.7704 |
+| Equal weight plus agreement | 0.0050 | 0.000132 |
+
+The first two objectives coincide because the samples are already balanced. The agreement fit reached an absolute cosine of $0.99999$ with the true direction. Its error was about 28,500 times smaller in this run. The calculation of $C_{\mathrm{env}}$ explains the incentive in a scalar model. Predicting that error ratio would also require modeling the search for $w_*$ and the training budget.
+
+#### What if the test shares the shortcut?
+
+A register-tracking task asks a model to follow a sequence of assignments and report a final digit. In version 1 of our Qwen3-4B pilot the first printed digit predicted the answer on both the training examples and the reformatted test. We compared a looped model (`G3`) with a nonrecurrent model of equal parameter count (`B3`).
+
+| Test | B3 accuracy | G3 accuracy |
+|---|---:|---:|
+| Original format, five hops (`confirm_id`) | 100% | 100% |
+| New format (`shifted_format`) | 100% | 100% |
+| Seven hops (`shifted_depth`, or `ShiftDepth`) | 0% | 0% |
+
+The generator reused variable names cyclically via `vars_used[i % n_vars]`. With fewer hops than variables, the target inherited the first digit. At seven hops the chain reached the same variable again and overwrote it. Both scores fit the shortcut explanation. A different length-dependent error could also fit them.
+
+**Design a test.** The first digit is 3 and a later assignment makes the correct answer 8. Which digit would you change to distinguish copying the first digit from following the assignments?
+
+<!-- PROOF_START: Separate the two predictions -->
+Change the first digit to 6 while holding the final assignment at 8. A copier changes its answer from 3 to 6. A correct tracker gives 8 both times. Now leave the first digit at 6 and change the final assignment to 2. This second comparison checks that the model follows the final value. Use the same hop count throughout so length cannot distinguish the two tests.
+<!-- PROOF_END -->
+
+In the pilot the original score alone could have hidden a shortcut. A failed test also leaves several explanations. Chapter 14 takes a model that has stopped naming digits and asks how much it still knows about them.
 
 #### Sources and contributions for Chapter 13
 
@@ -140,45 +316,46 @@ In our reported benchmark `SHORTCUT-CAP-03B` ($\rho = +0.995, +0.85$), both pool
 
 ##### Project records
 
-- [LocalSymmetry / Gnomon (2026), SHORTCUT-CAP-03](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_neural_lab.json#L693-L825). Case 3B records the two ordinary arms at 3.770439 and the normalized arm at 0.000132305 shifted MSE. The large ratio is specific to this synthetic setup. The register study requires a separate run record.
+- [LocalSymmetry / Gnomon (2026), SHORTCUT-CAP-03](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_neural_lab.json#L693-L825). The [experiment code](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/neural_discovery_lab.py#L442-L642) defines the shift, objective and clean target. Case 3B records 3.770439 shifted MSE for both least-squares fits and 0.000132305 for the fit with agreement. The register pilot is a separate project report. The book does not include its run-level records.
 
 ---
 
-## Chapter 14 — How to Know Whether a Hidden Signal Is Real
-### *Empirical Whitening, Dense-Signal Floors, the Four-Certificate Gate, Denominator Traps, and BF16 Precision Audits*
+## Chapter 14 · How to Know Whether a Hidden Signal Is Real
+### *Reading, changing and testing a model's answers*
 
-> **Badges:** `[PROVED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
+> **Badges:** `[PROVED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]` · `[FAILED GATE]`
 
 [Sources and contributions](#sources-and-contributions-for-chapter-14)
 
-[The handwritten 7](#opening-failure-intuition) · [Checking the evidence](#checking-the-evidence) · [Changing the scores](#change-one-answer-and-keep-the-others) · [Following a letter](#can-we-read-a-decoder-s-intermediate-answer) · [The 66 neurons](#can-the-same-neurons-explain-and-move-an-answer) · [The drawer experiment](#where-was-the-letter)
-
-> **TL;DR — Diagnostic Card**
-> - **Symptom:** A freshly discovered feature or causal-intervention metric shows an exciting effect ($p < 10^{-6}$ or a large interaction term), yet fails to replicate in deployment or vanishes under higher precision.
-> - **Hidden Cause:** Four silent traps ruin real ML studies: (1) post-selection / row-splitting leakage, (2) forced low-rank distillation destroying dense signals, (3) miscounted effective sample denominators, and (4) low-precision floating-point (`BF16`) ULP floors faking causal interactions.
-> - **Core Law (Four-Certificate Gate):** Do ALL adaptive search, whitening, and distillation strictly inside an entity-split Discovery partition; freeze candidates (keeping undistilled dense models eligible!); certify strictly on independent Confirmation + Shifted Deployment splits with precision-floor controls.
-> - **5-Minute Check:** Split at the entity level, log exact scored-position denominators, and rerun any small mechanistic perturbation in FP32 to verify it sits comfortably above 1 ULP.
-
-#### Opening Failure & Intuition
+#### The answer disappeared. Did the distinction?
 
 A student writes a 7. Yesterday the network answered **seven**. Today it answers **odd**. If we ask whether the mark was a 1 or a 7, can the network still tell us?
 
-#### The answer disappeared. Did the distinction?
+Read the answer the model volunteers. Then keep its hidden state and fit a different reader. Finally, change the input while holding everything else fixed and follow the distinction through every route to the answer. The first experiment measures behavior, the second measures access, and the third can locate a loss.
 
-There are three experiments here. Read the answer the model volunteers. Keep its hidden state and fit a different reader. Finally, change the input while holding everything else fixed and follow the distinction through every route to the answer. The first experiment measures behavior, the second measures access, and the third can locate a loss.
+The experiments in this chapter ask successively more of a hidden state. Choose a test by the claim you want to make.
+
+| Question | Test |
+|---|---|
+| Can a new reader still name the digit? | [Fit it to the old scores.](#a-handwriting-experiment-with-a-failed-prediction) |
+| Will that result hold for a new writer? | [Check which observations are independent.](#checking-the-evidence) |
+| Can we teach a new task and protect some old answers? | [Preserve the odds inside a group.](#change-one-answer-and-keep-the-others) |
+| Does an intermediate result travel to a different problem? | [Exchange one step of a lookup.](https://localsymmetry.github.io/hidden-information-book/ch14.html#can-we-read-a-decoder-s-intermediate-answer) |
+| Can we move one fact without moving another? | [Give the donor a conflicting second fact.](#can-we-change-one-fact) |
+| Do the same neurons explain and change a prediction? | [Compare recomputation with replay.](#can-the-same-neurons-explain-and-move-an-answer) |
+| Did the model change its choice or just its spelling? | [Score each letter with and without a leading space.](#where-was-the-letter) |
 
 ##### Two features and a switch
 
 Let $u,v$ be independent fair signs. The original log-odds are $1.2u+v$. Training now rewards $1.2u$. An encoder that sends $(u,v)$ to a reader with weights $(1.2,0)$ gives the same answer as an encoder that sends $(u,0)$ to a reader with weights $(1.2,1)$. Only the first can answer our old question about $v$.
 
-**Why can training look like pruning?** With a positive target distribution $q$, the excess population loss of supervised fine-tuning (SFT) is $D_{\mathrm{KL}}(q\Vert p)$. In an idealized model of reinforcement learning from human feedback (RLHF), a positive reference policy $p_0$, reward $r$ and penalty $\beta>0$ give
+**Why can training look like pruning?** For a positive target distribution $q$ and positive model probabilities $p$, the excess population log loss of supervised fine-tuning (SFT) is $D_{\mathrm{KL}}(q\Vert p)=\sum_iq_i\log(q_i/p_i)$. An idealized model of reinforcement learning from human feedback (RLHF) uses a positive reference policy $p_0$, reward $r$ and penalty $\beta>0$. Its objective and optimizer on the probability simplex are
 
-$$
-J(p)=\sum_i p_i r_i-\beta D_{\mathrm{KL}}(p\Vert p_0),\qquad
-q_i=\frac{p_{0i}e^{r_i/\beta}}{\sum_j p_{0j}e^{r_j/\beta}}.
-$$
+$$J(p)=\sum_i p_i r_i-\beta D_{\mathrm{KL}}(p\Vert p_0),\qquad q_i=\frac{p_{0i}e^{r_i/\beta}}{\sum_j p_{0j}e^{r_j/\beta}}.$$
 
-Substitute $\log q_i$ to obtain $J(q)-J(p)=\beta D_{\mathrm{KL}}(p\Vert q)$. Choosing $r_i=\beta\log(q_i/p_{0i})$ makes the unrestricted optima coincide. A relative penalty of $5\beta$ cuts one answer's odds against another by a factor of about 148. An answer can virtually vanish from ordinary samples. Nothing in the calculation requires deleting a weight, and a reward favoring a rare answer can increase diversity. The comparison holds for distributions over a specified outcome set. Real feedback pipelines add reward estimation, sampling, and optimization effects. See [Rafailov et al., equations 4 and 5](https://arxiv.org/abs/2305.18290).
+Substitute $\log q_i$ to obtain $J(q)-J(p)=\beta D_{\mathrm{KL}}(p\Vert q)$. Choosing $r_i=\beta\log(q_i/p_{0i})$ makes the unrestricted optima coincide. Notice the order of the arguments in the two divergences.
+
+A relative penalty of $5\beta$ cuts one answer's odds against another by a factor of about 148. An answer can virtually vanish from ordinary samples without any requirement to delete a weight. A reward favoring a rare answer can increase diversity. The comparison holds for distributions over a specified outcome set. Real feedback pipelines add reward estimation, sampling and optimization effects. See [Rafailov et al., equations 4 and 5](https://arxiv.org/abs/2305.18290).
 
 ##### A prediction you can test before training
 
@@ -186,17 +363,25 @@ Make the encoder emit $av$ and the reader multiply by $b$. The new log-odds are 
 
 For simultaneous gradient descent in exact arithmetic, they never do. Write $g=ab$ and let $L$ be either excess loss above, with $\beta=1$. A step of size $h$ gives
 
-$$
-a^+=a-h\eta_a bL'(g),\qquad b^+=b-h\eta_b aL'(g).
-$$
+$$a^+=a-h\eta_a bL'(g),\qquad b^+=b-h\eta_b aL'(g).$$
 
 Swapping the factors and their rates swaps the next two factors. Induction preserves the product. This compares the two rate schedules within each objective.
 
-The continuous-time limit explains where the signal goes. Differentiate $D=a^2/\eta_a-b^2/\eta_b$ to get $\dot D=0$. Also $\dot g=-(\eta_a b^2+\eta_b a^2)L'(g)$. For the supervised loss, each example contributes $v[\sigma(1.2u+gv)-\sigma(1.2u)]$ to $L'(g)$. For the policy loss it contributes $g\sigma'(1.2u+gv)$. Both have the sign of $g$. Starting from 1, the product decreases to zero since a nonzero limit would keep the speed bounded away from zero.
+The continuous-time limit explains where the signal goes. Both $a^2/\eta_a$ and $b^2/\eta_b$ have derivative $-2abL'(g)$. Their difference $D=a^2/\eta_a-b^2/\eta_b$ stays constant, even as the product changes.
 
-With $(\eta_a,\eta_b)=(1/4,1)$, $D=3$ and the limiting encoder amplitude is $\sqrt{3}/2$. Reverse the rates and the encoder tends to zero. The prediction histories agree, yet the two hidden signals tolerate very different amounts of noise. At a nonzero amplitude, even a tiny noiseless sign still carries the bit. The invariant describes gradient flow. Finite updates retain the swap symmetry but generally change $D$. This is a scalar application of [layer balance](https://papers.nips.cc/paper_files/paper/2018/hash/fe131d7f5a6b38b23cc967316c13dae2-Abstract.html).
+$$\dot g=-(\eta_a b^2+\eta_b a^2)L'(g).$$
+
+Write $\sigma$ for the logistic function. For the supervised loss, each example contributes $v[\sigma(1.2u+gv)-\sigma(1.2u)]$ to $L'(g)$. For the policy loss it contributes $g\sigma'(1.2u+gv)$. Both have the sign of $g$. Starting from 1, the product decreases to zero since a nonzero limit would keep the speed bounded away from zero.
+
+With $(\eta_a,\eta_b)=(1/4,1)$, we have $4a^2-b^2=3$. This rules out $a\to0$. Thus $b\to0$ and the limiting encoder amplitude is $\sqrt{3}/2$. Reverse the rates and the encoder tends to zero. The prediction histories agree, yet the two hidden signals tolerate very different amounts of noise. The invariant describes gradient flow. Finite updates retain the swap symmetry but generally change $D$. This is a scalar application of [layer balance](https://papers.nips.cc/paper_files/paper/2018/hash/fe131d7f5a6b38b23cc967316c13dae2-Abstract.html).
 
 <!-- EXPLORE:readers -->
+
+**How much noise would hide the sign?** A new reader sees $av+\delta$ with $|\delta|\le0.1$. For what positive $a$ can it recover $v$ on every trial?
+
+<!-- PROOF_START: Draw the two possible intervals -->
+The intervals are $[-a-0.1,-a+0.1]$ and $[a-0.1,a+0.1]$. They are disjoint exactly when $a>0.1$. Then the sign of the observation works. At or below that threshold the observation zero can arise from either input. A noiseless reader still succeeds for every $a>0$.
+<!-- PROOF_END -->
 
 ##### A handwriting experiment with a failed prediction
 
@@ -204,66 +389,115 @@ We trained a 64-input network with 32 tanh units and ten digit logits. Then we d
 
 | Method | Parity accuracy | Parity log loss in nats | Raw digit accuracy | Digit accuracy after refit |
 |---|---:|---:|---:|---:|
-| Original model, group probabilities by parity | 98.91% | 0.030 | 97.82% | — |
+| Original model, group probabilities by parity | 98.91% | 0.030 | 97.82% | No refit |
 | Full SFT | 91.29% | 0.207 | 36.35% | 78.64% |
 | SFT with frozen hidden layer | 92.46% | 0.199 | 27.05% | 97.82% |
 
-**What surprised us.** We predicted at least 80% median digit recovery after full tuning. Only two of ten seeds reached it. The old head itself scored 17.76% on the changed hidden states. Refitting recovered a great deal, yet left a gap. The frozen model gave the worst raw digit answers and the best recovery among the adapted models. Ranking hidden damage by the visible answer would have reversed the conclusion.
+We predicted at least $80\%$ median digit recovery after full tuning. Only two of ten seeds reached it. The old head itself scored $17.76\%$ on the changed hidden states. Refitting recovered much of the gap. The frozen model gave the worst raw digit answers and the best recovery among the adapted models. Ranking hidden damage by the visible answer would have reversed the conclusion.
 
-**Which model would you ship?** If the only new request is parity and you know the mapping, add the original odd probabilities. That costs no training. Even smoothing the grouped probabilities toward the prescribed target gave 98.91% parity accuracy and 0.048 nats. These are parity metrics. A requirement to hide within-parity preferences would call for a separate output rule, such as distributing each group mass uniformly.
+**What if we only need parity?** Add up the original probabilities of the odd digits. That costs no training. Even smoothing the grouped probabilities toward the prescribed target gave $98.91\%$ parity accuracy and $0.048$ nats. A requirement to hide within-parity preferences would call for a separate output rule, such as distributing each group mass uniformly.
 
 These are medians over ten starts on one shared image split, 1,200 training and 597 test examples. No exact image occurred on both sides. Writer independence was not established. The experiment re-splits [scikit-learn's copy](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html) of the [UCI handwritten digits](https://doi.org/10.24432/C50P49) by Alpaydin and Kaynak. It measures supervised adaptation in a small network. The RLHF discussion above is a mathematical comparison. [Run the experiment and inspect its controls](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs).
 
-##### Two traps for a hidden-state audit
+##### What does a failed reader rule out?
 
-**A failed reader.** On $x\in\{-2,-1,1,2\}$, the state $(1,x^3)$ is invertible in $x$. A linear reader of that state predicting $x$ has minimum total squared error $72/65$. A cube-root reader has zero. An earlier tap carrying $x$ would also solve it. A better tap can therefore reveal a limitation of the reader. To certify erasure of a randomized bit on a finite deterministic domain, check that both values produce identical states for every fixed context at a complete cut, including any skips, cached states and accessible input.
+For $x\in\{-2,-1,1,2\}$, the state $(1,x^3)$ is invertible in $x$. Fit an affine function of $x^3$ to predict $x$ by least squares. Symmetry gives intercept zero. The slope is $\sum x^4/\sum x^6=34/130$. The minimum **total** squared error is $10-34^2/130=72/65$. A cube-root reader has zero error. Moving the linear reader to an earlier layer that stores $x$ would also solve the task.
 
-**A false sample size.** Six independent entities give 15 pair comparisons. Suppose the observed ranks are $(2,1,4,3,5,6)$ against a fixed ascending order. There are 13 concordant pairs. Calling those pairs independent gives a one-sided binomial tail of $121/32768\approx0.00369$. Under a null in which all six ranks are exchangeable, exactly 20 of 720 permutations have at most two inversions, giving $0.02778$. At a 1% cutoff the decision changes. The comparisons share entities. Freeze the independent unit, tie rule and allowed permutations before fitting.
+To establish erasure of a bit on a finite deterministic domain, we can check that both values produce identical states for every fixed context at a **complete cut**. That means including every route to later computation, even skip connections, cached states and any input the model can read again.
 
 ### Checking the evidence
 
-The handwriting test used 597 images. How many independent writers did those images represent? That is the number we need if we want to know how the result travels to a new writer.
+The handwriting test used 597 images. How many different writers produced them? Did any also supply training images? To measure performance on new writers, keep each writer’s images together and give the test its own writers.
 
-Four cases from the project show how a measurement can give a misleading answer.
+#### Are fifteen pairs fifteen trials?
 
-1. **Row-splitting instead of entity-splitting (`40.6×` illusion):** Splitting child transactions instead of parent customers on pure noise (`REL-PARENT-06`) produced a fake validation MSE of **`0.0246`** vs. true unseen-parent MSE **`1.000`**!
-2. **Mandatory low-rank distillation (`95%` signal loss):** On a genuinely *dense* isotropic quadratic signal $Y = (\|Z\|^2 - d)/\sqrt{2d}$ ($d = 40$, `NEURAL-DISTILL-04`), Eckart–Young proves **every rank-$r$ distilled formula loses at least $1 - r/d$ variance**: forcing rank-2 distillation crashed $R^2$ from **`0.9974 → 0.0478`**, throwing away a real discovery!
-3. **The Wrong-Denominator Trap (`2,040` vs. `4,096`):** In our early GGUF calibration probes, nominal calibration logs reported `4,096` input tokens across 8 windows of length 512. Auditing exact top-1 agreement fractions (`1797/2040 = 88.088%`, `1821/2040 = 89.265%`) revealed that `llama-perplexity` scored only the second half of each window: **`8 × 255 = 2,040` scored positions** — meaning `P99` KL was controlled by just **~20 extreme tokens** across only **8 context windows**. Treat the windows as independent only if their sampling supports it.
-4. **The `BF16` Sub-ULP Precision Illusion (`~450×`–`~890×` fake signal!):** During our 3-way factorial causal-cut experiment on `Qwen/Qwen3.8-27B` (`EXT-13`), evaluating a small single-token perturbation ($\sim 0.004$/element) across a `104 × 5120` suffix in raw `BF16` — where 1 ULP near unity is **`~0.0078125`** — gave `‖mlp_u - mlp_s‖ = 0.677` in a zero-perturbation comparison. Changes in reduction order are a possible source of the discrepancy. See [PyTorch’s numerical accuracy notes](https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html). That noise spuriously inflated our sanity gate (`Gate 3 = 1.34`) and faked a massive non-additive interaction (`I = 1.34`). Switching the 4-layer measured core to **FP32** (keeping exact BF16 prefix states) immediately dropped `Gate 3` **`~450×`** on `M_9` (`1.34 → 0.0030`) and **`~890×`** on `M_8` (`1.34 → 0.0015`), and collapsed the fake interaction to `8.3 × 10⁻⁶`!
+Six independent people give fifteen pair comparisons. Suppose their observed ranks are $(2,1,4,3,5,6)$ against a fixed ascending order. Thirteen pairs agree. At a one-sided 1% cutoff, would you reject random ordering?
 
-#### Exact Mathematics Built From Basics
+<!-- PROOF_START: Count the permutations before choosing a test -->
+Treating the pairs as independent fair trials would give a binomial tail of $(1+15+105)/2^{15}\approx0.00369$. But each person appears in five pairs. Under a null in which all six ranks are exchangeable, count permutations with at most two inversions instead.
 
-##### The Four-Certificate Discovery Protocol
-Freeze the candidate list and the analysis before examining independent confirmation data. Conditional on discovery, the confirmation tests then address a fixed list. Correct for the claims tested on confirmation, regardless of how many models were tried on discovery.
+One order has no inversions. Five have one inversion, one for each adjacent swap. For exactly two inversions, build the order by inserting the numbers from smallest to largest. Inserting one number two places back gives four choices, 3 through 6. Inserting two numbers one place back gives $\binom52=10$ choices. Thus there are $1+5+4+10=20$ qualifying orders out of $6!=720$. The one-sided probability is $0.02778$. At 1% the permutation test does not reject.
+<!-- PROOF_END -->
 
-1. **Quarantine at the True Deployment Unit BEFORE Looking:** Partition entities (customers, documents, subjects — NEVER child rows!) into **Discovery**, **Confirmation** (multi-environment), and **Untouched Shifted Deployment**.
-2. **Search inside Discovery.** Fit whitening on training folds, using $\widehat\Sigma^{-1/2}$ on supported directions and regularizing small eigenvalues if necessary. For a cross-fitted residual product $(Y-F(B))(A-H(B))$, let $A$ be the probe and set $f_0=\mathbb E[Y\mid B]$, $h_0=\mathbb E[A\mid B]$. Conditional on independent fitted functions, the change in expectation from replacing the true means is $\mathbb E[(F-f_0)(H-h_0)]$, bounded in magnitude by $\|F-f_0\|_2\|H-h_0\|_2$. Freeze a slate of $Q$ candidates, keeping dense models eligible alongside distilled probes.
-3. **Audit Frozen Candidates Across Four Gates:**
-   - **Gate I (Matched-Baseline Novelty):** Test residual prediction on matched-baseline pairs ($B_1 = B_2$, where baseline underfitting cancels identically).
-   - **Gate II (Directional Concordance).** For independent Bernoulli comparisons sharing one success probability, require a one-sided Clopper–Pearson lower bound above 50%, adjusted for the frozen candidate count. For overlapping pairs use the independent entities and a justified randomization or clustered analysis. Define the treatment of ties in advance.
-   - **Gate III (Cross-Environment Stability):** Confirm consistent direction across distinct environments.
-   - **Gate IV (Untouched Shifted Utility):** Verify practical gain on the locked shifted split. Across `666` Clopper–Pearson endpoints in our validation suite, this protocol certified real signals (`51/51` exact, `46/46` empirical, vetoing `dense-Q/rank2` at `LCB = 0.495 < 0.50` while passing `dense-Q/full` at $R^2 = 0.9974$) and passed **`0/18`** pure-null controls!
+There is a related error in splitting data. In `REL-PARENT-06`, each customer was assigned a random sign and each transaction inherited it. A lookup table memorized the sign for every customer seen in training and predicted zero for new customers. Splitting by transaction put $97.54\%$ of test rows in the first category. The squared errors were zero for a known customer and one for a new customer. Their mean was $0.0246$. With all test customers new, it was $1$. The first split answered a different question.
 
-##### Reporting Hygiene Standards (Applied Throughout Parts V–VI)
-- Always log the **exact scored-position denominator** and independent clustering unit (e.g., sequences, not tokens) for bootstrap confidence intervals.
-- Always name the **exact paired statistical test** (e.g., exact two-sided binomial sign test vs. Wilcoxon signed-rank test) alongside discordant win/loss counts.
-- Once a locked confirmation split has been inspected and used to motivate a new hypothesis or algorithm version, **retire it as a historical certification suite** — never treat post-inspection tuning on the same split as fresh preregistered confirmation.
+#### What if the explanation is too small?
+
+Let $Z\sim\mathcal N(0,I_d)$ and let the signal be $Y=(\|Z\|^2-d)/\sqrt{2d}$. The $d$ terms in this sum are independent and each has variance $1/d$. Rotating the coordinates leaves the law and the target unchanged. A centered quadratic predictor $Z^\top BZ-\operatorname{tr} B$ with $B$ symmetric of rank $r$ uses just $r$ directions in an eigenbasis of $B$. The remaining $d-r$ contributions are independent of what it sees. Its mean squared error is at least $1-r/d$, attained by keeping the centered contribution of the first $r$ coordinates. Problem 4.4 gives the matrix calculation.
+
+At $d=40$ the best rank-two quadratic can explain only $5\%$ of the signal variance. In `NEURAL-DISTILL-04` the full quadratic fit reached a centered $R^2$ of $0.9974$ on the clean signal after a change of environment. Its rank-two approximation reached $0.0478$. Requiring a short formula before testing the full model would have discarded most of what the model found.
+
+#### What did the software count?
+
+In a GGUF calibration test the log showed 4,096 input tokens in eight windows of 512 tokens each. The scoring program `llama-perplexity` counted 255 predictions per window, giving $8\times255=2{,}040$ positions. The reported top-choice agreements of $88.088\%$ and $89.265\%$ correspond to $1797/2040$ and $1821/2040$. About twenty scores lie in the upper 1% of this sample. For uncertainty, use the independent sampling unit. Eight windows from one document do not give eight independent documents.
+
+A second example involved a three-way intervention in four layers of `Qwen/Qwen3.8-27B` (`EXT-13`). The intended change was about $0.004$ per element at one token. Near 1 the upward spacing of adjacent BF16 values is $0.0078125$. Even with **no perturbation**, the reported norm of the difference between two computations of a $104\times5120$ suffix was $0.677$. A change in reduction order is one possible source of the discrepancy. See [PyTorch's numerical accuracy notes](https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html).
+
+Recomputing the measured layers in FP32 while reusing the same BF16 prefix changed the numerical control called `Gate 3` from about $1.34$ to $0.0030$ on `M_9` and $0.0015$ on `M_8`. The reported interaction fell from $1.34$ to $8.3\times10^{-6}$. The BF16 result alone therefore gives no reliable estimate of the interaction. These older calibration and precision examples are project reports. The book does not include the per-run traces. Problem 4.3 lets you check the arithmetic independently.
+
+#### How do we test a feature we searched for?
+
+Suppose we tried hundreds of features to find one that orders pairs correctly. Reusing those pairs for a confidence interval would ignore the search. Instead, split by the unit that must be new at deployment. Use one group for discovery and a separate holdout for confirmation in several environments. Reserve a shifted population for a final utility check. Decide in advance how to form pairs, treat ties and score failures.
+
+During discovery, fit preprocessing with the same care as the predictor. For whitening, estimate a training mean $\hat\mu$ and covariance $\widehat\Sigma$. Transform each input with $\widehat\Sigma^{-1/2}(X-\hat\mu)$ on the supported directions. A covariance eigenvalue of $0.0001$ would multiply deviations by 100. Choose any regularization for small eigenvalues inside the training folds. Leave the mean, scales and selected directions fixed for later data.
+
+A useful statistic asks what two measurements share after accounting for a baseline $B$. Let $Y$ be the target and $A$ the proposed probe. Fit $F(B)$ to predict $Y$ and $H(B)$ to predict $A$. Compute $(Y-F(B))(A-H(B))$ on rows withheld from both fits. Repeating this operation with each fold held out is called *cross-fitting*.
+
+<!-- PROOF_START: Why subtract two fitted means? -->
+Write $f_0=\mathbb E[Y\mid B]$ and $h_0=\mathbb E[A\mid B]$. Conditional on the fitted functions, use an independent evaluation row. Expand the product after adding and subtracting the true means.
+
+$$\mathbb E[(Y-F)(A-H)]-\mathbb E[(Y-f_0)(A-h_0)]=\mathbb E[(F-f_0)(H-h_0)].$$
+
+The two cross terms vanish because each true residual has conditional mean zero given $B$. By Cauchy–Schwarz the absolute bias is at most $\|F-f_0\|_2\|H-h_0\|_2$. Both errors enter as a product. Cross-fitting addresses dependence on the fitted means. It does not create independent writers or hospitals.
+<!-- PROOF_END -->
+
+Before looking at confirmation outcomes, freeze the candidates, including any full models whose simpler approximations might fail. Conditional on discovery, the confirmation tests now address a fixed list. Allocate the error budget across the claims you will test on these new data.
+
+The project uses four checks, called Gates I through IV. They concern predictive evidence. The numerical control in the BF16 example is a separate test.
+
+| Check | Question | What to compare |
+|---|---|---|
+| I. Novelty | Can the candidate distinguish cases the baseline treats alike? | Pair cases with equal $B$. Any common term $f_0(B)$ cancels in the difference. |
+| II. Concordance | Does the candidate point the right way? | Compare signs of predicted and observed differences. Require the adjusted lower confidence bound on agreement to exceed one half. |
+| III. Stability | Does the result travel across the confirmation environments? | Compare the direction of the effect in each environment under a prespecified rule. |
+| IV. Shifted utility | Is the improvement large enough to use? | Apply the fixed utility rule to an untouched shifted population. |
+
+For independent Bernoulli trials with a common success probability, Gate II can use a one-sided Clopper–Pearson limit. With $Q$ candidates and one such claim per candidate, a simple Bonferroni rule uses tail probability $\alpha/Q$ to keep the chance of any false rejection at most $\alpha$. For overlapping pairs use an analysis justified by the sampling design, such as the rank permutation test above.
+
+When comparing two predictors on the same independent examples, report wins, losses and ties. A sign test uses the direction of each nonzero difference. A Wilcoxon signed-rank test also uses the ranks of the absolute differences and assumes symmetry under its usual null. Name the test so a reader can reconstruct the comparison. Once results have suggested a change, use fresh data to confirm it.
+
+**Can a prediction point the right way and still make things worse?** Suppose the observed difference is $+1$. A baseline predicts zero. A new model predicts $+3$. The new model gets the sign right but doubles the absolute error. A rule that rewards smaller error would count this as a loss.
+
+For the quadratic experiment, compare the lower confidence limits for agreement in each confirmation environment with the interval for utility after the shift. The project used a threshold of $0.50$ for the utility lower limit.
+
+| Candidate | Agreement, environment 1 | Agreement, environment 2 | Shifted utility interval |
+|---|---:|---:|---:|
+| Full quadratic | 0.9352 | 0.9396 | $[0.8774,0.9085]$ |
+| Rank two | 0.5439 | 0.5352 | $[0.4950,0.5453]$ |
+
+The full model passed all four checks. The rank-two model passed the first three. Its utility interval straddles $0.50$, so the shifted test leaves open whether the model helps.
+
+The project report lists 51 of 51 exact checks passed and 46 of 46 empirical predictions met. Its 37 candidates in three environments had three metrics with two endpoints each, $37\times3\times3\times2=666$ Clopper–Pearson bounds. At a tail allocation of $0.00005$ per valid endpoint, the chance of missing coverage on any endpoint is at most $0.0333$ by the union bound. None of the 18 null candidates passed all four checks. Those 18 outcomes describe these simulations. They cannot certify a general false-positive rate.
 
 ### Change one answer and keep the others
 
 Suppose your handwriting model must now answer a question about the paper. **Did the writer use a lot of ink?** You still want to ask if a mark looks more like a 1 or a 7.
 
-Here is a deliberately awkward interface. Keep the ten digit outputs. Let their total probability on odd digits mean *high ink*. Within the odd group, keep the old odds of 1 against 7, 1 against 9, and every other pair. Do the same within the even group. A product with room for a second output could simply keep the original digit head. The constraint lets us count exactly what we lose when we reuse an output.
+With room for a second output we could keep the original digit reader. Suppose we have to reuse its ten outputs. Let their total probability on odd digits mean *high ink*. Within the odd group, keep the old odds of 1 against 7, 1 against 9, and every other pair. Do the same within the even group. Which comparisons have we given up?
 
 ##### What one extra number buys
 
 Let $b_i>0$ be the original probability of answer $i$. Split answers into disjoint groups $g$, with old masses $B_g=\sum_{i\in g}b_i$. Give a new reader the job of predicting positive group masses $s_g$ summing to one. Leave the old conditional reader frozen. Return
 
-$$
-p_i=s_g\,b_i/B_g,\qquad i\in g.
-$$
+$$p_i=s_g\,b_i/B_g,\qquad i\in g.$$
 
 Dividing two entries cancels the new reader. Conversely, preserving every pair of odds in a group forces the probabilities to be proportional to the original ones, and their sum fixes the factor. This is the unique solution. It is a neural implementation of [Jeffrey conditioning](https://www.cambridge.org/core/books/abs/probability-and-the-art-of-judgment/conditioning-kinematics-and-exchangeability-1988/E06836F98796C52E0F49B0CB20868840). In logits, subtract the old group log-sum-exp and add $\log s_g$. Protect the whole path producing the old conditional scores. Freezing its last matrix while changing its input can still change the odds.
+
+**Try four probabilities.** Start with $(0.54,0.06,0.36,0.04)$, grouped in consecutive pairs. Both winners have odds of nine to one. Give the first group mass $0.2$ and the second $0.8$. Will the old overall winner survive?
+
+<!-- PROOF_START: Calculate the new probabilities -->
+The two conditional distributions are both $(0.9,0.1)$. The new probabilities are $(0.18,0.02,0.72,0.08)$. Both within-group winners survive, but the third answer replaces the first as the overall winner.
+<!-- PROOF_END -->
 
 **Can you recover the original digit?** With the new ten probabilities alone, the old odd mass could have been 0.1 or 0.9. Either choice gives the same output if the two old conditional distributions and new gate are held fixed. Saving the old odd mass $B$ resolves that ambiguity. Divide each new group by its sum and multiply by $B$ or $1-B$. You recover the entire original distribution without knowing the true parity. This costs one real scalar per example for two groups, or you can recompute it if the old path remains available. Ten new probabilities plus one saved number take the same eleven slots as keeping the old ten probabilities and a separate ink output. Near zero, preserve log probabilities before rounding. A rounded zero can destroy this inverse.
 
@@ -271,9 +505,7 @@ Dividing two entries cancels the new reader. Conversely, preserving every pair o
 
 For a gold answer $i$ in group $g$, the log loss splits exactly.
 
-$$
--\log p_i=-\log s_g-\log p(i\mid g).
-$$
+$$-\log p_i=-\log s_g-\log p(i\mid g).$$
 
 A system can get much better at putting its probability on the four offered answer letters without getting better at choosing among them. Log both terms. In a feedback ablation, subtract the terms **on the same prompts**. They can move in opposite directions.
 
@@ -298,7 +530,7 @@ The gate has 32 weights and a bias. It predicts high ink from the frozen hidden 
 
 Each image contributes **two** old winner comparisons, one in each group. Digit given parity supplies the true parity to the evaluator. Overall accuracy supplies no hint. Ties fail the strict winner tests, explaining the last row. The last two models have identical ink probabilities and ink log loss of 0.652 nats. The 51.01% overall score shows why retaining both conditional winners is only part of the job.
 
-We predicted at least 75% ink accuracy and a gap of at most three percentage points behind full tuning. We met only the second condition, so the joint prediction failed. Simply adding a learned shift to the original odd logits also protected every conditional winner, but scored only 46.57% on ink. That reader had to work against the old parity odds.
+We predicted at least 75% ink accuracy and a gap of at most three percentage points behind full tuning. We met only the second condition, so the joint prediction failed. Adding a learned shift to the original odd logits also protected every conditional winner, but scored only 46.57% on ink. That reader had to work against the old parity odds.
 
 **Follow-up after the miss.** We kept the gate training schedule and changed which features it could read. Centering uses training means only.
 
@@ -310,15 +542,15 @@ We predicted at least 75% ink accuracy and a gap of at most three percentage poi
 | Scaled pixels without centering, 64 inputs | 70.18% |
 | Centered pixels, 64 inputs | 98.49% |
 
-**The largest warning is in the last two rows.** With a bias, subtracting a fixed mean changes neither the available affine functions nor the information in the pixels. The jump from 70.18% to 98.49% shows how much fitting can depend on coordinates under a fixed training budget. A poor result from a reader alone cannot certify erasure.
+Compare the last two rows. With a bias, subtracting a fixed mean changes neither the available affine functions nor the information in the pixels. The jump from 70.18% to 98.49% shows how much fitting can depend on coordinates under a fixed training budget. A poor result from a reader alone cannot certify erasure.
 
 The original hidden gate reached 63.65% after ten times as many steps. Its 150-step score of 61.81% exceeded the median 52.44% expected if we shuffled ink labels within each true digit on the test set. A gate given just the standardized pixel sum reached 100%. On the follow-up fits, saving one old group mass restored every original digit decision. The largest absolute probability error was below $10^{-14}$.
 
-**Design lesson.** Give the new question access to the layer where its evidence is easy to read. Keep the old conditional path fixed if those odds must survive. Compare against a direct rule and an ordinary separate head before spending more on training. Here we deliberately chose a pixel-based label. These follow-ups reuse one split. They do not establish erasure in the hidden layer or predict gains on language tasks. [Reproduce the experiment](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/conditional_digits.py).
+The centered pixel reader has direct access to the measurements that define the label. The raw and centered pixel fits do not depend on the digit initialization, so each counts as a single fit. These follow-ups reuse one split. They leave open whether another reader could recover the ink level from the hidden units. [Reproduce the experiment](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/conditional_digits.py).
 
 #### How much loss buys a change of rank?
 
-Take $q=(0.54,0.06,0.36,0.04)$ and divide it into consecutive pairs. Each winner has odds of nine to one. **Which winner is cheaper to dislodge?** The second. The same conditional gap is easier to overturn in a group with less mass. We can calculate exactly how much easier.
+Return to $q=(0.54,0.06,0.36,0.04)$ in consecutive pairs. Each winner has odds of nine to one. **Which winner is cheaper to dislodge?** The second. The same conditional gap is easier to overturn in a group with less mass. We can calculate exactly how much easier.
 
 Here $q$ is any positive comparison distribution on a finite answer set, and $p$ is the new distribution. Write $D$ for KL divergence in nats. To translate the calculation into excess training loss, use the supervised target for $q$ in $D(q\Vert p)$, or the optimal tilted policy for $q$ in $\beta D(p\Vert q)$. Using the old model for $q$ instead measures change from that model.
 
@@ -330,17 +562,16 @@ For one group and one rival, the forward calculation is the mode-estimation boun
 >
 > For $D(q\Vert p)$ use the arithmetic mean $A_C$ in each pool $C$. For $D(p\Vert q)$ use the geometric mean $H_C$. The exact minima are
 >
-> $$
-> \begin{aligned}
-> \min_p D(q\Vert p)&=\sum_C\sum_{i\in C}q_i\log(q_i/A_C),\\
-> \min_p D(p\Vert q)&=-\log Z,\\
-> Z&=1-\sum_C\left(\sum_{i\in C}q_i-|C|H_C\right).
-> \end{aligned}
-> $$
+> $$\min_p D(q\Vert p)=\sum_C\sum_{i\in C}q_i\log(q_i/A_C),$$
+> $$\min_p D(p\Vert q)=-\log Z,$$
+> where $Z$ replaces each pool’s original mass by its size times its geometric mean,
+> $$Z=1-\sum_C\left(\sum_{i\in C}q_i-|C|H_C\right).$$
 >
 > Replace each pooled entry by its mean and leave every other entry alone. In the geometric case divide **all** entries by the same $Z$. These distributions attain the bounds.
 
-**First place.** With $k=1$ only the winner $a$ and runner-up $b$ enter the pool. Their contribution to $1-Z$ is $(\sqrt{q_a}-\sqrt{q_b})^2$. In the opening example these contributions are 0.24 and 0.16. For both winners to lose their strict lead costs at least $-\log(0.60)\approx0.511$ nats in the reverse direction. Adding two separately normalized costs would give the wrong answer. [Chapter 17](https://localsymmetry.github.io/hidden-information-book/ch17.html#4-two-essential-failure-laws-every-practitioner-must-know) uses the forward case to explain how a model with better average fidelity can lose multiple-choice accuracy.
+**First place.** With $k=1$ only the winner $a$ and runner-up $b$ enter the pool. In the first group of our four-answer example the arithmetic solution replaces $(0.54,0.06)$ by $(0.30,0.30)$. Its forward cost is $0.54\log(1.8)+0.06\log(0.2)\approx0.221$ nats. The second group costs only $0.147$ nats. Losing both strict leads costs the sum, about $0.368$ nats.
+
+In the reverse direction the contribution of a pair to $1-Z$ is $(\sqrt{q_a}-\sqrt{q_b})^2$. In the opening example these contributions are 0.24 and 0.16. For both winners to lose their strict lead costs at least $-\log(0.60)\approx0.511$ nats in the reverse direction. Adding two separately normalized costs would give the wrong answer. [Chapter 17](https://localsymmetry.github.io/hidden-information-book/ch17.html#when-can-a-lower-kl-hide-a-wrong-answer) uses the forward case to explain how a model with better average fidelity can lose multiple-choice accuracy.
 
 **A budget for lost winners.** To lose a strict lead in at least $m$ groups, choose the $m$ cheapest arithmetic costs in the forward direction. In the reverse direction choose the $m$ smallest deficits, add them, subtract from one and take the negative logarithm. This works because every group contributes a nonnegative amount and the final function increases with the total deficit. The two directions need not select the same groups.
 
@@ -358,9 +589,7 @@ For one group and one rival, the forward calculation is the mode-estimation boun
 
 Subtract $-1$ for the forward direction and $1-\log Z$ for the reverse. Outside the pools the remaining weights vanish. Inside each pool they are $w_i=1-q_i/A_C$ or $w_i=\log(H_C/q_i)$. They sum to zero and are nonnegative on the pooled rivals. Since $p^*$ ties everyone in that pool,
 
-$$
-\sum_{i\in C}w_i(p_i-p_i^*)=\sum_{i\in C\setminus\{a\}}w_i(p_i-p_a)\ge0.
-$$
+$$\sum_{i\in C}w_i(p_i-p_i^*)=\sum_{i\in C\setminus\{a\}}w_i(p_i-p_a)\ge0.$$
 
 This proves optimality. Substitution gives the forward sum directly. For the reverse loss the log ratios in each pool have a common $-\log Z$ term and a remainder with zero sum weighted by equal fitted probabilities. Only $-\log Z$ survives. $\square$
 
@@ -384,11 +613,7 @@ The identification step is a [connected block design](https://webspace.maths.qmu
 >
 > If each of the $2k$ reported scores has an arbitrary error of magnitude at most $\varepsilon$, the reconstruction below has sharp worst-case error
 >
-> $$
-> \left|\widehat{f_i-f_j}-(f_i-f_j)\right|
-> \le \frac{4h(k-h)}{k}\,\varepsilon,
-> \qquad h=(i-j)\bmod k.
-> $$
+> $$\left|\widehat{f_i-f_j}-(f_i-f_j)\right| \le \frac{4h(k-h)}{k}\,\varepsilon, \qquad h=(i-j)\bmod k.$$
 >
 > This is a bound for a specified pair. The errors attaining it may differ from pair to pair.
 
@@ -402,9 +627,7 @@ Here $d=(6,-12,6)$. Starting at zero gives $(0,-12,-6)$ for the position effects
 
 Walk from $j$ to $i$ in the positive direction. Let $I$ contain the $h$ indices visited after leaving $j$, including $i$. The estimate is
 
-$$
-x_i-x_j-\sum_{r\in I}(x_r-y_r)+\frac{h}{k}\sum_r(x_r-y_r).
-$$
+$$x_i-x_j-\sum_{r\in I}(x_r-y_r)+\frac{h}{k}\sum_r(x_r-y_r).$$
 
 In the $x$ row, the coefficient is $-1+h/k$ on the $h$ indices obtained by replacing $i$ with $j$ in $I$, and $h/k$ elsewhere. In the $y$ row it is $1-h/k$ on $I$ and $-h/k$ elsewhere. Each row has absolute coefficient sum $2h(k-h)/k$. Multiply their sum by $\varepsilon$. Giving every error the sign of its coefficient and magnitude $\varepsilon$ attains equality.
 
@@ -418,20 +641,15 @@ In the $x$ row, the coefficient is $-1+h/k$ on the $h$ indices obtained by repla
 
 Let $p$ and $q$ be the two probabilities of choosing correctly, obtained by applying the logistic function to these margins. For two independent choices use the reward
 
-$$
-R_w=(1-w)(p+q)/2+wpq,\qquad 0\le w\le 1
-$$
+$$R_w=(1-w)(p+q)/2+wpq,\qquad 0\le w\le 1$$
 
 in expectation. Here $w$ is the share of reward placed on the pair. The first term pays for each success. The second pays for getting both right. With $t=e^s$ and $D=1+2t\cosh b+t^2$, substitution gives $R_w=((1-w)t\cosh b+t^2)/D$. Differentiating at fixed $s$ gives
 
-$$
-\frac{\partial R_w}{\partial b}
-=\frac{t\sinh b}{D^2}\left[(1-w)-(1+w)t^2\right].
-$$
+$$\frac{\partial R_w}{\partial b} =\frac{t\sinh b}{D^2}\left[(1-w)-(1+w)t^2\right].$$
 
 If the content margin is negative, the ordinary mean reward can rise as the model leans harder on a position. It rescues one of two likely mistakes. Giving half the weight to joint success moves the threshold from $0$ to $-\log(3)/2$. Below that new threshold the incentive still exists. Pure joint reward favors smaller $|b|$ for every finite margin and nonzero $b$.
 
-**Check the scope.** This derivative isolates one reward term with the content margin held fixed. A KL penalty and shared network weights can change the training direction. Even a large increase in strict wins cannot establish that the network learned mathematics or pruned neurons. Record both margins, then test on new problems in a different format. [Run the arithmetic](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/cyclic_readout.py).
+This derivative isolates one reward term with the content margin held fixed. A KL penalty and shared network weights can change the training direction. Even a large increase in strict wins cannot establish that the network learned mathematics or pruned neurons. Record both margins, then test on new problems in a different format. [Run the arithmetic](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/cyclic_readout.py).
 
 ### Can we read a decoder's intermediate answer?
 
@@ -454,17 +672,13 @@ This is an interchange intervention. A decoder-only transformer can revisit earl
 
 Give the decoder two marked table spans. In span $t$, retain the contextual key $h_i$ at every occurrence of a letter, including both sides of every arrow. Let $v_i$ be the visible letter there. Learn one query $w_s$ for each possible input letter $s$. Use the same queries in every span.
 
-$$
-P_t(s,y)=\sum_{i:v_i=y}\frac{\exp(w_s^\top h_i)}{\sum_{j\text{ in span }t}\exp(w_s^\top h_j)}.
-$$
+$$P_t(s,y)=\sum_{i:v_i=y}\frac{\exp(w_s^\top h_i)}{\sum_{j\text{ in span }t}\exp(w_s^\top h_j)}.$$
 
 Both sums run over eligible letter positions in that span. Starting from a one-hot row $e_x$, predict with $e_x P_1 P_2$. The intermediate row $e_x P_1$ is available for inspection, substitution or reuse. The input $x$ enters this head only after the tables have been encoded. The second table's keys may still contain information about the first table because the encoder is causal.
 
 For a fixed start, swap two first-table keys while the visible letters $u,v$ stay in their original slots. Their attention weights $a,b$ trade places. The change in the final distribution is exactly
 
-$$
-(a-b)\big(P_2(v,\cdot)-P_2(u,\cdot)\big).
-$$
+$$(a-b)\big(P_2(v,\cdot)-P_2(u,\cdot)\big).$$
 
 This separates two reasons an intervention can fail. The first reader may give both slots the same weight. The next reader may give both letters the same consequence. Test the two factors separately.
 
@@ -474,9 +688,7 @@ Fix the tables. Suppose every one of $n$ starts has a different correct destinat
 
 > **Theorem 14.3 · A nearly exact finite message.** With uniform starts the mean correct probability is at most $\min(1,r/n)$. Suppose $r=n$ and every diagonal entry of $HR$ is at least $1-\varepsilon$, with $0\le\varepsilon<1/2$. There is a permutation $\pi$ of the symbols such that, for every $i$,
 >
-> $$
-> R_{\pi(i),i}\ge1-\varepsilon,\qquad H_{i,\pi(i)}\ge1-\frac{\varepsilon}{1-\varepsilon}.
-> $$
+> $$R_{\pi(i),i}\ge1-\varepsilon,\qquad H_{i,\pi(i)}\ge1-\frac{\varepsilon}{1-\varepsilon}.$$
 >
 > The encoder bound is sharp for every $n\ge2$.
 
@@ -487,9 +699,7 @@ Every other row puts at most $\varepsilon$ on answer $i$. Thus $1-\varepsilon\le
 
 For sharpness put $a=\varepsilon/(1-\varepsilon)$ and use
 
-$$
-H=\begin{pmatrix}1-a&a\\0&1\end{pmatrix},\qquad R=\begin{pmatrix}1&0\\\varepsilon&1-\varepsilon\end{pmatrix}.
-$$
+$$H=\begin{pmatrix}1-a&a\\0&1\end{pmatrix},\qquad R=\begin{pmatrix}1&0\\\varepsilon&1-\varepsilon\end{pmatrix}.$$
 
 Both diagonal entries of the product equal $1-\varepsilon$. Append identity blocks for larger alphabets.
 <!-- PROOF_END -->
@@ -511,11 +721,25 @@ The main test contained 64 fresh groups of four prompts, each with distinct fina
 | Learned queries with one span per step | 256 |
 | Exact lookup with the given schema | 256 |
 
-The learned head beat the separate-chat control by 30.9 percentage points, with a paired 95% bootstrap interval of 23.4 to 38.7 points. This exploratory comparison gives the head task training. The chat control received none. A parser is the simplest solution for clean tables.
+The learned head had 197 more correct answers than the same-context two-step completion, a difference of 77.0 percentage points. Its paired 95% bootstrap interval was 71.5 to 82.4 points. Against the separate-chat control in a follow-up, the difference was 30.9 points (23.4 to 38.7). These intervals condition on one fitted head. Only the learned readers received task training. A parser is the simplest solution for clean tables.
 
-**Did the native state transfer?** We selected block 30 from five candidates on 32 separate groups. A last-position transplant produced the desired crossed answer on 40 of 256 prompts. The cached identity control changed six predictions. Repeating the intervention with identical full-forward shapes reproduced every unpatched prediction and still gave 40 crossed answers. How many of those 40 responses actually changed? Hold the crossed target fixed and check the full-forward choices before and after the transplant. In 23 cases the decoder already gave that letter and kept it. In 17 it changed to that letter. Seven other answers changed away from it. The corresponding single-prompt chat test gave 39 crossed answers. With so few correct original pairs, these results give little evidence about how successful native computations work.
+**Did the native state transfer?** We selected block 30 from five candidates on 32 separate groups. A last-position transplant produced the desired crossed answer on 40 of 256 prompts, below our planned $60\%$ threshold. Replaying the unchanged state through the cache changed six predictions. Repeating the experiment with identical full-forward shapes reproduced every unpatched prediction and still gave 40 crossed answers.
 
-**Did the designed state transfer?** All 256 crossed answers were correct. Exchanging the relevant first-table key with the key at the next letter's output slot redirected all 256 answers as predicted. An irrelevant exchange preserved all 256. Across every start in the 256 fixed contexts the smallest probability of the correct final answer was 0.9482. Theorem 14.3 guarantees at least 0.9453 mass on the corresponding internal symbol. We then checked those symbols against the actual intermediate letters. They agreed in all 2,048 cases.
+How many of those 40 were actual changes? Keep the crossed target fixed and count both directions of change in the full-forward comparison.
+
+| Before the transplant | Target after | Other answer after | Total |
+|---|---:|---:|---:|
+| Crossed target | 23 | 7 | 30 |
+| Other answer | 17 | 209 | 226 |
+| Total | 40 | 216 | 256 |
+
+The intervention gained 17 matches and lost seven. Counting final matches alone would include 23 that were already there. The corresponding single-prompt chat intervention gave 39 crossed answers. With so few correct original pairs, these results give little evidence about how successful native computations work.
+
+**Did the designed state transfer?** All 256 crossed answers were correct. Exchanging the relevant first-table key with the key at the next letter's output slot redirected all 256 answers as predicted. An irrelevant exchange preserved all 256.
+
+Across all eight starts in each of the 256 fixed contexts, the reported smallest probability of the correct final answer was about $0.9482$. Theorem 14.3 then puts the lower bound on internal symbol mass near $1-0.0518/0.9482\approx0.9454$. The lab displays the conservative value $0.9453$. We checked the symbols against the actual intermediate letters. They agreed in all 2,048 cases.
+
+In a separate test, we took the encoder’s top letter and merged adjacent pairs of letters into four symbols. The reader also chose its top answer. The rows of $H$ and $R$ now contain only zeros and ones, so the mean correct probability in Theorem 14.3 is exactly the fraction of correct choices. We got 1,024 of 2,048, attaining the $r/n=4/8$ ceiling.
 
 **What broke?** The same head solved 64 of 64 four-map trials. On a follow-up it solved 62 of 64 handoffs written as “A handed the parcel to B” and only 7 when the same events were written as “B received the parcel from A.” Transposing each table and normalizing its rows restored 56 of 64 when told the orientation. The key at a token can encode earlier words. If a destination comes first, its key cannot yet see the source that follows.
 
@@ -561,7 +785,11 @@ In the last row the edit always returned the donor's second letter. Agreement be
 
 **How much depends on the choice of positions?** We also tested copying the first letter and the newline (mask 3). On the 80 matched edits it recovered both letters 76 times and all three answers 40 times. On the 288 conflicts it recovered both letters 276 times and all three answers 144 times. The zero in the table belongs to mask 66.
 
-Could a better choice of positions rescue every pair? In the second complete grid, we advanced **both** donor letters by one and tried every subset again. Eight of 16 pairs had no successful subset, even if an oracle could choose a different one for every pair. Copying just the newline recovered both letters on all 16 pairs. The joint shift preserves equality, so every edit gave the original comparison. Why exactly eight failures? Write the original letters as $a,b$ and the new first letter as $c$. The target flips the comparison in four cases with $a=b$ and four with $c=b$. These sets are disjoint because $a\ne c$. Comparing the reported letters outside the decoder repairs all eight failures for the newline edit.
+Could a better choice of positions rescue every pair? In the second complete grid, we advanced **both** donor letters by one and tried every subset again. Eight of 16 pairs had no successful subset, even if an oracle could choose a different one for every pair. Copying just the newline recovered both letters on all 16 pairs. The joint shift preserves equality, so every edit gave the original comparison. Why exactly eight failures? Mark the pairs for which changing the first letter ought to change the comparison.
+
+<!-- FIG:box_grid -->
+
+Write the original letters as $a,b$ and the new first letter as $c$. The target flips the comparison in four cases with $a=b$ and four with $c=b$. These sets are disjoint because $a\ne c$. Comparing the reported letters outside the decoder repairs all eight failures for the newline edit.
 
 Across the two grids, a short rule reproduces every top choice. Let $a,b$ be the original letters, $c,d$ the donor letters, $u$ the newline switch and $v$ the last-position switch. The first choice selects $a$ or $c$ by $u$. The second selects $b$ or $d$ by $v$. The comparison selects “$a=b$” or “$c=d$” by $v$. Check that against [all 12,288 recorded choices](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/boundary). How far does this rule travel? The four failures of mask 3 to preserve the second letter in the matched confirmation all occurred in the reverse order. The rule describes these two grids of choices only.
 
@@ -571,15 +799,24 @@ The distinction matters when we design a network. If we transfer a fact, which d
 
 The first notebook says *A is red, B is blue*. We ask for A. The second says *A is gold, B is green*. We ask for B. We take a small part of the second computation and give it to the first.
 
-**Which color would convince you that you moved the address?** Blue. The first notebook has never associated B with green. Green would fit moving the chosen answer. Gold would fit moving the table while leaving the question alone. Moving both the table and the question would also give green. Red could mean the edit did nothing. One example separates four predictions because we arranged for all four colors to differ.
+**Which color would you predict if only the address moved?** Write down an answer before changing the table.
 
-Goodfire's Shilov and colleagues found seven neurons involved in copying. They measured the effect of keeping subsets of those neurons. That gives us a particular group to try. We used the four predictions below on a different model. Testing this particular Llama group remains open. In a real model compare each edit with all four ordinary runs. If the model gives two ordinary runs the same distribution, that example cannot separate those two explanations.
+| What the edit replaces | Table used | Address used | Predicted color |
+|---|---|---|---|
+| Nothing | First | A | Red |
+| Address | First | B | Blue |
+| Table | Second | A | Gold |
+| Both | Second | B | Green |
+
+A blue response fits moving the address. A green response has two explanations even here. Copying just the chosen answer would give the same color as replacing the table and address together. We need a further question to tell them apart.
+
+Goodfire's Shilov and colleagues found seven neurons involved in copying. They measured the effect of keeping subsets of those neurons. That gives us a particular group to try. We used these four predictions on a different model. Testing this particular Llama group remains open. In a real model compare each edit with all four ordinary runs. If the model gives two ordinary runs the same distribution, that example cannot separate those two explanations.
 
 Try an earlier cut too. Store the edited notebook **before** revealing the question. Ask for A, for B and for an unrelated fact in separate continuations from that same state. A faithful edit must give the right changes and leave the right things alone. Ma and colleagues already use later questions to find reusable interfaces. We will use the set of questions to ask when the evidence forces a particular conclusion.
 
 ##### How many questions separate the explanations?
 
-For each proposed explanation, write one row of predicted answers to the available questions. To distinguish two rows we must choose a column where they differ. A smallest fixed test panel is therefore a minimum hitting set on these sets of columns. If up to $t$ answers can be wrong, every pair must differ in at least $2t+1$ chosen columns. Otherwise one can split their differing columns into two groups of size at most $t$, leaving a possible observation within $t$ errors of either row. In the other direction the triangle inequality rules this out. This is [Theorem 5.1](https://localsymmetry.github.io/hidden-information-book/ch05.html) with questions as measurements. If up to $s$ chosen answers can also be missing, require $2t+s+1$ differences.
+For each proposed explanation, write one row of predicted answers to the available questions. A **separating question** for two rows is a column where they differ. Mark those columns for each pair of rows. The smallest fixed set of questions that hits every marked set is called a minimum hitting set. If up to $t$ answers can be wrong, every pair must differ in at least $2t+1$ chosen columns. Otherwise one can split their differing columns into two groups of size at most $t$, leaving a possible observation within $t$ errors of either row. In the other direction the triangle inequality rules this out. This is [Theorem 5.1](https://localsymmetry.github.io/hidden-information-book/ch05.html) with questions as measurements. If up to $s$ chosen answers can also be missing, require $2t+s+1$ differences.
 
 [Try four questions in the switchboard lab.](https://localsymmetry.github.io/hidden-information-book/labs/probes.html) Imagine two switches in series. Each permutes three tracks numbered 0, 1 and 2. Call the permutations $A$ and $B$. We control the starting track $s$ and can insert a bridge $b$ between the switches. We see only the final track $B b A(s)$.
 
@@ -590,11 +827,11 @@ For each proposed explanation, write one row of predicted answers to the availab
 | Swap 0 and 1 | 0 | 18 |
 | Swap 1 and 2 | 1 | 36 |
 
-The first two answers determine the whole permutation $Q=BA$. For each remaining answer, apply $Q^{-1}$ to the track we saw. That tells us what $A^{-1}bA$ does at one point. A swap of two out of three tracks is determined by its action on a single point, even when that point stays still. The first swap tells us where $A$ sends a track to 2. The second tells us where it sends a track to 0. The third track is forced. Now $B=QA^{-1}$. Three questions could never distinguish 36 pairs because $3^3=27$.
+The first two answers determine the whole permutation $Q=BA$. For each remaining answer, apply $Q^{-1}$ to the track we saw. That tells us what $A^{-1}bA$ does at one point. A swap of two out of three tracks is determined by its action on a single point, even when that point stays still. The fixed point of the first conjugated swap is the track that $A$ sends to 2. The fixed point of the second is the track it sends to 0. The third track is forced. Now $B=QA^{-1}$. Three questions could never distinguish 36 pairs because $3^3=27$.
 
 ##### What makes a code travel?
 
-Put six switches on a ring. Each stores one of six symbols. A writer can see all six switches when it writes those symbols. Only afterwards do we choose two neighbors, in order. A single reader gets their two symbols and must give all four answers. No switch names, positions, original input or other memory reach it. Could the writer and reader agree on a private convention for each pair of neighbors?
+Put six switches on a ring. Each performs one of the six permutations of three tracks. A writer sees every switch and stores one of six symbols at each site. Only afterwards do we choose two neighbors, in order, to play the roles of $A$ and $B$. A single reader gets their two symbols and must give the four answers from the table above. We call this ordered list the *transcript*. No switch names, positions, original input or other memory reach it. Could the writer and reader agree on a private convention for each pair of neighbors?
 
 > **Theorem 14.4 · A shared code from overlapping questions.** Take an alphabet of $n\ge 2$ values and exactly $n$ available code symbols per site. Each ordered value pair has its own fixed, distinct target transcript. A deterministic reader sees only the two selected codes in order. The codes are fixed before the query. Suppose we can sample a path of two edges in one world, with the same stored codes throughout, so that each edge together with its world has the evaluation law and the three consecutive true values are jointly uniform on $n^3$ triples. Let $e$ be the probability of any error in an edge's transcript.
 >
@@ -610,7 +847,7 @@ Condition on $B=b$. The two symbols are independent. If $v(\cdot,b)$ varies, eve
 The same proof applies to $u(b,\cdot)$. If the two constant values for one $b$ differ, this costs $1/n\ge 2/n^2$. Hence they agree for every $b$. Call that common value $g(b)$. Bijectivity makes $g$ a permutation.
 <!-- PROOF_END -->
 
-The strict inequality matters. Use correct codes and change the reader's answer at exactly one input. The error is $1/n^2$. A full transformer can also escape the theorem by reading a position, another cache slot or a real number carrying more than $n$ possible values.
+The strict inequality matters. Use correct codes and change the reader's answer at exactly one input to a transcript it already gives elsewhere. The error is $1/n^2$. A full transformer can also escape the theorem by reading a position, another cache slot or a real number carrying more than $n$ possible values.
 
 **A prediction on new data.** On the six-switch ring, sample a random neighbor in either direction, independently of the stored values. For the path in the theorem keep walking in the same direction. Once the reader is identified, mark the switches with incorrect codes. A pair fails precisely when it touches a mark. On *any* new distribution of worlds, the error on uniform pairs two steps apart is at most $4/3$ times the error on uniform neighbors **on those same worlds**.
 
@@ -624,10 +861,7 @@ What if we train with just one partner per switch? For each matched pair, exchan
 
 Here are two different circuits that agree on every question. For ordinary examples let $U=T=V=a$ with $a$ a sign. A question supplies a second sign $q$. Each circuit has a branch $D$ that is always zero in ordinary use.
 
-$$
-D_A=U-V,\quad Y_A=q(T+D_A),\qquad
-D_B=T-V,\quad Y_B=q(U+D_B).
-$$
+$$D_A=U-V,\quad Y_A=q(T+D_A),\qquad D_B=T-V,\quad Y_B=q(U+D_B).$$
 
 Even if we replace any or all of the three stored signs, both answers equal $q(T+U-V)$. No adaptive sequence of replacements and questions at this cut can identify the circuit. Equal histories give the same next observation by substitution. With equal prior odds a forced guess is right half the time.
 
@@ -639,7 +873,7 @@ This separates three claims a feature description can blur. We can read a fact, 
 
 The prompt lists O and M. We ask for entry 2. The model answers M. A second prompt lists H and N and asks for entry 1. The same model answers H. If a group of neurons explains the M, what happens when we give it the values it had while answering H?
 
-**It still answers M.** We can see why this was a serious candidate. In one run on Qwen3-4B, we found 66 neurons across layers 21 through 28. At the last prompt position we tried three edits, leaving the rest of the model running. The table shows how far each next-token distribution moved from the original. Smaller KL divergence means a closer match.
+**It still answers M.** The group consisted of 66 neurons across layers 21 through 28 in Qwen3-4B. At the last prompt position we tried three edits, leaving the rest of the model running. The table shows $D_{\mathrm{KL}}(p_{\mathrm{original}}\Vert p_{\mathrm{edited}})$ over the full vocabulary. Smaller values mean a closer match.
 
 | What ran inside those layers | KL in nats | Required by the community test |
 |---|---:|---:|
@@ -649,11 +883,11 @@ The prompt lists O and M. We ask for entry 2. The model answers M. A second prom
 
 Now silence the same surrounding neurons but force all 66 survivors to the **original M run's own recorded values**. KL jumps to 1.031. Even the top token changes. We had allowed the later neurons to respond to the earlier edits. Playing back a recording took that freedom away. When we leave the surrounding neurons active and write the H run's values, KL is only 0.00061 and M stays on top.
 
-That example came from a follow-up on two of 1,024 copying prompts. They yielded nine overlapping intervals that passed the community tests. With the rest of the model active, switching both the table and the question moved the answer in zero of the nine. The nine intervals share just two inputs. We cannot use them to estimate how often this happens across a model.
+Only two of 1,024 copying prompts produced any passing interval for the original communities. We tried the replay on all nine passing intervals, several of which overlap. With the rest of the model active, switching both the table and the question moved the answer in zero of the nine. The nine intervals share just two inputs. We cannot use them to estimate how often this happens across a model.
 
 **The distinction can be exact.** Suppose two neurons both hold a sign $x$ and the reader also has access to $x$ through another path. Let $s$ be their average. One reader uses $s$. Another uses $x|s|$. When we zero any subset of the neurons, the two readers agree. When both neurons receive the opposite sign, the first reader changes its answer and the second keeps its answer. The [construction and proof](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/community/Transfer.md) give the logits and show that both readers pass the three numerical tests.
 
-**How did our alternatives fare?** We adapted Shilov and colleagues' procedure to a smaller study. We kept each group's size in each layer fixed and tried choosing its members again, using either positive contributions to the original prediction or contribution magnitudes. On 1,536 new WikiText excerpts, we gave all three methods the same 2,542 eligible prompt and group pairs. Unscreened prompts still count in the denominator.
+**How did our alternatives fare?** We adapted Shilov and colleagues' procedure to a smaller study. We kept each group's size in each layer fixed and tried choosing its members again, using either positive contributions to the original prediction or contribution magnitudes. On 1,536 new WikiText excerpts from 50 articles, we gave all three methods the same 2,542 eligible prompt and group pairs. These pairs covered 619 excerpts. We counted an excerpt once at each width if any group passed. All 1,536 stayed in the denominator.
 
 | Expanded search, twelve groups per method | At least one layer | At least four | At least twelve |
 |---|---:|---:|---:|
@@ -661,7 +895,7 @@ That example came from a follow-up on two of 1,024 copying prompts. They yielded
 | Signed reselection | 6 | 4 | 0 |
 | Absolute reselection | 6 | 4 | 0 |
 
-The two extra prompts fall short of our required gain. When each method chose its own eligible pairs, the signed method covered 13 prompts and tried nearly four times as many pairs as the original. With just the paper's six clustering resolutions, all three methods scored zero under both the paper's one-hit screen and the released code's two-hit screen. Our model, discovery sample and layer range differ from Goodfire's. The [experiment and records](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/community) separate these results from a test of their particular Llama neurons.
+Two extra prompts amount to $100(2/1536)\approx0.13$ percentage points. Our decision rule required simultaneous lower bounds above one percentage point against both alternatives. Even the observed difference fell short. When each method chose its own eligible pairs, the signed method covered 13 prompts and tried nearly four times as many pairs as the original. With just the paper's six clustering resolutions, all three methods scored zero under both the paper's one-hit screen and the released code's two-hit screen. Our model, discovery sample and layer range differ from Goodfire's. The [experiment and records](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/community) separate these results from a test of their particular Llama neurons.
 
 **Try this on a circuit you find.** Take its strongest passing interval. Let its surviving neurons compute. Then replay their recorded values. Then supply a different answer's values with the rest of the model active. Write down three predictions before running the edits. The first test asks whether the group can do the work in a changed network. The last asks whether you can move the answer with it.
 
@@ -669,7 +903,7 @@ The two extra prompts fall short of our required gain. When each method chose it
 
 Giving the 66 neurons the values from the H prompt left the answer at M. What happens if we give them **the same values on every prompt**?
 
-Here is one of the cards we gave Qwen3-4B.
+Consider card 9011611 from the Qwen3-4B experiment.
 
 ```text
 Card 9011611
@@ -692,9 +926,9 @@ For either setting the 66 numbers are identical on the two prompts. The outputs 
 
 ##### What happens on the other cards?
 
-We fitted a linear classifier to the 66 unedited activations from one question format and tested it on another, then reversed the roles. On displays containing both candidate letters, it picked the right one **175 times in 256**. We also gave the model another prompt's values while keeping its other neurons active. The donor letter won **0 of 2,048** swaps between opposite answers. A different set of 128 coordinates moved the answer 459 times in that test. The choice of coordinates mattered.
+We fitted a linear classifier to the 66 unedited activations from one question format and tested it on another, then reversed the roles. On displays containing both candidate letters, it picked the right one **175 times in 256**. We also gave the model another prompt's values while keeping its other neurons active. The donor letter won **0 of 2,048** swaps between opposite answers. A different set of 128 coordinates produced 459 donor wins in that test. The second set was selected for transfer and covered more layers. This comparison cannot isolate the effects of the selection method, size or layer range.
 
-Now silence the surrounding neurons again. On a fresh set of 512 prompts we asked for the correct top token **and** a next-token distribution within 0.2 nats of the original by KL divergence. Silencing all the MLP coordinates in the interval left 6 successes. Writing one fixed recording selected on earlier data raised that to **147**, covering 23 different letters.
+Now silence the surrounding neurons again. On a fresh set of 512 prompts we required the correct top token **and** KL divergence from the original distribution of at most 0.2 nats. Silencing all the MLP coordinates in the interval left 6 successes. Writing one fixed recording selected on earlier data raised that to **147**, covering 23 different letters.
 
 The space on the card suggests a simpler check. On a separate sample of 512 prompts, how much of the change survives if we accept the same letter with a space?
 
@@ -704,15 +938,17 @@ The space on the card suggests a simpler check. On a separate sample of 512 prom
 | Trim whitespace from the winning token | 400 | 369 |
 | Sum the probabilities of each letter's spellings, then compare the 26 letters | 480 | 488 |
 
-The first two rows grade the **same predictions**. A gain of 226 becomes a loss of 31. The last row asks which letter wins if we restrict the choice to capitals and combine spellings before choosing. On some prompts the preferred letter really did change.
+The first two rows grade the **same predictions**. A gain of 226 becomes a loss of 31. Of the 226 new bare-letter hits, 210 were already right after trimming. The last row asks which letter wins if we restrict the choice to capitals and combine spellings before choosing.
 
-We also tried keeping the other 65 numbers at **each prompt's own values**. We predicted that letting coordinate 138 recompute under suppression would improve the trimmed score. It fell from 459 to 401, even as exact hits rose from 5 to 401. Among the 26 letters the count went from 501 to 502. With the surrounding network intact, changing that coordinate to either fixed value changed none of the 512 top choices.
+Why might the last two rules disagree? Suppose K and ␠K each have probability $0.30$ and H has $0.40$. Trimming the winning token gives H. Summing letter probabilities gives K. The order in which we group and choose matters, just as it did for the digit and ink outputs.
+
+We also tried keeping the other 65 numbers at **each prompt's own values**. We predicted that letting coordinate 138 recompute under suppression would improve the trimmed score compared with replaying its original value. It fell from 459 to 401, even as exact hits rose from 5 to 401. Among the 26 letters the count went from 501 to 502. In a separate 512-prompt test with the surrounding network intact, setting that coordinate to either fixed value changed no top choices.
 
 [Try the recorded drawer experiment](https://localsymmetry.github.io/hidden-information-book/labs/feature-role.html). Compare K and H as you change the request. Then leave the request alone and change the coordinate. How much probability goes to the bare letter H?
 
 ##### How many answers can a recording leave undecided?
 
-Here is a small version you can do on paper. Each row is a prompt. A tick means that substituting that column's recording lets the model answer the row correctly.
+Try this version on paper. Each row is a prompt. A tick means that substituting that column's recording lets the model answer the row correctly.
 
 | Required letter | Recording 1 | Recording 2 | Recording 3 |
 |---|:---:|:---:|:---:|
@@ -731,39 +967,41 @@ Give recording 2 to both remaining rows. The second K succeeds and the second H 
 
 With $m$ equally likely prompts for each of two answers, let $C$ count rows with a tick. Join opposite answers when they share a ticked column. Let $M$ be the maximum number of disjoint pairs joined this way. Here $C=4$ and $M=1$.
 
-Allow an oracle to choose a recording for each row, possibly at random. The observer knows the rule and sees only the chosen recording. If the observer's best guessing accuracy may be at most $g$, the largest fraction of successful rows is
+Take a fixed finite menu of recordings, each available on every row and reusable. Allow an oracle to choose a recording for each row, possibly at random. The observer knows the rule and the two possible answers and sees only the chosen recording. If the observer's best guessing accuracy may be at most $g$, the largest fraction of successful rows is
 
-$$
-S^*(g)=\min\{C/(2m),\,g+M/(2m)\},\qquad 1/2\le g\le 1.
-$$
+$$S^*(g)=\min\{C/(2m),\,g+M/(2m)\},\qquad 1/2\le g\le 1.$$
 
 At chance in our table this gives $1/2+1/4=3/4$. Each matched pair lets us keep one extra success without giving away which answer was requested.
 
 <!-- PROOF_START: Why a maximum matching gives both bounds -->
 
-By the bipartite matching theorem a set of $M$ rows meets every edge. Remove those rows. Each column now has successful rows of at most one answer, so the observer can guess that answer. Success outside the removed set costs at most $g$ in total probability. The removed rows add at most $M/(2m)$. Only $C$ rows can ever succeed.
+By König's theorem for bipartite graphs, a set of $M$ rows meets every edge. To see why, start from the unmatched rows on the left. Follow unmatched edges to the right and matched edges back to the left. No unmatched row on the right is reachable, since reversing the matched and unmatched edges on such a path would enlarge the matching. Take the unreached left rows and the reached right rows. They meet every edge and include exactly one endpoint of each matched edge.
+
+Remove those rows. Each column now has successful rows of at most one answer, so the observer can guess that answer. Success outside the removed set costs at most $g$ in total probability. The removed rows add at most $M/(2m)$. Only $C$ rows can ever succeed.
 
 Conversely give each matched pair a shared successful recording. Among the remaining rows, pair as many solvable rows as possible with opposite unsolvable rows, then pair the leftovers across answers. Each pair shares a recording that solves at least one member whenever possible. A pair of remaining solvable rows has no common tick, so it loses one success. If the remaining solvable counts are $a,b$ on sides of size $m-M$, there are $\max(0,a+b-(m-M))=\max(0,C-m-M)$ such losses. Every recording is equally likely for each answer. Switching a failed row to a successful recording raises success by $1/(2m)$ and raises optimal guessing by at most that much. Randomize the last switch for a fractional budget.
 
 <!-- PROOF_END -->
 
-In the Qwen experiment, replacing the whole residual stream entering layer 29 made all 512 prompts solvable. We required chance guessing separately in each of 64 groups of eight. Their matchings contained 164 pairs altogether, allowing **256 + 164 = 420** successes. Using recordings of the 66 recomputed coordinates under suppression allowed only 208 successes even with unrestricted guessing. All 208 survived the chance constraint. Always ask how many rows were solvable in the first place.
+For the first 512 Qwen prompts, take the eight recordings in each group as its menu. When we replaced the whole residual stream entering layer 29, all 512 prompts were solvable. We required chance guessing separately in each of 64 groups of eight. Their matchings contained 164 pairs altogether, allowing **256 + 164 = 420** successes. Using recordings of the 66 recomputed coordinates under suppression allowed only 208 successes even with unrestricted guessing. All 208 survived the chance constraint. The low ceiling in that case already applied before we restricted the observer to chance.
 
 [The complete account](https://localsymmetry.github.io/hidden-information-book/feature-roles.html) gives the graded version, the failed predictions, the scope of the Lean checks and the results on unfamiliar letters.
 
-#### When This Works — and Where It Breaks
-- **Strengths.** Explicit splits, a frozen candidate list and numerical controls make leakage and false discoveries easier to detect. A failed gate can reflect low power or an inadequate reader.
-- **Limitations & Failure Boundaries:** (1) Strict sample splitting reduces training data available to Discovery; on tiny datasets ($N < 200$), cross-fitting helps estimation but cannot manufacture independent confirmation environments. (2) A small adjusted $p$-value supplies evidence against the specified null under the sampling assumptions. Assess stability with effect estimates, uncertainty intervals and replication across environments.
+#### What would count as evidence of loss?
 
-#### Practitioner Checklist & Next Bridge
-- For a grouped answer, report group mass, conditional choices and the information needed to reconstruct the old answer.
-- **Split at the entity/document level; log exact scored denominators; name every paired test.**
-- **Add a zero-perturbation precision control (the precision audit’s `Gate 3`, distinct from Gate III above) whenever measuring small mechanistic effects in `BF16`/`FP16`.**
-- *Next:* Armed with Part IV's experimental hygiene, we pivot in **Part V** from *finding* hidden information to **reshaping and compressing trained neural networks** — uncovering hidden coordinate symmetries, the `0.0004%` attention-sink quantization trap, and what happens when a Transformer loops over its own weights.
+Return to the handwritten 7. A reader trained only to say *odd* can make a 1 and a 7 sound identical. In the frozen network we could recover the old digit accuracy by fitting a new reader. With full fine-tuning we could recover only part of it that way.
+
+Suppose one student says, “The missing digits are gone.” Another says, “A different reader might find them.” What observation would settle the argument for a particular pair of images?
+
+<!-- PROOF_START: Compare the states at a complete cut -->
+Hold the outside context fixed. If the two images produce exactly the same state at a complete cut, every deterministic reader downstream gives the same answer. If the states differ, some reader on that pair can distinguish them. For example, project both onto the line through the two states and threshold halfway between them. This argument says nothing about unseen handwriting. To test a reader on new writers, fit it without their data and evaluate on their examples.
+<!-- PROOF_END -->
+
+The decoder experiments add another question. If a particular set of coordinates differs, can we write new values there and keep the answers to other questions fixed? In the two-box task, an edit that seemed to work destroyed the second letter as soon as the donor disagreed. Chapter 15 asks when a network can support independent changes and how much space they require.
 
 #### Sources and contributions for Chapter 14
 
-**What we contribute.** Theorem 14.1 combines rival selection, separate arithmetic and geometric pools, global normalization and a correction for fixed group masses. Theorem 14.2 gives a two-pass reconstruction for a single cycle and the sharp error for each specified contrast, followed by a binary reward calculation. The book also contributes the four-gate workflow, the swapped-rate example and the digit and ink experiments, including failed predictions. Theorem 14.3 gives a sharp bound for a finite message. Our decoder experiment tests whether the predicted message actually transfers between prompts. The two-box experiment tests every subset of seven positions under two donor rules. Its exact choice description is confined to those grids. Theorem 14.4 derives a shared codebook from overlapping pairs at a tight alphabet size. The switchboard, partner transfer bound and twin circuits are exact constructions. Our [Qwen comparison](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/community) adapts the neuron community tests of Shilov and colleagues. We contribute the controlled transfer task, two ways to reselect members, and a comparison on the same eligible tests. Neither refinement established a reliable advantage. Priority for the quantitative statements is open.
+**What we contribute.** Theorem 14.1 combines rival selection, separate arithmetic and geometric pools, global normalization and a correction for fixed group masses. Theorem 14.2 gives a two-pass reconstruction for a single cycle and the sharp error for each specified contrast, followed by a binary reward calculation. The project uses four checks for predictive evidence. The swapped-rate example and the digit and ink experiments include both confirmed and failed predictions. Theorem 14.3 gives a sharp bound for a finite message. Our decoder experiment tests whether the predicted message actually transfers between prompts. The two-box experiment tests every subset of seven positions under two donor rules. Its exact choice description is confined to those grids. Theorem 14.4 derives a shared codebook from overlapping pairs at a tight alphabet size. The switchboard, partner transfer bound and twin circuits are exact constructions. Our [Qwen comparison](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/community) adapts the neuron community tests of Shilov and colleagues. We contribute the controlled transfer task, two ways to reselect members, and a comparison on the same eligible tests. Neither refinement established a reliable advantage. Priority for the quantitative statements is open.
 
 The matching argument draws on [optimal transport and robust classification](https://proceedings.neurips.cc/paper/2019/file/02bf86214e264535e3412283e817deaa-Paper.pdf) and [privacy-preserving signals](https://kaihaoyang.com/wp-content/uploads/2024/09/Privacy-Preserving-Signals.pdf). The intervention questions build on [Shilov et al.](https://static.goodfire.ai/neuron-communities/neuron-communities-paper.pdf), [Gong et al.](https://arxiv.org/abs/2607.01940) and [the previous Qwen comparison](https://github.com/LocalSymmetry/hidden-information-book/tree/12b8fae242b26f95a9d2e5a00f23e0434de5a0c2/labs/community).
 
@@ -808,113 +1046,105 @@ The matching argument draws on [optimal transport and robust classification](htt
 - [LocalSymmetry / Gnomon (2026), Rank calculations](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/labs/rank_cost.py). Numerical tests of the two KL directions, with the hypotheses in the chapter.
 - [LocalSymmetry / Gnomon (2026), Cyclic score recovery](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/labs/cyclic_readout.py). Checks the error bound, sharpness witnesses and the binary reward derivative.
 - [LocalSymmetry / Gnomon (2026), Digit study by seed](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/labs/digits_results.json). The same test split is reused across seeds. This file records the project’s runs.
-- [LocalSymmetry / Gnomon (2026), NEURAL-DISTILL-04](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_neural_lab.json#L2314-L2350). The dense experiment reports shifted centered R² of 0.99741 and 0.04783. The full and rank-two fits here are numerical illustrations of the population bound. The earlier model-precision audits still need run-level records.
+- [LocalSymmetry / Gnomon (2026), NEURAL-DISTILL-04](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_neural_lab.json#L2314-L2350). The dense experiment reports shifted centered R² of 0.99741 and 0.04783. The full and rank-two fits illustrate the population bound. The [gate outcomes and confidence limits](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_neural_lab.json#L2349-L2494) distinguish concordance from utility.
+- [LocalSymmetry / Gnomon (2026), REL-PARENT-06](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_signal_lab.json#L919-L926). The [lookup code](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/signal_data_lab.py#L1646-L1657) uses a random sign shared by all rows of one parent.
+- [LocalSymmetry / Gnomon (2026), Neural Signal Discovery Theory](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/neural-signal-discovery-and-info-theory/treatises/NEURAL_SIGNAL_DISCOVERY_THEORY.md#L239-L258). Sections 6 and 8 describe the test budget and the laboratory outcomes. The [summary](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/neural-signal-discovery-and-info-theory/treatises/NEURAL_SIGNAL_DISCOVERY_THEORY.md#L26) reports the 51 exact checks and 46 predictions. The result files alone cannot establish the timing of the protocol.
 
 ---
 
 ## Part IV Practice Problems & Worked Solutions
+### *Two learning curves, the effect of a gate, and tests of a discovery*
 
-The exercises use the methods and sources in [Chapter 12](https://localsymmetry.github.io/hidden-information-book/ch12.html#sources-and-contributions-for-chapter-12), [Chapter 13](https://localsymmetry.github.io/hidden-information-book/ch13.html#sources-and-contributions-for-chapter-13), [Chapter 14](https://localsymmetry.github.io/hidden-information-book/ch14.html#sources-and-contributions-for-chapter-14). The numerical examples and worked solutions are Gnomon teaching materials.
-### *Riccati Dynamics and Unequal Learning Times, SwiGLU Saddles, Experimental Hygiene Clinics, and Dense-Signal Walls*
+The problems use the methods and sources in [Chapter 12](https://localsymmetry.github.io/hidden-information-book/ch12.html#sources-and-contributions-for-chapter-12), [Chapter 13](https://localsymmetry.github.io/hidden-information-book/ch13.html#sources-and-contributions-for-chapter-13) and [Chapter 14](https://localsymmetry.github.io/hidden-information-book/ch14.html#sources-and-contributions-for-chapter-14). The numerical examples and worked solutions are Gnomon teaching materials.
 
-These four exercises test both the exact differential equations of neural feature learning (Chapters 12–13) and the statistical/numerical forensics needed to prevent false discoveries (Chapter 14).
+<!-- PROBLEM_START: 4.1 | ★ Calculation | How far behind is the second mode? -->
+Two orthogonal quadratic modes have teacher coefficients $\alpha_1=1$ and $\alpha_2=0.25$. Both start at $c_0=10^{-4}$. The Riccati equation $\dot c_j=2c_j(\alpha_j-c_j)$ has solution
 
-<!-- PROBLEM_START: 4.1 | ★ Computation | Riccati Dynamics and Unequal Learning Times & Coverage Regularization Floor -->
-Two orthogonal quadratic modes with teacher eigenvalues $\alpha_1 = 1.0$ and $\alpha_2 = 0.25$ start from identical tiny initialization $c_1(0) = c_2(0) = c_0 = 10^{-4}$ under the Chapter 13 matrix Riccati gradient flow $\dot c_j = 2\alpha_j c_j - 2 c_j^2$, whose exact solution is
-$$c_j(t) = \frac{\alpha_j c_0}{c_0 + (\alpha_j - c_0)e^{-2\alpha_j t}}.$$
+$$c_j(t)=\frac{\alpha_jc_0}{c_0+(\alpha_j-c_0)e^{-2\alpha_jt}}.$$
 
-**(a)** Compute the exact time $T_1$ at which dominant mode 1 reaches half-saturation ($c_1(T_1) = \alpha_1 / 2 = 0.50$), and compute **both** the exact value $c_2(T_1)$ (plus the fraction $c_2(T_1)/\alpha_2$ of mode 2 learned so far) AND the asymptotic formula $c_0^{1 - \alpha_2/\alpha_1}$.  
-**(b)** Now compare two regularizers applied to the same system:
-1. Ordinary weight decay $\lambda = 0.30$ (shifting growth rates to $\alpha_j - \lambda$): what happens to modes 1 and 2 as $t \to \infty$?
-2. Coverage regularization $\frac{\gamma}{4}\|C - \tau I\|_F^2$ with $\gamma = 0.20, \tau = 1.0$ (steady state $C_\infty = \frac{D + \gamma\tau I}{1 + \gamma}$): compute the exact steady-state values $c_{1,\infty}, c_{2,\infty}$ and the universal coverage floor $\frac{\gamma\tau}{1 + \gamma}$.
+**(a)** Find the time $T_1$ at which $c_1$ reaches $0.5$. What fraction of the target has mode 2 learned by then? Compare the exact $c_2(T_1)$ with the approximation $c_0^{1-\alpha_2/\alpha_1}$ for this unit-strength first mode.
 
-<!-- SOLUTION_START: Show Worked Solution (Problem 4.1) -->
-**(a) Exact Half-Saturation Time & Mode Starvation:**  
-Setting $c_1(T_1) = \alpha_1 / 2 = 0.5$ yields $e^{-2\alpha_1 T_1} = \frac{c_0}{\alpha_1 - c_0}$, so
-$$T_1 = \frac{1}{2(1.0)}\ln\!\left(\frac{1.0 - 10^{-4}}{10^{-4}}\right) = \frac{1}{2}\ln(9999) \approx \mathbf{4.60512}.$$
-At $t = T_1$, $e^{-2\alpha_2 T_1} = \left(\frac{c_0}{\alpha_1 - c_0}\right)^{\alpha_2/\alpha_1} = (1/9999)^{0.25} \approx 0.1000025$. Substituting into $c_2(T_1)$:
-$$c_2(T_1) = \frac{0.25 \times 10^{-4}}{10^{-4} + (0.25 - 10^{-4})(0.1000025)} = \frac{2.5\times 10^{-5}}{0.025091} \approx \mathbf{0.000996},$$
-which is only **$0.40\%$** of $\alpha_2 = 0.25$! The one-line scaling law $c_0^{1 - \alpha_2/\alpha_1} = (10^{-4})^{0.75} = \mathbf{0.001000}$ matches to within `0.4%`.
+**(b)** Find the two limiting coefficients with weight decay $\lambda=0.30$. Repeat with a coverage penalty $\frac{\gamma}{4}\|C-\tau I\|_F^2$, where $\gamma=0.20$ and $\tau=1$. What lower bound does coverage give for the limiting strength of a mode whose starting coefficient is positive and teacher coefficient is nonnegative?
 
-**(b) Weight Decay vs. Coverage Regularization:**  
-1. *Weight decay $\lambda = 0.30$:* Effective growth rates become $\alpha_1 - \lambda = +0.70 > 0$ (mode 1 survives at steady state $0.70$), whereas $\alpha_2 - \lambda = 0.25 - 0.30 = \mathbf{-0.05 < 0}$ — **permanently killing mode 2 ($c_2(t) \to 0$)!**
-2. *Coverage regularization ($\gamma = 0.20, \tau = 1.0$):*
-   $$c_{1,\infty} = \frac{1.0 + 0.20}{1.20} = \mathbf{1.000}, \qquad c_{2,\infty} = \frac{0.25 + 0.20}{1.20} = \mathbf{0.375}, \qquad \text{floor} = \frac{0.20}{1.20} = \frac{1}{6} \approx \mathbf{0.1667}.$$
-   Mode 2 stays strictly above the universal measurement floor $1/6$ instead of being erased!
+<!-- SOLUTION_START: Worked solution to Problem 4.1 -->
+**(a)** Set $c_1(T_1)=1/2$. Then $e^{-2T_1}=1/9999$, so $T_1=\tfrac12\log(9999)\approx4.60512$. Hence
+
+$$c_2(T_1)=\frac{0.25\times10^{-4}}{10^{-4}+(0.25-10^{-4})9999^{-1/4}}\approx0.00099639.$$
+
+Dividing by $0.25$ gives about $0.399\%$ of the target. The approximation $(10^{-4})^{3/4}=0.001$ is within $0.4\%$ of the exact coefficient.
+
+**(b)** Decay shifts the growth parameters to $0.70$ and $-0.05$. The first coefficient approaches $0.70$, the second approaches zero. Coverage gives
+
+$$c_{1,\infty}=\frac{1+0.20}{1.20}=1,\qquad c_{2,\infty}=\frac{0.25+0.20}{1.20}=0.375.$$
+
+Every such mode has limiting strength at least $\gamma\tau/(1+\gamma)=1/6$. The second coefficient overshoots its target. The extra coverage has a cost.
 <!-- SOLUTION_END -->
 <!-- PROBLEM_END -->
 
-<!-- PROBLEM_START: 4.2 | ★★ Whiteboard Proof | SwiGLU Quadratic Escape, Fidelity Debt & Unit-Normalized Agreement -->
-**(a)** *(Whiteboard proof, $\le 5$ lines)* Recall Chapter 12's exact Gaussian correlation for a SwiGLU neuron learning $H_3(w_*^\top X)$:
-$$\mathcal{C}(u, v) = 3 c_2 \alpha z^2 + D_\sigma h z^3, \qquad \mathcal{J}(v) = -\mathcal{C}(u, v),$$
-where $z = v^\top w_*$, $h = u^\top v$, $\alpha = u^\top w_*$, and $c_2 \approx 0.350845$ for SiLU. Parameterize the geodesic starting orthogonal to $w_*$ ($v_0 \perp w_*$) by $v(t) = v_0 \cos t + w_* \sin t$. Compute $\mathcal{J}'(0)$ and prove $\mathcal{J}''(0) = -6 c_2 \alpha$ (evaluating it numerically at $\alpha = 0.7$).
+<!-- PROBLEM_START: 4.2 | ★★ Proof | A tilted gate and a noisy chain -->
+**(a)** A SwiGLU unit learns the cubic target $H_3(w_*^\top X)$ with $X\sim\mathcal N(0,I_d)$. With the notation of Chapter 12, its negative correlation loss is
 
-**(b)** **Fidelity Debt:** Suppose a hierarchical task requires chaining `6` imperfect parent transitions, each aligned at $\alpha_j = 0.7$. Compute the effective signal $\alpha_{\mathrm{eff}} = \prod_{j=1}^6 \alpha_j$ and the resulting sample-complexity penalty $\alpha_{\mathrm{eff}}^{-2}$.
+$$\mathcal J(v)=-3c_2\alpha z^2-D_\sigma h z^3,\quad z=v^\top w_*,\quad h=u^\top v,\quad \alpha=u^\top w_*.$$
 
-**(c)** **Unit-Normalized Environment Agreement:** Verify that defining $P_i := S_i / \widehat{\mathbb{E}}_{e(i)}[S^2]$ forces $\frac{1}{n_e}\sum_{i\in e} P_i S_i = 1$ in every environment $e$. Then evaluate the invariant acquisition rate $C_{\mathrm{env}} = 1 - \bar\rho^2 + \lambda\operatorname{Var}_\omega(\rho_e)$ for two equal-weight same-sign environments $\rho_1 = +0.99$, $\rho_2 = +0.80$ at $\lambda = 0$ vs. $\lambda = 100$.
+Take $v_0\perp w_*$, all vectors of unit length, and $v(\theta)=v_0\cos\theta+w_*\sin\theta$. Find the first two derivatives of the loss with respect to $\theta$ at zero. Compute the curvature for $\alpha=0.7$ and $c_2\approx0.35084544$. Does a negative curvature move the gate if it starts exactly at $z=0$?
 
-<!-- SOLUTION_START: Show Worked Solution (Problem 4.2) -->
-**(a) Geodesic Curvature Proof:**  
-Along $v(t) = v_0\cos t + w_*\sin t$ (with $v_0^\top w_* = 0$), we have $z(t) = \sin t = t + O(t^3)$ and $h(t) = (u^\top v_0)\cos t + \alpha\sin t = h_0 + O(t)$. Substituting into $\mathcal{J}(v(t)) = -3 c_2 \alpha \sin^2 t - D_\sigma h(t)\sin^3 t$:
-$$\mathcal{J}(v(t)) = -3 c_2 \alpha t^2 + O(t^3).$$
-Differentiating at $t = 0$ immediately gives:
-$$\mathcal{J}'(0) = 0, \qquad \mathcal{J}''(0) = \mathbf{-6 c_2 \alpha} < 0 \quad (\text{whenever }\alpha > 0). \quad \square$$
-At $\alpha = 0.7$ with $c_2 = 0.350845$: $\mathcal{J}''(0) = -6(0.350845)(0.7) = \mathbf{-1.47355}$ (matching Chapter 12's measured `-1.473551`!).
+**(b)** Each of six successive stages passes on $70\%$ of its incoming signal. How much remains? How many times as many independent observations would restore the original signal-to-noise ratio of a sample mean with fixed per-observation variance?
 
-**(b) 6-Step Fidelity Debt:**  
-$$\alpha_{\mathrm{eff}} = 0.7^6 = \mathbf{0.117649} \quad \Longrightarrow \quad \alpha_{\mathrm{eff}}^{-2} = 0.7^{-12} \approx \mathbf{72.25\times}$$
-increase in samples at fixed variance and fixed signal-to-noise ratio (and if each rung drops to $0.5$, 6 rungs cost $4^6 = 4{,}096\times$!).
+**(c)** For samples in environment $e$, write $P_i=S_i/\widehat{\mathbb E}_e[S^2]$, assuming a positive denominator. Show that $n_e^{-1}\sum_{i\in e}P_i S_i=1$. In the standardized population model take equally weighted environments with $\rho_1=0.99$ and $\rho_2=0.80$. Compare $C_{\mathrm{env}}$ at $\lambda=0$ and $\lambda=100$.
 
-**(c) Unit Normalization & Same-Sign Boost:**  
-Because $\widehat{\mathbb{E}}_e[S^2] = \frac{1}{n_e}\sum_{i\in e} S_i^2$ is constant within environment $e$:
-$$\frac{1}{n_e}\sum_{i \in e} P_i S_i = \frac{1}{\widehat{\mathbb{E}}_e[S^2]}\left(\frac{1}{n_e}\sum_{i\in e} S_i^2\right) = \mathbf{1}.$$
-For $\rho_1 = 0.99, \rho_2 = 0.80$ with $\omega = (0.5, 0.5)$: $\bar\rho = 0.895$ and $\operatorname{Var}_\omega(\rho_e) = \frac{1}{4}(0.99 - 0.80)^2 = \frac{0.0361}{4} = \mathbf{0.009025}$.
-- At $\lambda = 0$ (ERM): $C_{\mathrm{env}}(0) = 1 - 0.895^2 = \mathbf{0.198975}$.
-- At $\lambda = 100$: $C_{\mathrm{env}}(100) = 0.198975 + 100(0.009025) = \mathbf{1.101475}$ — a **`5.54×` increase in the coefficient** at the same sample size.
+<!-- SOLUTION_START: Worked solution to Problem 4.2 -->
+**(a)** Along the circle $z=\sin\theta=\theta+O(\theta^3)$ and $h=(u^\top v_0)\cos\theta+\alpha\sin\theta$. The term $h z^3$ contributes nothing through second order. Thus
+
+$$\mathcal J(v(\theta))=-3c_2\alpha\theta^2+O(\theta^3),\qquad \mathcal J'(0)=0,\qquad \mathcal J''(0)=-6c_2\alpha.$$
+
+At $\alpha=0.7$ the curvature is about $-1.47355$. The slope is zero at the starting point. In fact every term in the gradient has a factor of $z$. A small seed or disturbance is needed for motion.
+
+**(b)** The retained fraction is $0.7^6=0.117649$. Standard error falls as $1/\sqrt n$, so the sample multiplier is $0.7^{-12}\approx72.25$. Halving the signal at each stage would cost $4^6=4{,}096$ times as many observations.
+
+**(c)** The denominator is constant within the environment, so
+
+$$\frac{1}{n_e}\sum_{i\in e} P_i S_i=\frac{n_e^{-1}\sum_{i\in e}S_i^2}{\widehat{\mathbb E}_e[S^2]}=1.$$
+
+The mean correlation is $0.895$ and the variance is $(0.99-0.80)^2/4=0.009025$. Thus $C_{\mathrm{env}}(0)=1-0.895^2=0.198975$ and $C_{\mathrm{env}}(100)=0.198975+100(0.009025)=1.101475$. The coefficient grows by a factor of $5.54$. This ratio concerns the minimized quadratic objective. A trained network's prediction error need not improve by the same factor.
 <!-- SOLUTION_END -->
 <!-- PROBLEM_END -->
 
-<!-- PROBLEM_START: 4.3 | ★★★ Debugging Clinic | Forensic Hygiene Clinic: Three Silent Mirages -->
-A lab notebook claims three discoveries. Diagnose the **exact quantitative failure** behind each one:
+<!-- PROBLEM_START: 4.3 | ★★★ Data analysis | Which observations count? -->
+**(a)** An evaluation reads eight windows of 512 tokens. It scores 255 next-token predictions in the second half of each window. The report says “99th percentile of KL over 4,096 tokens” and treats all tokens as independent. How many observations entered the percentile? How many lie above it under the nearest-rank rule without ties? When could you resample whole windows to estimate uncertainty?
 
-**(a) The Denominator Mirage:** A quantized LLM evaluation runs `8` context windows of `512` tokens (`4,096` input tokens total) using a perplexity harness that scores only the second half of each window (`255` next-token predictions per window). The report claims `"P99 KL over 4,096 tokens"` with standard errors computed as if all `4,096` tokens were independent. What is the **actual scored denominator**, how many individual tokens control `P99`, and what sampling assumptions would justify a window-level bootstrap?
+**(b)** BF16 stores seven explicit fraction bits. For normal positive numbers in $[2^k,2^{k+1})$ the upward spacing is $2^{k-7}$. Compute it at 1 and 4. Add $0.004$ to each and round to nearest. Could a measurement of interaction be affected even if the underlying changes were additive?
 
-**(b) The `BF16` Sub-ULP Mirage:** `BF16` stores `1` sign bit, `8` exponent bits, and **`7` explicit mantissa bits**, so the unit in the last place for $x \in [2^k, 2^{k+1})$ is $\operatorname{ULP}_{\mathrm{BF16}}(x) = 2^{k - 7}$. Compute exact $\operatorname{ULP}_{\mathrm{BF16}}$ at $x = 1.0$ and $x = 4.0$, and compare both to a mechanistic suffix perturbation of magnitude `0.004`. How could rounding affect a non-additivity measurement? Illustrate with a positive perturbation at each value under round-to-nearest.
+**(c)** At three training hospitals the scanner mark has correlation $0.95$ with the target. At a fourth hospital it has correlation $-0.95$. What does the agreement penalty add to $C_{\mathrm{env}}$ in training? What can these training correlations tell you about the change?
 
-**(c) The Unidentifiable Shortcut:** An engineer runs unit-normalized environment agreement (`C_env`) across three hospitals where a spurious scanner artifact correlates identically with disease ($\rho_1 = \rho_2 = \rho_3 = +0.95$), then deploys at Hospital 4 where $\rho_4 = -0.95$. How much does the environment penalty add to $C_{\mathrm{env}}$? What can you infer about deployment?
+<!-- SOLUTION_START: Worked solution to Problem 4.3 -->
+**(a)** The scored denominator is $8\times255=2{,}040$. The nearest-rank percentile is observation $\lceil0.99\times2{,}040\rceil=2{,}020$ in ascending order, with 20 observations above it. For independent, identically sampled windows, resample whole windows. Eight clusters give little information about uncertainty in such a far tail. If the windows share documents, the independent units may be documents or a larger sampling unit.
 
-<!-- SOLUTION_START: Show Worked Solution (Problem 4.3) -->
-**(a) Exact Denominator & Clustering Audit:**  
-- Actual scored positions: $8 \times 255 = \mathbf{2{,}040}$ (eight fewer than half the claimed `4,096`).
-- Extreme `P99` tail count: $0.01 \times 2{,}040 = \mathbf{20.4}$ tokens (just ~20 positions!).
-- If the eight windows are independent samples, resample whole windows and treat uncertainty estimates from eight clusters cautiously. If windows share documents, resample independent documents or the higher-level sampling unit.
+**(b)** The spacings are $2^{-7}=0.0078125$ and $2^{-5}=0.03125$. A change of $0.004$ is $51.2\%$ of the first and $12.8\%$ of the second. Rounding gives $1.004\mapsto1.0078125$ but $4.004\mapsto4$.
 
-**(b) Exact `BF16` ULP Calculation:**  
-- At $x = 1.0 = 2^0$: $\operatorname{ULP}_{\mathrm{BF16}}(1.0) = 2^{-7} = \frac{1}{128} = \mathbf{0.0078125}$.
-- At $x = 4.0 = 2^2$: $\operatorname{ULP}_{\mathrm{BF16}}(4.0) = 2^{2 - 7} = 2^{-5} = \frac{1}{32} = \mathbf{0.03125}$.
+As a concrete example, let either of two switches add $0.004$ to 1. Compute each setting in high precision and round the result once to BF16. Both single-switch values and the joint value $1.008$ round to $1.0078125$. The interaction contrast is then $1.0078125-2(1.0078125)+1=-0.0078125$ even though the true interaction is zero. Repeat the computation at higher precision and include an unchanged-input control.
 
-A positive perturbation of $0.004$ is 51.2% of the upward spacing at $1$ and 12.8% at $4$. In BF16, rounding to nearest gives $1.004\mapsto1.0078125$ and $4.004\mapsto4$. Unequal rounding errors can survive subtraction in an interaction contrast. Run a zero-perturbation control and repeat the measured computation in FP32, where the upward spacing at $1$ is $2^{-23}$.
-
-**(c) Observational Identifiability Ceiling:**  
-Because $\rho_1 = \rho_2 = \rho_3 = 0.95$, the inter-environment variance is **$\operatorname{Var}_\omega(\rho_e) = 0$**! Hence $C_{\mathrm{env}} = 1 - 0.95^2 + \lambda(0) = 0.0975$ gets **zero lift** from the penalty. This statistic supplies no warning of the sign reversal. Other measured variables or assumptions might still identify the shortcut. A shifted validation environment could reveal the reversal directly.
+**(c)** All the training correlations are equal. The variance term is zero, leaving $C_{\mathrm{env}}=1-0.95^2=0.0975$ at every penalty strength. Those training correlations give no warning of the sign reversal. A shifted test can expose it.
 <!-- SOLUTION_END -->
 <!-- PROBLEM_END -->
 
-<!-- PROBLEM_START: 4.4 | ★★★★ Systems Challenge | Dense-Signal Distillation Wall & Entity-Split 4-Gate Protocol -->
-**(a) The Dense-Signal Distillation Wall:** Suppose true data follow an isotropic quadratic signal $Y = \frac{\|Z\|^2 - d}{\sqrt{2d}}$ with $Z \sim \mathcal{N}(0, I_d)$ in dimension $d = 30$ (so $\operatorname{Var}(Y) = 1$, symmetric coefficient matrix $A = \frac{1}{\sqrt{2d}} I_{30}$). A team insists on distilling every discovered neural signal into a rank-$r = 3$ quadratic formula $\widehat Y = Z^\top B Z - \operatorname{tr}(B)$ ($B=B^\top$, $\operatorname{rank}(B) \le 3$) before certifying it. Using the Eckart–Young theorem ($\|A - B\|_F^2 \ge \sum_{j > r}\sigma_j(A)^2$), prove the **exact minimum variance lost** ($1 - r/d$) and the **maximum possible $R^2$** any rank-3 formula can achieve.
+<!-- PROBLEM_START: 4.4 | ★★★★ Study design | Does a shorter formula deserve the only test? -->
+**(a)** Let $Z\sim\mathcal N(0,I_d)$ with $d=30$. The target is $Y=(\|Z\|^2-d)/\sqrt{2d}$. A team will only test candidates that can be written as $\widehat Y=Z^\top BZ-\operatorname{tr}B$ for a symmetric matrix $B$ of rank at most 3. Use the Eckart–Young theorem to find the smallest population mean squared error and the largest $R^2$ for this class. Give a matrix attaining both.
 
-**(b) Independent Confirmation Protocol.** You are auditing a fraud-risk feature discovery pipeline on a dataset of `10,000` customers (`250,000` transactions) across `4` regional banks. After exploring freely on Discovery, you freeze $Q = 5$ candidate models (including both distilled probes and an undistilled dense MLP) and require Family-Wise Error Rate $\alpha = 0.05$ across Gate II. Specify: (1) the exact entity-split partition rule, (2) the Bonferroni per-candidate significance level $\alpha / Q$, and (3) how keeping the undistilled dense candidate eligible prevents the trap from part (a).
+**(b)** A fraud study has 250,000 transactions from 10,000 customers across four regional banks. It will test five frozen candidates, including a dense neural network and several simpler models. Design the discovery, confirmation and shifted splits. Assume a single valid one-sided concordance test per candidate for Gate II. Give the Bonferroni threshold for a familywise error rate of $0.05$. If all comparisons succeed, how many independent comparisons from the same population would suffice for the adjusted one-sided binomial check? Why include the dense model?
 
-<!-- SOLUTION_START: Show Worked Solution (Problem 4.4) -->
-**(a) Exact Eckart–Young Variance Floor:**  
-For $Z \sim \mathcal{N}(0, I_d)$ and any symmetric matrix $M$, $\operatorname{Var}(Z^\top M Z) = 2\|M\|_F^2$. Writing the true signal as $Y = Z^\top A Z - \operatorname{tr}(A)$ with $A = \frac{1}{\sqrt{2d}} I_d$, its singular values are all equal: $\sigma_1 = \dots = \sigma_d = \frac{1}{\sqrt{2d}}$, so $\operatorname{Var}(Y) = 2\|A\|_F^2 = 2\cdot d\cdot \frac{1}{2d} = 1$.  
-For any symmetric rank-$r$ approximation $B$, Eckart–Young gives:
-$$\operatorname{MSE}(Y, \widehat Y) = 2\|A - B\|_F^2 \;\ge\; 2\sum_{j = r+1}^d \sigma_j(A)^2 = 2(d - r)\frac{1}{2d} = \mathbf{1 - \frac{r}{d}}.$$
-Equality is attained by $B=P/\sqrt{2d}$ for any rank-$r$ orthogonal projector $P$. At $d = 30, r = 3$, **at least $1 - 3/30 = \mathbf{90.0\%}$ of variance is irreversibly lost**, capping *every* rank-3 distilled formula at **$R^2 \le \mathbf{0.100}$**!
+<!-- SOLUTION_START: Worked solution to Problem 4.4 -->
+**(a)** Write $A=I_d/\sqrt{2d}$. For symmetric $M$, the Gaussian identity in Chapter 13 gives $\operatorname{Var}(Z^\top MZ)=2\|M\|_F^2$. Hence $\operatorname{Var}(Y)=1$. Every singular value of $A$ is $1/\sqrt{2d}$. For a rank bound $r\le d$, Eckart–Young gives
 
-**(b) Four-gate protocol**  
-1. **Entity-level quarantine BEFORE looking:** Split strictly by **`customer_id`** (never transaction rows!) AND hold out at least one regional bank as the untouched shifted deployment split (e.g., 60% of customers across Banks 1–3 for Discovery; 40% across Banks 1–3 for multi-environment Confirmation; Bank 4 untouched for Gate IV).
-2. **Bonferroni threshold:** With $Q = 5$ frozen candidates at $\mathrm{FWER} = 0.05$, require Clopper–Pearson lower confidence bound $> 0.50$ at per-candidate level $\alpha/Q = 0.05/5 = \mathbf{0.01}$ (99% confidence per candidate).
-3. **Dense-signal protection.** Including the undistilled candidate gives a dense signal a chance to survive the audit. It still counts toward the five tests. Sampling variation can lead to a false rejection. The binomial calculation requires independent trials, so use separate customers for each pair or justify another test.
+$$\mathbb E[(Y-\widehat Y)^2]=2\|A-B\|_F^2\ge2\sum_{j>r}\sigma_j(A)^2=1-\frac rd.$$
+
+Choose any rank-$r$ orthogonal projector $P$ and take $B=P/\sqrt{2d}$. The error attains the lower bound. At $d=30$, $r=3$ the smallest mean squared error is $0.90$ and the largest $R^2$ is $0.10$.
+
+**(b)** Reserve Bank 4 before fitting anything. Exclude its customers from the other splits, resolving customer identities across banks. Among the remaining customers at Banks 1 through 3, assign about $60\%$ to discovery and $40\%$ to confirmation by a fixed random split of customer IDs. Keep every transaction for a given customer on the same side. Fit and choose candidates entirely within discovery. Check direction and agreement across the three confirmation environments, then evaluate shifted utility at Bank 4.
+
+Use $0.05/5=0.01$ per candidate. With independent, identically distributed Bernoulli comparisons, require a one-sided 99% Clopper–Pearson lower bound above $0.5$. Do not reuse customers across pairs in that binomial calculation. If tests or sampling units differ, revise the multiplicity and dependence analysis accordingly.
+
+With $n$ wins in $n$ trials the one-sided lower limit $p_L$ solves $p_L^n=0.01$. For six wins it is about $0.464$. For seven it is about $0.518$, so seven successes in seven trials would suffice for that check at a fixed sample size. Repeatedly testing until the limit clears $0.5$ would require a different procedure.
+
+The dense candidate gets one of the five tests. Part (a) shows why an unsuccessful short approximation could hide a useful predictor. The full model still has to pass the same checks as the others.
 <!-- SOLUTION_END -->
 <!-- PROBLEM_END -->

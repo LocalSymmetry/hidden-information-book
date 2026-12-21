@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build_github_io_site.py — Generate the Gnomon 'Square Tetrad' GitHub Pages static web book."""
+"""build_github_io_site.py · Generate the Gnomon 'Square Tetrad' GitHub Pages static web book."""
 from __future__ import annotations
 
 import html
@@ -10,10 +10,13 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from activation_geometry import probe_patterns
+from activation_atlas import markdown_readings
+from static_examples import paper_example
+from reading_nav import figure_directory, heading_id, is_interactive, list_figures, outline, river_illustration
 from chapter_guides import directory, load_guides
 from interactive_figures import FIGURES as INTERACTIVE, PART_FIGURES
-from svg_figures import FIGURES, masthead, roadmap
+from comparison_plates import cover_drawing
+from svg_figures import FIGURES, roadmap
 
 ROOT = Path(__file__).resolve().parent.parent
 BOOK_DIR = ROOT / "book"
@@ -58,6 +61,18 @@ MINI_GNOMON_ICON = (
 # ---------------------------------------------------------------------------
 # Lightweight, math-safe Markdown -> HTML renderer
 # ---------------------------------------------------------------------------
+
+def _table_cells(line: str) -> list[str]:
+    """Read only top-level pipes as delimiters. Math and code can contain bars."""
+    body = line.strip().removeprefix("|").removesuffix("|")
+    cells = [""]
+    for token in re.findall(r"\x60[^\x60]*\x60|\\[|$]|\$(?:\\.|[^$\\])+\$|[^|\x60$\\]+|.", body):
+        if token == "|":
+            cells.append("")
+        else:
+            cells[-1] += "|" if token == r"\|" else token
+    return [cell.strip() for cell in cells]
+
 
 def _inline_md(text: str) -> str:
     """Convert inline Markdown while keeping KaTeX math ($...$, $$...$$) 100% untouched.
@@ -244,7 +259,7 @@ def split_leading_badges(md: str) -> tuple[str, str]:
     return "\n".join(lines[i:j]), "\n".join(lines[j:])
 
 
-def recorded_data(key: str) -> str:
+def recorded_data(key: str) -> list | None:
     """Use the actual rows in the companion records, including their leading spaces."""
     here = ROOT / "labs" / "recordings"
     if key == "drawers":
@@ -257,8 +272,8 @@ def recorded_data(key: str) -> str:
         assert (row["a"], row["b"], row["c"], row["donor_a"], row["donor_b"]) == (125, 421, 189, 484, 229)
         data = [row[name] for name in ("native", "K", "V", "KV")]
     else:
-        return ""
-    return f' data-readings="{html.escape(json.dumps(data))}"'
+        return None
+    return data
 
 
 def md_to_html(md: str) -> str:
@@ -295,6 +310,12 @@ def md_to_html(md: str) -> str:
                 f'<div class="drawing">{diagram.body}</div>'
                 f'<p class="takeaway">{html.escape(diagram.takeaway)}</p></figure>'
             )
+            if key == "activation_atlas":
+                out.append(
+                    '<details class="proof-drawer" id="activation-readings">'
+                    '<summary>A set of readings for Figure 8.3</summary><div class="proof-body">'
+                    + md_to_html(markdown_readings()) + '</div></details>'
+                )
             i += 1
             continue
 
@@ -303,9 +324,11 @@ def md_to_html(md: str) -> str:
         if experiment:
             key = experiment.group(1)
             fig = INTERACTIVE[key]
-            diagram = probe_patterns() if key == "cancellation" else ""
+            data = recorded_data(key)
+            reading = f' data-readings="{html.escape(json.dumps(data))}"' if data is not None else ""
+            diagram = paper_example(key, data)
             out.append(
-                f'<figure class="experiment" id="fig-{key}" data-experiment="{key}"{recorded_data(key)} aria-labelledby="{key}-title">'
+                f'<figure class="experiment" id="fig-{key}" data-experiment="{key}"{reading} aria-labelledby="{key}-title">'
                 f'<figcaption><span class="track-tag">Figure {fig.number}</span>'
                 f'<strong id="{key}-title">{html.escape(fig.question)}</strong></figcaption>'
                 f'{diagram}<p class="static-example">{html.escape(fig.example)}</p></figure>'
@@ -418,12 +441,12 @@ def md_to_html(md: str) -> str:
         if m_h:
             lvl = len(m_h.group(1))
             htxt = m_h.group(2).strip()
-            slug = re.sub(r"[^a-z0-9]+", "-", htxt.lower()).strip("-")[:60]
+            slug = heading_id(htxt)
             out.append(f'<h{lvl} id="{slug}">{_inline_md(htxt)}</h{lvl}>')
             i += 1
             continue
 
-        # Blockquotes (Badges, TL;DR Diagnostic Card, Theorem Box, Sidebar, or normal quote)
+        # Render the named mathematical environments in blockquotes.
         if stripped.startswith(">"):
             q_lines = []
             while i < n and lines[i].strip().startswith(">"):
@@ -432,9 +455,6 @@ def md_to_html(md: str) -> str:
             first = q_lines[0] if q_lines else ""
             if first.startswith("**Badges:**"):
                 out.append(_render_badges_from_line(first))
-            elif "TL;DR" in first or "Diagnostic Card" in first:
-                inner = md_to_html("\n".join(q_lines[1:]))
-                out.append(f'<aside class="tldr-card"><div class="card-kicker">TL;DR · Diagnostic Card</div>{inner}</aside>')
             elif first.startswith("**Theorem "):
                 inner = _mark_theorem_number(md_to_html("\n".join(q_lines)))
                 number = re.match(r"\*\*Theorem (\d+\.\d+)\b", first)
@@ -456,8 +476,8 @@ def md_to_html(md: str) -> str:
 
         # Markdown Table
         if stripped.startswith("|") and i + 1 < n and re.match(r"^\|[\s:\-|]+\|$", lines[i + 1].strip()):
-            hdr_cells = [c.strip() for c in stripped.strip("|").split("|")]
-            align_cells = [c.strip() for c in lines[i + 1].strip().strip("|").split("|")]
+            hdr_cells = _table_cells(stripped)
+            align_cells = _table_cells(lines[i + 1])
             aligns = []
             for ac in align_cells:
                 if ac.endswith(":") and ac.startswith(":"):
@@ -469,7 +489,9 @@ def md_to_html(md: str) -> str:
             i += 2
             rows_html = []
             while i < n and lines[i].strip().startswith("|"):
-                cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+                cells = _table_cells(lines[i])
+                if len(cells) != len(hdr_cells):
+                    raise ValueError(f"Ragged table under {hdr_cells!r} on line {i + 1}: {lines[i]}")
                 tds = []
                 for idx_c, cell in enumerate(cells):
                     al = aligns[idx_c] if idx_c < len(aligns) else "left"
@@ -477,7 +499,7 @@ def md_to_html(md: str) -> str:
                 rows_html.append("<tr>" + "".join(tds) + "</tr>")
                 i += 1
             ths = "".join(
-                f'<th style="text-align:{aligns[k] if k < len(aligns) else "left"}">{_inline_md(h)}</th>'
+                f'<th scope="col" style="text-align:{aligns[k] if k < len(aligns) else "left"}">{_inline_md(h)}</th>'
                 for k, h in enumerate(hdr_cells)
             )
             out.append(
@@ -589,12 +611,12 @@ def parse_all_parts() -> tuple[list[dict], list[dict]]:
         else:
             ch_section = raw.strip()
 
-        # Split chapters on "## Chapter N — ..."
-        splits = re.split(r"(?=^## Chapter \d+\s+—)", ch_section, flags=re.MULTILINE)
+        # Split chapters on "## Chapter N · ..."
+        splits = re.split(r"(?=^## Chapter \d+\s+·)", ch_section, flags=re.MULTILINE)
         part_intro = splits[0].strip()
         for idx_s, chunk in enumerate(splits[1:]):
             lines = chunk.strip().splitlines()
-            m_hdr = re.match(r"^## Chapter (\d+)\s+—\s+(.*)$", lines[0].strip())
+            m_hdr = re.match(r"^## Chapter (\d+)\s+·\s+(.*)$", lines[0].strip())
             if not m_hdr:
                 continue
             ch_num = int(m_hdr.group(1))
@@ -630,416 +652,26 @@ def parse_all_parts() -> tuple[list[dict], list[dict]]:
 
 
 # ---------------------------------------------------------------------------
-# Reference Hub Builders (Theorems, Negative Results, Evidence)
+# Reference Builders (Theorems, Negative Results, Evidence)
 # ---------------------------------------------------------------------------
 
-def build_theorems_md() -> str:
-    return r"""# Formal Theorem & Machine-Verification Index
-### *Exact Assumptions, Proof Status, Lean 4.33 Correspondence, and Cross-Domain Seams*
-
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]`
-
-This selection links the main claims to their evidence. A formal badge covers the named step only. Read [Appendix E](appendix.html#appendix-e-what-the-lean-files-establish) for the declaration and [Sources and contributions](sources.html) for the earlier literature.
-
----
-
-## 1. Master Theorem Registry (Pillars I–VIII + Edition 2 Extensions)
-
-| ID | Result Name | Chapter | Status | Formal / Verification Artifact | Honest Scope Boundary |
-|---|---|---|---|---|---|
-| **`U.1-R`** | Exact Recoverability (`E_M ⊆ E_T`) & First-Loss Breakpoint | Ch. 1 | `[PROVED]` | Factorization and nested fibers on paper | Exact collisions; continuous near-collisions need `U.2-L` |
-| **`U.2-R`** | Robust Fiber Obstruction (`≥ ½ d_Y` floor) | Ch. 1, 5 | `[PROVED]` | Elementary triangle inequality | Universal lower bound; not always tight in high-D |
-| **`U.2`** | Transportation Cycles (`rank(P_I C P_J)`), Temporal $R_{\mathrm{ord}}$, Post-Pooling Floor, Shannon Supermodularity | Ch. 2–4 | `[PROVED]` `[NUMERICALLY CHECKED]` | Labs A–B, `REL-NEURAL-05` | Nonnegativity/FDs can shrink continuous cycle space |
-| **`CODE.U1`** | Exact Fault-Tolerant Probe Classification (`d_T ≥ 2t + s + 1`) | Ch. 5 | `[PROVED]` | `Signs.lean` for the example, `Recovery.lean` for deletion, Lab C | Discrete alphabets; > t faults can mis-correct |
-| **`CODE.U2-A`** | Joint Agreement Union Bound & Proximity-Gap Meaning | Ch. 5 | `[PROVED]` | Union bound | Plain-language bridge; specialized RS proofs live in research archive |
-| **`CODE.U3-A`** | Factorial-Free Hasse Derivatives (`D^[j] f`, mod-2 $X^2$) | Ch. 5 | `[PROVED]` | Binomial identity | Elementary identity, not a proximity-gap security proof |
-| **`U.2-L`** | Linear Target-Recovery Minimax (`R_ε* = ε ‖B A⁺‖_2`) | Ch. 6 | `[PROVED]` | Exact 5-line proof | Unrestricted $x$, bounded $\ell_2$ noise |
-| **`U.5`** | Gaussian family cut budgets, target stability and 30/35/40 example | Ch. 6 | Project result · `[EMPIRICAL]` | Gnomon treatises §3.2 and §2.3, Lab D | Independent nondegenerate Gaussian rows. Positive private cuts only. Partition formula assumes essential families. |
-| **`ACT.1`** | Exact Activation Quotient (Parity Decoupling & Finite Ridge Cancellation) | Ch. 7–8 | `[PROVED]` `[FORMALIZED]` | `ActivationStructure.lean` (`silent_parity_decouple`) | Finite set $V$, unrestricted weights $w \in \mathbb{R}^d$ |
-| **`ACT.1g+`** | One-Sided Smooth-at-Zero Dilation Rigidity (`ACT.ORDINARY`) | Ch. 8 | `[PROVED]` `[FORMALIZED]` | `ActivationStructure.lean` (contraction steps) and FP64 | Requires complete expansion at $0^+$; fails for log-periodic `ACT.1d/1e` |
-| **`ACT.2a–2g`** | Affine Lift, Gating Pullback (`P ↔ D`), Deep Bias-Free ReLU Ray Wall | Ch. 9 | `[PROVED]` `[FORMALIZED]` | `ActivationStructure.lean` (`silent_gate_iff`, `pos_homog_ray_blind`) | Homogeneity stops when biases or RMSNorm enter |
-| **`ACT.3–4`** | Normalized Probe Gram $C_\phi$, 3-Pt Identities, `199×` Limiting Squared-Correlation Ratio, Small-Bias $\Theta(b)$, Radon/Hermite/Walsh | Ch. 10–11 | `[PROVED]` `[FORMALIZED]` `[NUMERICALLY CHECKED]` | `ActivationStructure.lean` (`three_point_identities`), Lab E | No globally dominant activation; requires pairing to data geometry |
-| **`U.6`** | Fixed features, gated correlation, independent logistic modes, environment agreement and screening | Ch. 12–14 | `[PROVED]` `[EMPIRICAL]` | See the source notes in Chapters 12–14 for Riccati and leap precedents | Fidelity debt $\alpha_{\mathrm{eff}}^{-2}$; the agreement penalty vanishes for constant correlations |
-| **`RANK.1`** | Exact KL cost of losing specified ranks in disjoint groups | Ch. 14, Theorem 14.1 | `[PROVED]` `[NUMERICALLY CHECKED]` | Rival exchange and pooling | Positive finite distributions, ties count |
-| **`ORDER.1`** | Two orders and the sharp error in a score difference | Ch. 14, Theorem 14.2 | `[PROVED]` `[NUMERICALLY CHECKED]` | Integrate cyclic differences | Additive content and position, bounded errors |
-| **`PROBE.4`** | Deletion responses can agree on every mask and disagree on a transplant | Ch. 14, Can the same neurons explain and move an answer? | `[PROVED]` `[NUMERICALLY CHECKED]` | `labs/community/Transfer.md` and `separation.py` | Fixed group, reader has access to recipient context |
-| **`PROBE.3`** | Neuron communities, conditional reselection and transfer | Ch. 14, Can the same neurons explain and move an answer? | `[EMPIRICAL]` | `labs/community/recount.py` checks four sets of records | One Qwen checkpoint and a restricted layer range. Neither refinement cleared the improvement threshold |
-| **`PROBE.1`** | A common codebook and transfer to new partners | Ch. 14, Theorem 14.4 | `[PROVED]` `[NUMERICALLY CHECKED]` | Proof and finite examples in `check_probes.py` | Fixed alphabet, no bypass, anonymous reader, uniform path triples |
-| **`PROBE.2`** | Identical cut responses with different routes | Ch. 14, What can no question settle? | `[PROVED]` `[NUMERICALLY CHECKED]` | Algebra and finite examples | Explicit graphs and a named internal clamp |
-| **`MESSAGE.1`** | Near-exact finite messages and a sharp encoder bound | Ch. 14, Theorem 14.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `message_bound.py` | Fixed context, row-stochastic factors, no bypass. The rigidity conclusion requires equal alphabet sizes. |
-| **`EDIT.1`** | Minimum dimension of the error span for a fixed linear edit | Ch. 15, Theorem 15.4 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and exact rational examples in `boundary.py` | Full Cartesian grid, fixed linear reader and a possibly oblique projector. No norm guarantee. |
-| **`RING.1`** | Count common orthogonal blocks from a connected graph of pairs | Ch. 15, Theorem 15.5 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `ring.py` | At least three supported external legs. Linear arithmetic for bounded ring dimensions |
-| **`WRITE.1`** | Exact width of a normalized Boolean head | Ch. 15, Theorem 15.6 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `check_writes.py` | Both bit writes, exact linear updates. Readout class specified |
-| **`WRITE.2`** | Minimum memory under a polynomial readout | Ch. 15, Theorem 15.7 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof, combinatorial lower bound in `Width.lean` and `check_depth.py` | Both writes, total degree, a nonzero full interaction |
-| **`GAIN.1`** | Sharp gain and head count at minimum gain | Ch. 15, Theorem 15.8 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof, `check_gain.py` and `check_tied.py` | Fixed queries, one bit per slot, bounded values and weight changes, free output constant |
-| **`STACK.1`** | Recovering a task through a stack | Ch. 15, Theorem 15.9 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `check_composition.py` | Linear system or local derivatives, Euclidean disturbance budget |
-| **`STACK.2`** | Collision under reordered residual updates | Ch. 15, Theorem 15.10 | `[PROVED]` `[NUMERICALLY CHECKED]` | Exact construction, lab and `check_composition.py` | Closed shears, independent coordinate errors |
-| **`KEEP.1`** | When to finish a pair | Ch. 15, Theorem 15.11 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof, lab and `check_selectivity.py` | Bilinear trees, independent inputs, fixed clean power and isotropic noise |
-| **`KEEP.2`** | The sibling test | Ch. 15, Theorem 15.12 | `[PROVED]` `[NUMERICALLY CHECKED]` | Written proof and `check_selectivity.py` | Exact task, full-support product inputs, independent isotropic perturbations |
-| **`KEEP.3`** | The cost of sharing keys | Ch. 15, Theorem 15.13 | `[PROVED]` `[NUMERICALLY CHECKED]` | Factorization, lab and `check_selectivity.py` | Fixed width, common contrast grid and additive noise on queries and key differences |
-| **`PATH.1`** | Three commands force the shared computation | Ch. 15, Theorem 15.14 | `[PROVED]` | Written proof and lab | Continuous bottleneck, anchored common path, independent blocks |
-| **`PATH.2`** | Overlapping sequences force an update | Ch. 15, Theorem 15.15 | `[PROVED]` `[NUMERICALLY CHECKED]` | Proof and finite walk optimizations | Tied exposed register, all words of fixed length, all real increments |
-| **`PATH.3`** | The price of reading an address | Ch. 15, Theorem 15.16 | `[PROVED]` `[NUMERICALLY CHECKED]` | Proof, lab and `check_overlap.py` | Adaptive convex mixtures, bounded ratios, worst-case disturbances after pooling |
-| **`CELL.1`** | Two reads force a star | Ch. 15, Theorem 15.17 | `[PROVED]` | Written proof and `Star.lean` for counting | Minimum continuous storage, late sign, two adaptive reads |
-| **`CELL.2`** | The cost of avoiding the center | Ch. 15, Theorem 15.18 | `[PROVED]` `[NUMERICALLY CHECKED]` | Proof, lab and `check_cells.py` | Fixed pairs, unit balls, uniform error and a gain bound |
-| **`CELL.3`** | One more command | Ch. 15, Theorem 15.19 | `[PROVED]` | Proof and one-length counterexample | Full real domain, matching width, tied updates, common endpoints |
-| **`READ.1`** | Exact placement of nested feature banks and hard anchors | Ch. 15, Theorem 15.2 | `[PROVED]` | Adapted row basis and allocation | Simultaneous linear access on fixed examples |
-| **`READ.2`** | Minimum energy under two bounded readouts | Ch. 15, Theorem 15.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Positive spectral part and shortest lift | Shared free space and charged raw bank |
-| **`READ.3`** | Best worst-reader relative error at fixed width | Ch. 18, Theorem 18.3 | `[PROVED]` `[NUMERICALLY CHECKED]` | Two-criterion fair PCA | Two readers, no simultaneous power cap |
-| **`READ.4`** | Exact one-channel feasibility with two error tolerances | Ch. 18, Theorem 18.4 | `[PROVED]` `[NUMERICALLY CHECKED]` | Angular intervals and a bounded scalar fit | Two scalar score rows with a common energy budget |
-| **`Q.3 / Q.3b`** | Optimal $\mathrm{GL}_d$ Hankel Balancing ($H_d M_{\mathrm{bal}}$) & Latent Truncation ($\sum_{j>r}\sigma_j^2$) | Ch. 15, 20 | `[PROVED]` | Paper derivation and related ridge identity in `OperatorQuotientV2.lean` | Continuous surrogate; verify discrete codebooks separately (`Q.DISC-A`) |
-| **`Q.2 / Q.2b / Q.8`** | 2D Kronecker-GPTQ Schur Exactness, Compensation-Shadow Inversion, Geometric Mean Decomposition | Ch. 16 | `[PROVED]` `[NUMERICALLY CHECKED]` | `OperatorQuotientV2.lean` for Q.2 and 2D GMD only | Exact for local quadratic surrogate, not end-to-end model KL |
-| **`Q.DISC-A`** | Gauge-Equivariant Discrete Projection (`iff C' = G C`) | Ch. 16 | `[PROVED]` `[COUNTEREXAMPLE]` | Exact 4-line proof + 1D counterexample $Q(0.8)/2 \neq Q(0.4)$ | Explains stock native GGML gauge failures vs. PyTorch |
-| **`Q.2-PULLBACK / SINK`** | Downstream KL Pullback, Attention-Key Derivative, Trace-Normalized Stratum Weights ($\omega_g^* = L_g / \sum L_j$) | Ch. 17 | `[PROVED]` `[EMPIRICAL]` | Lab F + `Qwen3-4B` v2.1 reported comparisons | `(0.65, 0.25, 0.10)` is an empirical surrogate, not universal optimum |
-| **`Q.MARGIN / Q.KL-FLIP / Q.RD`** | Option-Margin Bound, Exact Argmax-Flip KL Threshold, Uniform Surrogate Regret (`+2ε`) | Ch. 17 | `[PROVED]` `[NUMERICALLY CHECKED]` | `verify_edition2_labs.py` (`0.00253` nats flip example) | Explains `IQ3_XXS` `-3.6 pp` failure & MILP `+9.16%` regression |
-| **`L.1–L.5 / Q.10`** | Spherical Step, Disjoint-Memory Obstruction, $\chi_{\mathrm{key}}$, Coherent Perturbation $\mathcal{R}_T \in [0, T]$, 2D Stability | Ch. 18 | `[PROVED]` `[EMPIRICAL]` | Written derivations and project experiments | $\mathcal{R}_T > 1$ is the positive-resonance regime, not universal |
-| **`S.1–S.6 / U.L1–U.L4`** | Observability Filtration, Frozen-KV Cut (`U.L2`), Paired Codebook 17-Wt Witness (`U.L3`), Finite Horizon $T^\star(\sigma)$ (`U.L4`) | Ch. 18, 20 | `[PROVED]` `[EMPIRICAL]` | Worked construction and Labs G–H | Stage 3 tested `M_9 down_proj`; Stage 2 reasoning remains `[OPEN]` |
-| **`KV.U1-E / KV.U1`** | Exponential-Ratio Equality, Sharp TV Chord (`KV.U1a+`), Cubic `MOM.3` ($1/(36\sqrt{3})$), `PA-AM`, Coupled EB, 4-Axis Composition | Ch. 19–21 | `[PROVED]` `[FORMALIZED]` `[EMPIRICAL]` | TV, cubic and composition steps in the book Lean file, Lab I | Architectural seams apply for RoPE, GQA, QK-Norm, causal masks |
-| **`KV.U2 / KV.U2-R`** | Metric Covering Floor, $K\log_2 A$ Passkey Floor, Rank-Limited Output Floor (`≥ n - r`), Calibration-Nullspace Minimax | Ch. 21 | `[PROVED]` `[FORMALIZED]` `[NUMERICALLY CHECKED]` | `calibration_nullspace_minimax` and Lab I (0.8648 rounded) | Natural-Context Low-Complexity Hypothesis remains `[OPEN / EMPIRICAL]` |
-
----
-
-## 2. What was verified
-
-The book’s Lean file has 26 theorem statements and 22 recorded axiom checks. [Appendix E](appendix.html#appendix-e-what-the-lean-files-establish) links to the source, the original build log and specific declarations in the companion archive. Only those statements inherit the formal evidence. Coverage varies by result.
-
----
-
-## 3. Honest Cross-Domain Seams Table
-
-| Property | Continuous Neural Approximation | Fault-Tolerant Coding | Randomized Structured Agreement |
-|---|---|---|---|
-| **State geometry** | Real vector spaces | Finite alphabets | Structured families over a specified field/domain |
-| **Typical discrepancy** | Euclidean, KL, task margin | Hamming distance | Agreement or proximity event |
-| **Failure mechanism** | Amplification or distortion | Intersecting corruption balls | Lack of a common structured explanation |
-| **Recovery guarantee** | Often approximate ($\varepsilon\lVert BA^\dagger\rVert_2$) | Exact ($d_T \ge 2t + s + 1$) | Probabilistic under explicit hypotheses |
-| **What does NOT equate** | Singular values $\neq$ Hamming distance; KL $\neq$ decision margin; Hasse derivative $\neq$ Hessian; observable rank $\neq$ learned reasoning | — | — |
-"""
+REFERENCE_DIR = BOOK_DIR / "reference"
 
 
-def build_negative_results_md() -> str:
-    return r"""# Negative Results, Failed Gates & Counterexamples
-### *Why Every Disproven Hypothesis and Failed Preregistered Gate Belongs on Page One*
-
-> **Badges:** `[COUNTEREXAMPLE]` · `[FAILED GATE]` · `[EMPIRICAL]`
-
-Most machine-learning books hide failed experiments and inconvenient counterexamples. This registry places every major failure, disproven shortcut, and negative control discovered across our research directly in plain sight — because **knowing exactly where a clean theory breaks is what makes a book trustworthy in production.**
-
----
-
-## 1. Failed Preregistered LLM & Benchmark Gates (`[FAILED GATE]`)
-
-| # | Chapter | Experiment / Hypothesis | What Actually Happened (Exact Measurement) | Root Cause & Lesson |
-|---:|---|---|---|---|
-| **N1** | Ch. 17 | `Gnomon v2.1 IQ3_XXS` vs. Stock `L` (`Qwen3-4B`, `0` byte delta) | Won **`-25.10%` mean KL** (all 5 domains) & `-3.71%` `WT103` PPL, **yet LOST `-3.6 pp` on `MMLU-Pro`** (`30` wins vs `48` losses, two-sided sign test `p = 0.0535`, `-1.17` mean margin nats) — **Guardrail FAILED**. | `Q.KL-FLIP`: average token KL reduction does not guarantee preserving narrow 10-way discrete decision margins (`0.00253` nats suffices to flip a `0.52/0.45` argmax). |
-| **N2** | Ch. 17 | `Gnomon-RD` MILP Reallocation vs. Uniform `Gnomon v2.1` (`Qwen3-4B`, `0` byte delta) & `27B` 3-Tier Reallocation | 4B MILP **increased `T` KL by `+9.16%`** (`0.45781 → 0.49972`, $I_{\mathrm{KL}} = -9.16\%$) and lost `-1.2 pp` `MMLU-Pro`; `RD_at_U_UD_IQ3_XXS` lost `-5.6 pp`; 27B 3-tier regressed validation KL **`+16.87%` / `+12.92%`**. | `Q.RD` ($L(\widehat a) \le \min L + 2\epsilon$) + `Q.JOINT`: an optimizer over noisy separable probes selects estimation noise and misses cross-tensor interactions. Better encoding beat reallocation! |
-| **N3** | Ch. 16 | Pre-quantization gauges on Stock Native `llama.cpp` IQ (`Qwen3-4B`) | Norm folding **`+288.7%`**, Block Hadamard **`+1362.6%`**, Signed Paley **`+283.3%`**, SwiGLU perm **`+7.84%`** on `IQ2_XS` PPL (`+0.778 GB` untied confound on C–E; `F1` RMS eq neutral `+0.43%`). | `Q.DISC-A`: real-valued functional equivalence does NOT survive fixed discrete vector codebooks (`Q(2·0.4)/2 ≠ Q(0.4)`). Gauge utility is strictly conditional on the encoder! |
-| **N4** | Ch. 16 | Continuous `PA-AM` SwiGLU `down_proj` repair + discrete `IQ2_XS` encoding (`Qwen3-4B`) | Degraded `V` KL from `0.35524 → 0.39048` once projected back onto 2-bit GGML superblocks. | Continuous ridge updates do not automatically survive final discrete projection. |
-| **N5** | Ch. 18 | Stochastic 3-Bit Antithetic Loop Quantization (`Qwen3.8-27B`, `EXT-14A`) | Beat tied 3-bit (`-81.2%` NLL excess), **yet cost `4.58 bpw` packed and LOST `~4.5×` on KL to single-codebook `TIED_4bit_RTN` (`4.00 bpw`)**. | Iso-bit honesty! Stochastic rounding doubles per-step variance and 2-codebook metadata eats bits; motivated deterministic equal-storage `PQ4` instead. |
-| **N6** | Ch. 18 | Stage 2 `Qwen3-4B` Looped Reasoning & Sidecar Ablation (`S_5` register swaps) | `G3` beat equal-param `B3` (`+5.86–11.33 pp`) and sidecar reopened causal cut (`0.0 → 0.496`), **yet NLL stalled at `≈ ln(5)` (active-set filtering), ablating sidecar did NOT hurt accuracy (`23.4%` vs `21.1%`), depth peaked at `T=2`, and `T=4` WT103 drifted `+0.149`**. | **Communication channel ≠ learned reasoning circuit!** Passing information across a causal cut does not prove the downstream predictor learned a multi-hop algorithm. |
-| **N7** | Ch. 13 | Stage 2 v1 Register-Tracking Benchmark (`Qwen3-4B`) | Both `B3` and `G3` hit **`100.0%` ID & `100.0%` ShiftFmt** — then crashed to **`0.0%` on `ShiftDepth`**! | Generator bug caused `target_var` to inherit the first printed digit whenever `hops < n_vars`. Caught ONLY because of equal-param `B3` + `ShiftDepth` anti-shortcut gate! |
-| **N8** | Ch. 14 | Raw `BF16` Factorial Causal-Cut Measurement (`Qwen3.8-27B`, `EXT-13`) | Raw `BF16` inflated sanity `Gate 3 = 1.34` and faked huge non-additive interaction `I = 1.34`; FP32 core slashed `Gate 3` **`~450×` (`M_9: 0.0030`) / `~890×` (`M_8: 0.0015`)** and `I → 8.3×10⁻⁶`. | `BF16` 1-ULP near unity (`~0.0078125`) + cuBLAS GEMM tiling overwhelmed a `~0.004` single-token suffix signal. |
-| **N9** | Ch. 3 | Full Word-Position Recovery Under Shift (`TREC`, `Banking77`, `MNIST`) | Adding `"please"` crashed `TREC` **`424 → 222`** (bag `421 → 419`); `Banking77` lost **`-4.74 pp`** (`p = 1.85e-14`); `MNIST` 1px shift erased clean gain (`926 vs 925`). | Two-Fiber Sandwich (`E_N ⊆ E_M ⊆ E_T`): shrinking blindness while opening nuisance leakage strictly worsens shifted risk. |
-| **N10** | Ch. 19 | Single-Anchor Moment-Matched Attention (`MMA`) on Deep Pretrained `GPT-2` | Degraded deep layers `L5` (`-105%` to `-3935%`) and `L10` (`-469%` to `-2899%`) relative to sparse baselines. | Confirmed `MMA.6` boundary: deep heads with large logit span $R_g \gg 8$ operate in the tropical needle regime, NOT the smooth Taylor regime! |
-| **N11** | Ch. 18 | `PQ4_MARGINAL` (Paired 4-bit ignoring cross-pass `Q.10` coherence) | **Degraded KL** (`1.0165×` vs `TIED_RTN4` at $\alpha = 1.00$) while cross-pass `PQ4_Q10_ALT` improved KL (`0.9211×`). | Omitting cross-pass interference terms (`Q.JOINT`) causes paired tables to hurt instead of cancel. |
-
----
-
-## 2. Mathematical Counterexamples & Obstructions (`[COUNTEREXAMPLE]`)
-
-1. **Hartley Max-Fiber Breaks Supermodularity (Ch. 4):** On the 3-row universe $\{(0,0), (1,0), (0,1)\}$, $c_{\mathrm{disc}}(\{1,2\}) = \log_2 3 \approx 1.585 < 1 + 1 = 2$ (`200/200` violations on random 4-source schemas; Shannon $H_{\mathrm{Sh}}$ has `0/200`).
-2. **Infinite Dilation Span $\not\Rightarrow$ DIP (`ACT.1d / 1e`, Ch. 8):** $f(s) = |s|^{1.3}\exp(\cos(2\pi\log_2|s|))$ is continuous with infinite dilation span yet satisfies $f(2s) = 2^{1.3}f(s)$ (`1.60e-15` exact collision); $f_2 + f_3$ has zero pairwise scale symmetries yet obeys a 4-radius collision (`1.52e-15`). No finite smoothness $C^K(\mathbb{R})$ rules this out (`ACT.1l`).
-3. **Deep Bias-Free ReLU Ray Wall (`ACT.2f`, Ch. 9):** At arbitrary width and depth (verified 5 layers, `0.0` output), bias-free ReLU is permanently blind to $(+2\text{ at }v,\; -1\text{ at }2v)$.
-4. **Small-Bias Grid Collapse (`ACT.3h`, Ch. 10):** Adding positive bias $b > 0$ makes continuous ReLU full-rank `7`, yet on any finite weight grid of step $\Delta$, $0 < b \le \Delta$ suffers exact rank collapse `7 → 5`.
-5. **1D Discrete Gauge Counterexample (`Q.DISC-A`, Ch. 16):** On $\mathcal{C} = \{-1, 0, 1\}$, $Q(0.4) = 0$ whereas $Q(2 \cdot 0.4)/2 = 0.5 \neq 0$.
-6. **Mod-2 Ordinary Calculus Collapse (`CODE.U3-A`, Ch. 5):** Over $\mathbb{F}_2$, $f(X) = X^2$ has ordinary derivative $f'(X) = 2X \equiv 0$, yet Hasse coefficient $D^{[2]}f = 1$.
-7. **Orthogonal-Needle Unbreakable KV Wall (`KV.U2-R`, Ch. 21):** Compressing $K = 32$ orthogonal passkeys at logit scale $s = 10$ into $b = 8$ slots hits an unbreakable RMS error floor of **`0.8648`** (`1e-12` precision).
-"""
+def reference_page(name: str) -> str:
+    """Use the same Markdown for print, the reader and repository previews."""
+    return (REFERENCE_DIR / name).read_text(encoding="utf-8")
 
 
 def build_evidence_md_and_json() -> tuple[str, dict]:
-    manifest = {
-        "edition": "2.0-public",
-        "organization": "LocalSymmetry / Gnomon Research Series",
-        "note": "Study status is claim-specific. Inspected panels are historical. New confirmation requires an independent split.",
-        "claims": [
-            {
-                "claim_id": "Q-SINK-IQ2XXS-001",
-                "chapter": 17,
-                "model": "Qwen/Qwen3-4B",
-                "candidate": "Gnomon-v2.1-IQ2_XXS (encE Woodbury r=32)",
-                "comparator": "Stock llama.cpp L_IQ2_XXS (same 32K 5-domain C)",
-                "candidate_bytes": 1240664064,
-                "comparator_bytes": 1240664064,
-                "delta_bytes": 0,
-                "split": "T (100,000 scored positions, 5 domains)",
-                "kl_improvement_pct": 37.962,
-                "kl_ci95_pct": [33.033, 42.91],
-                "cvar95_improvement_pct": 26.543,
-                "wt103_ppl_rel_pct": -20.546,
-                "mmlu_pro_dacc_pp": 4.4,
-                "mmlu_pro_wins_losses": [43, 21],
-                "mmlu_pro_mean_margin_delta_nats": 7.17602,
-                "tg128_ratio": 1.0014,
-                "guardrails_pass": True,
-                "status": "PREREGISTERED / PASS",
-            },
-            {
-                "claim_id": "Q-SINK-IQ2XS-002",
-                "chapter": 17,
-                "model": "Qwen/Qwen3-4B",
-                "candidate": "Gnomon-v2.1-IQ2_XS (encE Woodbury r=32)",
-                "comparator": "Stock llama.cpp L_IQ2_XS",
-                "candidate_bytes": 1348143104,
-                "comparator_bytes": 1348143104,
-                "delta_bytes": 0,
-                "split": "T (100,000 scored positions, 5 domains)",
-                "kl_improvement_pct": 24.998,
-                "kl_ci95_pct": [23.375, 26.669],
-                "cvar95_improvement_pct": 12.614,
-                "wt103_ppl_rel_pct": -6.9,
-                "mmlu_pro_dacc_pp": 6.6,
-                "mmlu_pro_wins_losses": [49, 16],
-                "mmlu_pro_mean_margin_delta_nats": 5.30293,
-                "tg128_ratio": 1.001,
-                "guardrails_pass": True,
-                "status": "PREREGISTERED / PASS",
-            },
-            {
-                "claim_id": "Q-SINK-Q4KM-003",
-                "chapter": 17,
-                "model": "Qwen/Qwen3-4B",
-                "candidate": "Gnomon-v2.1-Q4_K_M (encE Woodbury r=32)",
-                "comparator": "Stock llama.cpp L_Q4_K_M",
-                "candidate_bytes": 2491323904,
-                "comparator_bytes": 2491323904,
-                "delta_bytes": 0,
-                "split": "T (100,000 scored positions, 5 domains)",
-                "kl_improvement_pct": 21.467,
-                "kl_ci95_pct": [19.001, 23.854],
-                "cvar95_improvement_pct": 18.323,
-                "wt103_ppl_rel_pct": -4.004,
-                "mmlu_pro_dacc_pp": 3.8,
-                "mmlu_pro_wins_losses": [25, 6],
-                "mmlu_pro_mean_margin_delta_nats": 0.75056,
-                "tg128_ratio": 0.9904,
-                "guardrails_pass": True,
-                "status": "PREREGISTERED / PASS",
-            },
-            {
-                "claim_id": "Q-SINK-IQ3XXS-004-FAIL",
-                "chapter": 17,
-                "model": "Qwen/Qwen3-4B",
-                "candidate": "Gnomon-v2.1-IQ3_XXS (encE Woodbury r=32)",
-                "comparator": "Stock llama.cpp L_IQ3_XXS",
-                "candidate_bytes": 1664231424,
-                "comparator_bytes": 1664231424,
-                "delta_bytes": 0,
-                "split": "T (100,000 scored positions, 5 domains)",
-                "kl_improvement_pct": 25.104,
-                "kl_ci95_pct": [23.611, 26.608],
-                "cvar95_improvement_pct": 19.652,
-                "wt103_ppl_rel_pct": -3.71,
-                "mmlu_pro_dacc_pp": -3.6,
-                "mmlu_pro_wins_losses": [30, 48],
-                "mmlu_pro_sign_test_two_sided_p": 0.05354,
-                "mmlu_pro_mean_margin_delta_nats": -1.16957,
-                "guardrails_pass": False,
-                "status": "PREREGISTERED / FAILED GATE (MMLU-Pro guardrail)",
-            },
-            {
-                "claim_id": "Q-RD-MILP-005-FAIL",
-                "chapter": 17,
-                "model": "Qwen/Qwen3-4B",
-                "candidate": "Gnomon-v2.1-RD MILP at L_IQ2_XS bytes",
-                "comparator": "Uniform Gnomon-v2.1-IQ2_XS",
-                "candidate_bytes": 1348143104,
-                "comparator_bytes": 1348143104,
-                "delta_bytes": 0,
-                "split": "T (100,000 scored positions, 5 domains)",
-                "kl_improvement_pct": -9.155,
-                "kl_ci95_pct": [-10.69, -7.615],
-                "mmlu_pro_dacc_pp": -1.2,
-                "guardrails_pass": False,
-                "status": "PREREGISTERED / FAILED GATE (Uniform encoder beat MILP)",
-            },
-            {
-                "claim_id": "LOOP-PQ4-27B-006",
-                "chapter": 18,
-                "model": "Qwen/Qwen3.8-27B (M_9 down_proj, 356.5M weights)",
-                "candidate": "PQ4_Q10_ALT (equal-storage paired 4-bit)",
-                "comparator": "TIED_RTN4 & TIED_FIT16",
-                "candidate_bytes": 183828768,
-                "comparator_bytes": 183828768,
-                "delta_bytes": 0,
-                "kraft_4bpw_pages_passed": "64/64 (100.0%, 0.0 roundtrip err)",
-                "split": "24 unseen WT103 512-token blocks [100, 124)",
-                "alpha_030_kl_ratio_vs_rtn4": 0.9249,
-                "alpha_100_kl_ratio_vs_rtn4": 0.9211,
-                "alpha_100_nll_delta_vs_fit16": -0.00688,
-                "alpha_100_wins_vs_fit16": "19/24 (Wilcoxon p=0.00175; 1-sided sign test p=0.00331)",
-                "guardrails_pass": True,
-                "status": "PREREGISTERED / PASS at alpha=1.00 (Gates 3.1-3.2 PASS at alpha=0.30)",
-            },
-            {
-                "claim_id": "KV-EB-VFREEZE-007",
-                "chapter": 20,
-                "model": "Qwen/Qwen3-4B (32Q:8KV GQA + QK-Norm)",
-                "candidate": "eb_coupled_del_vfreeze (+1.56% per-head beta)",
-                "comparator": "PA-AM & TopK",
-                "split": "WikiText-103/test (24 blocks) & NYU QuALITY (179 MCQs)",
-                "wt103_4x_ppl": 11.3444,
-                "wt103_8x_ppl": 11.5235,
-                "wt103_16x_ppl": 12.0751,
-                "wins_vs_pa_am_4x_8x_16x": ["23/24 (p=2.38e-7)", "24/24 (p=1.19e-7)", "21/24 (p=1.67e-6)"],
-                "quality_10x_prefill_acc_pct": 59.22,
-                "status": "HISTORICAL REANALYSIS / BASELINE PARITY REVIEW",
-                "guardrails_pass": None,
-                "baseline_parity": {"planned_nll_tolerance": 0.001, "runner_tolerance": 0.01,
-                    "observed_abs_nll_difference": 0.0027229786, "met_planned_tolerance": False},
-                "analysis": "Paired two-sided Wilcoxon signed-rank on 24 document losses. Prior exposure. QuALITY has 179 questions in 20 records from 12 distinct articles. Treat question-level p-values as descriptive.",
-                "prefix_slots": [352, 240, 184],
-                "scored_transitions_per_continuation": 127,
-            },
-            {
-                "claim_id": "KV-HYBRID-CUT-008",
-                "chapter": 20,
-                "model": "Qwen/Qwen3.8-27B (3:1 GatedDeltaNet:FullAttn, FP32 core)",
-                "candidate": "3-Way Factorial Causal Cut (D, C, K) at cut=24",
-                "split": "24 unseen WT103 blocks [60, 84)",
-                "M9_live_D_K_C": [0.839, 0.161, 0.000],
-                "M8_live_D_K_C": [0.783, 0.215, 0.001],
-                "M9_frozen_kv_t2_D_K_C": [0.9999, 0.0000, 0.0001],
-                "frozen_kv_T3_ppl_cost_nats": 0.00247,
-                "guardrails_pass": True,
-                "status": "PREREGISTERED / PASS (Gate 3 FP32 max=0.0030)",
-            },
-        ],
-    }
-
-    manifest["claims"].extend([
-        {"claim_id": "READ-DIGITS-009", "chapter": 14, "model": "64-32-10 tanh",
-         "split": "1200 train, 597 test, same split for ten seeds", "status": "NUMERICALLY CHECKED / RECOVERY PREDICTION MISSED",
-         "full_digit_accuracy_pct": 36.35, "full_refit_pct": 78.64, "prediction_pct": 80,
-         "frozen_refit_pct": 97.82, "source": "labs/digits_results.json"},
-        {"claim_id": "READ-PAIR-010", "chapter": 18, "model": "Glimmer and Qwen fitted linear corrections",
-         "split": "One archived fit per model", "status": "MATRIX DIAGNOSTIC ONLY",
-         "relative_squared_error_pct_width_32": [1.55024, 0.00314],
-         "source": "labs/reader_geometry.json"}
-    ])
-
-    manifest["claims"].append({
-        "claim_id": "DECODER-MESSAGE-011", "chapter": 14,
-        "model": "Frozen Qwen3-4B and 20480 fitted query parameters",
-        "split": "64 held-out quartets, eight-letter permutations, one fitted seed",
-        "status": "GENERATED TASK / NATIVE TRANSFER GATE MISSED",
-        "direct": 41, "same_context_trace": 59, "pooled": 91, "scheduled": 256,
-        "n": 256, "native_cross": 40, "scheduled_cross": 256,
-        "followup_separate_chat": 177, "symbolic": 256,
-        "source": "labs/decoder_bridge/results.json"
-    })
-
-    manifest["claims"].append({
-        "claim_id": "TWO-BOXES-012", "chapter": 14,
-        "model": "Frozen Qwen3-4B",
-        "split": "4 letters, 2 display orders, 3 restricted questions, two complete 7-site grids",
-        "status": "MATCHED EDIT CONFIRMED / SELECTIVITY FALSIFIED",
-        "clean": [96, 96], "first_letter_site": [0, 96], "last_letter_site": [96, 96],
-        "mask66_matched_confirmation": [80, 80], "mask66_conflicting": [0, 288],
-        "no_successful_subset": [8,16],
-        "source": "labs/boundary/README.md"
-    })
-
-    md = r"""# Empirical Evidence Ledger
-### *Exact Byte Budgets, Splits, Paired Statistical Tests, and Guardrail Verdicts*
-
-> **Badges:** `[PREREGISTERED]` · `[EMPIRICAL]` · `[FAILED GATE]`
-
-These are project reports. Preregistration status follows the experiment records. Linked plans and subsequent amendments appear in the [chapter source notes](sources.html). Some historical runs have summary evidence only.
-
-Read each entry with its own study design and status. The [structured manifest](evidence.json) separates prior experiments, historical reanalysis and new checks.
-
-## What remains readable after a model changes?
-
-| Claim ID | Design | Result | Limit |
-|---|---|---|---|
-| `READ-DIGITS-009` | 10 runs on one handwritten-digit split | After full adaptation the raw reader scored 36.35% and a refit recovered 78.64%. Frozen-trunk refitting recovered 97.82%. | The 80% full-adaptation prediction failed. Grouping the original probabilities won on parity. |
-| `READ-PAIR-010` | Two archived pairs of rank-32 reader matrices | Shared width 32 gave 1.55024% and 0.00314% worst relative squared error. | Isotropic linear maps only. No language evaluation. |
-
-[Reproduction code and per-seed results](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs)
-
----
-
-## 1. Native GGUF Quantization (`Qwen/Qwen3-4B`, Untouched 100K 5-Domain `T` + `MMLU-Pro-500`)
-
-*All `Stock L` comparisons occupy exact identical serialized active bytes (`0` byte delta) calibrated on the exact same `32,768`-token 5-domain stream `C`. All `Unsloth U` comparisons are strictly smaller in serialized bytes.*
-
-| Claim ID | Format | Comparator | Byte Delta | Mean KL Impr. $I_{\mathrm{KL}}$ (95% CI) | `CVaR95` Impr. | `WT103` PPL | `MMLU-Pro` ($\Delta\text{acc}$, Wins–Losses, $\Delta\bar m$) | Gate |
-|---|---|---|---:|---:|---:|---:|---:|---|
-| `Q-SINK-IQ2XXS-001` | `IQ2_XXS` | Stock `L` (`1.241 GB`) | `0 B` | **`+37.96%`** `[33.0, 42.9]` | `+26.54%` | `-20.55%` | `+4.4 pp` (`43–21`, `+7.18 nats`) | **PASS** |
-| `Q-SINK-IQ2XS-002` | `IQ2_XS` | Stock `L` (`1.348 GB`) | `0 B` | **`+25.00%`** `[23.4, 26.7]` | `+12.61%` | `-6.90%` | `+6.6 pp` (`49–16`, `+5.30 nats`) | **PASS** |
-| `Q-SINK-Q4KM-003` | `Q4_K_M` | Stock `L` (`2.491 GB`) | `0 B` | **`+21.47%`** `[19.0, 23.9]` | `+18.32%` | `-4.00%` | `+3.8 pp` (`25–6`, `+0.75 nats`) | **PASS** |
-| `Q-SINK-IQ3XXS-004` | `IQ3_XXS` | Stock `L` (`1.664 GB`) | `0 B` | **`+25.10%`** `[23.6, 26.6]` | `+19.65%` | `-3.71%` | **`-3.6 pp`** (`30–48`, $p=0.0535$, `-1.17`) | **FAIL** |
-| `Q-RD-MILP-005` | `RD MILP` | Uniform `v2.1 IQ2_XS` | `0 B` | **`-9.16%`** `[-10.7, -7.6]` | `-5.88%` | `-5.09%` | `-1.2 pp` (`41–47`, `-4.15 nats`) | **FAIL** |
-| `Q-SINK-U-IQ2XXS` | `IQ2_XXS` | Unsloth `UD_IQ2_XXS` | `-8.7 MB` | **`+40.11%`** `[34.8, 45.3]` | `+29.78%` | `-25.92%` | `+3.2 pp` (`55–39`, `+10.73 nats`) | **PASS** |
-| `Q-SINK-U-IQ3XXS` | `IQ3_XXS` | Unsloth `UD_IQ3_XXS` | `-4.2 MB` | **`+30.83%`** `[29.5, 32.2]` | `+25.78%` | `-8.96%` | `+1.2 pp` (`29–23`, `+0.71 nats`) | **PASS** |
-| `Q-SINK-U-Q4KM` | `Q4_K_M` | Unsloth `UD_Q4_K_XL` | `-49.1 MB` | **`+16.01%`** `[13.3, 18.7]` | `+15.54%` | `-1.83%` | `+1.0 pp` (`18–13`, `+0.52 nats`) | **PASS** |
-
----
-
-## 2. Looped Transformer Equal-Storage Paired 4-Bit Showdown (`Qwen/Qwen3.8-27B`, `M_9 down_proj`)
-
-*Exact serialized storage across all 7 arms: `183,828,768` bytes (`4.12501 bpw` Track A; `64/64` literal `4.000 bpw` Kraft pages verified with `0.0` roundtrip error). Evaluated on `24` completely unseen 512-token `WT103` blocks `[100, 124)`.*
-
-| Arm (`183,828,768 B` Exact) | Regime $\alpha = 0.30$ KL (Ratio vs `RTN4`) | Regime $\alpha = 1.00$ KL (Ratio vs `RTN4`) | Regime $\alpha = 1.00$ Held-Out NLL ($\Delta$ vs `RTN4`) |
-|---|---:|---:|---:|
-| `TIED_GPTQ4` | `0.002915` (`1.0441×`) | `0.016159` (`1.0350×`) | `2.842900` (`+0.00139`) |
-| `PQ4_MARGINAL` (no `Q.10`) | `0.002801` (`1.0031×`) | `0.015871` (`1.0165×`) | `2.830273` (`-0.01124`) |
-| `TIED_RTN4` (baseline) | `0.002792` (`1.0000×`) | `0.015612` (`1.0000×`) | `2.841512` (`0.00000`) |
-| `TIED_FIT16` ($v = 0$ exact) | `0.002623` (`0.9394×`) | `0.014727` (`0.9433×`) | `2.841495` (`-0.00002`, `p=0.417`) |
-| **`PQ4_Q10_ALT`** | **`0.002582` (`0.9249×`, `p=0.00295`)** | **`0.014381` (`0.9211×`, `p=0.00972`)** | **`2.834613` (`-0.00690`, `p=0.0212`)** |
-
-*Pure $v \neq 0$ isolation (`PQ4_Q10_ALT` vs. `TIED_FIT16` at $\alpha = 1.00$):* `-3.67%` core-exit MSE $E_H$, `-2.35%` KL, `-0.00688` NLL (`19/24` blocks, Wilcoxon `p = 0.00175`; one-sided exact binomial sign test `p = 0.00331`).
-
----
-
-## 3. KV-Cache Compaction & Hybrid Causal Cuts (`Qwen3-4B` & `Qwen3.8-27B`)
-
-The Attention Matching baseline is the project’s PG2 run. QuALITY question-level tests are descriptive because questions share articles. For uncertainty, resample distinct articles. See [Chapter 20](ch20.html#sources-and-contributions-for-chapter-20) for the methods and project records.
-
-| Claim ID | Model & Task | Reported results | Paired Significance |
-|---|---|---|---|
-| `KV-EB-VFREEZE-007` | `Qwen3-4B` `WikiText-103/test` (`4× / 8× / 16×`) | PPL **`11.34 / 11.52 / 12.08`** vs `PA-AM` `12.10/12.61/13.06` & `TopK` `11.76/12.28/12.91` | Beats `PA-AM` `23/24`, `24/24`, `21/24` ($p \le 1.67\times 10^{-6}$) |
-| `KV-QUALITY-007b` | `Qwen3-4B` NYU `QuALITY` (179 questions, 20 records, 12 distinct articles, `10×` prefill) | Gnomon PG2 run of AM `35.20%` → `PA-AM` `57.54%` → **`eb_coupled_del_vfreeze` `59.22%`** (Full KV `67.60%`) | `PA-AM` vs PG2 $+22.34$ pp ($p = 4.71\times 10^{-6}$) |
-| `KV-HYBRID-CUT-008` | `Qwen3.8-27B` `3:1` Hybrid Causal Cut (`cut=24`, FP32 core) | Live `M_9`: **`83.9% D / 16.1% K`** (`M_8`: `78.3% D / 21.5% K`); Frozen `t=2` KV: **`99.99% D / 0.00% K`** at `+0.00247` nats (`+0.25%` PPL) | `D > K` `20/24` (`M_9`), `22/24` (`M_8`); `Gate 3 ≤ 0.0030` |
-
-**Scope of KV-EB-VFREEZE-007 and the 59.22% result.** These were previously inspected panels. The p-values for the perplexity comparisons use two-sided paired Wilcoxon signed-rank tests on 24 document losses. A baseline injection check recorded a 0.002723 nats difference, above the planned 0.001 threshold and below the implemented 0.01 threshold. The combined method used another injection path. See [Chapter 20](ch20.html) for the scoring units and interpretation.
-
-## 4. A finite message in a frozen decoder
-
-[Chapter 14](ch14.html#can-we-read-a-decoder-s-intermediate-answer) reports `DECODER-MESSAGE-011`. The native swap failed the planned transfer test (40/256). A supervised attention head with marked spans solved 256/256, tying exact table lookup. The separate-chat baseline solved 177/256. Reversing the sentences exposed a separate failure. The [run notes](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/decoder_bridge) include that failure, the example-based repair, controls and intervals.
-
-## 5. When both letters are right and the comparison is wrong
-
-[Chapter 14](ch14.html#can-we-change-one-fact) reports `TWO-BOXES-012`. The selected edit passed 80 of 80 held-out interventions with a matched second letter and 0 of 288 with a conflicting second letter. Of 16 conflict cases tested over all 128 whole-position subsets, eight had no successful subset. [Try the recorded edits](https://localsymmetry.github.io/hidden-information-book/labs/two-boxes.html) or [recheck the data](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/boundary). The claim concerns restricted first-token choices on one template.
-
-## 6. The letter and its spelling
-
-[Chapter 14](ch14.html#where-was-the-letter) reports `ROLE-014E`. On 512 new prompts, recomputing coordinate 138 with the other 65 at recipient values under suppression took exact first-token hits from 5 to 401. After trimming spaces they went from 459 to 401. The [drawer lab](labs/feature-role.html) and [technical account](feature-roles.html) separate this sample from the swap and recovery tests.
-
-## 7. Two answers from the same cache
-
-[Chapter 18](ch18.html#what-must-stay-available-until-the-sign-arrives) reports `SIGN-018B`. On the fresh addition families, borrowed values produced both target answers in 105/144 cases, compared with 41/144 for a joint key and value edit. The second expression was supplied. [Inspect the original pairs and the scoring rule](records.html#glimmer-before-the-sign).
-
-*Download raw structured manifest:* [`evidence.json`](evidence.json).
-"""
+    manifest = json.loads(reference_page("measurements.json"))
     notes = ROOT / "labs" / "recordings"
     manifest["claims"].extend(json.loads((notes / "summary.json").read_bytes()))
-    return md, manifest
+    return reference_page("EVIDENCE.md"), manifest
 
 
 # ---------------------------------------------------------------------------
-# Page Shell — Gnomon Square Tetrad
+# Page Shell · Gnomon Square Tetrad
 # ---------------------------------------------------------------------------
 
 def build_sidebar_html(chapters: list[dict], problem_sets: list[dict], active_slug: str) -> str:
@@ -1051,6 +683,8 @@ def build_sidebar_html(chapters: list[dict], problem_sets: list[dict], active_sl
     parts_html = []
     home_cls = "nav-link active" if active_slug == "index.html" else "nav-link"
     parts_html.append(f'<a class="{home_cls}" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>')
+    fig_cls = "nav-link active" if active_slug == "figures.html" else "nav-link"
+    parts_html.append(f'<a class="{fig_cls}" href="figures.html"><strong>Figures by chapter</strong></a>')
     guide_cls = "nav-link active" if active_slug.startswith(("glossary", "guide")) else "nav-link"
     parts_html.append(f'<a class="{guide_cls}" href="glossary.html"><strong>Illustrated glossary</strong></a>')
 
@@ -1076,17 +710,17 @@ def build_sidebar_html(chapters: list[dict], problem_sets: list[dict], active_sl
         )
 
     hubs = [
-        ("appendix.html", "Appendix · Toolkit & Glossary"),
-        ("sources.html", "Sources & Contributions"),
-        ("theorems.html", "Formal Theorem & Lean Index"),
-        ("negative-results.html", "Negative Results & Failed Gates"),
-        ("evidence.html", "Empirical Evidence Ledger"),
+        ("appendix.html", "Appendix · Tools and notation"),
+        ("sources.html", "Sources and contributions"),
+        ("theorems.html", "Theorems and proof checks"),
+        ("negative-results.html", "Failed predictions and counterexamples"),
+        ("evidence.html", "Experiments and measurements"),
     ]
     hub_lis = []
     for slug, lbl in hubs:
         cls = "nav-link active" if slug == active_slug else "nav-link"
         hub_lis.append(f'<li><a class="{cls}" href="{slug}">{html.escape(lbl)}</a></li>')
-    parts_html.append(f'<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul>{"".join(hub_lis)}</ul></div>')
+    parts_html.append(f'<div class="nav-part"><div class="nav-part-title">Reference</div><ul>{"".join(hub_lis)}</ul></div>')
     return "\n".join(parts_html)
 
 
@@ -1120,12 +754,16 @@ def render_page(
         if next_link else "<div></div>"
     )
     kicker_html = f'<div class="page-kicker">{html.escape(kicker)}</div>' if kicker else ""
-    read_html = f'<div class="read-meta">Estimated reading time: ~{read_min} min · Second Edition · Gnomon Series</div>' if read_min else ""
+    read_html = f'<div class="read-meta">About {read_min} minutes</div>' if read_min else ""
     open_tag = f'<header class="ch-open">{dial}' if dial else ""
     close_tag = "</header>" if dial else ""
     figure_assets = ""
     if '<figure ' in body_html:
         figure_assets = '\n  <link rel="stylesheet" href="assets/figures.css">'
+    if any(mark in body_html for mark in ('data-visual=', 'class="vt-', 'class="geo-key')):
+        figure_assets += '\n  <link rel="stylesheet" href="assets/visual_tables.css">'
+    if 'data-visual=' in body_html:
+        figure_assets += '\n  <script defer src="assets/visual_tables.js"></script>'
     if 'data-experiment="' in body_html:
         figure_assets += '\n  <script defer src="assets/figures.js"></script>'
     if active_slug.startswith(("ch", "guide", "glossary")):
@@ -1137,20 +775,19 @@ def render_page(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{html.escape(title)} — Hidden Information</title>
+  <title>{html.escape(title)} · Hidden Information</title>
   <meta name="description" content="{html.escape(meta_desc)}">
   <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">{figure_assets}
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <script defer src="assets/vendor/katex/katex.min.js"></script>
-  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
-      <a class="brand" href="index.html">{MINI_GNOMON_ICON}<span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+      <a class="brand" href="index.html" aria-label="Hidden Information home">{MINI_GNOMON_ICON}<span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
     </div>
     <div class="topbar-right">
       <div class="search-box">
@@ -1191,10 +828,10 @@ def render_page(
 
 
 # ---------------------------------------------------------------------------
-# CSS & JS Assets — Official Gnomon 'Square Tetrad'
+# CSS & JS Assets · Official Gnomon 'Square Tetrad'
 # ---------------------------------------------------------------------------
 
-STYLE_CSS = """/* Hidden Information — Gnomon 'Square Tetrad' Open-Web Textbook Stylesheet.
+STYLE_CSS = """/* Hidden Information · Gnomon 'Square Tetrad' Open-Web Textbook Stylesheet.
    One seam: the only curve in the book is the quarter-dial at a chapter opening (rod, ground, arc, 21 ticks,
    one shadow). Everything else is straight: radius 0, two rule weights, one label style, labels hung in a
    margin column when the column has room. */
@@ -1285,7 +922,7 @@ body {
 
 /* THE LABEL STYLE: one voice for every small label. The text face in small capitals, slate, lightly tracked.
    all-small-caps calms the labels that are typed in capitals (badges, PROBLEM 1.1) as well as the mixed-case ones. */
-.page-kicker, .card-kicker, .badge, .problem-id, .problem-diff, thead th,
+.page-kicker, .badge, .problem-id, .problem-diff, thead th,
 .proof-drawer summary, .solution-drawer summary, .nav-part-title, .pager-dir,
 .track-tag, h5, .brand-ed, .prob-tag, .code-head, .mast-cap {
   font-family: var(--font-serif);
@@ -1295,7 +932,7 @@ body {
   font-weight: 400;
   text-transform: none;
 }
-[data-font="sans"] :is(.page-kicker, .card-kicker, .badge, .problem-id, .problem-diff, thead th,
+[data-font="sans"] :is(.page-kicker, .badge, .problem-id, .problem-diff, thead th,
 .proof-drawer summary, .solution-drawer summary, .nav-part-title, .pager-dir, .track-tag, h5, .brand-ed,
 .prob-tag, .code-head, .mast-cap) { font-family: var(--font-sans); }
 
@@ -1426,6 +1063,7 @@ p, li { overflow-wrap: break-word; }
 .mast-lede { font-size: 1.18rem; line-height: 1.42; font-style: italic; color: var(--ink); margin: 0 0 12px; }
 .mast-desc { font-size: 16px; color: var(--slate); margin: 0 0 14px; }
 .mast-fig { margin: 0; }
+.mast-fig > a { display: block; }
 .mast-fig svg { width: 100%; max-width: 240px; height: auto; display: block; margin: 0 auto; }
 .mast-cap { font-size: 14px; color: var(--slate); margin-top: 8px; line-height: 1.45; text-align: center; }
 
@@ -1443,15 +1081,6 @@ p, li { overflow-wrap: break-word; }
 .badge-theirs  { background: var(--paper); color: var(--violet); box-shadow: inset 0 0 0 var(--hair) var(--violet); }
 /* Not a status: counts, scope and notes wear a neutral label, never a ladder fill */
 .badge-note    { background: var(--mist); color: var(--slate); }
-
-/* Cards: fields, not frames */
-.tldr-card {
-  background: var(--mist); border: 0; border-radius: 0;
-  padding: 14px 20px 10px; margin: var(--m) 0; min-width: 0; max-width: 100%;
-}
-.card-kicker { font-size: 16px; color: var(--ink); margin-bottom: 6px; }
-.tldr-card ul { margin: 4px 0 0; padding-left: 18px; }
-.tldr-card li { margin-bottom: 6px; font-size: 16.5px; }
 
 .table-wrap, .math-block, .math-display, .katex-display, pre, .code-wrap { position: relative; }
 .theorem-box {
@@ -1523,7 +1152,33 @@ th, td { padding: 7px 10px 7px 0; border-bottom: var(--hair) solid var(--rule); 
 thead th { background: transparent; font-size: 16px; color: var(--slate); border-bottom: var(--hair) solid var(--ink); }
 tbody tr:hover { background: var(--mist); }
 
-/* Code: monospace lives here and only here */
+.column-label { display: none; }
+.table-choice {
+  color: var(--green); background: var(--paper); border: 1px solid var(--rule);
+  font: inherit; font-size: .94rem; padding: 6px 10px; margin: 0; cursor: pointer;
+}
+.table-choice:hover, .table-choice:focus-visible { border-color: var(--green); }
+.table-choice:not([hidden]) + .table-wrap { margin-top: 8px; }
+@media screen {
+  .prose .table-wrap .tight-table :is(th, td) {
+    font-size: .9rem; padding-right: 4px; line-height: 1.4;
+  }
+  .row-view, .row-view tbody, .row-view tr { display: block; width: 100%; }
+  .row-view thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .row-view tr { border-top: 1px solid var(--ink); }
+  .row-view tr + tr { margin-top: 14px; }
+  .prose .table-wrap table.row-view td {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: 12px;
+    text-align: left !important; padding: 6px 8px; font-size: .955rem; overflow-wrap: anywhere;
+  }
+  .row-view td:first-child { background: var(--mist); font-weight: 600; }
+  .row-view .column-label { display: block; color: var(--slate); font-size: .9rem; font-weight: 400; }
+  .row-view .column-label:empty { display: none; }
+  .row-view .column-label:empty + .column-value { grid-column: 1 / -1; }
+}
+@media print { .table-choice { display: none; } }
+
+/* Code */
 .code-wrap { margin: var(--m) 0; border: 0; border-radius: 0; overflow: hidden; background: var(--code-bg); max-width: 100%; }
 .code-head {
   display: flex; justify-content: space-between; align-items: center;
@@ -1548,7 +1203,11 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
   display: block !important; max-width: 100% !important; overflow-x: auto; overflow-y: hidden;
   -webkit-overflow-scrolling: touch; margin: 0.7em 0 !important; padding: 4px 2px;
 }
-.katex-display > .katex { max-width: none; white-space: nowrap; }
+/* KaTeX groups terms into unbreakable bases at permitted line breaks.
+   Balance whole bases when a formula runs past the measure. */
+.prose .katex-display > .katex { max-width: none; white-space: normal; text-wrap: balance; }
+.katex-display .base { margin-block: .13em; }
+.prose .katex-display { margin: .36em 0 !important; }
 .math-inline { overflow-wrap: normal; }
 
 /* Track cards on the index: a firm top rule, no box */
@@ -1561,6 +1220,75 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
 .track-tag { font-size: 16px; color: var(--slate); }
 .track-card h4 { margin: 4px 0 6px; font-size: 17px; font-style: normal; color: var(--ink); }
 .track-card p { margin: 0; font-size: 15px; color: var(--slate); line-height: 1.45; }
+
+/* Navigation belongs to the page margin and never obscures the calculation. */
+.prose :is(h2, h3, h4, h5, .code-wrap)[id] { scroll-margin-top: 76px; }
+.part-intro { margin-top: 12px; font-style: italic; }
+.part-intro p { margin: 0; }
+.begin, .figure-parts { display: flex; align-items: baseline; gap: 6px 26px; flex-wrap: wrap; }
+.begin { margin-top: 16px; }
+.begin a, .figure-parts a, .outline a { color: var(--green); font-size: 1.02rem; }
+.begin a:first-child { font-weight: 600; }
+.mast + h2 { margin-top: 20px; }
+.river-day { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 215px; }
+.river-log :is(td, th) { vertical-align: middle; font-size: 1.03rem; font-variant-numeric: tabular-nums; }
+.river-log td:last-child { font-weight: 600; }
+.figure-index ul, .outline ol { padding: 0; list-style: none; margin: 0; }
+.figure-index li { border-bottom: var(--hair) solid var(--rule); margin: 0; }
+.figure-index a {
+  display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 28px;
+  padding: 13px 0; text-decoration: none; font-size: 1.13rem; line-height: 1.3;
+}
+.figure-index svg { color: var(--green); width: 100%; }
+.figure-index .track-tag { display: block; color: var(--green); margin-bottom: 2px; }
+.figure-index a:hover, .figure-index a:focus-visible { background: var(--mist); }
+.figure-index a:hover > span, .figure-index a:focus-visible > span { text-decoration: underline; }
+.outline { border-top: var(--hair) solid var(--rule); line-height: 1.36; }
+.outline summary { font-size: 1rem; font-weight: 600; cursor: pointer; padding: 10px 0; }
+.outline summary:hover { color: var(--green); }
+.outline nav { padding: 0 0 12px 18px; }
+.outline li { margin: 0; }
+.outline a { display: block; padding-block: 4px; text-decoration: none; }
+.outline a:hover, .outline a:focus-visible { text-decoration: underline; }
+.outline li.sub { padding-left: 1em; }
+.outline .sub a { color: var(--ink); font-size: .95rem; }
+.outline .outline-figures { margin: 0 0 6px; border-bottom: var(--hair) solid var(--rule); padding: 0 0 8px; }
+.outline-figures a { display: grid; grid-template-columns: 2.4em 1fr; }
+.outline-figures b { font-variant-numeric: lining-nums tabular-nums; margin-right: .4em; }
+@media (max-width: 600px) {
+  .mast .mast-grid { grid-template-columns: minmax(0,1fr) 82px; gap: 8px; align-items: start; }
+  .mast .mast-grid .mast-fig { margin-top: 36px; }
+  .mast .mast-grid .mast-fig svg { width: 100%; }
+  .mast .mast-grid .mast-cap { font-size: .8rem; margin-top: 4px; }
+  .mast .mast-lede { font-size: 1.05rem; }
+  .mast h1 { font-size: 2.35rem; }
+  .begin, .figure-parts { gap: 6px 16px; }
+  .begin { margin-top: 4px; }
+  .river-day { gap: 4px; }
+  .river-plot { width: 54px; height: 34px; }
+  .river-log :is(td, th) { font-size: .95rem; padding-right: 4px; }
+  .figure-index a { grid-template-columns: 64px 1fr; gap: 16px; font-size: 1.05rem; }
+}
+@media print {
+  .outline, .begin, .figure-parts { display: none !important; }
+  .figure-index li, .river-log { break-inside: avoid; }
+}
+
+@media (max-width: 428px) {
+  .brand-text { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
+  .topbar-right { flex: 1 1 auto; }
+  .topbar-left { flex: 0 0 auto; }
+  .topbar .search-box { flex: 1; min-width: 0; }
+  #search-input, #search-input:focus { width: 100%; }
+}
+table code { overflow-wrap: anywhere; }
+.prose .table-wrap thead th { font-variant-caps: normal; letter-spacing: 0; font-weight: 600; font-size: .95rem; }
+@media (max-width: 540px) {
+  .table-wrap :is(th, td) { padding-right: 6px; }
+}
+@media print {
+  .table-wrap { overflow: visible; }
+}
 
 /* Pager and footer */
 .pager {
@@ -1596,12 +1324,11 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
   /* the dial hangs in the margin; its rod stands one gap from the text's left edge, its foot level with the title */
   .dial { grid-column: 1; grid-row: 1 / span 3; width: var(--margin-col); align-self: end; margin-bottom: 6px; }
 
-  .tldr-card, .theorem-box, .problem-card { position: relative; }
-  .tldr-card .card-kicker, .problem-meta {
+  .theorem-box, .problem-card { position: relative; }
+  .problem-meta {
     position: absolute; left: calc(-1 * (var(--margin-col) + var(--gap-col))); width: var(--margin-col);
     text-align: right;
   }
-  .tldr-card .card-kicker { top: 14px; }
   .problem-meta { top: 12px; flex-direction: column; align-items: flex-end; gap: 0; }
   .thm-no {
     position: absolute; left: calc(-1 * (var(--margin-col) + var(--gap-col))); width: var(--margin-col);
@@ -1613,6 +1340,7 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
 
 @media (max-width: 920px) {
   .sidebar { position: fixed; left: 0; top: 56px; z-index: 45; margin-left: -304px; box-shadow: 4px 0 20px rgba(0, 26, 32, 0.18); }
+  .sidebar:not(.open) { visibility: hidden; box-shadow: none; }
   .sidebar.open { margin-left: 0; }
   .sidebar.collapsed { margin-left: -304px; }
   #search-input { width: 148px; }
@@ -1639,7 +1367,7 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
   .d-part { display: none; }
   .d-part.d-part-cur { display: inline; font-size: 21px; }
   .d-ch { font-size: 26px; }
-  .tldr-card, .sidebar-note, .example-box, .warning-box { padding-left: 14px; padding-right: 14px; }
+  .sidebar-note, .example-box, .warning-box { padding-left: 14px; padding-right: 14px; }
   .problem-head { padding: 10px 14px 12px; }
   .problem-title { font-size: 1.3rem; }
   .pager { grid-template-columns: 1fr; gap: 8px; }
@@ -1652,7 +1380,8 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
   .topbar, .sidebar, .pager, .copy-btn { display: none !important; }
   .content { padding: 0; container-type: normal; }
   .prose { max-width: 100%; padding-left: 0; }
-  .proof-drawer, .solution-drawer, .problem-card { break-inside: avoid; }
+  h2, h3, h4, summary, .problem-head, .code-head { break-after: avoid; }
+  tr, .math-block, .math-display { break-inside: avoid; }
   .ch-open { break-inside: avoid; }
   .dial { width: 1.25in; }
   .d-shadow { stroke: #001A20; }
@@ -1661,26 +1390,41 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
 }
 """
 
-BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font, Sidebar, Client Search, Copy Code)
+BOOK_JS = """// Hidden Information · Gnomon Static Book UX (KaTeX, Theme/Font, Sidebar, Client Search, Copy Code)
 (function () {
   const htmlEl = document.documentElement;
-  const savedTheme = localStorage.getItem("hi-theme");
-  const savedFont = localStorage.getItem("hi-font");
+  // Private browsing and a downloaded reader may have no storage at all.
+  const prefs = {
+    get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+    set(key, val) { try { localStorage.setItem(key, val); } catch {} }
+  };
+  const savedTheme = prefs.get("hi-theme");
+  const savedFont = prefs.get("hi-font");
   if (savedTheme) htmlEl.setAttribute("data-theme", savedTheme);
   if (savedFont) htmlEl.setAttribute("data-font", savedFont);
 
   document.addEventListener("DOMContentLoaded", function () {
-    // 1. Render KaTeX safely
-    if (typeof renderMathInElement === "function") {
-      renderMathInElement(document.body, {
-        ignoredClasses: ["book-figure", "experiment"],
-        delimiters: [
-          { left: "$$", right: "$$", display: true },
-          { left: "$", right: "$", display: false }
-        ],
-        throwOnError: false,
-        strict: false
-      });
+    // The Markdown parser has already located every equation. Scanning the
+    // entire page again would turn currency and code samples into math.
+    if (window.katex) {
+      for (const node of document.querySelectorAll(".math-inline, .math-block, .math-display")) {
+        const displayMode = !node.classList.contains("math-inline");
+        const n = displayMode ? 2 : 1;
+        // A closing comma or period belongs on the same line as the last
+        // term. TeX can keep them together when the inline formula wraps.
+        let tex = node.textContent.slice(n, -n);
+        const after = node.nextSibling;
+        if (!displayMode && after?.nodeType === Node.TEXT_NODE) {
+          const punctuation = after.data.match(/^[.,;:?!]+(?=\\s|$)/);
+          if (punctuation) {
+            tex += "\\\\text{" + punctuation[0] + "}";
+            after.deleteData(0, punctuation[0].length);
+          }
+        }
+        katex.render(tex, node, {
+          displayMode, throwOnError: false, strict: false
+        });
+      }
     }
 
     // 2. Theme & Font toggles
@@ -1689,7 +1433,7 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
       themeBtn.addEventListener("click", function () {
         const nxt = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
         htmlEl.setAttribute("data-theme", nxt);
-        localStorage.setItem("hi-theme", nxt);
+        prefs.set("hi-theme", nxt);
       });
     }
     const fontBtn = document.getElementById("font-toggle");
@@ -1697,8 +1441,67 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
       fontBtn.addEventListener("click", function () {
         const nxt = htmlEl.getAttribute("data-font") === "sans" ? "serif" : "sans";
         htmlEl.setAttribute("data-font", nxt);
-        localStorage.setItem("hi-font", nxt);
+        prefs.set("hi-font", nxt);
       });
+    }
+
+    // If a comparison is wider than the text column, offer both ways to
+    // read it. One row at a time is the default only when columns won't fit.
+    const wrappers = [...document.querySelectorAll(".table-wrap")];
+    const prepared = new WeakMap();
+    function sizeTable(wrap, force) {
+      const width = wrap.clientWidth;
+      if (!width) return;
+      const table = wrap.querySelector("table");
+      let state = prepared.get(wrap);
+      if (!force && state?.width === width) return;
+      table.classList.remove("row-view", "tight-table");
+      if (table.scrollWidth > width + 1) table.classList.add("tight-table");
+      const needsRows = table.scrollWidth > width + 1;
+      if (!state && !needsRows) return;
+      if (!state) {
+        const th = [...table.tHead.rows[0].cells];
+        for (const row of table.tBodies[0].rows) {
+          for (const cell of row.cells) {
+            const key = document.createElement("span");
+            key.className = "column-label";
+            key.setAttribute("aria-hidden", "true");
+            key.innerHTML = th[cell.cellIndex].innerHTML;
+            const val = document.createElement("span");
+            val.className = "column-value";
+            val.append(...cell.childNodes);
+            cell.replaceChildren(key, val);
+          }
+        }
+        const choice = document.createElement("button");
+        choice.type = "button";
+        choice.className = "table-choice";
+        // Keep the toggle outside the scrollable element so it cannot be lost.
+        wrap.before(choice);
+        state = { row: true, choice, width };
+        prepared.set(wrap, state);
+        choice.addEventListener("click", () => {
+          state.row = !state.row;
+          wrap.scrollLeft = 0;
+          sizeTable(wrap, true);
+        });
+      }
+      state.width = width;
+      state.choice.hidden = !needsRows;
+      table.classList.toggle("row-view", needsRows && state.row);
+      state.choice.textContent = state.row ? "Compare columns" : "Read one row at a time";
+      if (needsRows && !state.row) wrap.tabIndex = 0;
+      else wrap.removeAttribute("tabindex");
+    }
+    function reflow() { for (const wrap of wrappers) sizeTable(wrap, true); }
+    if (wrappers.length && window.ResizeObserver) {
+      const sizing = new ResizeObserver(changes => {
+        for (const change of changes) sizeTable(change.target, false);
+      });
+      for (const wrap of wrappers) sizing.observe(wrap);
+      document.fonts.ready.then(reflow);
+      document.fonts.addEventListener("loadingdone", reflow);
+      document.getElementById("font-toggle")?.addEventListener("click", () => requestAnimationFrame(reflow));
     }
 
     // 3. Sidebar toggle (and auto-close on outside click on mobile)
@@ -1747,6 +1550,19 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
     }
 
     if (searchInput && searchBox) {
+      searchInput.addEventListener("keydown", ev => {
+        if (!searchBox.hidden && (ev.key === "Enter" || ev.key === "ArrowDown")) {
+          const hit = searchBox.querySelector(".search-item[href]");
+          if (hit) {
+            ev.preventDefault();
+            if (ev.key === "Enter") hit.click();
+            else hit.focus();
+          }
+        }
+      });
+      searchBox.addEventListener("click", ev => {
+        if (ev.target.closest("a")) searchBox.hidden = true;
+      });
       searchInput.addEventListener("input", async function () {
         const q = searchInput.value.trim().toLowerCase();
         if (q.length < 2) {
@@ -1755,10 +1571,11 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
           return;
         }
         const docs = await loadIndex();
+        if (searchInput.value.trim().toLowerCase() !== q) return;
         const terms = q.split(/\\s+/).filter(Boolean);
         const hits = [];
         for (const d of docs) {
-          const hay = (d.title + " " + d.subtitle + " " + d.text).toLowerCase();
+          const hay = ([d.title, d.subtitle, d.text, ...(d.aliases || [])].join(" ")).toLowerCase();
           if (terms.every(t => hay.includes(t))) {
             const pos = d.text.toLowerCase().indexOf(terms[0]);
             const start = Math.max(0, pos - 45);
@@ -1807,6 +1624,17 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
     }
   });
 
+  // Include proof and solution text in print, leaving raw data collapsed.
+  let drawers = [];
+  window.addEventListener("beforeprint", () => {
+    drawers = [...document.querySelectorAll(".proof-drawer:not([open]), .solution-drawer:not([open])")];
+    for (const node of drawers) node.open = true;
+  });
+  window.addEventListener("afterprint", () => {
+    for (const node of drawers) node.open = false;
+    drawers = [];
+  });
+
   window.copyCode = function (btn) {
     const code = btn.closest(".code-wrap").querySelector("code").innerText;
     navigator.clipboard.writeText(code).then(function () {
@@ -1819,7 +1647,7 @@ BOOK_JS = """// Hidden Information — Gnomon Static Book UX (KaTeX, Theme/Font,
 """
 
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
-  title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
+  title     = {Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See},
   author    = {{LocalSymmetry / Gnomon Research Series}},
   edition   = {2nd, revision 2.1.12},
   year      = {2026},
@@ -1829,7 +1657,7 @@ BIBTEX = """@book{localsymmetry2026hiddeninfo,
 
 CITATION_CFF = """cff-version: 1.2.0
 message: "If you cite this open-web book or its accompanying laboratories, please use the metadata below."
-title: "Hidden Information: What Data, Neural Networks, and Transformers Can See — and What They Cannot"
+title: "Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
 version: "2.1.12"
@@ -1845,12 +1673,6 @@ keywords:
   - data modeling
 """
 
-DEPLOY_README = """# Deploying *Hidden Information* to GitHub Pages (`github.io`)
-
-This static GitHub Pages release uses Gnomon's *Square Tetrad* system, local KaTeX and fonts, eleven chapter diagrams, eight interactive figures, 24 practice problems with collapsible worked solutions, client-side `search-index.json` and machine-readable `evidence.json`.
-"""
-
-
 def main() -> None:
     SITE_DIR.mkdir(parents=True, exist_ok=True)
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
@@ -1858,7 +1680,7 @@ def main() -> None:
     (SITE_DIR / ".nojekyll").write_text("", encoding="utf-8", newline="\n")
     (ASSETS_DIR / "style.css").write_text(STYLE_CSS, encoding="utf-8", newline="\n")
     (ASSETS_DIR / "book.js").write_text(BOOK_JS, encoding="utf-8", newline="\n")
-    for filename in ("figures.css", "figures.js", "labs.css", "guides.css", "guides.js"):
+    for filename in ("figures.css", "figures.js", "visual_tables.css", "visual_tables.js", "labs.css", "guides.css", "guides.js"):
         shutil.copyfile(ROOT / "scripts" / filename, ASSETS_DIR / filename)
     lab_dir = SITE_DIR / "labs"
     lab_dir.mkdir(exist_ok=True)
@@ -1883,87 +1705,87 @@ def main() -> None:
 
     # Build linear reading sequence across all chapters + Part I–VI Practice Problems
     prob_by_part = {ps["part_idx"]: ps for ps in problem_sets}
-    linear_seq: list[tuple[str, str]] = [("index.html", "Preface & Reading Tracks")]
+    linear_seq: list[tuple[str, str]] = [("index.html", "Preface and reading tracks")]
     for pidx, _, _, _ in PART_FILES:
         for ch in [c for c in chapters if c["part_idx"] == pidx]:
-            linear_seq.append((ch["slug"], f"Chapter {ch['num']} — {ch['title']}"))
+            linear_seq.append((ch["slug"], f"Chapter {ch['num']} · {ch['title']}"))
         ps = prob_by_part[pidx]
         linear_seq.append((ps["slug"], ps["title"]))
     linear_seq.extend([
-        ("appendix.html", "Appendix — Toolkit & Glossary"),
-        ("sources.html", "Sources & Contributions"),
-        ("theorems.html", "Formal Theorem & Lean Index"),
-        ("negative-results.html", "Negative Results & Failed Gates"),
-        ("evidence.html", "Empirical Evidence Ledger"),
+        ("appendix.html", "Appendix · Tools and notation"),
+        ("sources.html", "Sources and contributions"),
+        ("theorems.html", "Theorems and proof checks"),
+        ("negative-results.html", "Failed predictions and counterexamples"),
+        ("evidence.html", "Experiments and measurements"),
     ])
     seq_pos = {slug: i for i, (slug, _) in enumerate(linear_seq)}
 
     def prev_next(slug: str) -> tuple[tuple[str, str] | None, tuple[str, str] | None]:
         idx = seq_pos[slug]
         pv = linear_seq[idx - 1] if idx > 0 else None
-        nx = linear_seq[idx + 1] if idx + 1 < len(linear_seq) else ("index.html", "Back to Book Home")
+        nx = linear_seq[idx + 1] if idx + 1 < len(linear_seq) else ("index.html", "Back to the preface")
         return pv, nx
 
-    # 1. Build Index / Landing Page (Gnomon Masthead + 1+3+5+7+9 Mark + Roadmap + Tracks + Preface)
+    # The cover problem, reading tracks, preface and table of contents.
     preface_raw = (BOOK_DIR / "00_PREFACE_AND_TOC.md").read_text(encoding="utf-8")
     preface_part = preface_raw.split("## Table of Contents")[0].strip()
     preface_lines = preface_part.splitlines()
     pref_start = next((idx for idx, l in enumerate(preface_lines) if l.startswith("## Preface")), 0)
     introduction, reading = "\n".join(preface_lines[pref_start:]).split("## Four Reading Tracks", 1)
-    preface_body_html = md_to_html(introduction.strip().removesuffix("---").rstrip())
+    preface_body_html = river_illustration(md_to_html(introduction.strip()))
     # The linked cards below cover the same four routes as the manuscript's table.
-    how_to_read = md_to_html("## How Every Chapter Works" + reading.split("## How Every Chapter Works", 1)[1])
+    how_to_read = md_to_html("## How to use this book" + reading.split("## How to use this book", 1)[1])
 
     index_body = f"""
     <header class="mast">
       <div class="mast-grid">
         <div>
-          <div class="page-kicker">LocalSymmetry · Gnomon Research Series · Second Edition</div>
+          <div class="page-kicker">LocalSymmetry · Gnomon Research Series</div>
           <h1>Hidden Information</h1>
-          <p class="mast-lede">What Data, Neural Networks, and Transformers Can See — and What They Cannot.</p>
-          <p class="mast-desc">A free, practitioner-first mathematical guide assuming strictly <strong>linear algebra, calculus, probability, and statistics</strong> — from SQL fibers and fault-tolerant probes to the General Activation Structure Theorem, attention-sink quantization, looped computation, and Transformer KV-cache compression.</p>
-          <div class="badge-bar">
-            <span class="badge {NOTE_BADGE}">21 CHAPTERS · 6 PARTS</span>
-            <span class="badge {NOTE_BADGE}">SELECTED LEAN PROOFS</span>
-            <span class="badge {NOTE_BADGE}">24 PRACTICE PROBLEMS</span>
-            <span class="badge {NOTE_BADGE}">NEGATIVE RESULTS FIRST</span>
-          </div>
+          <p class="mast-lede">What Data, Neural Networks, and Transformers Can and Cannot See</p>
+          <div class="read-meta">Second edition · 21 chapters in six parts</div>
         </div>
         <figure class="mast-fig">
-          {masthead()}
-          <figcaption class="mast-cap">The yellow L adds nine tiles.<br>4² + 9 = 5²</figcaption>
+          <a href="ch07.html#fig-turn_triangles" aria-label="Project the two triangles at different angles">
+            {cover_drawing()}
+          </a>
+          <figcaption class="mast-cap"><a href="ch07.html#fig-turn_triangles">Can you tell them apart?</a></figcaption>
         </figure>
       </div>
+      <nav class="begin" aria-label="Ways into the book">
+        <a href="ch01.html">Start with Chapter 1</a>
+        <a href="ch08.html#fig-activation_atlas">Compare activations</a>
+        <a href="figures.html">Browse all {len(FIGURES) + len(INTERACTIVE)} figures</a>
+      </nav>
     </header>
-
-    <p>Need a reminder? The <a href="glossary.html">illustrated glossary</a> follows all 21 chapters.
-    Start with <a href="guide01.html#fiber">a fiber</a> or <a href="guide07.html">compare five activation curves</a>.</p>
-    <h2 id="interactive-figures">The Six Parts &amp; Their Interactive Figures</h2>
-    {roadmap(PART_FIGURES, part_spans(chapters))}
 
     {preface_body_html}
 
-    <h2 id="reading-tracks"><span id="four-reading-tracks-start-where-your-problem-lives">Choose Your Reading Track</span></h2>
+    <h2 id="interactive-figures">One experiment from each part</h2>
+    {roadmap(PART_FIGURES, part_spans(chapters))}
+    <p><a href="figures.html">See every figure in chapter order</a></p>
+
+    <h2 id="reading-tracks"><span id="four-reading-tracks-start-where-your-problem-lives">Four reading tracks</span></h2>
     <div class="track-grid">
       <a class="track-card" href="ch01.html">
-        <div class="track-tag">Track 1 · Data &amp; Analytics</div>
-        <h4>Data &amp; Feature Pipelines</h4>
-        <p>Chapters 1–6, then 13–14. Fix silent SQL loss, join fanout, distribution shift, coded sensor banks, and noisy design matrices.</p>
+        <div class="track-tag">Data and measurement · Chapters 1–6</div>
+        <h4>Which step lost the answer?</h4>
+        <p>Follow a pair of purchases through a database. Then find out what happens when a measurement is missing or noisy.</p>
       </a>
       <a class="track-card" href="ch07.html">
-        <div class="track-tag">Track 2 · Deep Learning</div>
-        <h4>Activations &amp; Training</h4>
-        <p>Chapters 1, 4, 6–14. Master ReLU vs. Sigmoid vs. GELU vs. SwiGLU, outlier dominance, Riccati dynamics, and 4-gate certification.</p>
+        <div class="track-tag">Activations and learning · Chapters 7–14</div>
+        <h4>Can a network learn this pattern?</h4>
+        <p>Try to separate two triangles. Then compare a feature that learns slowly with one that stays invisible.</p>
       </a>
       <a class="track-card" href="ch15.html">
-        <div class="track-tag">Track 3 · LLM Systems</div>
-        <h4>Quantization &amp; Loops</h4>
-        <p>Chapters 1, 6, 10, 14–18. Gauge falsification, the 0.0004% attention-sink rescue, MILP regret, equal-storage paired codebooks, and finite loop depth.</p>
+        <div class="track-tag">Model changes · Chapters 15–18</div>
+        <h4>Which edits preserve a decision?</h4>
+        <p>Double a weight, round it and divide by two. Trace the difference through a model that uses the same weights twice.</p>
       </a>
       <a class="track-card" href="ch19.html">
-        <div class="track-tag">Track 4 · Full Climax</div>
-        <h4>KV-Cache Compression</h4>
-        <p>Chapters 1–21 end to end. Smooth virtual slots, prior-anchored dual-ridge, GQA empirical Bayes, 3:1 hybrid cuts, and the exact needle floor.</p>
+        <div class="track-tag">Transformer memory · Chapters 19–21</div>
+        <h4>What can a smaller cache forget?</h4>
+        <p>Swap the values of two slots. Find one query that hides the swap and another that reveals it.</p>
       </a>
     </div>
 
@@ -2000,8 +1822,8 @@ def main() -> None:
 
     pv, nx = prev_next("index.html")
     index_html = render_page(
-        title="Home & Preface",
-        meta_desc="A practitioner's mathematical guide to hidden information, activation geometry, quantization, looped transformers, and KV-cache compression.",
+        title="Home and preface",
+        meta_desc="What can we recover from a summary, and how accurately? Worked examples from data tables, neural activations, quantization and Transformer memory.",
         active_slug="index.html",
         chapters=chapters,
         problem_sets=problem_sets,
@@ -2012,7 +1834,7 @@ def main() -> None:
     (SITE_DIR / "index.html").write_text(index_html, encoding="utf-8", newline="\n")
     search_docs.append({
         "slug": "index.html",
-        "title": "Preface & Reading Tracks",
+        "title": "Preface and reading tracks",
         "subtitle": "Book home, 6-part roadmap, 4 reading tracks, citation",
         "text": strip_plain_text(preface_part)[:2500],
     })
@@ -2047,20 +1869,44 @@ def main() -> None:
          "text": "Two boxes, seven switches. Inspect all 128 edits of the keys and values for each original pair."},
     ])
 
+    figure_page = render_page(
+        title="Figures by chapter",
+        meta_desc="All the drawings, comparison tables and interactive experiments in chapter order.",
+        active_slug="figures.html", chapters=chapters, problem_sets=problem_sets,
+        body_html=figure_directory(chapters), kicker="Hidden Information · Visual index",
+        prev_link=("index.html", "Preface"), next_link=("ch01.html", chapters[0]["title"]),
+    )
+    (SITE_DIR / "figures.html").write_text(figure_page, encoding="utf-8", newline="\n")
+    search_docs.append(dict(slug="figures.html", title="Figures by chapter",
+                            subtitle="Visual index", text="Drawings, interactive figures and tables of comparisons"))
+
+    # Lab letters follow the order of executable blocks in the book.
+    lab_letters = iter("ABCDEFGHI")
+
+    def label_lab(match):
+        letter = next(lab_letters)
+        prefix = f'<div id="lab-{letter.lower()}" class="code-wrap"><div class="code-head">'
+        return prefix + f'<span class="code-lang">Lab {letter} · Python</span>'
+
     # 2. Build All 21 Chapter Pages
     for ch in chapters:
         pv, nx = prev_next(ch["slug"])
         part_banner = ""
         if ch["part_intro"]:
             intro_lines = [l for l in ch["part_intro"].splitlines() if not l.startswith("# ") and l.strip() != "---"]
-            if intro_lines:
-                part_banner = f'<div class="callout"><strong>{html.escape(ch["part_num"])} — {html.escape(ch["part_title"])}:</strong> {md_to_html(chr(10).join(intro_lines))}</div>'
+            if any(l.strip() for l in intro_lines):
+                part_banner = f'<aside class="part-intro">{md_to_html(chr(10).join(intro_lines))}</aside>'
 
         # The opening block (part banner, title, subtitle, leading badge row) goes in the
         # chapter-opening header; the rest of the chapter follows it.
         badges_md, rest_md = split_leading_badges(ch["body_md"])
         badges_html = md_to_html(badges_md) if badges_md else ""
+        # The outline also links to the source notes.
+        rest_md = re.sub(r"^\[Sources and contributions\]\(#sources-and-contributions-for-chapter-\d+\)\s*", "", rest_md)
         rest_html = md_to_html(rest_md)
+        rest_html = re.sub('<div class="code-wrap"><div class="code-head">'
+                           '<span class="code-lang">Python · Executable NumPy Lab</span>',
+                           label_lab, rest_html)
         # A theorem number should take a reader straight to the statement.
         for match in re.finditer(r"^> \*\*Theorem (\d+\.\d+)\b(.*?)\*\*(.*)$", rest_md, re.M):
             number, name, line = match.groups()
@@ -2073,21 +1919,21 @@ def main() -> None:
         for title in re.findall(r"^#{3,4} (.*)$", rest_md, re.M):
             if not title.endswith("?"):
                 continue
-            slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:60]
+            slug = heading_id(title)
             search_docs.append({"slug": ch["slug"] + "#" + slug, "title": title,
                                 "subtitle": "Chapter " + str(ch["num"]), "text": ch["title"]})
         ch_opening = (
-            f"{part_banner}"
-            f"<h1>Chapter {ch['num']} — {html.escape(ch['title'])}</h1>"
+            f"<h1>Chapter {ch['num']} · {html.escape(ch['title'])}</h1>"
             f"<h3>{_inline_md(ch['subtitle'])}</h3>"
             f"{badges_html}"
+            f"{part_banner}"
         )
         guide = guides[ch["num"]]
-        ch_html_body = (guide.heading() + '<div class="chapter-text">' + rest_html + '</div>'
+        ch_html_body = (outline(ch, _inline_md) + guide.heading() + '<div class="chapter-text">' + rest_html + '</div>'
                         + guide.chapter_glossary(_inline_md))
         page_html = render_page(
             title=f"Chapter {ch['num']}: {ch['title']}",
-            meta_desc=f"{ch['title']} — {ch['subtitle']}",
+            meta_desc=f"{ch['title']} · {ch['subtitle']}",
             active_slug=ch["slug"],
             chapters=chapters,
             problem_sets=problem_sets,
@@ -2101,17 +1947,21 @@ def main() -> None:
         )
         (SITE_DIR / ch["slug"]).write_text(page_html, encoding="utf-8", newline="\n")
         # Give matches their own target, even when two figures share a chapter.
-        for kind, key in re.findall(r"<!--\s*(FIG|EXPLORE):(\w+)\s*-->", ch["body_md"]):
-            fig = FIGURES[key] if kind == "FIG" else INTERACTIVE[key]
+        for key, fig in list_figures(ch["body_md"]):
             search_docs.append({
                 "slug": f"{ch['slug']}#fig-{key}",
                 "title": f"Figure {fig.number} · {fig.question}",
-                "subtitle": "Diagram" if kind == "FIG" else "Interactive figure",
-                "text": fig.takeaway if kind == "FIG" else fig.example,
+                "subtitle": "Interactive figure" if is_interactive(key) else "Diagram",
+                "text": " ".join((fig.setup, fig.takeaway)) if key in FIGURES else fig.example,
+                "aliases": [fig.number] + {
+                    "activation_atlas": ["activation atlas", "activation table", "what sees what"],
+                    "activation_reference": ["geometric table", "blind spots", "activation geometry"],
+                    "river_table": ["river gauge", "fibers"],
+                }.get(key, []),
             })
         search_docs.append({
             "slug": ch["slug"],
-            "title": f"Ch. {ch['num']}: {ch['title']}",
+            "title": f"Chapter {ch['num']} · {ch['title']}",
             "subtitle": ch["subtitle"],
             "text": strip_plain_text(ch["body_md"]),
         })
@@ -2123,14 +1973,13 @@ def main() -> None:
             f"<h1>{html.escape(ps['title'])}</h1>"
             f"<h3>{_inline_md(ps['subtitle'])}</h3>"
             f'<div class="badge-bar">'
-            f'<span class="badge {NOTE_BADGE}">4 GRADED PROBLEMS (★ → ★★★★)</span>'
-            f'<span class="badge {NOTE_BADGE}">NUMERICALLY VERIFIED SOLUTIONS</span>'
+            f'<span class="badge {NOTE_BADGE}">Four problems · ★ to ★★★★</span>'
             f'</div>'
         )
         ps_body = md_to_html(ps["body_md"])
         page_html = render_page(
             title=ps["title"],
-            meta_desc=f"{ps['title']} — {ps['subtitle']}",
+            meta_desc=f"{ps['title']} · {ps['subtitle']}",
             active_slug=ps["slug"],
             chapters=chapters,
             problem_sets=problem_sets,
@@ -2150,21 +1999,21 @@ def main() -> None:
             "text": strip_plain_text(ps["body_md"]),
         })
 
-    # 4. Build 5 Reference Hubs (Appendix, Sources, Theorems, Negative Results, Evidence)
+    assert next(lab_letters, None) is None, "Missing Python lab"
+
+    # 4. Build 5 Reference (Appendix, Sources, Theorems, Negative Results, Evidence)
     app_md = (BOOK_DIR / "APPENDIX_TOOLKIT_AND_GLOSSARY.md").read_text(encoding="utf-8")
-    thm_md = re.sub(r"Ch\. (\d+), Theorem \1\.(\d+)\b",
-                    lambda m: f"[{m[0]}](ch{int(m[1]):02d}.html#theorem-{m[1]}-{m[2]})",
-                    build_theorems_md())
-    neg_md = build_negative_results_md()
+    thm_md = reference_page("THEOREMS.md")
+    neg_md = reference_page("NEGATIVE_RESULTS.md")
     ev_md, ev_manifest = build_evidence_md_and_json()
     (SITE_DIR / "evidence.json").write_text(json.dumps(ev_manifest, indent=2), encoding="utf-8", newline="\n")
 
     hubs = [
-        ("appendix.html", "Appendix — Toolkit & Glossary", app_md),
-        ("sources.html", "Sources & Contributions", (BOOK_DIR / "SOURCES.md").read_text(encoding="utf-8")),
-        ("theorems.html", "Formal Theorem & Lean Index", thm_md),
-        ("negative-results.html", "Negative Results & Failed Gates", neg_md),
-        ("evidence.html", "Empirical Evidence Ledger", ev_md),
+        ("appendix.html", "Appendix · Tools and notation", app_md),
+        ("sources.html", "Sources and contributions", (BOOK_DIR / "SOURCES.md").read_text(encoding="utf-8")),
+        ("theorems.html", "Theorems and proof checks", thm_md),
+        ("negative-results.html", "Failed predictions and counterexamples", neg_md),
+        ("evidence.html", "Experiments and measurements", ev_md),
     ]
     for slug, title, md_txt in hubs:
         pv, nx = prev_next(slug)
@@ -2177,13 +2026,13 @@ def main() -> None:
             body_html=md_to_html(md_txt),
             prev_link=pv,
             next_link=nx,
-            kicker="Reference Hub",
+            kicker="Reference",
         )
         (SITE_DIR / slug).write_text(pg, encoding="utf-8", newline="\n")
         search_docs.append({
             "slug": slug,
             "title": title,
-            "subtitle": "Reference Hub",
+            "subtitle": "Reference",
             "text": strip_plain_text(md_txt),
         })
 
@@ -2251,10 +2100,10 @@ def main() -> None:
     (SITE_DIR / "search-index.json").write_bytes(index_data.encode())
     (ASSETS_DIR / "local-index.js").write_bytes(("window.localBookIndex=" + index_data + ";\n").encode())
     lab_count = len(list(lab_dir.glob("*.html")))
-    total_pages = len(chapters) + len(problem_sets) + 8 + lab_count + len(guides) + 1
+    total_pages = len(list(SITE_DIR.rglob("*.html")))
     print(f"BUILT GNOMON STATIC GITHUB.IO SITE: {SITE_DIR}")
     print(f"Pages: {total_pages} HTML files ({len(chapters)} chapters, {len(guides)} guides, glossary, "
-          f"{len(problem_sets)} practice sets, 8 home/hubs and {lab_count} labs) | search-index: {len(search_docs)} docs")
+          f"{len(problem_sets)} practice sets, 9 other pages and {lab_count} labs) | search-index: {len(search_docs)} docs")
 
 
 if __name__ == "__main__":

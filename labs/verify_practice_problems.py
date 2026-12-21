@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""verify_practice_problems.py — Check selected calculations for the 24 practice problems in Parts I–VI."""
+"""verify_practice_problems.py · Check selected calculations for the 24 practice problems in Parts I–VI."""
 from __future__ import annotations
 
 import json
 import math
-from fractions import Fraction
 from pathlib import Path
 import numpy as np
 
@@ -15,7 +14,7 @@ def main() -> None:
     results: dict[str, dict] = {}
 
     # =========================================================================
-    # PART I — Problems 1.1 – 1.4
+    # PART I · Problems 1.1 – 1.4
     # =========================================================================
 
     # Problem 1.1: First-Loss Breakpoint & Exact Midpoint Floor
@@ -111,7 +110,7 @@ def main() -> None:
     results["1.4"] = {"R_ord_A": rA, "R_ord_B": rB, "pass": True}
 
     # =========================================================================
-    # PART II — Problems 2.1 – 2.4
+    # PART II · Problems 2.1 – 2.4
     # =========================================================================
 
     # Problem 2.1: Shannon vs Hartley & Binary Walsh Expansion of AND
@@ -253,7 +252,7 @@ def main() -> None:
     }
 
     # =========================================================================
-    # PART III — Problems 3.1 – 3.4
+    # PART III · Problems 3.1 – 3.4
     # =========================================================================
 
     # Problem 3.1: Rapid Classification via ACT.1g+
@@ -385,7 +384,7 @@ def main() -> None:
     }
 
     # =========================================================================
-    # PART IV — Problems 4.1 – 4.4
+    # PART IV · Problems 4.1 – 4.4
     # =========================================================================
 
     # Problem 4.1: Riccati Mode Starvation & Coverage Floor (exact Ch. 13 ODE: dot c_j = 2 alpha_j c_j - 2 c_j^2)
@@ -474,7 +473,7 @@ def main() -> None:
     }
 
     # =========================================================================
-    # PART V — Problems 5.1 – 5.4
+    # PART V · Problems 5.1 – 5.4
     # =========================================================================
 
     # Problem 5.1: Schur Complements (rho=0.98) & Compensation-Shadow Inversion
@@ -600,7 +599,7 @@ def main() -> None:
     }
 
     # =========================================================================
-    # PART VI — Problems 6.1 – 6.4
+    # PART VI · Problems 6.1 – 6.4
     # =========================================================================
 
     # Problem 6.1: Logit Span R_g, Sharp TV Stability & Cubic Log-Mass Bound

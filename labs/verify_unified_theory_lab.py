@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""verify_unified_theory_lab.py — Deterministic FP64 verification and audit suite for
+"""verify_unified_theory_lab.py · Deterministic FP64 verification and audit suite for
 Gnomon's Unified Theory of Hidden Information, Activation Structure Theorems (ACT.1-ACT.4),
 and KV Cache Reduction & Irreducibility Theorems (KV.U1-KV.U2).
 """
@@ -200,13 +200,19 @@ def experiment_2():
         deep_defects.append((d_pos, d_neg))
         assert d_pos < 1e-12 and d_neg < 1e-12
 
-    # Quantitative bias-to-zero conditioning sweep (ACT.3 §11.1):
-    # Algebraic rank stays 7 for all b>0, yet smallest singular value collapses as O(b)!
+    # The continuum of weights resolves all seven inputs for any b > 0.
+    # On the sampled grid, no nonzero weight lies inside (−b, b) at b ≤ .02.
+    # Two reported singular values are then numerical roundoff (Chapter 10).
     bias_sweep = []
-    for b in [1.0, 0.3, 0.1, 0.03, 0.01, 0.003]:
-        A = relu(Z + b)
-        sv = svd(A, compute_uv=False)
-        bias_sweep.append({"b": b, "s_min": float(sv[-1]), "cond": float(sv[0] / sv[-1])})
+    for b in [1.0, 0.3, 0.1, 0.03, 0.02, 0.01, 0.003]:
+        rank, sv = numerical_rank(relu(Z + b))
+        assert rank == (5 if b <= .02 else 7), (b, rank)
+        # Sample inside the shrinking interval as well as outside it.
+        adaptive = np.arange(-6, 7) * b/4
+        dense_rank, _ = numerical_rank(relu(adaptive[:, None] * x[None, :] + b))
+        assert dense_rank == 7
+        bias_sweep.append({"b": b, "rank": rank, "adaptive_rank": dense_rank,
+                           "s_min": float(sv[-1]), "cond": float(sv[0] / sv[-1]) if rank == 7 else None})
 
     return {
         "ranks": ranks,

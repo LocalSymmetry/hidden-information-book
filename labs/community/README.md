@@ -77,8 +77,8 @@ The paper (page 4) describes at least one attributed member. The pinned release 
 |---|---:|---:|---:|---:|
 | Confirmation prose | 1,536 | 296 | 278 | 297 |
 | Exploratory prose | 512 | 74 | 77 | 73 |
-| Entry copying | 512 | 257 | 434 | — |
-| Slots copying | 512 | 185 | 507 | — |
+| Entry copying | 512 | 257 | 434 | Not applicable |
+| Slots copying | 512 | 185 | 507 | Not applicable |
 
 These are 2,478 method-specific pairs. Some interventions recur across methods. [Audit the one-hit run](audit_onehit.py) checks the original two-hit subset, and the GPU run checked assignment and coverage against saved arrays. This extra check does not replace the original expanded-list analysis.
 

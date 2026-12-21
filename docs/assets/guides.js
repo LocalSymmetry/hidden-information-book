@@ -104,7 +104,7 @@
       example.replaceWith(...example.childNodes);
       entry.querySelector(".word-body > div").prepend(entry.querySelector("p"));
       container.replaceChildren(entry);
-      dlg.querySelector(".lookup-bar a").href = fullGuide.href + "#" + a.dataset.lookup;
+      dlg.querySelector(".lookup-bar a").href = fullGuide.getAttribute("href") + "#" + a.dataset.lookup;
       dlg.showModal();
       container.scrollTop = 0;
       event.preventDefault();

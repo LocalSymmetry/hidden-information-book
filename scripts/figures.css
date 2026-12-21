@@ -348,7 +348,7 @@
 .drawing > :last-child { margin-bottom: 0; }
 .book-figure .takeaway { line-height: 1.45; color: var(--slate); font-size: 1.025rem; }
 .drawing .axis { display: flex; justify-content: space-between; color: var(--slate); }
-.drawing i { display: block; background: var(--green); }
+.drawing i:empty { display: block; background: var(--green); }
 .ledger { display: grid; grid-template-columns: 23% 1fr 1fr; align-items: center; text-align: center; }
 .ledger > span { text-align: left; }
 .ledger > div { padding: 7px 8%; }
@@ -461,3 +461,34 @@
 #fig-drawers .answer { font-family: ui-monospace, monospace; }
 #fig-signs .choices { flex-wrap: wrap; }
 #fig-signs .choices label { min-width: 4.2em; }
+
+/* These diagrams contain the comparison that an interactive reader can make. */
+.experiment.ready .paper-example { display: none; }
+.paper-example { padding: 12px 0 4px; }
+.paper-rows { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
+.paper-rows.meters { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.paper-rows > div { padding: 6px 4px; text-align: center; }
+.paper-rows > div + div { border-left: 1px solid var(--rule); }
+.paper-example svg { display: block; width: 100%; max-width: 330px; margin: 0 auto; }
+.paper-rows svg { margin-block: 6px; text-anchor: middle; fill: var(--ink); font: 18px var(--font-serif); }
+.paper-rows.counts svg { max-width: 130px; font-size: 23px; }
+.paper-rows.meters svg { max-width: 204px; }
+.paper-example :is(td,th) {
+  padding: 6px 4px; font-size: 1rem; font-variant-caps: normal; vertical-align: middle;
+  text-align: center; letter-spacing: normal; line-height: 1.3; font-variant-numeric: tabular-nums;
+}
+.paper-example :is(td,th):first-child { text-align: left; padding-left: 0; }
+.paper-example .paper-note { color: var(--slate); font-size: .96rem; }
+.paper-example .paper-bar { background: var(--mist); height: 9px; margin-top: 4px; width: 100%; display: block; }
+.paper-example .paper-bar i { display: block; height: 100%; background: var(--green); }
+.paper-example td:last-child i { background: var(--violet); }
+.paper-example td b { color: var(--green); }
+@container (max-width: 540px) {
+  .paper-example, .paper-example :is(th,td) { font-size: .89rem; }
+  .paper-rows.counts > div { padding-inline: 4px; }
+  .paper-example :is(td,th) { padding-inline: 2px; }
+}
+@media print {
+  .experiment.ready .paper-example { display: block; }
+  .paper-rows, .paper-example :is(th,td), .paper-note { print-color-adjust: exact; }
+}

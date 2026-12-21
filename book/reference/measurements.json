@@ -1,0 +1,449 @@
+{
+  "edition": "Second edition",
+  "organization": "LocalSymmetry / Gnomon Research Series",
+  "note": "Status applies to each named study. Previously inspected data can support a reanalysis. A new confirmatory test needs independent data.",
+  "claims": [
+    {
+      "claim_id": "Q-SINK-IQ2XXS-001",
+      "chapter": 17,
+      "model": "Qwen/Qwen3-4B",
+      "candidate": "Gnomon-v2.1-IQ2_XXS (encE Woodbury r=32)",
+      "comparator": "Stock llama.cpp L_IQ2_XXS (same 32K 5-domain C)",
+      "candidate_bytes": 1240664064,
+      "comparator_bytes": 1240664064,
+      "delta_bytes": 0,
+      "split": "T (100,000 scored positions, 5 domains)",
+      "kl_improvement_pct": 37.962,
+      "kl_ci95_pct": [
+        33.033,
+        42.91
+      ],
+      "cvar95_improvement_pct": 26.543,
+      "wt103_ppl_rel_pct": -20.546,
+      "mmlu_pro_dacc_pp": 4.4,
+      "mmlu_pro_wins_losses": [
+        43,
+        21
+      ],
+      "mmlu_pro_mean_margin_delta_nats": 7.17602,
+      "tg128_ratio": 1.0014,
+      "guardrails_pass": true,
+      "status": "PREREGISTERED / PASS",
+      "section": "ch17.html#what-happened-on-the-held-out-questions"
+    },
+    {
+      "claim_id": "Q-SINK-IQ2XS-002",
+      "chapter": 17,
+      "model": "Qwen/Qwen3-4B",
+      "candidate": "Gnomon-v2.1-IQ2_XS (encE Woodbury r=32)",
+      "comparator": "Stock llama.cpp L_IQ2_XS",
+      "candidate_bytes": 1348143104,
+      "comparator_bytes": 1348143104,
+      "delta_bytes": 0,
+      "split": "T (100,000 scored positions, 5 domains)",
+      "kl_improvement_pct": 24.998,
+      "kl_ci95_pct": [
+        23.375,
+        26.669
+      ],
+      "cvar95_improvement_pct": 12.614,
+      "wt103_ppl_rel_pct": -6.9,
+      "mmlu_pro_dacc_pp": 6.6,
+      "mmlu_pro_wins_losses": [
+        49,
+        16
+      ],
+      "mmlu_pro_mean_margin_delta_nats": 5.30293,
+      "tg128_ratio": 1.001,
+      "guardrails_pass": true,
+      "status": "PREREGISTERED / PASS",
+      "section": "ch17.html#what-happened-on-the-held-out-questions"
+    },
+    {
+      "claim_id": "Q-SINK-Q4KM-003",
+      "chapter": 17,
+      "model": "Qwen/Qwen3-4B",
+      "candidate": "Gnomon-v2.1-Q4_K_M (encE Woodbury r=32)",
+      "comparator": "Stock llama.cpp L_Q4_K_M",
+      "candidate_bytes": 2491323904,
+      "comparator_bytes": 2491323904,
+      "delta_bytes": 0,
+      "split": "T (100,000 scored positions, 5 domains)",
+      "kl_improvement_pct": 21.467,
+      "kl_ci95_pct": [
+        19.001,
+        23.854
+      ],
+      "cvar95_improvement_pct": 18.323,
+      "wt103_ppl_rel_pct": -4.004,
+      "mmlu_pro_dacc_pp": 3.8,
+      "mmlu_pro_wins_losses": [
+        25,
+        6
+      ],
+      "mmlu_pro_mean_margin_delta_nats": 0.75056,
+      "tg128_ratio": 0.9904,
+      "guardrails_pass": true,
+      "status": "PREREGISTERED / PASS",
+      "section": "ch17.html#what-happened-on-the-held-out-questions"
+    },
+    {
+      "claim_id": "Q-SINK-IQ3XXS-004-FAIL",
+      "chapter": 17,
+      "model": "Qwen/Qwen3-4B",
+      "candidate": "Gnomon-v2.1-IQ3_XXS (encE Woodbury r=32)",
+      "comparator": "Stock llama.cpp L_IQ3_XXS",
+      "candidate_bytes": 1664231424,
+      "comparator_bytes": 1664231424,
+      "delta_bytes": 0,
+      "split": "T (100,000 scored positions, 5 domains)",
+      "kl_improvement_pct": 25.104,
+      "kl_ci95_pct": [
+        23.611,
+        26.608
+      ],
+      "cvar95_improvement_pct": 19.652,
+      "wt103_ppl_rel_pct": -3.71,
+      "mmlu_pro_dacc_pp": -3.6,
+      "mmlu_pro_wins_losses": [
+        30,
+        48
+      ],
+      "mmlu_pro_sign_test_two_sided_p": 0.05354,
+      "mmlu_pro_mean_margin_delta_nats": -1.16957,
+      "guardrails_pass": false,
+      "status": "PREREGISTERED / FAILED GATE (MMLU-Pro guardrail)",
+      "section": "ch17.html#what-happened-on-the-held-out-questions"
+    },
+    {
+      "claim_id": "Q-RD-MILP-005-FAIL",
+      "chapter": 17,
+      "model": "Qwen/Qwen3-4B",
+      "candidate": "Gnomon-v2.1-RD MILP at L_IQ2_XS bytes",
+      "comparator": "Uniform Gnomon-v2.1-IQ2_XS",
+      "candidate_bytes": 1348143104,
+      "comparator_bytes": 1348143104,
+      "delta_bytes": 0,
+      "split": "T (100,000 scored positions, 5 domains)",
+      "kl_improvement_pct": -9.155,
+      "kl_ci95_pct": [
+        -10.69,
+        -7.615
+      ],
+      "mmlu_pro_dacc_pp": -1.2,
+      "guardrails_pass": false,
+      "status": "PREREGISTERED / FAILED GATE (Uniform encoder beat MILP)",
+      "cvar95_improvement_pct": -5.88,
+      "wt103_ppl_rel_pct": -5.09,
+      "mmlu_pro_wins_losses": [
+        41,
+        47
+      ],
+      "mmlu_pro_mean_margin_delta_nats": -4.15,
+      "section": "ch17.html#where-should-we-spend-the-available-bytes"
+    },
+    {
+      "claim_id": "LOOP-PQ4-27B-006",
+      "chapter": 18,
+      "model": "Qwen/Qwen3.8-27B (M_9 down_proj, 356.5M weights)",
+      "candidate": "PQ4_Q10_ALT (equal-storage paired 4-bit)",
+      "comparator": "TIED_RTN4 & TIED_FIT16",
+      "candidate_bytes": 183828768,
+      "comparator_bytes": 183828768,
+      "delta_bytes": 0,
+      "kraft_4bpw_pages_passed": "64/64 (100.0%, 0.0 roundtrip err)",
+      "split": "24 unseen WT103 512-token blocks [100, 124)",
+      "alpha_030_kl_ratio_vs_rtn4": 0.9249,
+      "alpha_100_kl_ratio_vs_rtn4": 0.9211,
+      "alpha_100_nll_delta_vs_fit16": -0.00688,
+      "alpha_100_wins_vs_fit16": "19/24 (Wilcoxon p=0.00175; 1-sided sign test p=0.00331)",
+      "guardrails_pass": true,
+      "status": "PREREGISTERED / PASS at alpha=1.00 (Gates 3.1-3.2 PASS at alpha=0.30)",
+      "alpha_note": "The available summary labels the settings 0.30 and 1.00 without defining alpha.",
+      "payload_note": "The separate 64-page packing check concerns the payload. Complete files use about 4.125 bits per weight.",
+      "section": "ch18.html#what-happened-at-equal-file-size"
+    },
+    {
+      "claim_id": "KV-EB-VFREEZE-007",
+      "chapter": 20,
+      "model": "Qwen/Qwen3-4B (32Q:8KV GQA + QK-Norm)",
+      "candidate": "eb_coupled_del_vfreeze (+1.56% per-head beta)",
+      "comparator": "PA-AM & TopK",
+      "split": "WikiText-103/test (24 blocks) & NYU QuALITY (179 MCQs)",
+      "wt103_4x_ppl": 11.3444,
+      "wt103_8x_ppl": 11.5235,
+      "wt103_16x_ppl": 12.0751,
+      "wins_vs_pa_am_4x_8x_16x": [
+        "23/24 (p=2.38e-7)",
+        "24/24 (p=1.19e-7)",
+        "21/24 (p=1.67e-6)"
+      ],
+      "quality_10x_prefill_acc_pct": 59.22,
+      "status": "HISTORICAL REANALYSIS / BASELINE PARITY REVIEW",
+      "guardrails_pass": null,
+      "baseline_parity": {
+        "planned_nll_tolerance": 0.001,
+        "runner_tolerance": 0.01,
+        "observed_abs_nll_difference": 0.0027229786,
+        "met_planned_tolerance": false
+      },
+      "analysis": "Paired two-sided Wilcoxon signed-rank on 24 document losses. Prior exposure. QuALITY has 179 questions in 20 records from 12 distinct articles. Treat question-level p-values as descriptive.",
+      "prefix_slots": [
+        352,
+        240,
+        184
+      ],
+      "scored_transitions_per_continuation": 127,
+      "wins_vs_frozen_rms_16x": 13,
+      "paired_wilcoxon_vs_frozen_rms_16x": 0.143,
+      "section": "ch20.html#what-did-the-comparisons-show"
+    },
+    {
+      "claim_id": "KV-HYBRID-CUT-008",
+      "chapter": 20,
+      "model": "Qwen/Qwen3.8-27B (3:1 GatedDeltaNet:FullAttn, FP32 core)",
+      "candidate": "3-Way Factorial Causal Cut (D, C, K) at cut=24",
+      "split": "24 unseen WT103 blocks [60, 84)",
+      "M9_live_D_K_C": [
+        0.839,
+        0.161,
+        0.0
+      ],
+      "M8_live_D_K_C": [
+        0.783,
+        0.215,
+        0.001
+      ],
+      "M9_frozen_kv_t2_D_K_C": [
+        0.9999,
+        0.0,
+        0.0001
+      ],
+      "frozen_kv_T3_ppl_cost_nats": 0.00247,
+      "guardrails_pass": true,
+      "status": "PREREGISTERED / PASS (Gate 3 FP32 max=0.0030)",
+      "section": "ch20.html#what-did-a-recurrent-layer-carry"
+    },
+    {
+      "claim_id": "READ-DIGITS-009",
+      "chapter": 14,
+      "model": "64-32-10 tanh",
+      "split": "1200 train, 597 test, same split for ten seeds",
+      "status": "NUMERICALLY CHECKED / RECOVERY PREDICTION MISSED",
+      "full_digit_accuracy_pct": 36.35,
+      "full_refit_pct": 78.64,
+      "prediction_pct": 80,
+      "frozen_refit_pct": 97.82,
+      "source": "labs/digits_results.json",
+      "section": "ch14.html#a-handwriting-experiment-with-a-failed-prediction"
+    },
+    {
+      "claim_id": "READ-PAIR-010",
+      "chapter": 18,
+      "model": "Glimmer and Qwen fitted linear corrections",
+      "split": "One archived fit per model",
+      "status": "MATRIX DIAGNOSTIC ONLY",
+      "relative_squared_error_pct_width_32": [
+        1.55024,
+        0.00314
+      ],
+      "source": "labs/reader_geometry.json",
+      "section": "ch18.html#how-much-did-the-two-fitted-readers-share"
+    },
+    {
+      "claim_id": "DECODER-MESSAGE-011",
+      "chapter": 14,
+      "model": "Frozen Qwen3-4B and 20480 fitted query parameters",
+      "split": "64 held-out quartets, eight-letter permutations, one fitted seed",
+      "status": "GENERATED TASK / NATIVE TRANSFER GATE MISSED",
+      "direct": 41,
+      "same_context_trace": 59,
+      "pooled": 91,
+      "scheduled": 256,
+      "n": 256,
+      "native_cross": 40,
+      "scheduled_cross": 256,
+      "followup_separate_chat": 177,
+      "symbolic": 256,
+      "source": "labs/decoder_bridge/results.json",
+      "section": "ch14.html#what-happened-on-a-frozen-decoder"
+    },
+    {
+      "claim_id": "TWO-BOXES-012",
+      "chapter": 14,
+      "model": "Frozen Qwen3-4B",
+      "split": "4 letters, 2 display orders, 3 restricted questions, two complete 7-site grids",
+      "status": "MATCHED EDIT CONFIRMED / SELECTIVITY FALSIFIED",
+      "clean": [
+        96,
+        96
+      ],
+      "first_letter_site": [
+        0,
+        96
+      ],
+      "last_letter_site": [
+        96,
+        96
+      ],
+      "mask66_matched_confirmation": [
+        80,
+        80
+      ],
+      "mask66_conflicting": [
+        0,
+        288
+      ],
+      "no_successful_subset": [
+        8,
+        16
+      ],
+      "source": "labs/boundary/README.md",
+      "section": "ch14.html#can-we-change-one-fact"
+    },
+    {
+      "claim_id": "Q-SINK-U-IQ2XXS",
+      "chapter": 17,
+      "model": "Qwen/Qwen3-4B",
+      "candidate": "Gnomon-v2.1-IQ2_XXS",
+      "comparator": "Unsloth UD_IQ2_XXS",
+      "delta_MB_rounded": -8.7,
+      "split": "T (100,000 scored positions, 5 domains)",
+      "kl_improvement_pct": 40.11,
+      "kl_ci95_pct": [
+        34.8,
+        45.3
+      ],
+      "cvar95_improvement_pct": 29.78,
+      "wt103_ppl_rel_pct": -25.92,
+      "mmlu_pro_wins_losses": [
+        55,
+        39
+      ],
+      "mmlu_pro_dacc_pp": 3.2,
+      "mmlu_pro_mean_margin_delta_nats": 10.73,
+      "guardrails_pass": true,
+      "status": "REPORTED / PASS",
+      "section": "ch17.html#what-happened-on-the-held-out-questions"
+    },
+    {
+      "claim_id": "Q-SINK-U-IQ3XXS",
+      "chapter": 17,
+      "model": "Qwen/Qwen3-4B",
+      "candidate": "Gnomon-v2.1-IQ3_XXS",
+      "comparator": "Unsloth UD_IQ3_XXS",
+      "delta_MB_rounded": -4.2,
+      "split": "T (100,000 scored positions, 5 domains)",
+      "kl_improvement_pct": 30.83,
+      "kl_ci95_pct": [
+        29.5,
+        32.2
+      ],
+      "cvar95_improvement_pct": 25.78,
+      "wt103_ppl_rel_pct": -8.96,
+      "mmlu_pro_wins_losses": [
+        29,
+        23
+      ],
+      "mmlu_pro_dacc_pp": 1.2,
+      "mmlu_pro_mean_margin_delta_nats": 0.71,
+      "guardrails_pass": true,
+      "status": "REPORTED / PASS",
+      "section": "ch17.html#what-happened-on-the-held-out-questions"
+    },
+    {
+      "claim_id": "Q-SINK-U-Q4KM",
+      "chapter": 17,
+      "model": "Qwen/Qwen3-4B",
+      "candidate": "Gnomon-v2.1-Q4_K_M",
+      "comparator": "Unsloth UD_Q4_K_XL",
+      "delta_MB_rounded": -49.1,
+      "split": "T (100,000 scored positions, 5 domains)",
+      "kl_improvement_pct": 16.01,
+      "kl_ci95_pct": [
+        13.3,
+        18.7
+      ],
+      "cvar95_improvement_pct": 15.54,
+      "wt103_ppl_rel_pct": -1.83,
+      "mmlu_pro_wins_losses": [
+        18,
+        13
+      ],
+      "mmlu_pro_dacc_pp": 1.0,
+      "mmlu_pro_mean_margin_delta_nats": 0.52,
+      "guardrails_pass": true,
+      "status": "REPORTED / PASS",
+      "section": "ch17.html#what-happened-on-the-held-out-questions"
+    },
+    {
+      "claim_id": "KV-QUALITY-007b",
+      "chapter": 20,
+      "model": "Qwen/Qwen3-4B",
+      "questions": 179,
+      "records": 20,
+      "articles": 12,
+      "status": "HISTORICAL REANALYSIS",
+      "section": "ch20.html#what-did-the-comparisons-show",
+      "full_attention": 121,
+      "methods": [
+        "PG2",
+        "TopK-RMS",
+        "PA-AM",
+        "Combined"
+      ],
+      "correct": {
+        "passage_10x": [
+          63,
+          100,
+          103,
+          106
+        ],
+        "passage_20x": [
+          76,
+          95,
+          93,
+          101
+        ],
+        "recent_10x": [
+          75,
+          94,
+          96,
+          91
+        ],
+        "recent_20x": [
+          57,
+          81,
+          81,
+          84
+        ]
+      }
+    },
+    {
+      "claim_id": "STABLE-CUT-04-C",
+      "chapter": 6,
+      "model": "Gaussian row families on even30",
+      "paired_seeds": 5,
+      "section": "ch06.html#where-should-five-extra-rows-go",
+      "status": "PRIMARY THRESHOLD MET / TWO SECONDARY PREDICTIONS MISSED",
+      "rows": [
+        30,
+        35,
+        38,
+        40
+      ],
+      "erasures": 4,
+      "target": "m123",
+      "median_amplification": [
+        922531,
+        61.95,
+        21.61,
+        10.62
+      ],
+      "separate_private_target": {
+        "median_paired_ratio_38_to_35": 1.458,
+        "ratios_above_one": 3
+      }
+    }
+  ]
+}

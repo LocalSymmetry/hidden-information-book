@@ -3,22 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>What changes when a neuron gets another input? — Hidden Information</title>
-  <meta name="description" content="Move a hinge, multiply two readings, or add a layer. Each operation changes a different part of the geometry.">
+  <title>What changes when a neuron gets another input? · Hidden Information</title>
+  <meta name="description" content="The inputs 1 and 2 lie on the same ray. Try moving the hinge or multiplying the output by the input. Which changes preserve the doubling rule?">
   <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/guides.css">
   <script defer src="assets/guides.js"></script>
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <script defer src="assets/vendor/katex/katex.min.js"></script>
-  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
-      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+      <a class="brand" href="index.html" aria-label="Hidden Information home"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
     </div>
     <div class="topbar-right">
       <div class="search-box">
@@ -34,6 +33,7 @@
     <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
       <div class="sidebar-inner">
         <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link" href="figures.html"><strong>Figures by chapter</strong></a>
 <a class="nav-link active" href="glossary.html"><strong>Illustrated glossary</strong></a>
 <div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
@@ -41,7 +41,7 @@
 <div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="sources.html">Sources &amp; Contributions</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Tools and notation</a></li><li><a class="nav-link" href="sources.html">Sources and contributions</a></li><li><a class="nav-link" href="theorems.html">Theorems and proof checks</a></li><li><a class="nav-link" href="negative-results.html">Failed predictions and counterexamples</a></li><li><a class="nav-link" href="evidence.html">Experiments and measurements</a></li></ul></div>
       </div>
     </aside>
 
@@ -54,7 +54,7 @@
             <a href="glossary.html">All glossary guides</a>
             <a href="ch09.html">Read Chapter 9 →</a>
           </nav>
-          <h1>What changes when a neuron gets another input?</h1><p class="guide-intro">Move a hinge, multiply two readings, or add a layer. Each operation changes a different part of the geometry.</p>
+          <h1>What changes when a neuron gets another input?</h1><p class="guide-intro">The inputs 1 and 2 lie on the same ray. Try moving the hinge or multiplying the output by the input. Which changes preserve the doubling rule?</p>
           <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide09.html#bias" data-aliases="">Bias</a><a href="guide09.html#affine-lifting" data-aliases="">Affine lifting</a><a href="guide09.html#gate" data-aliases="gating">Gate</a><a href="guide09.html#swiglu" data-aliases="">SwiGLU</a><a href="guide09.html#positive-homogeneity" data-aliases="positively homogeneous">Positive homogeneity</a></div></nav>
           <section id="bias" class="definition">
           <h2>Bias</h2>
@@ -73,14 +73,14 @@
         </section><section id="gate" class="definition">
           <h2>Gate</h2>
           <div class="word-body">
-            <div><p>A multiplicative gate scales a feature by a second reading. If the gate changes sign between opposite points, it can turn a difference into a sum.</p><p>Take masses 3 at +1 and 1 at −1. Multiplication by <span class="math-inline">$g(x)=x$</span> turns them into 3 and −1. Their new sum is the original difference, 2.</p></div>
+            <div><p>A multiplicative gate scales a feature by a second reading. If the gate takes equal and opposite values on a pair, the new sum of masses is proportional to the original difference.</p><p>Take masses 3 at +1 and 1 at −1. Multiplication by <span class="math-inline">$g(x)=x$</span> turns them into 3 and −1. Their new sum is the original difference, 2.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://proceedings.mlr.press/v70/dauphin17a.html" target="_blank" rel="noopener">Dauphin and colleagues</a> developed gated linear units for language modeling. <a href="https://arxiv.org/abs/2002.05202" target="_blank" rel="noopener">Shazeer</a> studied transformer variants.</p>
         </section><section id="swiglu" class="definition">
           <h2>SwiGLU</h2>
           <div class="word-body">
-            <div><p>In a scalar SwiGLU unit, one linear projection is multiplied by the SiLU of another. With inputs to the two branches called <span class="math-inline">$a,b$</span>, one common convention gives <span class="math-inline">$a\,b\,\sigma(b)$</span>.</p><p>If <span class="math-inline">$a=2$</span> and <span class="math-inline">$b=1$</span>, the result is about 1.462. Flipping only <span class="math-inline">$a$</span> reverses the result. A zero on either branch silences the product.</p></div>
+            <div><p>A scalar SwiGLU unit multiplies a linear projection <span class="math-inline">$a$</span> by the SiLU of another projection <span class="math-inline">$b$</span>. Its output is <span class="math-inline">$a\,b\,\sigma(b)$</span>, where <span class="math-inline">$\sigma$</span> is the logistic sigmoid.</p><p>If <span class="math-inline">$a=2$</span> and <span class="math-inline">$b=1$</span>, the result is about 1.462. Flipping only <span class="math-inline">$a$</span> reverses the result. A zero on either branch silences the product.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/2002.05202" target="_blank" rel="noopener">Noam Shazeer (2020)</a> described SwiGLU in a comparison of gated transformer feed-forward layers.</p>
@@ -93,8 +93,8 @@
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/2308.02836" target="_blank" rel="noopener">Bamberger, Heckel and Krahmer</a> study approximation of positively homogeneous functions.</p>
         </section>
           <section class="guide-check">
-            <h2>Check yourself</h2><p>Does the shifted hinge <span class="math-inline">$F(x)=\max(0,x-1)$</span> still satisfy the doubling rule?</p>
-            <details><summary>Show the reasoning</summary><p>At 1 the value is zero. At 2 the value is one. Moving the hinge has broken the scaling rule.</p></details>
+            <h2>Check yourself</h2><p>Do the shifted hinge <span class="math-inline">$F(x)=\max(0,x-1)$</span> and the product <span class="math-inline">$G(x)=x\max(0,x)$</span> still satisfy the doubling rule?</p>
+            <details><summary>Show the reasoning</summary><p>Neither does. The shifted hinge gives <span class="math-inline">$F(1)=0$</span> and <span class="math-inline">$F(2)=1$</span>. The product gives <span class="math-inline">$G(1)=1$</span> and <span class="math-inline">$G(2)=4$</span>. Adding another bias-free ReLU layer alone would preserve the rule.</p></details>
           </section>
           <nav class="guide-trail" aria-label="Continue reading">
             <a href="ch09.html#sources-and-contributions-for-chapter-9">Chapter sources</a>

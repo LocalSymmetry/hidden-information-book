@@ -1,4 +1,4 @@
-/* Hidden Information — Gnomon 'Square Tetrad' Open-Web Textbook Stylesheet.
+/* Hidden Information · Gnomon 'Square Tetrad' Open-Web Textbook Stylesheet.
    One seam: the only curve in the book is the quarter-dial at a chapter opening (rod, ground, arc, 21 ticks,
    one shadow). Everything else is straight: radius 0, two rule weights, one label style, labels hung in a
    margin column when the column has room. */
@@ -89,7 +89,7 @@ body {
 
 /* THE LABEL STYLE: one voice for every small label. The text face in small capitals, slate, lightly tracked.
    all-small-caps calms the labels that are typed in capitals (badges, PROBLEM 1.1) as well as the mixed-case ones. */
-.page-kicker, .card-kicker, .badge, .problem-id, .problem-diff, thead th,
+.page-kicker, .badge, .problem-id, .problem-diff, thead th,
 .proof-drawer summary, .solution-drawer summary, .nav-part-title, .pager-dir,
 .track-tag, h5, .brand-ed, .prob-tag, .code-head, .mast-cap {
   font-family: var(--font-serif);
@@ -99,7 +99,7 @@ body {
   font-weight: 400;
   text-transform: none;
 }
-[data-font="sans"] :is(.page-kicker, .card-kicker, .badge, .problem-id, .problem-diff, thead th,
+[data-font="sans"] :is(.page-kicker, .badge, .problem-id, .problem-diff, thead th,
 .proof-drawer summary, .solution-drawer summary, .nav-part-title, .pager-dir, .track-tag, h5, .brand-ed,
 .prob-tag, .code-head, .mast-cap) { font-family: var(--font-sans); }
 
@@ -230,6 +230,7 @@ p, li { overflow-wrap: break-word; }
 .mast-lede { font-size: 1.18rem; line-height: 1.42; font-style: italic; color: var(--ink); margin: 0 0 12px; }
 .mast-desc { font-size: 16px; color: var(--slate); margin: 0 0 14px; }
 .mast-fig { margin: 0; }
+.mast-fig > a { display: block; }
 .mast-fig svg { width: 100%; max-width: 240px; height: auto; display: block; margin: 0 auto; }
 .mast-cap { font-size: 14px; color: var(--slate); margin-top: 8px; line-height: 1.45; text-align: center; }
 
@@ -247,15 +248,6 @@ p, li { overflow-wrap: break-word; }
 .badge-theirs  { background: var(--paper); color: var(--violet); box-shadow: inset 0 0 0 var(--hair) var(--violet); }
 /* Not a status: counts, scope and notes wear a neutral label, never a ladder fill */
 .badge-note    { background: var(--mist); color: var(--slate); }
-
-/* Cards: fields, not frames */
-.tldr-card {
-  background: var(--mist); border: 0; border-radius: 0;
-  padding: 14px 20px 10px; margin: var(--m) 0; min-width: 0; max-width: 100%;
-}
-.card-kicker { font-size: 16px; color: var(--ink); margin-bottom: 6px; }
-.tldr-card ul { margin: 4px 0 0; padding-left: 18px; }
-.tldr-card li { margin-bottom: 6px; font-size: 16.5px; }
 
 .table-wrap, .math-block, .math-display, .katex-display, pre, .code-wrap { position: relative; }
 .theorem-box {
@@ -327,7 +319,33 @@ th, td { padding: 7px 10px 7px 0; border-bottom: var(--hair) solid var(--rule); 
 thead th { background: transparent; font-size: 16px; color: var(--slate); border-bottom: var(--hair) solid var(--ink); }
 tbody tr:hover { background: var(--mist); }
 
-/* Code: monospace lives here and only here */
+.column-label { display: none; }
+.table-choice {
+  color: var(--green); background: var(--paper); border: 1px solid var(--rule);
+  font: inherit; font-size: .94rem; padding: 6px 10px; margin: 0; cursor: pointer;
+}
+.table-choice:hover, .table-choice:focus-visible { border-color: var(--green); }
+.table-choice:not([hidden]) + .table-wrap { margin-top: 8px; }
+@media screen {
+  .prose .table-wrap .tight-table :is(th, td) {
+    font-size: .9rem; padding-right: 4px; line-height: 1.4;
+  }
+  .row-view, .row-view tbody, .row-view tr { display: block; width: 100%; }
+  .row-view thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .row-view tr { border-top: 1px solid var(--ink); }
+  .row-view tr + tr { margin-top: 14px; }
+  .prose .table-wrap table.row-view td {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: 12px;
+    text-align: left !important; padding: 6px 8px; font-size: .955rem; overflow-wrap: anywhere;
+  }
+  .row-view td:first-child { background: var(--mist); font-weight: 600; }
+  .row-view .column-label { display: block; color: var(--slate); font-size: .9rem; font-weight: 400; }
+  .row-view .column-label:empty { display: none; }
+  .row-view .column-label:empty + .column-value { grid-column: 1 / -1; }
+}
+@media print { .table-choice { display: none; } }
+
+/* Code */
 .code-wrap { margin: var(--m) 0; border: 0; border-radius: 0; overflow: hidden; background: var(--code-bg); max-width: 100%; }
 .code-head {
   display: flex; justify-content: space-between; align-items: center;
@@ -352,7 +370,11 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
   display: block !important; max-width: 100% !important; overflow-x: auto; overflow-y: hidden;
   -webkit-overflow-scrolling: touch; margin: 0.7em 0 !important; padding: 4px 2px;
 }
-.katex-display > .katex { max-width: none; white-space: nowrap; }
+/* KaTeX groups terms into unbreakable bases at permitted line breaks.
+   Balance whole bases when a formula runs past the measure. */
+.prose .katex-display > .katex { max-width: none; white-space: normal; text-wrap: balance; }
+.katex-display .base { margin-block: .13em; }
+.prose .katex-display { margin: .36em 0 !important; }
 .math-inline { overflow-wrap: normal; }
 
 /* Track cards on the index: a firm top rule, no box */
@@ -365,6 +387,75 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
 .track-tag { font-size: 16px; color: var(--slate); }
 .track-card h4 { margin: 4px 0 6px; font-size: 17px; font-style: normal; color: var(--ink); }
 .track-card p { margin: 0; font-size: 15px; color: var(--slate); line-height: 1.45; }
+
+/* Navigation belongs to the page margin and never obscures the calculation. */
+.prose :is(h2, h3, h4, h5, .code-wrap)[id] { scroll-margin-top: 76px; }
+.part-intro { margin-top: 12px; font-style: italic; }
+.part-intro p { margin: 0; }
+.begin, .figure-parts { display: flex; align-items: baseline; gap: 6px 26px; flex-wrap: wrap; }
+.begin { margin-top: 16px; }
+.begin a, .figure-parts a, .outline a { color: var(--green); font-size: 1.02rem; }
+.begin a:first-child { font-weight: 600; }
+.mast + h2 { margin-top: 20px; }
+.river-day { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 215px; }
+.river-log :is(td, th) { vertical-align: middle; font-size: 1.03rem; font-variant-numeric: tabular-nums; }
+.river-log td:last-child { font-weight: 600; }
+.figure-index ul, .outline ol { padding: 0; list-style: none; margin: 0; }
+.figure-index li { border-bottom: var(--hair) solid var(--rule); margin: 0; }
+.figure-index a {
+  display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 28px;
+  padding: 13px 0; text-decoration: none; font-size: 1.13rem; line-height: 1.3;
+}
+.figure-index svg { color: var(--green); width: 100%; }
+.figure-index .track-tag { display: block; color: var(--green); margin-bottom: 2px; }
+.figure-index a:hover, .figure-index a:focus-visible { background: var(--mist); }
+.figure-index a:hover > span, .figure-index a:focus-visible > span { text-decoration: underline; }
+.outline { border-top: var(--hair) solid var(--rule); line-height: 1.36; }
+.outline summary { font-size: 1rem; font-weight: 600; cursor: pointer; padding: 10px 0; }
+.outline summary:hover { color: var(--green); }
+.outline nav { padding: 0 0 12px 18px; }
+.outline li { margin: 0; }
+.outline a { display: block; padding-block: 4px; text-decoration: none; }
+.outline a:hover, .outline a:focus-visible { text-decoration: underline; }
+.outline li.sub { padding-left: 1em; }
+.outline .sub a { color: var(--ink); font-size: .95rem; }
+.outline .outline-figures { margin: 0 0 6px; border-bottom: var(--hair) solid var(--rule); padding: 0 0 8px; }
+.outline-figures a { display: grid; grid-template-columns: 2.4em 1fr; }
+.outline-figures b { font-variant-numeric: lining-nums tabular-nums; margin-right: .4em; }
+@media (max-width: 600px) {
+  .mast .mast-grid { grid-template-columns: minmax(0,1fr) 82px; gap: 8px; align-items: start; }
+  .mast .mast-grid .mast-fig { margin-top: 36px; }
+  .mast .mast-grid .mast-fig svg { width: 100%; }
+  .mast .mast-grid .mast-cap { font-size: .8rem; margin-top: 4px; }
+  .mast .mast-lede { font-size: 1.05rem; }
+  .mast h1 { font-size: 2.35rem; }
+  .begin, .figure-parts { gap: 6px 16px; }
+  .begin { margin-top: 4px; }
+  .river-day { gap: 4px; }
+  .river-plot { width: 54px; height: 34px; }
+  .river-log :is(td, th) { font-size: .95rem; padding-right: 4px; }
+  .figure-index a { grid-template-columns: 64px 1fr; gap: 16px; font-size: 1.05rem; }
+}
+@media print {
+  .outline, .begin, .figure-parts { display: none !important; }
+  .figure-index li, .river-log { break-inside: avoid; }
+}
+
+@media (max-width: 428px) {
+  .brand-text { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
+  .topbar-right { flex: 1 1 auto; }
+  .topbar-left { flex: 0 0 auto; }
+  .topbar .search-box { flex: 1; min-width: 0; }
+  #search-input, #search-input:focus { width: 100%; }
+}
+table code { overflow-wrap: anywhere; }
+.prose .table-wrap thead th { font-variant-caps: normal; letter-spacing: 0; font-weight: 600; font-size: .95rem; }
+@media (max-width: 540px) {
+  .table-wrap :is(th, td) { padding-right: 6px; }
+}
+@media print {
+  .table-wrap { overflow: visible; }
+}
 
 /* Pager and footer */
 .pager {
@@ -400,12 +491,11 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
   /* the dial hangs in the margin; its rod stands one gap from the text's left edge, its foot level with the title */
   .dial { grid-column: 1; grid-row: 1 / span 3; width: var(--margin-col); align-self: end; margin-bottom: 6px; }
 
-  .tldr-card, .theorem-box, .problem-card { position: relative; }
-  .tldr-card .card-kicker, .problem-meta {
+  .theorem-box, .problem-card { position: relative; }
+  .problem-meta {
     position: absolute; left: calc(-1 * (var(--margin-col) + var(--gap-col))); width: var(--margin-col);
     text-align: right;
   }
-  .tldr-card .card-kicker { top: 14px; }
   .problem-meta { top: 12px; flex-direction: column; align-items: flex-end; gap: 0; }
   .thm-no {
     position: absolute; left: calc(-1 * (var(--margin-col) + var(--gap-col))); width: var(--margin-col);
@@ -417,6 +507,7 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
 
 @media (max-width: 920px) {
   .sidebar { position: fixed; left: 0; top: 56px; z-index: 45; margin-left: -304px; box-shadow: 4px 0 20px rgba(0, 26, 32, 0.18); }
+  .sidebar:not(.open) { visibility: hidden; box-shadow: none; }
   .sidebar.open { margin-left: 0; }
   .sidebar.collapsed { margin-left: -304px; }
   #search-input { width: 148px; }
@@ -443,7 +534,7 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
   .d-part { display: none; }
   .d-part.d-part-cur { display: inline; font-size: 21px; }
   .d-ch { font-size: 26px; }
-  .tldr-card, .sidebar-note, .example-box, .warning-box { padding-left: 14px; padding-right: 14px; }
+  .sidebar-note, .example-box, .warning-box { padding-left: 14px; padding-right: 14px; }
   .problem-head { padding: 10px 14px 12px; }
   .problem-title { font-size: 1.3rem; }
   .pager { grid-template-columns: 1fr; gap: 8px; }
@@ -456,7 +547,8 @@ pre code { background: transparent; padding: 0; font-size: inherit; }
   .topbar, .sidebar, .pager, .copy-btn { display: none !important; }
   .content { padding: 0; container-type: normal; }
   .prose { max-width: 100%; padding-left: 0; }
-  .proof-drawer, .solution-drawer, .problem-card { break-inside: avoid; }
+  h2, h3, h4, summary, .problem-head, .code-head { break-after: avoid; }
+  tr, .math-block, .math-display { break-inside: avoid; }
   .ch-open { break-inside: avoid; }
   .dial { width: 1.25in; }
   .d-shadow { stroke: #001A20; }

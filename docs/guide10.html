@@ -3,22 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>What makes a small disturbance matter? — Hidden Information</title>
-  <meta name="description" content="A large response can be uninformative. A small key can be sensitive. Inspect which quantity supplies the scale.">
+  <title>What makes a small disturbance matter? · Hidden Information</title>
+  <meta name="description" content="Doubling one probe can leave its correlation with the target unchanged. Halving the length of a key can make it twice as sensitive to a sideways error. Which normalization is in use?">
   <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/guides.css">
   <script defer src="assets/guides.js"></script>
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <script defer src="assets/vendor/katex/katex.min.js"></script>
-  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
-      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+      <a class="brand" href="index.html" aria-label="Hidden Information home"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
     </div>
     <div class="topbar-right">
       <div class="search-box">
@@ -34,6 +33,7 @@
     <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
       <div class="sidebar-inner">
         <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link" href="figures.html"><strong>Figures by chapter</strong></a>
 <a class="nav-link active" href="glossary.html"><strong>Illustrated glossary</strong></a>
 <div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
@@ -41,7 +41,7 @@
 <div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="sources.html">Sources &amp; Contributions</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Tools and notation</a></li><li><a class="nav-link" href="sources.html">Sources and contributions</a></li><li><a class="nav-link" href="theorems.html">Theorems and proof checks</a></li><li><a class="nav-link" href="negative-results.html">Failed predictions and counterexamples</a></li><li><a class="nav-link" href="evidence.html">Experiments and measurements</a></li></ul></div>
       </div>
     </aside>
 
@@ -54,7 +54,7 @@
             <a href="glossary.html">All glossary guides</a>
             <a href="ch10.html">Read Chapter 10 →</a>
           </nav>
-          <h1>What makes a small disturbance matter?</h1><p class="guide-intro">A large response can be uninformative. A small key can be sensitive. Inspect which quantity supplies the scale.</p>
+          <h1>What makes a small disturbance matter?</h1><p class="guide-intro">Doubling one probe can leave its correlation with the target unchanged. Halving the length of a key can make it twice as sensitive to a sideways error. Which normalization is in use?</p>
           <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide10.html#normalized-gain" data-aliases="normalized probe gain">Normalized gain</a><a href="guide10.html#outlier" data-aliases="outliers">Outlier</a><a href="guide10.html#rmsnorm" data-aliases="">RMSNorm</a><a href="guide10.html#jacobian" data-aliases="Jacobians">Jacobian</a></div></nav>
           <section id="normalized-gain" class="definition">
           <h2>Normalized gain</h2>
@@ -66,21 +66,21 @@
         </section><section id="outlier" class="definition">
           <h2>Outlier</h2>
           <div class="word-body">
-            <div><p>An outlier is unusual relative to the rest of the sample. A small probability can still carry most of a second moment because the magnitude is squared.</p><p>Put 99% of the mass at magnitude 1 and 1% at magnitude 100. Their contributions to the second moment are 0.99 and 100. A bounded activation limits the second contribution.</p></div>
+            <div><p>An outlier is unusual relative to the rest of the sample. A small probability can still carry most of a second moment because the magnitude is squared.</p><p>Put 99% of the mass at magnitude 1 and 1% at magnitude 100. Their contributions to the second moment are 0.99 and 100. After applying tanh, the rare group contributes at most 0.01.</p></div>
 <figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="The rare group supplies about 99% of the second moment." font-family="Georgia,serif"><rect x="14" y="49" width="260" height="26" fill="var(--mist)"/><rect x="14" y="49" width="2.6" height="26" fill="var(--violet)"/><text x="14" y="37" text-anchor="start" fill="var(--violet)" font-size="16">1% of observations</text><rect x="14" y="128" width="260" height="26" fill="var(--mist)"/><rect x="14" y="128" width="257.451" height="26" fill="var(--violet)"/><text x="14" y="116" text-anchor="start" fill="var(--violet)" font-size="16">99.02% of second moment</text></svg><figcaption>The rare group supplies about 99% of the second moment.</figcaption></figure>
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="ch10.html#sources-and-contributions-for-chapter-10">Gnomon</a> uses this symmetric mixture to compare targets concentrated in the bulk and in the tail.</p>
         </section><section id="rmsnorm" class="definition">
           <h2>RMSNorm</h2>
           <div class="word-body">
-            <div><p>The root mean square of a vector is the square root of the mean of its squared coordinates. RMSNorm divides by a stabilized version before applying learned gains.</p><p>For <span class="math-inline">$(3,4)$</span> the unstabilized RMS is <span class="math-inline">$5/\sqrt2$</span>. The normalized vector has length <span class="math-inline">$\sqrt2$</span>. Multiplying the input by 10 gives the same direction and normalized length.</p></div>
+            <div><p>The root mean square of a vector is the square root of the mean of its squared coordinates. RMSNorm divides by a stabilized version before applying learned gains.</p><p>For <span class="math-inline">$(3,4)$</span> the unstabilized RMS is <span class="math-inline">$5/\sqrt2$</span>. With no stabilizer or learned gain, the normalized vector has length <span class="math-inline">$\sqrt2$</span>. Multiplying the input by 10 leaves the normalized vector unchanged.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/1910.07467" target="_blank" rel="noopener">Biao Zhang and Rico Sennrich (2019)</a> proposed RMSNorm. <a href="https://arxiv.org/abs/2010.04245" target="_blank" rel="noopener">Henry and colleagues</a> studied query-key normalization.</p>
         </section><section id="jacobian" class="definition">
           <h2>Jacobian</h2>
           <div class="word-body">
-            <div><p>The Jacobian is the matrix of first derivatives. Multiplying it by a small input step estimates the output change. Its effect can depend strongly on direction.</p><p>Before learned gains, a step perpendicular to a key with stabilized RMS 0.1 gets multiplied by 10 to first order. A step along the key follows a different law.</p></div>
+            <div><p>The Jacobian is the matrix of first derivatives. Multiplying it by a small input step estimates the output change. Its effect can depend strongly on direction.</p><p>Before learned gains, a small step perpendicular to a key with stabilized RMS 0.1 gets multiplied by 10 to first order. Along the key the multiplier is <span class="math-inline">$\epsilon/(0.1)^3$</span>, where <span class="math-inline">$\epsilon$</span> is the stabilizer.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> The matrix is named for Carl Gustav Jacob Jacobi. <a href="ch10.html#sources-and-contributions-for-chapter-10">The chapter</a> differentiates the normalization formula directly.</p>

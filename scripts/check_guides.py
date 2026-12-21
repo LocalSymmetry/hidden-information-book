@@ -150,7 +150,7 @@ def check_guides(browser, origin):
             assert get(".term-example[open]").count() == len(terms)
             page.evaluate("window.dispatchEvent(new Event('afterprint'))")
             assert get(".term-example[open]").count() == 1
-            assert get(".term-link").count() == len(terms)
+        assert get(".term-link").count() == len(terms), (n, terms)
         errors = page.evaluate(f"() => ({LOOKUPS})({AUDIT})")
         assert not errors, (n, errors)
         first_uses += get(".term-link").count()

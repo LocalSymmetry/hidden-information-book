@@ -42,7 +42,7 @@ Count the rows with at least one success in $C$. Join two opposite-answer rows w
 **Theorem 1.** For every $1/2\le g\le1$ the exact attainable recovery at guessing cap $g$ is
 
 $$
-\boxed{S^*(g)=\max_{G\le g}S=\min\left\{\frac{C}{2m},\,g+\frac{M}{2m}\right\}.}
+S^*(g)=\max_{G\le g}S=\min\left\{\frac{C}{2m},\,g+\frac{M}{2m}\right\}.
 $$
 
 The least guessing accuracy needed for the full attainable ceiling is $\max\{1/2,(C-M)/(2m)\}$. The entire curve is determined by two integers. A maximum matching, a vertex cover of the same size, and a list of witness recordings form a checkable certificate.
@@ -79,7 +79,7 @@ for opposite-label rows $i,j$. The excess $d_{ij}$ is the price of requiring the
 **Theorem 2.** The minimum mean loss at $G\le g$ is
 
 $$
-\boxed{L^*(g)=\frac{\sum_r b_r+D(k)}{2m},\qquad k=2m(1-g),}
+L^*(g)=\frac{\sum_r b_r+D(k)}{2m},\qquad k=2m(1-g),
 $$
 
 where $D$ linearly interpolates the $m+1$ integer values. No metric assumptions are needed. Losses can even be negative.
@@ -133,7 +133,7 @@ The first new sample comprised 64 eight-prompt worlds, each with two target lett
 | 66 community coordinates | 175 / 256 | 0 / 2,048 | 0 / 512 |
 | 128 signed coordinates | 256 / 256 | 459 / 2,048 | 116 / 512 |
 | Entire residual entering layer 29 | Not probed | 1,382 / 2,048 | 235 / 512 |
-| No write | — | 0 / 2,048 | 0 / 512 |
+| No write | Not applicable | 0 / 2,048 | 0 / 512 |
 
 The probe was a fixed ridge readout, trained on one prompt format and scored on the other, then reversed. Its restricted choice uses the two candidate identities. Even without using the key, a presence detector could score 75% pooled because one distractor condition hides a candidate. The displayed subset keeps both present. On this subset C66 scored 88/128 and 87/128 in the two directions. None of 199 within-world training-label flips equaled the pooled 175. In unrestricted 16-letter classification, C66 got 93/512 and S128 got 506/512. Different prompts within a world are related. The label flips are diagnostics, not population significance tests.
 

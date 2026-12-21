@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you cite this open-web book or its accompanying laboratories, please use the metadata below."
-title: "Hidden Information: What Data, Neural Networks, and Transformers Can See — and What They Cannot"
+title: "Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
 version: "2.1.12"

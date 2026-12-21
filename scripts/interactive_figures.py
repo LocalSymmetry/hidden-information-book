@@ -16,7 +16,8 @@ class Figure(NamedTuple):
 FIGURES = {
     "cycles": Figure(
         "2.1", "Which query survives the rollup?",
-        "Start with ten copies of X₂. Move one count from each off-diagonal cell to the "
+        "Start with a 2 × 2 table with 10 in each off-diagonal cell and 0 elsewhere. The weights on each axis are 100 and 1. "
+        "Move one count from each off-diagonal cell to the "
         "diagonal cell in its row. Every row and column still sums to 10. The additive "
         "query stays at 2,020, while the product rises from 2,000 to 11,801. Repeat the "
         "move nine more times and the product reaches 100,010.",
@@ -31,7 +32,8 @@ FIGURES = {
     ),
     "cancellation": Figure(
         "7.2", "Does a zero at one weight imply zero at every weight?",
-        "The ring has five masses along one diameter. Each mark gives the mass at the position below it. "
+        "The ring carries masses +1, −2, +2, −2, +1 at −2, −1, 0, 1, 2 on a diameter. "
+        "The ray carries +1, −2, +1 at 1, 2, 3. "
         "At w = 0 all three probes read zero. At w = 1, tanh cancels within each pair. "
         "ReLU cancels across radii, giving −2 + 2. The two SiLU subtotals give "
         "−0.924234 + 1.523188 ≈ 0.598954. On the ray, ReLU gives 1 − 4 + 3 = 0. "
@@ -64,13 +66,14 @@ FIGURES = {
 PART_FIGURES = FIGURES.copy()
 FIGURES.update({
     "drawers": Figure(
-        "14.2", "Which part of the answer changed?",
+        "14.3", "Which part of the answer changed?",
         "At −2.5, the first tokens for drawers 1 and 2 were ␠K and ␠H. At +2.5, they were K and H. "
         "The chance of a bare capital rose from 15.4% to 86.3% for drawer 1 and from 42.1% to 98.2% "
         "for drawer 2. Given a bare capital, the right letter had over 99% probability at all four settings.",
     ),
     "signs": Figure(
         "18.2", "What changes when we borrow the values?",
+        "Start with 125 + 421 = 546 and keep the final operand 189. Borrow from 484 + 229 = 713. "
         "Without an edit, the minus and plus answers were 357 and 735. Borrowing keys alone or both "
         "keys and values gave the same answers. Borrowing only values changed the answers to 524 and 902.",
     ),

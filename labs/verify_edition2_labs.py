@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""verify_edition2_labs.py — Standalone FP64/exact verification of the four Edition-2 labs + Q.KL-FLIP."""
+"""verify_edition2_labs.py · Standalone FP64/exact verification of the four Edition-2 labs + Q.KL-FLIP."""
 from __future__ import annotations
 
 import math
@@ -7,7 +7,7 @@ import numpy as np
 
 
 def main() -> None:
-    # Lab 1 (Ch. 17): 0.0004% Attention-Sink Disaster & Trace-Normalized Rescue
+    # Lab F (Ch. 17): 0.0004% Attention-Sink Disaster & Trace-Normalized Rescue
     X = np.tile([0.0, 1.0], (2501, 1))
     X[0] = [0.1, 0.0]
     w = np.array([1.0, -1.0])
@@ -32,9 +32,9 @@ def main() -> None:
     y, b_out, r_out = map(read_attn, (w, pick(H_cov(X)), pick(M)))
     f_pct = 100.0 * (X[0] @ X[0]) / np.sum(X**2)
     assert b_out[-1] < 0.001 and abs(r_out[-1] - y[-1]) < 0.005
-    print(f"[PASS] Lab 1 (Ch.17 Sink): trace={f_pct:.4f}% | ref={y[-1]:.4f} | unw={b_out[-1]:.4f} | rescued={r_out[-1]:.4f}")
+    print(f"[PASS] Lab F (Ch.17 Sink): trace={f_pct:.4f}% | ref={y[-1]:.4f} | unw={b_out[-1]:.4f} | rescued={r_out[-1]:.4f}")
 
-    # Lab 2 (Ch. 18): 17 Weights, 16 Indices & Coherent Cancellation (U.L3)
+    # Lab G (Ch. 18): 17 Weights, 16 Indices & Coherent Cancellation (U.L3)
     w17 = np.arange(17, dtype=float)
     q17 = np.r_[0, np.arange(16)]
     bits = ((q17[:, None] >> np.arange(4)) & 1).astype(np.uint8)
@@ -54,9 +54,9 @@ def main() -> None:
     T_loss, R_tied = score_pq(0.0)
     P_loss, R_paired = score_pq(1.0)
     assert T_loss == 0.5 and P_loss == 0.0 and abs(R_tied - 3.2) < 1e-12 and R_paired == 0.0
-    print(f"[PASS] Lab 2 (Ch.18 PQ4):  Tied L={T_loss:.1f} R4={R_tied:.1f} | Paired L={P_loss:.1f} R4={R_paired:.1f} | bytes={len(blob)}")
+    print(f"[PASS] Lab G (Ch.18 PQ4):  Tied L={T_loss:.1f} R4={R_tied:.1f} | Paired L={P_loss:.1f} R4={R_paired:.1f} | bytes={len(blob)}")
 
-    # Lab 3 (Ch. 5): Fault-Tolerant Binary Probe Banks ([18,13,3]_2 & [36,13,6]_2)
+    # Lab C (Ch. 5): Fault-Tolerant Binary Probe Banks ([18,13,3]_2 & [36,13,6]_2)
     P_check = (np.arange(1, 19)[:, None] >> np.arange(5)) & 1
     I18 = np.eye(18, dtype=int)
     P_check2 = np.block([[P_check, I18], [0 * P_check, I18]])
@@ -74,9 +74,9 @@ def main() -> None:
         fixed = corrupted ^ np.stack([table[s.tobytes()] for s in corrupted @ A_mat % 2])
         assert np.all(fixed == word)
         counts.append((n_c, t_err, len(E_mat)))
-    print(f"[PASS] Lab 3 (Ch.5 Codes): verified {counts}")
+    print(f"[PASS] Lab C (Ch.5 Codes): verified {counts}")
 
-    # Lab 4 (Ch. 18): Finite Optimal Loop Horizon T*(sigma) (U.L4-B)
+    # Lab H (Ch. 18): Finite Optimal Loop Horizon T*(sigma) (U.L4-B)
     rho = 1.5
     T_grid = np.arange(1, 21)
     S_grid = (rho ** (2 * T_grid) - 1.0) / (rho**2 - 1.0)
@@ -90,7 +90,7 @@ def main() -> None:
     risk = 1.0 / T_grid + 1.0 / S_grid + (sigma_grid[:, None] ** 2) * S_grid
     best = T_grid[np.argmin(risk, axis=1)]
     assert np.array_equal(best, [20, 12, 7, 4])
-    print(f"[PASS] Lab 4 (Ch.18 T*):   best_T={dict(zip(sigma_grid.tolist(), best.tolist()))}")
+    print(f"[PASS] Lab H (Ch.18 T*):   best_T={dict(zip(sigma_grid.tolist(), best.tolist()))}")
 
     # Theorem Check (Ch. 17 Q.KL-FLIP)
     p = np.array([0.52, 0.45, 0.03])

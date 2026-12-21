@@ -364,7 +364,7 @@
   }
 
   function sink(form, $) {
-    // For Lab 1 the trace-normalized matrix is diagonal. Interpolate in log
+    // For Lab F the trace-normalized matrix is diagonal. Interpolate in log
     // weight with an exact stop at the analytical tie, including for keyboard users.
     const raw = 1/250001, tie = 1/401, recipe = 1/4;
     const cut = Math.round(480 * Math.log(tie/raw) / Math.log(recipe/raw));
@@ -476,7 +476,7 @@
       } else if (b === 32) {
         why = "<strong>There is no tail.</strong> Keeping the original 32 values permits exact recovery. A zero lower bound alone would give no guarantee for a particular compression method.";
       } else if (bound < .1) {
-        why = "<strong>The lower bound has fallen below 0.1.</strong> All 32 singular values are still positive, even when a bar is thinner than a pixel. Exact recovery needs 32 rows. Whether a smaller bank achieves the target is a separate question.";
+        why = "<strong>The lower bound has fallen below 0.1.</strong> All 32 singular values are still positive, even when a bar is thinner than a pixel. Exact recovery needs 32 rows. For these 32 queries, the grouped construction in this chapter attains the bound with freely chosen keys. New queries require a separate check.";
       } else {
         why = `<strong>At least ${32-b} ${b === 31 ? "direction lies" : "directions lie"} beyond the budget.</strong> Every shared bank of ${b} ${b === 1 ? "row" : "rows"} misses the 0.1 target. The bound applies even if the attention weights can be chosen freely.`;
       }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""run_all_book_labs.py — Extract and execute every Python lab embedded in book/BOOK_HIDDEN_INFORMATION_COMPLETE.md."""
+"""run_all_book_labs.py · Extract and execute every Python lab embedded in book/BOOK_HIDDEN_INFORMATION_COMPLETE.md."""
 from __future__ import annotations
 
 import re

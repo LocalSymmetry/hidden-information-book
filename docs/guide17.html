@@ -3,22 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>When a rare token matters — Hidden Information</title>
-  <meta name="description" content="A token can occur once and still attract most of the attention. Separate how often an event occurs from how much a decision depends on it.">
+  <title>When a rare token matters · Hidden Information</title>
+  <meta name="description" content="A token at the start of a sequence occurs once. Hundreds of later queries can still depend on its key.">
   <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/guides.css">
   <script defer src="assets/guides.js"></script>
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <script defer src="assets/vendor/katex/katex.min.js"></script>
-  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
-      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+      <a class="brand" href="index.html" aria-label="Hidden Information home"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
     </div>
     <div class="topbar-right">
       <div class="search-box">
@@ -34,6 +33,7 @@
     <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
       <div class="sidebar-inner">
         <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link" href="figures.html"><strong>Figures by chapter</strong></a>
 <a class="nav-link active" href="glossary.html"><strong>Illustrated glossary</strong></a>
 <div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
@@ -41,7 +41,7 @@
 <div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="sources.html">Sources &amp; Contributions</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Tools and notation</a></li><li><a class="nav-link" href="sources.html">Sources and contributions</a></li><li><a class="nav-link" href="theorems.html">Theorems and proof checks</a></li><li><a class="nav-link" href="negative-results.html">Failed predictions and counterexamples</a></li><li><a class="nav-link" href="evidence.html">Experiments and measurements</a></li></ul></div>
       </div>
     </aside>
 
@@ -54,7 +54,7 @@
             <a href="glossary.html">All glossary guides</a>
             <a href="ch17.html">Read Chapter 17 →</a>
           </nav>
-          <h1>When a rare token matters</h1><p class="guide-intro">A token can occur once and still attract most of the attention. Separate how often an event occurs from how much a decision depends on it.</p>
+          <h1>When a rare token matters</h1><p class="guide-intro">A token at the start of a sequence occurs once. Hundreds of later queries can still depend on its key.</p>
           <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide17.html#attention-sink" data-aliases="attention sinks">Attention sink</a><a href="guide17.html#calibration" data-aliases="">Calibration</a><a href="guide17.html#trace-normalization" data-aliases="">Trace normalization</a><a href="guide17.html#woodbury-identity" data-aliases="Woodbury">Woodbury identity</a><a href="guide17.html#decision-margin" data-aliases="">Decision margin</a><a href="guide17.html#surrogate-regret" data-aliases="regret">Surrogate regret</a></div></nav>
           <section id="attention-sink" class="definition">
           <h2>Attention sink</h2>
@@ -66,7 +66,7 @@
         </section><section id="calibration" class="definition">
           <h2>Calibration</h2>
           <div class="word-body">
-            <div><p>Calibration here means using a sample of model inputs to choose a compressed representation. A missing group can make a costly error invisible to that procedure.</p><p>A calibration set of 1,000 ordinary tokens estimates ordinary behavior. Even perfect reconstruction on that set says little about an omitted initial token.</p></div>
+            <div><p>Calibration here means using a sample of model inputs to choose a compressed representation. A missing group can make a costly error invisible to that procedure.</p><p>Suppose all 1,000 calibration vectors have the form <span class="math-inline">$(0,x)$</span>. The weights <span class="math-inline">$(1,-1)$</span> and <span class="math-inline">$(-1,-1)$</span> agree on all of them. At a first token with vector <span class="math-inline">$(0.1,0)$</span> their answers have opposite signs.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/2503.01820" target="_blank" rel="noopener">Sung and colleagues</a> study token importance in quantization. <a href="https://doi.org/10.2307/2342192" target="_blank" rel="noopener">Neyman</a> is a classical reference for stratified sampling.</p>
@@ -80,7 +80,7 @@
         </section><section id="woodbury-identity" class="definition">
           <h2>Woodbury identity</h2>
           <div class="word-body">
-            <div><p>When a matrix changes in just a few directions, you can reuse its inverse and solve a smaller system for the correction. Both the original matrix and the small system must be invertible.</p><p>Start with the identity and add <span class="math-inline">$uu^\top$</span> for <span class="math-inline">$u=(1,0)^\top$</span>. This doubles the first coordinate. The correction subtracts <span class="math-inline">$uu^\top/(1+u^\top u)$</span> from the identity. It halves the first coordinate and leaves the second alone.</p></div>
+            <div><p>When a matrix changes in just a few directions, you can reuse its inverse and solve a smaller system for the correction. Both the original matrix and the small system must be invertible.</p><p>Start with the identity and add <span class="math-inline">$uu^\top$</span> for <span class="math-inline">$u=(1,0)^\top$</span>. This doubles the first coordinate. Its inverse <span class="math-inline">$I-uu^\top/(1+u^\top u)$</span> halves the first coordinate and leaves the second alone.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> Named for Max Woodbury. The rank-one case is the Sherman–Morrison formula. <a href="ch17.html#sources-and-contributions-for-chapter-17">Chapter 17</a> uses a low-rank correction to a block approximation.</p>
@@ -94,14 +94,14 @@
         </section><section id="surrogate-regret" class="definition">
           <h2>Surrogate regret</h2>
           <div class="word-body">
-            <div><p>A surrogate is a cheaper stand-in for the objective you care about. Regret is the extra true cost of choosing the candidate preferred by the surrogate.</p><p>If every estimated cost is within 0.1 of its true cost, the chosen candidate can be at most 0.2 worse than the true best. The two estimates could err in opposite directions.</p></div>
+            <div><p>A surrogate is a cheaper stand-in for the objective you care about. Regret is the extra true cost of choosing the candidate preferred by the surrogate.</p><p>Suppose two files have true costs 1.0 and 1.2, but both estimates are 1.1. Each estimate misses by only 0.1. Choosing the second file costs an extra 0.2.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://doi.org/10.1017/CBO9781107298019" target="_blank" rel="noopener">Shalev-Shwartz and Ben-David</a> cover this standard uniform-error argument. The book applies it to quantization choices.</p>
         </section>
           <section class="guide-check">
             <h2>Check yourself</h2><p>A format lowers mean KL and loses three percentage points of accuracy. Is that mathematically inconsistent?</p>
-            <details><summary>Show the reasoning</summary><p>No. Large improvements on easy examples can lower the mean while small changes near ties flip several answers. Inspect the original margins and the paired decisions.</p></details>
+            <details><summary>Show the reasoning</summary><p>No. A few large gains can lower the mean while small changes near ties flip several answers. In Chapter 17 the token and answer tests even use different examples. Inspect the original margins and the paired decisions.</p></details>
           </section>
           <nav class="guide-trail" aria-label="Continue reading">
             <a href="ch17.html#sources-and-contributions-for-chapter-17">Chapter sources</a>

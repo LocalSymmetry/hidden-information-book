@@ -1,90 +1,86 @@
 # Hidden Information
 
-### *What Data, Neural Networks, and Transformers Can See — and What They Cannot*
+*What Data, Neural Networks, and Transformers Can and Cannot See*
 
-> **Second Edition · Open-Web Release (`Gnomon · Square Tetrad`)** — *LocalSymmetry / Gnomon Research Series (December 2026)*  
-> **Live Web Book:** **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)**  
-> *Feedback, issue reports, and mathematical critiques are warmly welcomed.*
+LocalSymmetry · Gnomon Research Series · Second edition
 
-A practitioner-first mathematical guide assuming strictly **linear algebra, calculus, probability theory, and statistics** — taking you from SQL `GROUP BY` collisions and fault-tolerant measurement banks to the **General Activation Structure Theorem**, **attention-sink quantization**, **looped Transformers & equal-storage paired codebooks**, and **Transformer KV-cache compression (plus its exact irreducibility floors)**.
+Two sets of transactions have the same total. Two triangles give the same answer to every neuron of a certain kind. Two memories agree on the query we just asked. What would it take to tell them apart?
 
-> **The Unifying Question:** *Which distinctions in the world survive a representation, under which measurements, at what precision, in the presence of which errors, and at what storage or computational cost?*
+[Read the illustrated manuscript](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md) · [Open the published site](https://localsymmetry.github.io/hidden-information-book/) · [Browse the labs](labs/README.md)
 
----
+The examples use calculus, linear algebra, probability and statistics. Start with the [river gauge in the preface](book/00_PREFACE_AND_TOC.md). For the new diagrams and controls in this checkout, serve the included site with `python -m http.server 8000 --directory docs` and open [localhost:8000](http://localhost:8000/).
 
-## Need a definition while you read?
+## A question from Chapter 8
 
-Every chapter ends with its own glossary. Select **Jump to glossary** near the title or scroll past the sources. Each definition is visible, and you can expand its example to see the credits and any diagram. Try the [Chapter 1 glossary](https://localsymmetry.github.io/hidden-information-book/ch01.html#glossary).
+Put a mass of +1 at each vertex of an equilateral triangle centered at zero. Give the opposite three vertices mass −1 each. Can a ReLU network detect the difference? Read down the fourth column, then try the same question with three points on a ray.
 
-For a quick reminder, select a dotted term and close the entry to resume at the same paragraph. The [illustrated glossary](https://localsymmetry.github.io/hidden-information-book/glossary.html) lets you search all 21 chapters. Each [Markdown guide](book/guides/) ends with a question and a worked answer.
+[![Figure 8.3. A single ReLU layer misses both patterns. Two layers can detect the triangles. A variable bias also reveals the balanced ray.](book/figures/activation_atlas.png)](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#figure-activation_atlas)
 
-Start with [two receipts that produce the same total](https://localsymmetry.github.io/hidden-information-book/guide01.html), [five activation curves and a symmetric ring](https://localsymmetry.github.io/hidden-information-book/guide07.html), or [the cost of editing a memory](https://localsymmetry.github.io/hidden-information-book/guide15.html#future-equivalence).
+The [figure index](http://localhost:8000/figures.html) lists 38 comparisons, including 18 you can change. In [Figure 8.3](http://localhost:8000/ch08.html#fig-activation_atlas), select a cell to see a calculation or the reason every permitted measurement gives zero. Use the arrow keys to compare neighbors. In the manuscript, expand the text table below the figure. [Figure 8.4](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#figure-activation_reference) gives the quantities each family recovers and one change it misses when such a change exists.
 
-## How to Read & Review This Repository
+## Finding your way
 
-1. **Read Online (Live GitHub Pages Web Book — Gnomon *Square Tetrad* Theme):**
-   - **[https://localsymmetry.github.io/hidden-information-book/](https://localsymmetry.github.io/hidden-information-book/)** — 67 static HTML pages with a home page, 21 chapters, 21 guides, a glossary index, 6 practice sets with 24 graded exercises and worked solutions, 5 reference hubs, 2 research notes and 10 labs. The web edition includes eleven chapter diagrams, eight interactive figures, local STIX Two Text and Atkinson Hyperlegible Mono fonts, KaTeX math and full-text search (`/`).
-2. **Read Directly on GitHub (Markdown):**
-   - Full single-file manuscript: **[`book/BOOK_HIDDEN_INFORMATION_COMPLETE.md`](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md)** (`21` chapters + `24` practice problems with worked solutions).
-   - Or jump directly to any Part in [`book/`](book/) using the Reading Tracks or Table of Contents below.
-3. **Preview Locally or Run the Self-Contained Checks (Python, NumPy and SciPy):**
-   ```bash
-   python -m http.server 8000 --directory docs   # Open http://localhost:8000/
+For another example of the geometry, compare [six river reports](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#figure-river_table). The dots, line segments and open endpoint show exactly which days would give the same reading as Monday.
 
-   pip install -r labs/requirements.txt
-   python labs/rank_cost.py                      # Checks the cost of losing ranks in disjoint groups
-   python labs/run_all_book_labs.py              # Live-executes all 9 embedded Python blocks
-   python labs/verify_unified_theory_lab.py      # 5 FP64 core theory experiments (ACT.1–4, KV.U1–U2)
-   python labs/verify_edition2_labs.py           # 4 Edition-2 labs (0.0004% sink, PQ4, coded probes, T*)
-   python labs/verify_practice_problems.py       # Checks selected calculations across the 24 practice problems
-   ```
+Each web chapter has an outline and an illustrated glossary. Select a dotted term to see its definition, example and source. The [21 short guides](book/guides/) each end with a question and a worked answer. In the web book, press `/` to search by name, theorem or figure number.
 
----
+**[Part I · When Your Data Contains an Answer Your Model Cannot See](book/PART_1_DATA_MODELS.md)**
 
-## Four Reading Tracks (Start Where Your Problem Lives)
+- [1. Where Information First Disappears](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-1)
+- [2. When Tables Lie Without Containing a Single Wrong Number](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-2)
+- [3. Why Timing Is Information](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-3)
 
-| Reading Track | Best For | Direct Links |
-|---|---|---|
-| **Track 1: Data & Feature Pipelines** | Data scientists, analytics engineers, applied statisticians | [Part I (Ch. 1–3)](book/PART_1_DATA_MODELS.md) → [Part II (Ch. 4–6)](book/PART_2_RELIABLE_INFORMATION.md) → [Ch. 13–14](book/PART_4_NEURAL_LEARNING.md) |
-| **Track 2: Neural Activations & Training** | ML engineers, deep learning practitioners | [Part I](book/PART_1_DATA_MODELS.md) → [Part III (Ch. 7–11)](book/PART_3_ACTIVATION_GEOMETRY.md) → [Part IV (Ch. 12–14)](book/PART_4_NEURAL_LEARNING.md) |
-| **Track 3: LLM Quantization & Loop Compute** | Inference engineers, compression researchers | [Ch. 6](book/PART_2_RELIABLE_INFORMATION.md) → [Ch. 10](book/PART_3_ACTIVATION_GEOMETRY.md) → [Ch. 14](book/PART_4_NEURAL_LEARNING.md) → [Part V (Ch. 15–18)](book/PART_5_HIDDEN_SYMMETRIES.md) |
-| **Track 4: Complete Path to KV Compression** | Full end-to-end theoretical & empirical arc | [Preface](book/00_PREFACE_AND_TOC.md) → Parts I–VI → [Part VI (Ch. 19–21)](book/PART_6_KV_CACHE_REDUCTION.md) → [Appendix](book/APPENDIX_TOOLKIT_AND_GLOSSARY.md) |
+**[Part II · Enough Information Is Not the Same as Reliable Information](book/PART_2_RELIABLE_INFORMATION.md)**
 
----
+- [4. Bits, Surprise, and Invisible Interactions](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-4)
+- [5. Can You Trust Your Measurements?](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-5)
+- [6. Why Some Recoverable Answers Are Practically Unrecoverable](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-6)
 
-## Table of Contents (21 Chapters · 6 Parts)
+**[Part III · Why Neural Activations See Different Shapes](book/PART_3_ACTIVATION_GEOMETRY.md)**
 
-- **[Preface, Reading Tracks & Notation Guard](book/00_PREFACE_AND_TOC.md)**
-- **[Part I — When Your Data Contains an Answer Your Model Cannot See](book/PART_1_DATA_MODELS.md)**
-  - **Ch. 1:** Where Information First Disappears *(Fibers, Quotients, `U.1-R`, `U.2-R`, First-Loss Breakpoint)*
-  - **Ch. 2:** When Tables Lie Without Containing a Single Wrong Number *(Join Fanout, Typed `NULL`s, Transportation Cycles, `rank(P_I C P_J)`)*
-  - **Ch. 3:** Why Timing Is Information *(Temporal Binding $R_{\mathrm{ord}}$, Post-Pooling Impossibility, Two-Fiber Shift Paradox)*
-- **[Part II — Enough Information Is Not the Same as Reliable Information](book/PART_2_RELIABLE_INFORMATION.md)**
-  - **Ch. 4:** Bits, Surprise, and Invisible Interactions *(Hartley vs. Shannon Private Bits, XOR, Walsh Basis)*
-  - **Ch. 5:** Can You Trust Your Measurements? *(Shadows, Fault-Tolerant Probe Banks `CODE.U1`, `[18,13,3]_2`, Joint Agreement `CODE.U2-A`, Factorial-Free Mod-2 Hasse Derivatives `CODE.U3-A`)*
-  - **Ch. 6:** Why Some Recoverable Answers Are Practically Unrecoverable *(Linear Minimax `U.2-L` $\varepsilon\|BA^\dagger\|_2$, SVD Ellipses, Saturated-Core Stable Dilworth, `30 → 35 → 40` Cliff)*
-- **[Part III — Why Neural Activations See Different Shapes](book/PART_3_ACTIVATION_GEOMETRY.md)**
-  - **Ch. 7:** ReLU, Sigmoid, and the Shapes They Can Detect *(Parity Channels, Unoriented Lines, Antipodal Pairs)*
-  - **Ch. 8:** A General Theory of What an Activation Can See *(`ACT.MASTER` Part I, Four Radial Regimes, One-Sided Smooth Rigidity `ACT.1g+`, Log-Periodic Counterexamples)*
-  - **Ch. 9:** What Biases and Gates Change *(Affine Lifting, Gating Pullback $P \leftrightarrow D$, Deep Bias-Free ReLU Ray Wall)*
-  - **Ch. 10:** Why a Tiny Direction Can Dominate a Network *(Normalized Probe Gain, Limiting `199×` Squared-Correlation Ratio, Small-Bias Collapse, RMSNorm Jacobian $DN(k)$)*
-  - **Ch. 11:** Curvature, Frequencies, and Hidden Interactions *(Radon Curvature Transfer $\int H_w \phi''$, Hermite Spectra, Walsh Finite Differences)*
-- **[Part IV — How Neural Networks Learn Hidden Information](book/PART_4_NEURAL_LEARNING.md)**
-  - **Ch. 12:** What Neural Networks Learn First *(Spectral Learning Speed, SwiGLU Binding Leap, Fidelity Debt)*
-  - **Ch. 13:** When Learning One Pattern Prevents Learning Another *(Riccati Dynamics and Unequal Learning Times, Coverage vs. Weight Decay, Environment Agreement, `ShiftDepth` Shortcut Catch)*
-  - **Ch. 14:** How to Know Whether a Hidden Signal Is Real *(Empirical Whitening, Dense-Signal Floors, Four-Certificate Gate, Denominator Traps, `BF16` Precision Audits)*
-- **[Part V — How to Change a Neural Network Without Losing What Matters](book/PART_5_HIDDEN_SYMMETRIES.md)**
-  - **Ch. 15:** Different Parameters, the Same Computation *(Operator-Quotient Gauges, $\mathrm{GL}_d$ Hankel Balancing, Latent Truncation)*
-  - **Ch. 16:** Quantization Is a Discrete Decision Problem *(Schur Complements, 2D Kronecker-GPTQ, Compensation-Shadow Inversion, `Q.DISC-A` Gauge Falsification)*
-  - **Ch. 17:** The Token That Was Almost Invisible *(`0.0004%` Attention-Sink Collapse, Stratified Trace-Normalized Curvature, Matched-Byte Wins, MILP Regret `Q.RD`, KL vs. Decision Margins `Q.KL-FLIP`)*
-  - **Ch. 18:** When a Transformer Thinks Twice *(Looped Spherical Geometry, Coherent Perturbation Resonance `L.4/Q.10`, Equal-Storage Paired Codebooks `U.L3`, Finite Optimal Depth `U.L4`, Channel vs. Reasoning)*
-- **[Part VI — Why Transformer KV Caches Can Be Much Smaller](book/PART_6_KV_CACHE_REDUCTION.md)**
-  - **Ch. 19:** Attention Is a Reverse Measurement System *(Exponential-Ratio Equality `KV.U1-E`, Smooth Moment Collapse, Tropical Needles, Shift-Invariant Span $R_g$)*
-  - **Ch. 20:** What a Transformer Actually Needs to Remember *(Prior-Anchored Dual-Ridge `PA-AM`, GQA Coupled Empirical Bayes + Frozen Values, `V–O` Rank, `3:1` Hybrid Recurrent Causal Cuts)*
-  - **Ch. 21:** The Limit: What No Compression Method Can Remove *(Four-Axis Error Certificates, Exact Packed Memory Accounting, Orthogonal-Needle Floor `KV.U2-R`, Natural-Context Hypothesis)*
-- **[Appendix — Mathematical Toolkit, Graduate-Term Bridge, Lab Index & Formal Registry](book/APPENDIX_TOOLKIT_AND_GLOSSARY.md)**
+- [7. ReLU, Sigmoid, and the Shapes They Can Detect](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-7)
+- [8. A General Theory of What an Activation Can See](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-8)
+- [9. What Biases and Gates Change](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-9)
+- [10. Why a Tiny Direction Can Dominate a Network](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-10)
+- [11. Curvature, Frequencies, and Hidden Interactions](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-11)
 
----
+**[Part IV · How Neural Networks Learn Hidden Information](book/PART_4_NEURAL_LEARNING.md)**
+
+- [12. What Neural Networks Learn First](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-12)
+- [13. When Learning One Pattern Prevents Learning Another](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-13)
+- [14. How to Know Whether a Hidden Signal Is Real](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-14)
+
+**[Part V · How to Change a Neural Network Without Losing What Matters](book/PART_5_HIDDEN_SYMMETRIES.md)**
+
+- [15. Different Parameters, the Same Computation](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-15)
+- [16. Quantization Is a Discrete Decision Problem](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-16)
+- [17. The Token That Was Almost Invisible](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-17)
+- [18. When a Transformer Thinks Twice](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-18)
+
+**[Part VI · Why Transformer KV Caches Can Be Much Smaller](book/PART_6_KV_CACHE_REDUCTION.md)**
+
+- [19. Attention Is a Reverse Measurement System](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-19)
+- [20. What a Transformer Actually Needs to Remember](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-20)
+- [21. The Limit: What No Compression Method Can Remove](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-21)
+
+Each part ends with four problems and worked solutions. The [appendix](book/APPENDIX_TOOLKIT_AND_GLOSSARY.md) collects notation, worked calculations, nine Python labs and the scope of the formal proofs.
+
+## Checking the claims
+
+The [theorem index](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#theorems) links to 42 statements and records what the proofs establish. The [Lean file](formal/ActivationStructure.lean) contains 26 theorem statements. The [build log](formal/ActivationStructure_lean.log) reports the axioms used by 22 declarations.
+
+Read the [measurements](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#measurements) alongside the [failed predictions](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#failed-predictions). In Chapter 17, for example, one encoder reduced mean token KL by 25.10% at the same byte count. On 500 multiple-choice questions it gained 30 correct answers and lost 48. The [source notes](book/SOURCES.md) and [data file](docs/evidence.json) identify the experiments and their limits.
+
+```bash
+python -m pip install -r labs/requirements.txt
+python labs/run_all_book_labs.py
+python labs/verify_unified_theory_lab.py
+python labs/verify_edition2_labs.py
+python labs/verify_practice_problems.py
+python scripts/check_activation_tables.py
+```
+
+The [lab notes](labs/README.md) describe the separate training and replay scripts. The short checks above run the nine embedded examples and selected calculations. The activation checks compare the diagram entries at 1,024 choices of weights and recompute the ranks on seven points. The proofs in Chapters 7–9 explain which cancellations hold at every weight. Some historical model runs are available only as reports.
 
 ## Experiments in chapter order
 
@@ -104,7 +100,7 @@ Start with [two receipts that produce the same total](https://localsymmetry.gith
 
 [Read the Qwen comparison](labs/community/README.md) or run `python labs/community/recount.py` to audit 1,024 copying prompts and 2,048 prose contexts. We adapted the Goodfire intervention tests, kept failures in the denominator and tested our own edits separately. Neither refinement cleared the predeclared improvement threshold.
 
-The [recorded drawer experiment](labs/recordings/feature-role.html) and [full analysis](labs/recordings/Feature-Roles.md) follow the 66 neurons through the questions in Chapter 14.
+The [recorded drawer experiment](labs/recordings/feature-role.html) and [full analysis](labs/recordings/Feature-Roles.md) follow the same 66 neurons through the questions in Chapter 14.
 
 ### What does one division buy?
 
@@ -134,70 +130,47 @@ The [recorded drawer experiment](labs/recordings/feature-role.html) and [full an
 
 In Chapter 18, borrow keys or values from a second calculation. [The recorded pairs and checks](labs/recordings/) accompany the Qwen and Glimmer examples. Run `python labs/recordings/check.py` for the counts.
 
----
+## Editing and building the book
 
-## Epistemic Standards & Negative Results First
-
-The chapters use evidence tags (`[PROVED]`, `[FORMALIZED]`, `[NUMERICALLY CHECKED]`, `[PREREGISTERED]`, `[EMPIRICAL]`, `[COUNTEREXAMPLE]`, `[FAILED GATE]`, `[OPEN]`), and failed preregistered gates appear alongside wins — including:
-- `IQ3_XXS` reducing 5-domain KL by **`-25.10%`** while failing our `MMLU-Pro` guardrail (`-3.6 pp`, two-sided sign test `p = 0.0535`) — diagnosed via `Q.KL-FLIP`.
-- Probe-calibrated `Gnomon-RD` MILP reallocation increasing held-out KL **`+9.16%`** vs. a stronger uniform native encoder at exact matched bytes — diagnosed via `Q.RD`.
-- Stock native GGML pre-quantization gauges degrading perplexity (`+288%` to `+1,362%`) even where PyTorch compensated GPTQ improved (`-3.97%`) — classified via `Q.DISC-A`.
-- Looped Stage 2 `O(1)` sidecar reopening the causal cut (`0.0 → 0.496`) while test-time ablation did not reduce task accuracy (`23.4%` vs. `21.1%`) — proving *communication channel $\neq$ learned reasoning circuit*.
-
-See the [chapter sources and contributions](https://localsymmetry.github.io/hidden-information-book/sources.html), the [evidence manifest](docs/evidence.json) and [Appendix E](https://localsymmetry.github.io/hidden-information-book/appendix.html#appendix-e-what-the-lean-files-establish). The [Lean file](formal/ActivationStructure.lean) contains 26 theorem statements. Its [build log](formal/ActivationStructure_lean.log) reports axioms for 22 declarations.
-
-After editing the chapter sources run `python scripts/assemble_book.py` and `python scripts/build_site.py` from the repository root.
-
----
-
-## Repository Layout
-
-```text
-hidden-information-book/
-├── book/        # Complete Markdown manuscript (8 modular parts + assembled single file)
-├── docs/        # Static web book with 67 pages, 19 chapter figures, 21 guides, 10 labs and 24 problems
-├── labs/        # Deterministic pure-Python/NumPy verification scripts + 24-problem answer checker (< 5s)
-├── formal/      # Machine-checked Lean 4.33 core + build/axiom log
-├── scripts/     # Reproducible static-site generator (rebuilds docs/ from book/)
-├── CITATION.cff # Machine-readable citation metadata
-└── LICENSE      # CC BY 4.0 (text & figures) / MIT (code & web generator)
-```
-
----
-
-## Rebuilding the Web Book (`docs/`)
-
-After changing a chapter or figure, rebuild the continuous manuscript and the static HTML site together. Run `python scripts/check_reader.py` to check the links and search targets. To make a self-contained reading copy, run `python scripts/export_reader.py ../Hidden-Information.html` with a new output filename.
+Edit the six `book/PART_*.md` sources, the [preface](book/00_PREFACE_AND_TOC.md), the [appendix](book/APPENDIX_TOOLKIT_AND_GLOSSARY.md), the [reference tables](book/reference/) and the [guides](book/guides/). The site and continuous manuscript are generated files. Python 3.10 or later can build both from a checkout, using the checked-in illustrations.
 
 ```bash
-python scripts/assemble_book.py
 python scripts/build_site.py
+python scripts/assemble_book.py
 python scripts/check_reader.py
+python scripts/export_reader.py ../Hidden-Information.html
 ```
 
-The [reading map](docs/index.html#interactive-figures) gives one interactive question per part. The [experiments](docs/index.html#recorded-labs) follow chapter order. Search for a figure or theorem by its number to jump to it. Readers can use a pointer, touch or the keyboard. Each experiment has a worked example for print, Markdown and browsers with JavaScript disabled.
+The last command creates a self-contained HTML file. It needs JavaScript and includes the fonts, search index, interactive figures and web labs. The continuous Markdown file links to the included pages in `docs/`. Leave the two folders together when moving a checkout. Choose a new output filename for each export. The static site in `docs/` also works with JavaScript disabled. Worked examples take the place of controls.
 
-Edit the diagrams in `scripts/svg_figures.py` and `scripts/activation_geometry.py`, the interactive questions and worked examples in `scripts/interactive_figures.py`, and the controls and styles in `scripts/figures.js` and `scripts/figures.css`. Place a figure in a chapter with `<!-- FIG:key -->` or `<!-- EXPLORE:key -->`. [Third-party files and licenses](scripts/vendor/README.md) travel with the site.
+For diagrams use `<!-- FIG:key -->` in a chapter and add the drawing to [svg_figures.py](scripts/svg_figures.py). See [activation_atlas.py](scripts/activation_atlas.py) for the 60-cell comparison, [activation_reference.py](scripts/activation_reference.py) for its geometric key and [river_table.py](scripts/river_table.py) for the 30 recovery questions. The other comparisons are in [visual_tables.py](scripts/visual_tables.py) and [comparison_plates.py](scripts/comparison_plates.py). The experiments use `<!-- EXPLORE:key -->`, [interactive_figures.py](scripts/interactive_figures.py), [figures.js](scripts/figures.js) and [static_examples.py](scripts/static_examples.py). Glossary drawings come from [guide_drawings.py](scripts/guide_drawings.py).
 
-Edit the 116 glossary entries in `book/guides/01.md` through `21.md`. Keep the definition, worked example, optional plot and credit in separate paragraphs, then finish the guide with a question and its answer. The build draws the 55 illustrations in `scripts/guide_drawings.py` as standalone SVGs for Markdown and embeds them in each web guide. `scripts/chapter_guides.py` validates the sources and builds navigation and search entries.
+### Web and print checks
 
-For the optional browser checks, install Playwright for Python and Chromium. Run `python scripts/check_guides.py` for the glossary, links, search, keyboard behavior and layouts. Run `python scripts/check_figures.py`. The check serves `docs/` temporarily on loopback and blocks outbound requests. It covers all 2,406 activation settings, 4,096 two-box edits, 512 before-and-after decoder states, 16,384 editable memories and 448 head-gain cases. The switchboard lab lives in `labs/boundary/probes.html`. The two-read memory lab lives in `labs/boundary/cells.html`. The shared paths lab lives in `labs/boundary/overlap.html`. The architecture lab lives in `labs/boundary/selectivity.html`. The composition lab lives in `labs/boundary/composition.html`. The attention lab lives in `labs/boundary/head-gain.html`. The two-box template lives in `labs/boundary/lab-base.html`. The decoder replay with its measured records lives in `labs/decoder_bridge/decoder-bridge.html`.
+Use Playwright for the browser tests and PyMuPDF and ReportLab for the PDF editions. The scripts use Chromium on the system path if available. Otherwise install the Playwright browser with `python -m playwright install chromium`.
 
-When ready to publish publicly on GitHub Pages, enable **Settings → Pages → Source: `Deploy from a branch` → `main` / `/docs`**.
-
----
-
-## How to Cite
-
-See [`CITATION.cff`](CITATION.cff) or use:
-
-```bibtex
-@book{localsymmetry2026hiddeninfo,
-  title     = {Hidden Information: What Data, Neural Networks, and Transformers Can See -- and What They Cannot},
-  author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd (Public Open-Web Edition)},
-  year      = {2026},
-  month     = {December},
-  url       = {https://localsymmetry.github.io/hidden-information-book/}
-}
+```bash
+python -m pip install playwright "PyMuPDF>=1.24" reportlab
 ```
+
+After editing a drawing, rebuild the site first. Run the following from the repository root. The browser checks serve `docs/` on loopback and block external requests. Use the single-file reader created above for the last check.
+
+```bash
+python scripts/render_illustrations.py
+python scripts/assemble_book.py
+python scripts/check_reader.py
+python scripts/check_guides.py
+python scripts/check_figures.py
+python scripts/check_visual_tables.py
+python scripts/check_offline.py ../Hidden-Information.html
+```
+
+The print export uses the same chapter text and diagrams. The six part openers link to each illustration. Every figure and theorem has a bookmark. The separate two-sided sheet starts with the general geometric tests from Figure 8.4 and gives the five examples from Figure 8.3 on the back.
+
+```bash
+python scripts/export_print.py ../Hidden-Information.pdf
+python scripts/check_print.py ../Hidden-Information.pdf
+python scripts/export_tables.py ../Chapter-8-tables.pdf
+```
+
+The [citation file](CITATION.cff) identifies the published edition. The [book license](LICENSE) covers text and figures under CC BY 4.0 and code under MIT. The bundled fonts and KaTeX retain their [own licenses](scripts/vendor/README.md).

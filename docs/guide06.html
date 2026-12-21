@@ -3,22 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>A thin ellipse and a noisy inverse — Hidden Information</title>
-  <meta name="description" content="A measurement can keep every direction and still make one almost impossible to estimate. Watch the shorter axis.">
+  <title>A thin ellipse and a noisy inverse · Hidden Information</title>
+  <meta name="description" content="A measurement can preserve every direction and still make one hard to estimate. How does shortening one axis of an ellipse affect the inverse?">
   <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/guides.css">
   <script defer src="assets/guides.js"></script>
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <script defer src="assets/vendor/katex/katex.min.js"></script>
-  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
-      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+      <a class="brand" href="index.html" aria-label="Hidden Information home"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
     </div>
     <div class="topbar-right">
       <div class="search-box">
@@ -34,6 +33,7 @@
     <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
       <div class="sidebar-inner">
         <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link" href="figures.html"><strong>Figures by chapter</strong></a>
 <a class="nav-link active" href="glossary.html"><strong>Illustrated glossary</strong></a>
 <div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
@@ -41,7 +41,7 @@
 <div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="sources.html">Sources &amp; Contributions</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Tools and notation</a></li><li><a class="nav-link" href="sources.html">Sources and contributions</a></li><li><a class="nav-link" href="theorems.html">Theorems and proof checks</a></li><li><a class="nav-link" href="negative-results.html">Failed predictions and counterexamples</a></li><li><a class="nav-link" href="evidence.html">Experiments and measurements</a></li></ul></div>
       </div>
     </aside>
 
@@ -54,7 +54,7 @@
             <a href="glossary.html">All glossary guides</a>
             <a href="ch06.html">Read Chapter 6 →</a>
           </nav>
-          <h1>A thin ellipse and a noisy inverse</h1><p class="guide-intro">A measurement can keep every direction and still make one almost impossible to estimate. Watch the shorter axis.</p>
+          <h1>A thin ellipse and a noisy inverse</h1><p class="guide-intro">A measurement can preserve every direction and still make one hard to estimate. How does shortening one axis of an ellipse affect the inverse?</p>
           <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide06.html#singular-value-decomposition" data-aliases="SVD|singular values|singular value">Singular value decomposition</a><a href="guide06.html#nullspace" data-aliases="kernel|null space">Nullspace</a><a href="guide06.html#pseudoinverse" data-aliases="Moore–Penrose|Moore-Penrose">Pseudoinverse</a><a href="guide06.html#condition-number" data-aliases="">Condition number</a><a href="guide06.html#minimax-error" data-aliases="">Minimax error</a><a href="guide06.html#saturated-core" data-aliases="">Saturated core</a></div></nav>
           <section id="singular-value-decomposition" class="definition">
           <h2>Singular value decomposition</h2>
@@ -73,28 +73,28 @@
         </section><section id="pseudoinverse" class="definition">
           <h2>Pseudoinverse</h2>
           <div class="word-body">
-            <div><p>The Moore–Penrose inverse <span class="math-inline">$A^\dagger$</span> reverses each nonzero singular value. On inconsistent data it gives the shortest least-squares solution.</p><p>The reading <span class="math-inline">$x+y=6$</span> admits infinitely many pairs. The pseudoinverse chooses <span class="math-inline">$(3,3)$</span> because it is closest to zero. The original pair might have been <span class="math-inline">$(1,5)$</span>.</p></div>
+            <div><p>The Moore–Penrose pseudoinverse <span class="math-inline">$A^\dagger$</span> replaces each positive singular value by its reciprocal, leaves zeros at zero and exchanges input and output directions. It gives the shortest least-squares solution.</p><p>The reading <span class="math-inline">$x+y=6$</span> admits infinitely many pairs. The pseudoinverse chooses <span class="math-inline">$(3,3)$</span> because it is closest to zero. The original pair might have been <span class="math-inline">$(1,5)$</span>.</p></div>
 <figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 184" role="img" aria-label="The perpendicular from the origin reaches the solution line at its nearest point." font-family="Georgia,serif"><path d="M30 154L218 154" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M30 154L30 7" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M30 22L162 154" fill="none" stroke="var(--green)" stroke-width="2.6"/><text x="205" y="74" text-anchor="middle" fill="var(--green)" font-size="16">x + y = 6</text><circle cx="96" cy="88" r="4" fill="var(--green)"/><text x="134" y="83" text-anchor="middle" fill="var(--ink)" font-size="16">(3, 3)</text><text x="30" y="174" text-anchor="middle" fill="var(--ink)" font-size="16">0</text><text x="224" y="159" text-anchor="start" fill="var(--slate)" font-size="16">x</text><text x="14" y="17" text-anchor="middle" fill="var(--ink)" font-size="16">y</text><path d="M30 154L96 88" fill="none" stroke="var(--violet)" stroke-width="2.8"/><path d="M89 95l7 7 7 -7" fill="none" stroke="var(--slate)" stroke-width="1.3"/></svg><figcaption>The perpendicular from the origin reaches the solution line at its nearest point.</figcaption></figure>
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> E. H. Moore and <a href="https://doi.org/10.1017/S0305004100030401" target="_blank" rel="noopener">Roger Penrose</a> are credited with this generalized inverse.</p>
         </section><section id="condition-number" class="definition">
           <h2>Condition number</h2>
           <div class="word-body">
-            <div><p>For an invertible matrix, divide its largest singular value by its smallest. This ratio measures the disparity in scaling. The error for a particular target also depends on which direction it uses.</p><p>The ellipse has condition number 10. A measurement error of 0.02 along the short axis becomes 0.1 on inversion. Along the long axis it becomes 0.01.</p></div>
+            <div><p>The Euclidean condition number of an invertible matrix is its largest singular value divided by its smallest. This ratio measures how differently the matrix scales its longest and shortest axes.</p><p>The map <span class="math-inline">$(x,y)\mapsto(2x,0.2y)$</span> has condition number 10. A measurement error of 0.02 along the short axis becomes 0.1 on inversion. Along the long axis it becomes 0.01.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/2111.02601" target="_blank" rel="noopener">Foucart and Liao</a> study recovery from inaccurate measurements. The book specializes the question to linear targets.</p>
         </section><section id="minimax-error" class="definition">
           <h2>Minimax error</h2>
           <div class="word-body">
-            <div><p>For each possible estimator, ask how wrong it can be in the worst allowed case. Then choose the estimator with the smallest such error.</p><p>If the reading confines a scalar to <span class="math-inline">$[4,10]$</span>, choosing 7 guarantees an error of at most 3. Any other choice is farther from one endpoint.</p></div>
+            <div><p>For each possible estimator, ask how wrong it can be in the worst allowed case. The best achievable bound on that error is the minimax error.</p><p>If the reading confines a scalar to <span class="math-inline">$[4,10]$</span>, choosing 7 guarantees an error of at most 3. Any other choice is farther from one endpoint.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> The <a href="https://www.mit.edu/~jnt/Papers/J043-93-tse-ident.pdf#page=4" target="_blank" rel="noopener">bounded-disturbance literature</a> studies guarantees that hold for every disturbance in a specified set.</p>
         </section><section id="saturated-core" class="definition">
           <h2>Saturated core</h2>
           <div class="word-body">
-            <div><p>For a collection of sensor families, count its rows and subtract the dimension of the space those families can measure. This is its surplus. The saturated core is the largest collection attaining the maximum surplus.</p><p>One family supplies three readings along the x-axis. Another supplies one along the y-axis. The first has surplus <span class="math-inline">$3-1=2$</span>. Together they have <span class="math-inline">$4-2=2$</span>. Including the second keeps the maximum, so the core contains both.</p></div>
+            <div><p>For a collection of sensor families, count its rows and subtract the dimension of the space those families can measure. This is its surplus. The saturated core is the largest collection attaining the maximum surplus.</p><p>One family supplies three readings along the <span class="math-inline">$x$</span>-axis. Another supplies one along the <span class="math-inline">$y$</span>-axis. The first has surplus <span class="math-inline">$3-1=2$</span>. Together they have <span class="math-inline">$4-2=2$</span>. The core contains both. Erase the <span class="math-inline">$y$</span> reading and the combined surplus falls to <span class="math-inline">$3-2=1$</span>. Only the first family now belongs to the core.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="ch06.html#sources-and-contributions-for-chapter-6">Gnomon’s target-specific recovery result</a> uses this maximal set to analyze sensitivity for independent Gaussian rows.</p>

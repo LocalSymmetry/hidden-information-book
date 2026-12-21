@@ -3,22 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How a bend reveals an interaction — Hidden Information</title>
-  <meta name="description" content="Three equally spaced readings can detect a bend. On a cube, related comparisons tell you whether one variable changes the effect of another.">
+  <title>How a bend reveals an interaction · Hidden Information</title>
+  <meta name="description" content="Three equally spaced readings can detect a bend. Move a hinge through the three points to see why. On a cube, related comparisons tell you whether one variable changes the effect of another.">
   <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/guides.css">
   <script defer src="assets/guides.js"></script>
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <script defer src="assets/vendor/katex/katex.min.js"></script>
-  <script defer src="assets/vendor/katex/auto-render.min.js"></script>
   <script defer src="assets/book.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
       <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
-      <a class="brand" href="index.html"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+      <a class="brand" href="index.html" aria-label="Hidden Information home"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
     </div>
     <div class="topbar-right">
       <div class="search-box">
@@ -34,6 +33,7 @@
     <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
       <div class="sidebar-inner">
         <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link" href="figures.html"><strong>Figures by chapter</strong></a>
 <a class="nav-link active" href="glossary.html"><strong>Illustrated glossary</strong></a>
 <div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
@@ -41,7 +41,7 @@
 <div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Reference Hubs</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Toolkit &amp; Glossary</a></li><li><a class="nav-link" href="sources.html">Sources &amp; Contributions</a></li><li><a class="nav-link" href="theorems.html">Formal Theorem &amp; Lean Index</a></li><li><a class="nav-link" href="negative-results.html">Negative Results &amp; Failed Gates</a></li><li><a class="nav-link" href="evidence.html">Empirical Evidence Ledger</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Reference</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Tools and notation</a></li><li><a class="nav-link" href="sources.html">Sources and contributions</a></li><li><a class="nav-link" href="theorems.html">Theorems and proof checks</a></li><li><a class="nav-link" href="negative-results.html">Failed predictions and counterexamples</a></li><li><a class="nav-link" href="evidence.html">Experiments and measurements</a></li></ul></div>
       </div>
     </aside>
 
@@ -54,7 +54,7 @@
             <a href="glossary.html">All glossary guides</a>
             <a href="ch11.html">Read Chapter 11 →</a>
           </nav>
-          <h1>How a bend reveals an interaction</h1><p class="guide-intro">Three equally spaced readings can detect a bend. On a cube, related comparisons tell you whether one variable changes the effect of another.</p>
+          <h1>How a bend reveals an interaction</h1><p class="guide-intro">Three equally spaced readings can detect a bend. Move a hinge through the three points to see why. On a cube, related comparisons tell you whether one variable changes the effect of another.</p>
           <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide11.html#finite-difference" data-aliases="">Finite difference</a><a href="guide11.html#hinge" data-aliases="">Hinge</a><a href="guide11.html#radon-curvature-transfer" data-aliases="">Radon curvature transfer</a><a href="guide11.html#hermite-polynomials" data-aliases="Hermite">Hermite polynomials</a><a href="guide11.html#walsh-coefficient" data-aliases="Walsh coefficients">Walsh coefficient</a></div></nav>
           <section id="finite-difference" class="definition">
           <h2>Finite difference</h2>
@@ -80,21 +80,21 @@
         </section><section id="hermite-polynomials" class="definition">
           <h2>Hermite polynomials</h2>
           <div class="word-body">
-            <div><p>These polynomials give perpendicular directions when averaging over a Gaussian. For a standard normal input the first three are <span class="math-inline">$1$</span>, <span class="math-inline">$x$</span> and <span class="math-inline">$x^2-1$</span>.</p><p>Squaring alone has mean 1. Subtracting 1 removes the constant direction, while symmetry makes the result orthogonal to <span class="math-inline">$x$</span>.</p></div>
+            <div><p>Hermite polynomials are orthogonal under a Gaussian average. For a standard normal input the first three are <span class="math-inline">$1$</span>, <span class="math-inline">$x$</span> and <span class="math-inline">$x^2-1$</span> in the probabilists’ convention.</p><p>Squaring alone has mean 1. Subtracting 1 removes the constant direction. Symmetry makes the result orthogonal to <span class="math-inline">$x$</span>. Dividing by <span class="math-inline">$\sqrt2$</span> gives unit variance.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> Named for Charles Hermite. <a href="https://arxiv.org/abs/1602.05897" target="_blank" rel="noopener">Daniely, Frostig and Singer</a> use the Gaussian expansion to analyze neural kernels.</p>
         </section><section id="walsh-coefficient" class="definition">
           <h2>Walsh coefficient</h2>
           <div class="word-body">
-            <div><p>A Walsh coefficient is the uniform average of a function times a chosen product of binary signs. It measures how strongly the function follows that interaction.</p><p>If <span class="math-inline">$g=x_1x_2x_3$</span>, its coefficient on <span class="math-inline">$x_1x_2$</span> is the mean of <span class="math-inline">$x_3$</span>, namely zero. Its coefficient on the full product is 1.</p></div>
+            <div><p>A Walsh coefficient is the uniform average of a function times a chosen product of binary signs. Changing the sign of the function reverses the coefficient.</p><p>If <span class="math-inline">$g=x_1x_2x_3$</span>, its coefficient on <span class="math-inline">$x_1x_2$</span> is the mean of <span class="math-inline">$x_3$</span>, namely zero. Its coefficient on the full product is 1.</p></div>
 
           </div>
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://arxiv.org/abs/2105.10386" target="_blank" rel="noopener">O’Donnell</a> treats Walsh expansions and Boolean derivatives. The chapter compares gated and ungated probes.</p>
         </section>
           <section class="guide-check">
             <h2>Check yourself</h2><p>You already know the sign <span class="math-inline">$x_1$</span>. Which interaction remains if you multiply <span class="math-inline">$x_1x_2x_3$</span> by it?</p>
-            <details><summary>Show the reasoning</summary><p>The product becomes <span class="math-inline">$x_2x_3$</span> because <span class="math-inline">$x_1^2=1$</span>. A three-way interaction has become a two-way interaction.</p></details>
+            <details><summary>Show the reasoning</summary><p>The product becomes <span class="math-inline">$x_2x_3$</span> because <span class="math-inline">$x_1^2=1$</span>. A gate that supplies <span class="math-inline">$x_1$</span> leaves a two-way interaction for the other branch to detect.</p></details>
           </section>
           <nav class="guide-trail" aria-label="Continue reading">
             <a href="ch11.html#sources-and-contributions-for-chapter-11">Chapter sources</a>

@@ -1,98 +1,122 @@
-# APPENDIX — MATHEMATICAL TOOLKIT, GRADUATE-TERM BRIDGE, LAB GUIDE & FORMAL REGISTRY
+# Appendix · Calculations, notation and evidence
 
-This reference appendix supports all 21 chapters so that a practitioner armed with linear algebra, calculus, probability, and statistics never hits an unexplained term or an unverified claim.
+## Appendix A · Four calculations used throughout the book
 
----
+### Which answers survive a sum?
 
-## Appendix A — Four-Prerequisite Toolkit & Book-Wide Notation Guard
+Suppose a device reports $y=x_1+x_2$. Adding $h$ to the first input and subtracting $h$ from the second leaves the reading unchanged. It changes the target $u x_1+v x_2$ by $(u-v)h$. The reading determines this target for every pair of real inputs exactly when $u=v$.
 
-### A.1 Core Four Prerequisites Used in Every Proof
-1. **Linear Algebra:** Dot products, rank, nullspace $\ker(A)$, Moore–Penrose pseudoinverse $A^\dagger$, Singular Value Decomposition $A = U\Sigma V^\top$, orthogonal projection $P_S$, trace $\operatorname{Tr}$, determinant $\det$, positive semidefinite order $A \succeq B$, and $2 \times 2$ Schur elimination.
-2. **Calculus:** Partial derivatives, chain rule, Taylor polynomials with remainder, integration by parts, finite differences $\Delta_h f(x) = f(x+h) - f(x)$, and scalar ordinary differential equations (logistic / Riccati flow).
-3. **Probability:** Expectations, variance, covariance, correlation $R^2$, Gaussian and $\chi^2$ distributions, Cauchy–Schwarz inequality, total variation distance $\operatorname{TV}(p, q) = \frac{1}{2}\sum_i |p_i - q_i|$, and KL divergence $D_{\mathrm{KL}}(p \| q) = \sum_i p_i \log(p_i / q_i)$.
-4. **Statistics:** Ordinary least squares, ridge regression (prior-anchored dual form), empirical Bayes shrinkage, Clopper–Pearson confidence intervals, Wilcoxon signed-rank and exact binomial sign tests, and sequence-clustered bootstrap.
+In matrix form the invisible changes satisfy $Ah=0$. The condition for a linear target $Bx$ is $\ker A\subseteq\ker B$. When the readings are consistent, the pseudoinverse $A^\dagger$ gives the solution of least norm. Applying $B$ gives the same answer for every solution. [Chapter 6](https://localsymmetry.github.io/hidden-information-book/ch06.html#theorem-6-1) asks how far this answer can move when the reading changes.
 
-### A.2 Book-Wide Notation Guard (Zero Symbol Collisions)
-- **$H_{\mathrm{Sh}}(X)$, $H_{\mathrm{Sh}}(X \mid Y)$:** Shannon entropy / conditional entropy (Chapter 4).
-- **$H_0, H_{\mathrm{sink}}, H_{\mathrm{reg}}$:** Activation covariance / curvature (Hessian) matrices (Chapters 16–17).
-- **$P_{\mathrm{check}}$:** Binary parity-check matrix of a fault-tolerant probe code (Chapter 5).
-- **$\mathcal{O}_\phi$ / $\mathcal{O}_T$:** Activation probe operator (Ch. 7–8) vs. $T$-step recurrent observability matrix (Ch. 18).
-- **$I_{\mathrm{KL}} := 100(1 - K_{\mathrm{new}} / K_{\mathrm{ref}})$:** Signed relative KL improvement (positive = better; negative = loss increase).
+### How much does a small step change?
 
----
+For a twice continuously differentiable function, integrate its derivative over a step of length $h>0$ to get
+$$f(x+h)-f(x)-hf'(x)=\int_0^h (h-t)f''(x+t)\,dt.$$
+If the absolute second derivative is at most $M$ on the interval, the error of the tangent line is at most $Mh^2/2$. The factor $h^2/2$ is the area of a right triangle. Try $f(x)=x^2$ to see equality. [Chapter 11](https://localsymmetry.github.io/hidden-information-book/ch11.html#fig-hinge_sweep) uses a triangle again to weigh the curvature of an activation.
 
-## Appendix B — Graduate-Term Bridge Table (All 21 Chapters)
+### What does an average miss?
 
-Follow any term to a worked example or browse the [illustrated glossary by chapter](https://localsymmetry.github.io/hidden-information-book/glossary.html).
+Take a fair sign $X$ with values $-1,1$. Its mean is zero and its second moment is one. The constant zero has the same mean and second moment zero. The identity $\operatorname{Var}(X)=\mathbb E[X^2]-(\mathbb E X)^2$ tells them apart.
 
-| Technical Term | Plain-English Translation | First Met |
+Another way to compare two distributions is to find the event on which their probabilities differ most. For probability vectors $p,q$, collect all the indices with $p_i>q_i$. Their excess equals the shortfall on the remaining indices, so the greatest discrepancy is $\tfrac12\sum_i|p_i-q_i|$. For $(0.6,0.4)$ and $(0.5,0.5)$ this total variation distance is $0.1$.
+
+### What should count as one observation?
+
+Two models answer the same 100 questions. The first alone is right on 12 and the second alone on 8. Their accuracy gap is four percentage points. The paired sign test concerns the 20 disagreements. Under independent fair signs, its two-sided probability of a split at least this uneven is
+$$2\sum_{j=0}^{8}\binom{20}{j}2^{-20}\approx 0.503.$$
+If several questions depend on the same article, the signs can be correlated. Keep the article together when resampling. The number of articles matters alongside the number of questions.
+
+### Notation by context
+
+| Symbol | Meaning |
+|---|---|
+| $M(x)$, $B x$ | A measurement and a linear target. In the activation chapters $M_j$ denotes a moment of order $j$. |
+| $H_{\rm Sh}(X\mid Y)$ | Conditional Shannon entropy in bits, using base-two logarithms in Chapter 4. |
+| $P_{\rm check}$ | The parity-check matrix in Chapter 5. The Python lab transposes it to work with row vectors. |
+| $\delta$, $\epsilon$ | Noise radius and sensor gap in Chapter 6. Its minimax calculation uses Euclidean vector norms. |
+| $P_v$, $D_v$ | Sum and difference of signed masses at $v$ and $-v$. Fix one orientation before taking the difference. |
+| $\mathcal O_\phi$, $\mathcal O_T$ | A family of activation readings and a stack of observations through step $T$ in Chapter 18, respectively. |
+| $H_0$, $H_g$ | Input second-moment matrices for all calibration examples or a group $g$. Centering changes these matrices. |
+| $D_{\rm KL}(p\Vert q)$ | $\sum_i p_i\log(p_i/q_i)$ in nats for natural logs. Terms with $p_i=0$ contribute zero. If $q_i=0<p_i$ the divergence is infinite. |
+| $I_{\rm KL}$ | For positive reference loss, $100(1-K_{\rm new}/K_{\rm ref})$. A positive value means a lower KL loss. |
+| pp, bpw, GiB | Percentage points, bits per weight and $2^{30}$ bytes. One decimal GB is $10^9$ bytes. |
+
+## Appendix B · A guide to the vocabulary
+
+Follow a term for a worked example. The [illustrated glossary](https://localsymmetry.github.io/hidden-information-book/glossary.html) collects all the entries and one self-check per chapter.
+
+| Ch. | Term | How to use it |
+|---:|---|---|
+| 1 | [Fiber](https://localsymmetry.github.io/hidden-information-book/guide01.html#fiber) | List all the inputs that yield one particular reading. |
+| 1 | [Quotient](https://localsymmetry.github.io/hidden-information-book/guide01.html#quotient) | Treat all members of a fiber as a single point. |
+| 2 | [Transportation cycle](https://localsymmetry.github.io/hidden-information-book/guide02.html#transportation-cycle) | Add and subtract alternately around an even cycle to preserve all margins. Check that counts stay nonnegative. |
+| 2 | [Double centering](https://localsymmetry.github.io/hidden-information-book/guide02.html#double-centering) | Subtract the row and column means and add the grand mean back once. |
+| 3 | [Positional binding](https://localsymmetry.github.io/hidden-information-book/guide03.html#positional-binding) | Store which event occurred in which position before pooling the events. |
+| 4 | [Walsh basis](https://localsymmetry.github.io/hidden-information-book/guide04.html#walsh-basis) | Multiply selected signs together. Under the uniform law on a sign cube, products for different subsets are orthogonal. |
+| 5 | [Proximity gap](https://localsymmetry.github.io/hidden-information-book/guide05.html#proximity-gap) | Distinguish agreement with a common structured explanation from a low chance of passing a specified random test. |
+| 5 | [Hasse derivative](https://localsymmetry.github.io/hidden-information-book/guide05.html#hasse-derivative) | Read off the coefficient of $T^j$ in $f(X+T)$. Over the reals it equals $f^{(j)}(X)/j!$. |
+| 6 | [Saturated core](https://localsymmetry.github.io/hidden-information-book/guide06.html#saturated-core) | Find the largest collection maximizing the number of rows minus the dimension its families span. |
+| 7 | [Antipodal pair](https://localsymmetry.github.io/hidden-information-book/guide07.html#antipodal-pair) | Compare a point with its reflection through the origin. Keep track of distance as well as direction. |
+| 8 | [DIP](https://localsymmetry.github.io/hidden-information-book/guide08.html#dip) | At distinct positive scales, no nontrivial finite linear combination of the stretched profiles is a polynomial. |
+| 8 | [Euler–Cauchy module](https://localsymmetry.github.io/hidden-information-book/guide08.html#euler-cauchy-module) | On the positive half-line, a finite-dimensional space of dilations can be described with terms $s^\lambda(\log s)^k$, allowing complex powers. |
+| 9 | [Positive homogeneity](https://localsymmetry.github.io/hidden-information-book/guide09.html#positive-homogeneity) | For $r>0$ a degree-one map satisfies $F(rx)=rF(x)$. Try two points on one ray. |
+| 10 | [Normalized gain](https://localsymmetry.github.io/hidden-information-book/guide10.html#normalized-gain) | Center the target and probe responses. For nonconstant vectors the squared cosine between them is their squared correlation. |
+| 11 | [Radon curvature transfer](https://localsymmetry.github.io/hidden-information-book/guide11.html#radon-curvature-transfer) | For a finite signed contrast with zero mass and first moment, integrate its hinge response against the second derivative of a smooth probe. |
+| 11 | [Hermite polynomials](https://localsymmetry.github.io/hidden-information-book/guide11.html#hermite-polynomials) | Under a standard normal law, divide the probabilists’ polynomial $\operatorname{He}_k$ by $\sqrt{k!}$ for unit norm. |
+| 12 | [Eigenmode](https://localsymmetry.github.io/hidden-information-book/guide12.html#eigenmode) | In fixed-feature gradient flow, a residual in one eigendirection decays exponentially at its eigenvalue. A zero rate leaves it unchanged. |
+| 13 | [Riccati equation](https://localsymmetry.github.io/hidden-information-book/guide13.html#riccati-equation) | The derivative depends quadratically on the unknown. In the commuting example each coefficient follows a scalar logistic equation. |
+| 14 | [Intervention](https://localsymmetry.github.io/hidden-information-book/guide14.html#intervention) | Change a specified part of the computation and score the new answer against a prediction made before the change. |
+| 15 | [Gauge symmetry](https://localsymmetry.github.io/hidden-information-book/guide15.html#gauge-symmetry) | Insert an invertible change of coordinates and its inverse between adjacent linear maps, preserving their product. |
+| 15 | [Hankel singular values](https://localsymmetry.github.io/hidden-information-book/guide15.html#hankel-singular-values) | Take square roots of the eigenvalues of the product of the two Gramians in a factorization. |
+| 16 | [Schur complement](https://localsymmetry.github.io/hidden-information-book/guide16.html#schur-complement) | In a centered covariance matrix, elimination gives the residual variance after best linear prediction. For jointly Gaussian inputs it also gives the conditional variance. |
+| 17 | [Woodbury identity](https://localsymmetry.github.io/hidden-information-book/guide17.html#woodbury-identity) | Invert a low-rank update by solving a smaller system, provided the required inverses exist. |
+| 18 | [Prefix code](https://localsymmetry.github.io/hidden-information-book/guide18.html#prefix-code) | Kraft’s inequality $\sum_j2^{-\ell_j}\le1$ tests whether the proposed binary lengths are possible. Count padding and metadata separately. |
+| 18 | [Krylov subspace](https://localsymmetry.github.io/hidden-information-book/guide18.html#krylov-subspace) | In a fixed linear recurrence, append observations $C A^t$ until the next block adds no row directions. |
+| 19 | [Tropical limit](https://localsymmetry.github.io/hidden-information-book/guide19.html#tropical-limit) | Scale up the scores. Softmax concentrates on the maximizers. A tie can leave more than one slot active. |
+| 20 | [Calibration nullspace](https://localsymmetry.github.io/hidden-information-book/guide20.html#calibration-nullspace) | Look for a change in stored values that leaves all calibration answers unchanged. Try a new query. |
+| 21 | [Covering number](https://localsymmetry.github.io/hidden-information-book/guide21.html#covering-number) | Count the fewest balls of a given radius needed to cover the responses in the stated metric. |
+
+## Appendix C · Nine Python labs
+
+Run `python labs/run_all_book_labs.py` from the repository root with NumPy installed. Each link leads to the code in the chapter. Try changing one input before reading the result.
+
+| Lab | What to change | What to compare |
 |---|---|---|
-| **[Fiber](https://localsymmetry.github.io/hidden-information-book/guide01.html#fiber)** $M^{-1}(y)$ | Bucket of all distinct raw realities producing the exact same summary $y$. | Ch. 1 |
-| **[Quotient](https://localsymmetry.github.io/hidden-information-book/guide01.html#quotient)** $\mathcal{A}/E_M$ | The simplified world obtained by gluing every fiber into a single point. | Ch. 1, 8 |
-| **[Transportation cycle](https://localsymmetry.github.io/hidden-information-book/guide02.html#transportation-cycle)** | Alternating signs on an even cycle of the row–column graph preserve every margin. A rectangle is the shortest case. | Ch. 2 |
-| **[Double centering](https://localsymmetry.github.io/hidden-information-book/guide02.html#double-centering)** $P_I C P_J$ | Subtract the row and column means, then add the grand mean back once. | Ch. 2, 18 |
-| **[Walsh basis](https://localsymmetry.github.io/hidden-information-book/guide04.html#walsh-basis)** $\chi_S(X)$ | Orthogonal products of binary $\pm 1$ features exposing hidden interactions (XOR, parity). | Ch. 4, 11 |
-| **[Proximity-gap guarantee](https://localsymmetry.github.io/hidden-information-book/guide05.html#proximity-gap)** | Theorem separating common structured agreement from bounded random-probe false positives. | Ch. 5 |
-| **[Hasse derivative](https://localsymmetry.github.io/hidden-information-book/guide05.html#hasse-derivative)** $D^{[j]}f$ | Coefficient of $T^j$ in $f(X+T)$ — agrees with $f^{(j)}/j!$ over $\mathbb{R}$, survives mod-2 arithmetic! | Ch. 5 |
-| **[Saturated core](https://localsymmetry.github.io/hidden-information-book/guide06.html#saturated-core)** $S_*$ | Inclusion-maximal subset maximizing excess rows minus subspace dimension ($b(S) - \dim W(S)$). | Ch. 6 |
-| **[DIP](https://localsymmetry.github.io/hidden-information-book/guide08.html#dip)** | *Dilation-Independent modulo Polynomials* — stretched copies $f(rs)$ never collapse to a polynomial. | Ch. 8 |
-| **[Euler–Cauchy module](https://localsymmetry.github.io/hidden-information-book/guide08.html#euler-cauchy-module)** | Finite-dimensional stretch space spanned by power/log-power curves $s^\lambda(\log s)^k$. | Ch. 8 |
-| **[Radon curvature transfer](https://localsymmetry.github.io/hidden-information-book/guide11.html#radon-curvature-transfer)** | Twice integrating by parts: $\int \phi\,d\nu_w = \int H_w(s)\phi''(s)\,ds$. | Ch. 11 |
-| **[Hermite polynomials](https://localsymmetry.github.io/hidden-information-book/guide11.html#hermite-polynomials)** $\operatorname{He}_k$ | Orthogonal polynomials under the standard normal bell curve. | Ch. 11 |
-| **[Riccati ODE](https://localsymmetry.github.io/hidden-information-book/guide13.html#riccati-equation)** | Matrix differential equation $\dot C = DC + CD - 2C^2$ giving independent logistic modes from isotropic initialization in the stated model. | Ch. 13 |
-| **[Gauge symmetry](https://localsymmetry.github.io/hidden-information-book/guide15.html#gauge-symmetry)** | Coordinate change $(W_1, W_2) \mapsto (MW_1, W_2 M^{-1})$ preserving exact real-arithmetic output. | Ch. 15 |
-| **[Hankel singular values](https://localsymmetry.github.io/hidden-information-book/guide15.html#hankel-singular-values)** $\sigma_j$ | Square roots of eigenvalues of $PQ$ — gauge-invariant importance of each internal channel. | Ch. 15 |
-| **[Schur complement](https://localsymmetry.github.io/hidden-information-book/guide16.html#schur-complement)** $S_j$ | Residual variance after optimal linear prediction for centered inputs. For jointly Gaussian inputs this equals the conditional variance. In general the conditional mean may be nonlinear. | Ch. 16 |
-| **[Woodbury identity](https://localsymmetry.github.io/hidden-information-book/guide17.html#woodbury-identity)** | Exact fast inverse of block-diagonal plus rank-$r$ update $(D + UU^\top)^{-1}$. | Ch. 17 |
-| **[Kraft prefix code](https://localsymmetry.github.io/hidden-information-book/guide18.html#prefix-code)** | Variable-length binary code ($\sum 2^{-\ell_j} \le 1$) packing 4-bit pages at exact `4.000 bpw`. | Ch. 18 |
-| **[Krylov plateau](https://localsymmetry.github.io/hidden-information-book/guide18.html#krylov-subspace)** | Step where appending further powers $CA^T$ adds no new linearly independent rows to $\mathcal{O}_T$. | Ch. 18 |
-| **[Tropical limit](https://localsymmetry.github.io/hidden-information-book/guide19.html#tropical-limit)** | Regime where Softmax collapses from smooth averaging to sharp `max` needle selection. | Ch. 19 |
-| **[Metric covering number](https://localsymmetry.github.io/hidden-information-book/guide21.html#covering-number)** | Minimum number of $\epsilon$-balls needed to cover all possible query-response functions. | Ch. 21 |
+| [A · Ch. 1](https://localsymmetry.github.io/hidden-information-book/ch01.html#lab-a) | Exchange the two merchants. | The feature bucket `(2, 1010, 1)` contains labels 0 and 1. |
+| [B · Ch. 2](https://localsymmetry.github.io/hidden-information-book/ch02.html#lab-b) | Replace an additive score with a product. | At tolerance $10^{-10}$ the centered rank changes from 0 to 1. |
+| [C · Ch. 5](https://localsymmetry.github.io/hidden-information-book/ch05.html#lab-c) | Double the 18-bit bank using the second set of checks. | The first corrects all 19 patterns of at most one error. The second corrects all 667 patterns of at most two errors. |
+| [D · Ch. 6](https://localsymmetry.github.io/hidden-information-book/ch06.html#lab-d) | Add rows to a Gaussian design with ten columns. | The median squared amplification falls from about 2.19 at zero surplus to 0.42 at two extra rows. The proof decides which moments exist. |
+| [E · Ch. 11](https://localsymmetry.github.io/hidden-information-book/ch11.html#lab-e) | Halve the input scale near zero. | The cubic tanh coefficient drops by about eightfold and the quadratic SwiGLU coefficient by fourfold. |
+| [F · Ch. 17](https://localsymmetry.github.io/hidden-information-book/ch17.html#lab-f) | Change the weight of the first token in calibration. | Its attention share is 0.9849 before rounding, 0.0004 with the unweighted choice and 0.9885 with the reweighted choice. |
+| [G · Ch. 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#lab-g) | Pair two tables while keeping the 17 four-bit indices. | Both index streams take nine bytes. The paired construction reduces the example’s repeated error from 3.2 to zero. |
+| [H · Ch. 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#lab-h) | Increase the drift scale through 0, 0.001, 0.01 and 0.1. | Over the first 20 observations, the minimizing depths are 20, 12, 7 and 4. |
+| [I · Ch. 21](https://localsymmetry.github.io/hidden-information-book/ch21.html#lab-i) | Halve the step in a 120-to-4 fit. Then try 32 orthogonal retrieval queries with eight shared value rows. | The output error falls from 0.001762 to 0.000442 in the first calculation. The second attains an RMS error of 0.8648, the row bound for those queries. |
 
----
+## Appendix D · How to read a claim
 
-## Appendix C — Executable Pure-Python / NumPy Lab Index
+At a chapter opening, each label applies to at least one result in that chapter. Follow the named result to see its assumptions.
 
-Every embedded Python snippet in this book is mechanically executed during build verification (`100% PASS`, deterministic seeds, pure Python stdlib + NumPy/SciPy, `< 1s` each):
+| Label | Evidence to look for |
+|---|---|
+| `PROVED` | A derivation under explicit assumptions. |
+| `FORMALIZED` | A named statement checked in a proof assistant. Appendix E gives its scope. |
+| `NUMERICALLY CHECKED` | A calculation on specified inputs, with a tolerance when rounding matters. |
+| `PREREGISTERED` | A protocol or threshold recorded before scoring. |
+| `EMPIRICAL` | An observation on the data, models and settings tested. |
+| `COUNTEREXAMPLE` | An allowed case where a proposed general statement fails. |
+| `FAILED GATE` | A prespecified acceptance condition was missed. Other measures may have improved. |
+| `OPEN` | A question that the argument or study leaves unsettled. |
 
-| Lab | Chapter | What It Demonstrates Live |
+### Which guarantee do you need?
+
+| Observation | What can go wrong? | Decisive check |
 |---|---|---|
-| **Lab A** | Ch. 1 | Automatic First-Loss Breakpoint collision finder (`{(2, 1010, 1): [0, 1]}`) |
-| **Lab B** | Ch. 2 | Double-centering attribution audit (`rank(P C P, tol=1e-10)` = `0` vs `1`) |
-| **Lab C** | Ch. 5 | `[18,13,3]_2` (19 1-error patterns) & `[36,13,6]_2` (667 2-error patterns) fault-tolerant probe banks |
-| **Lab D** | Ch. 6 | Gaussian surplus cliff ($r = 0$ Cauchy explosion vs. $r \ge 2$ finite second moment of the amplification factor) |
-| **Lab E** | Ch. 11 | 3-point activation dominance (`1.0000` peaks) & 8-row cube (`ReLU 0`, `tanh` cubic, `SwiGLU` quadratic) |
-| **Lab F** | Ch. 17 | The `0.0004%` attention-sink quantization disaster (`0.9849 → 0.0004`) & trace-normalized rescue (`0.9885`) |
-| **Lab G** | Ch. 18 | 17-weight 16-level equal-index paired codebook (`T=0.5, R4=3.2 → P=0.0, R4=0.0`, 9 bytes) |
-| **Lab H** | Ch. 18 | Monotone $\sigma_{\min}(\mathcal{O}_T)$ yet finite optimal depth $T^\star(\sigma) \in \{20, 12, 7, 4\}$ |
-| **Lab I** | Ch. 21 | Smooth `120 → 4` virtual-slot collapse (`err = 0.001461`) vs. tropical `32 → 8` needle wall (`0.8648`) |
+| Linear readings with bounded noise | A tiny reading error can mean a large change in the target. | Check the kernels, then compute $\delta\lVert BA^\dagger\rVert_2$. |
+| Symbols with $t$ substitutions and $s$ known erasures | Two different targets can give the same corrupted word. | Require target distance $d_T\ge2t+s+1$. |
+| Random agreement tests | Several readings can agree locally without admitting one common explanation. | Use a bound for the particular test, field and family. |
+| A rounded model’s predictions | A small mean KL loss can hide a changed decision. | Check the margin and the paired answers on the task. |
 
----
-
-## Appendix D — Evidence Badges & Honest Seams Table
-
-### D.1 Fixed Evidence Vocabulary
-- **`[PROVED]`** — Complete mathematical argument under explicit stated hypotheses.
-- **`[FORMALIZED]`** — A specified mathematical step has a Lean declaration. See Appendix E for its hypotheses, the recorded checks and what remains on paper.
-- **`[NUMERICALLY CHECKED]`** — Deterministic FP64 or exact integer test verified by automated script.
-- **`[PREREGISTERED]`** — The study reports a plan fixed before evaluation. Check the linked plan, its date and any subsequent deviations. The badge records the study’s account of timing.
-- **`[EMPIRICAL]`** — A measured outcome for a stated setup. A project result and a replication by another group carry different evidence.
-- **`[COUNTEREXAMPLE]`** — Explicit construction refuting a tempting universal generalization.
-- **`[FAILED GATE]`** — Prespecified success criterion NOT met — reported prominently alongside wins!
-- **`[OPEN]`** — Unresolved mathematical or empirical question requiring future confirmation.
-
-### D.2 Honest Cross-Domain Seams Table
-| Property | Continuous Neural Approximation | Fault-Tolerant Coding | Randomized Structured Agreement |
-|---|---|---|---|
-| **State geometry** | Real vector spaces | Finite alphabets | Structured families over a specified field/domain |
-| **Typical discrepancy** | Euclidean, KL, task margin | Hamming distance | Agreement or proximity event |
-| **Failure mechanism** | Singular-value amplification / distortion | Intersecting corruption balls | Lack of a common structured explanation |
-| **Recovery guarantee** | Usually approximate ($\varepsilon\lVert BA^\dagger\rVert_2$) | Exact ($d_T \ge 2t + s + 1$) | Probabilistic under explicit hypotheses |
-| **What does NOT equate** | Singular values $\neq$ Hamming distance; small KL $\neq$ margin/coding cert; Hasse derivative $\neq$ Hessian; observable rank $\neq$ learned reasoning | — | — |
-
----
-
-## Appendix E — What the Lean files establish
+## Appendix E · What the Lean files establish
 
 Use the declaration name to inspect its assumptions. A badge at a chapter opening means that at least one step in the chapter has a formal counterpart. The surrounding proof, data and implementation each need their own checks.
 
@@ -101,8 +125,8 @@ The book’s [Lean source](https://github.com/LocalSymmetry/hidden-information-b
 ### Recovery and measurement design
 
 - **Chapter 1.** The general factorization and collision argument is on paper. [`Filtered.lean` · `first_detection`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/invisible-tensors/Filtered.lean#L83) treats the related case of a tensor filtration.
-- **Chapter 5.** [`Signs.lean` · `decode`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/nonlinear-kernels/Signs.lean#L155) and `unique` concern a particular signed-query construction. [`Recovery.lean` · `deletion_iff_unique`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/Recovery.lean#L299) and `four_iff_two` relate deletion and uniqueness for scalar recovery. The general distance argument and the Hasse derivative identity appear in the text.
-- **Chapter 6.** [`Budget.lean` · `minimax`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/nonlinear-kernels/Budget.lean#L425) and [`Price.lean` · `partition_price`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/legal-probes/Price.lean#L159) give combinatorial budget arguments. [`Superposition.lean` · `bank_erasure_cert_30`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/Superposition.lean#L626) and the 34- and 44-row certificates concern erasure constraints. The Gaussian moment law and the 30/35/40-row experiment require separate arguments.
+- **Chapter 5.** [`Signs.lean` · `decode`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/nonlinear-kernels/Signs.lean#L155) and `unique` concern a particular signed-query construction. Its check columns carry labels 1 through 14, then 16, 17, 18 and 28. Lab C uses 1 through 18. [`Recovery.lean` · `deletion_iff_unique`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/Recovery.lean#L299) and `four_iff_two` relate injectivity after deletions to uniqueness of the underlying signal. The general distance argument and the Hasse derivative identity appear in the text.
+- **Chapter 6.** [`Budget.lean` · `minimax`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/nonlinear-kernels/Budget.lean#L425) and [`Price.lean` · `partition_price`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/legal-probes/Price.lean#L159) give combinatorial budget arguments. [`Superposition.lean` · `bank_erasure_cert_30`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/Superposition.lean#L626) and the 34- and 44-row certificates concern erasure constraints. Chapter 6 gives a separate proof of the Gaussian moment thresholds. The five-seed measurements come from the project records.
 
 ### Activations and learning
 
@@ -113,4 +137,4 @@ The book’s [Lean source](https://github.com/LocalSymmetry/hidden-information-b
 
 - **Chapters 15–17.** [`OperatorQuotientV2.lean` · `asymmetric_pa_kronecker_gptq_2d_exact_loss`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/lean/OperatorQuotientV2.lean#L199) addresses the quadratic identity. The same file gives a compensated risk bound, a **two-dimensional** orthogonal GMD construction and a ridge balancing identity. Global codebook behavior and end-to-end losses need empirical checks.
 - **Chapter 18.** For the recurrent-depth and paired-codebook claims we rely on the printed arguments and Labs G–H. The reviewed public trees did not supply the cited recurrent-depth modules.
-- **Chapters 19–21.** [`MomentMatchedAttention.lean` · `mma_virtual_slot_lower_bound`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/gauge-calibrated-kv-compaction/lean/MomentMatchedAttention.lean#L142) bounds the slot count. The subsequent simplex identities assume specified moment conditions. [`OperatorQuotientV2.lean` · `coupled_eb_gqa_elimination`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/lean/OperatorQuotientV2.lean#L917) treats a calibration step. The book file includes `tv_chord_bound`, `cubic_peak`, `calibration_nullspace_minimax` and `four_axis_error_composition`. Real-model outcomes remain empirical.
+- **Chapters 19–21.** [`MomentMatchedAttention.lean` · `mma_virtual_slot_lower_bound`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/gauge-calibrated-kv-compaction/lean/MomentMatchedAttention.lean#L142) bounds the slot count. The subsequent simplex identities assume specified moment conditions. [`OperatorQuotientV2.lean` · `coupled_eb_gqa_elimination`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/lean/OperatorQuotientV2.lean#L917) treats a calibration step. The book file includes `tv_chord_bound`, `cubic_peak`, `calibration_nullspace_minimax` and `four_axis_error_composition`. The last of these is a four-step triangle inequality in a pseudometric. Applying it to a cache requires a bound for each step in that same distance. Real-model outcomes remain empirical.

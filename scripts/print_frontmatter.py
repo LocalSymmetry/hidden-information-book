@@ -340,7 +340,11 @@ class Plates:
             for c in group
             for k, f in list_figures(c["body_md"])
         ]
-        y = max(y + 33, 303)
+        # Keep a 30-point row for every diagram. Give the directory the
+        # extra vertical space when a part has twelve drawings.
+        intro_end = y
+        y = min(max(intro_end + 33, 303), 669 - 12 - 30 * len(pictures))
+        assert y >= intro_end + 12, (number, intro_end, len(pictures))
         self.label(L, y, "FIGURES IN THIS PART", 10, BOLD, GREEN, track=1.1)
         self.label(R, y, "PAGE", 9.25, ROMAN, GREY, "right", 0.8)
         self.rule(L, y + 12, R, y + 12, GREEN, 0.8)

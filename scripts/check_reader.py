@@ -70,8 +70,8 @@ def check_manuscript(full, pages, idx):
     assert set(labs) <= set(anchors) and full.count("```python") == 9
 
     figures = [e for e in idx if "#fig-" in e["slug"]]
-    assert len(figures) == 41
-    assert sum(e["subtitle"] == "Interactive figure" for e in figures) == 21
+    assert len(figures) == 42
+    assert sum(e["subtitle"] == "Interactive figure" for e in figures) == 22
     assert all(any(s.startswith("fig-") for s in ch.ids) for ch in chapters.values())
     targets = [href for href in pages[SITE / "figures.html"].paths if "#fig-" in href]
     assert targets[1:] == [e["slug"] for e in figures]
@@ -90,7 +90,7 @@ def check_manuscript(full, pages, idx):
         assert not re.search(r"\u2014|&mdash;|&#(?:8212|x2014);", f.read_text(encoding="utf8"), re.I), (
             f.name
         )
-    print("21 illustrated chapters, 41 figures, 45 theorems, 9 labs and 24 problems checked")
+    print("21 illustrated chapters, 42 figures, 45 theorems, 9 labs and 24 problems checked")
 
 
 def check():
@@ -131,7 +131,7 @@ def check():
     assert sum(1 for _ in SITE.glob("guide[0-9][0-9].html")) == 21
     check_manuscript(full, pages, idx)
     claims = json.loads((SITE / "evidence.json").read_bytes())["claims"]
-    assert len(claims) == len({c["claim_id"] for c in claims}) == 22
+    assert len(claims) == len({c["claim_id"] for c in claims}) == 23
     for c in claims:
         assert c["claim_id"] in full and c["status"].strip(), c["claim_id"]
         assert c["section"].startswith(f"ch{int(c['chapter']):02d}.html#")

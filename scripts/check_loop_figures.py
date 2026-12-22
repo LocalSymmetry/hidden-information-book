@@ -2,7 +2,7 @@
 from pathlib import Path
 from shutil import which
 from playwright.sync_api import sync_playwright
-from loop_figures import DATA, chord_table, number
+from loop_figures import DATA, chord_table, number, mass_rows
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "http://127.0.0.1/"
@@ -29,11 +29,15 @@ def exercise(browser, width, scripts=True, snap=None):
     page.evaluate("document.fonts.ready")
     left = page.locator("#fig-signed_writes")
     right = page.locator("#fig-probability_chord")
+    mass = page.locator("#fig-mass_room")
+    assert mass.locator(".mr-cell").count() == 64
+    assert mass.locator('[data-room="yes"]').inner_text() == "38"
+    assert mass.locator('[data-room="min"]').inner_text() == "94.5314%"
     assert left.locator("button").count() == 72
     assert right.locator('[data-knot="gain"]').inner_text() == "0.002096 nats"
     assert "−0.015073" in left.locator(".lw-readout").inner_text()
-    for i, el in enumerate((left, right)):
-        assert el.evaluate("""node => [node,...node.querySelectorAll('.loop-example,.lw-grid,.lc-numbers,.lw-total')]
+    for i, el in enumerate((left, right, mass)):
+        assert el.evaluate("""node => [node,...node.querySelectorAll('.loop-example,.lw-grid,.lc-numbers,.lw-total,.mr-grid,.mr-info')]
             .every(e => e.scrollWidth<=e.clientWidth+1)"""), (width, i)
         if snap:
             el.screenshot(path=snap / f"loop-{width}-{i}.png")
@@ -67,12 +71,38 @@ def exercise(browser, width, scripts=True, snap=None):
                 assert observed == f"{row[key]:.2%}", (i, key, observed, row[key], slider.input_value())
             assert right.locator('[data-knot="gain"]').inner_text() == f"{row['gain']:.6f} nats"
             assert abs(float(right.locator(".lc-bottom").get_attribute("y")) + 4.5 - row["lower"]) < .0001
+        values = mass.evaluate("""node => {
+            const buttons = [...node.querySelectorAll('.mr-cell')];
+            const slider = node.querySelector('input');
+            const values = [];
+            for (let i=900;i<=1000;i++) {
+                slider.value=i;
+                slider.dispatchEvent(new Event("input"));
+                values.push([buttons.map(b=>b.dataset.ok).join(""),Number(node.querySelector('[data-room="yes"]').textContent)]);
+            }
+            return values;
+        }""")
+        rows = mass_rows()
+        for tick, (keys,count) in enumerate(values, 900):
+            expected = "".join(str(int(r["minimum"] <= tick/1000)) for r in rows)
+            assert keys == expected and count == expected.count("1")
+        mass.locator("input").press("Home")
+        mass.locator(".mr-cell").nth(28).press("ArrowLeft")
+        assert mass.locator('[data-room="label"]').inner_text() == "Pair 28"
+        assert "over" in mass.locator('[data-room="result"]').inner_text()
+        mass.locator(".mr-cell").nth(63).click()
+        assert mass.locator('[data-room="label"]').inner_text() == "Pair 64"
         page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+        assert mass.locator('[data-room="yes"]').inner_text() == "38"
+        assert mass.locator('[data-room="label"]').inner_text() == "Pair 29"
         assert "−0.015073" in left.locator(".lw-readout").inner_text()
         assert slider.input_value() == "8"
         page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        assert mass.locator('[data-room="yes"]').inner_text() == "0"
+        assert mass.locator('[data-room="label"]').inner_text() == "Pair 64"
         assert slider.input_value() == "16" and left.locator("select").input_value() == "2"
     else:
+        assert mass.locator("input").is_hidden()
         assert left.locator("select").is_hidden() and right.locator("input").is_hidden()
     assert not errors, errors
     page.close()

@@ -111,6 +111,20 @@ def check_winner(data):
         print(name, "groups admitting another strict winner", sum(gap < 0 for gap in gaps))
 
 
+def check_mass_room(data):
+    signs = data["composition"]["align"] * 2
+    minimum = []
+    for r in data["decisions"]["main"]:
+        xs = [x*s for x, s in zip(r["clean"], signs, strict=True)]
+        g, h = (exp(-fmean(log(1+exp(-s*x)) for x in xs)) for s in (1, -1))
+        assert abs(log(g+h) - (phi(fmean(xs)) - fmean(map(phi, xs)))) < 1e-12
+        minimum.append((g+h,r["pair"]))
+    levels = [[p for z,p in minimum if 100*z<=r] for r in (100,99,95,90)]
+    assert list(map(len,levels)) == [64,38,1,0] and levels[2] == [[25,36]]
+    assert all(abs(z-round(z,3)) > 5e-6 for z,_ in minimum)
+    print("Feasible main pairs at 100%, 99%, 95%, 90% retention", list(map(len,levels)))
+
+
 def check_choices(data):
     sets = data["decisions"]
     for key, figures in dict(fit=(17, 32), reserve=(29, 32), main=(43, 64),
@@ -142,5 +156,5 @@ def check_choices(data):
 if __name__ == "__main__":
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name("ouro.json")
     record = json.loads(path.read_bytes())
-    for test in (check_response, check_runs, check_chord, check_winner, check_choices):
+    for test in (check_response, check_runs, check_chord, check_winner, check_mass_room, check_choices):
         test(record)

@@ -565,6 +565,38 @@
         "main": 64
       },
       "minimum_log_twice_winning_geometric_mean_main_lower": 0.026988
+    },
+    {
+      "claim_id": "LOOP-018F",
+      "chapter": 18,
+      "model": "ByteDance/Ouro-1.4B",
+      "model_revision": "574fa66cb8bf5abdc979642d01cf2b79b16bfab1",
+      "section": "ch18.html#how-much-answer-mass-can-we-lose",
+      "status": "Hypothetical retention of A/B mass using clean logged margins, no additional inference",
+      "source": "labs/recordings/ouro.json",
+      "replay": "labs/recordings/check_ouro.py",
+      "research_record": "https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition",
+      "retention_percent": [
+        100,
+        99,
+        95,
+        90
+      ],
+      "feasible_common_predictions_main": [
+        64,
+        38,
+        1,
+        0
+      ],
+      "feasible_at_95_percent": [
+        [
+          25,
+          36
+        ]
+      ],
+      "views_per_pair": 8,
+      "main_pairs": 64,
+      "grid_checks": 101
     }
   ]
 }

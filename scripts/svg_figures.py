@@ -2,7 +2,7 @@
 from typing import NamedTuple
 
 from river_table import river_table
-from loop_figures import signed_writes, probability_chord
+from loop_figures import signed_writes, probability_chord, mass_room
 from activation_reference import activation_reference
 from activation_atlas import activation_atlas, geometry_key
 from comparison_plates import (turn_triangles, box_grid, shear_paths, message_trees,
@@ -354,6 +354,12 @@ FIGURES = {
         "has greater answer mass. Both predictions still prefer A. The correct letter is B.",
         setup="The reciprocal of the answer mass lies above the endpoint chord at each of the "
               "fifteen interior settings. At half strength the mixture saves 0.002096 nats."),
+    "mass_room": Diagram(
+        "18.5", "Which pairs can still protect both losses?", mass_room(),
+        "Each square is one pair. Stripes mean that even the best common prediction "
+        "would raise at least one loss for some answer. The black mark shows 100% of the available probability.",
+        setup="Keeping 99% of the original A/B mass leaves 38 of 64 pairs feasible. "
+              "At 95% only the comparison of 25 with 36 is feasible."),
     "fig08_kv_axes": Diagram(
         "19.1", "When can two cache slots answer as one?", merge(),
         "With equal projected keys, a mass of 2 at value 10 and a mass of 3 at value 20 "

@@ -150,8 +150,13 @@ def audit(reader, path):
     assert frame.locator(".lw-total").first.inner_text() == "−0.01513"
     frame.locator('[data-site="17"]').press("ArrowRight")
     assert frame.locator('[data-site="35"]').get_attribute("aria-pressed") == "true"
-    frame.locator(".lc-control input").press("End")
+    frame.locator('[data-visual="chord"] input').press("End")
     assert frame.locator('[data-knot="gain"]').inner_text() == "0.000000 nats"
+    assert frame.locator('[data-room="yes"]').inner_text() == "38"
+    frame.locator(".mr-control input").press("Home")
+    assert frame.locator('[data-room="yes"]').inner_text() == "0"
+    frame.locator(".mr-control input").press("End")
+    assert frame.locator('[data-room="yes"]').inner_text() == "64"
     frame.locator('a[href="labs/loop-returns.html#memory"]').first.click()
     ready("labs/loop-returns.html")
     at("memory")
@@ -159,7 +164,7 @@ def audit(reader, path):
     frame.locator('a[href^="../ch18.html"]').first.click()
     ready("ch18.html")
     at("what-should-we-measure-on-each-pass")
-    print("PASS signed measurements, endpoint chord and standalone Ouro notebook", flush=True)
+    print("PASS signed measurements, endpoint chord, answer mass and standalone Ouro notebook", flush=True)
 
     pages = sorted(f.relative_to(SITE).as_posix() for f in SITE.rglob("*.html"))
     total = Counter()
@@ -182,7 +187,7 @@ def audit(reader, path):
             counts,
         )
         total.update(counts)
-    assert total["figures"] == 41 and total["lookups"] == 122 and total["math"] > 5000, total
+    assert total["figures"] == 42 and total["lookups"] == 122 and total["math"] > 5000, total
     assert not errors and requests == [url], (errors, requests[:8])
     print(
         "PASS",

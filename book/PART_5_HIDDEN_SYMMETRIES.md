@@ -1805,6 +1805,40 @@ There is a quick test for two answers. If the winner's geometric mean exceeds $1
 
 This test compares one common prediction with the original views. The earlier switch allowed different probabilities on each view and used a fitted last-only reference. The two comparisons answer different questions.
 
+#### How much answer mass can we lose?
+
+Suppose the model used to put 80% of its probability on A and B together. After an edit it puts 76% there. We have kept $76/80=95\%$ of the old answer mass. The conditional probabilities still add to one, so a table showing only those two probabilities would hide the loss.
+
+Take the recorded comparison of 25 and 36. Line up the eight views by which number would be larger. The two geometric means are about $0.40957$ and $0.53575$. Suppose each view keeps 95% of its original answer mass. To protect the full loss as well, our two conditional shares must now be at least
+
+$$
+\frac{0.40957}{0.95}\approx0.4311,\qquad
+\frac{0.53575}{0.95}\approx0.5639.
+$$
+
+Together they need about 99.51% of the available probability. At 94% retention they would need more than 100%. No choice of the two shares can fix that.
+
+<!-- FIG:mass_room -->
+
+The same test works when every view loses a different amount. Write $M_i$ for the old mass of the answer set and $M'_i$ for the new mass. Let $\rho$ be the geometric mean of $M'_i/M_i$, capped at one, and set $Z=\sum_k g_k$. To protect both mean losses on every possible answer we need
+
+$$
+\rho s_k\ge g_k\quad\text{for every }k.
+$$
+
+<!-- PROOF_START: Why cap the ratio at one? -->
+On answer $k$ the change in mean full loss is $\log g_k-\log s_k-\operatorname{mean}_i\log(M'_i/M_i)$. The conditional change leaves out the last term. If mass rises on the geometric average, the conditional comparison is stricter. If it falls, the full comparison is stricter. Taking the smaller of one and the geometric mean ratio enforces both.
+
+Summing gives $Z\le\rho$. This is sufficient too. Allocate $g_k/\rho$ to each answer and distribute the rest freely. To make $b$ beat the original winner $a$, give the rest to $b$. The sharp condition is $g_a-g_b<\rho-Z$.
+<!-- PROOF_END -->
+
+There are two separate questions to ask before spending another pass.
+
+1. **Can any common prediction work?** We need $\rho\ge Z$.
+2. **Can it change the winner?** We need enough left to cover the lead, $g_a-g_b<\rho-Z$.
+
+At 99% retention, 38 of the 64 main pairs passed the first test. At 95%, only 25 versus 36 did. At 90%, none did. These are hypothetical reductions applied to recorded scores. No extra model run is involved. The [interval check](https://github.com/LocalSymmetry/gnomon-public/blob/main/results/loop-composition/code/mass_room.py) covers all the slider settings.
+
 The two resets give us a question to carry into the next chapter. Two states agree on everything we have read so far. Which future question might still tell them apart?
 
 [Chapter 19](https://localsymmetry.github.io/hidden-information-book/ch19.html#what-can-a-future-query-see) asks that question about the queries a transformer can send to its stored keys and values.

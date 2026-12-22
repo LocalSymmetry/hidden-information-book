@@ -88,6 +88,7 @@ def preview(key: str) -> str:
         "signs": ("M6 13H27M16.5 3V23M37 13H58", "M8 33H55"),
         "signed_writes": ("M3 6H60M3 15H60M3 24H60M48 33H60", "M7 6H24M32 15H48M5 24H18"),
         "probability_chord": ("M4 33L60 22", "M4 33Q30 -18 60 22", "M31 5V28"),
+        "mass_room": ("M4 5H59M4 15H40M4 25H20M4 35H7","M49 10V34","M34 19V35"),
         "fig08_kv_axes": ("M5 6L43 20 5 34", "M43 20H60"),
         "cache_swap": ("M4 9H45M4 20H32M4 31H18", "M45 9H60M32 20H60M18 31H60"),
     }

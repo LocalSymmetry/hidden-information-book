@@ -102,4 +102,64 @@
     window.addEventListener("afterprint", () => { if (last !== undefined) show(last); });
     show(8);
   }
+  for (const root of document.querySelectorAll('[data-visual="mass"]')) {
+    const pairs = JSON.parse(root.dataset.pairs);
+    const buttons = [...root.querySelectorAll("button")];
+    const slider = root.querySelector("input");
+    const info = root.querySelector(".mr-info");
+    const strip = root.querySelector(".mr-strip");
+    const set = (k,t) => { root.querySelector('[data-room="'+k+'"]').textContent = t; };
+    let current = 28, saved;
+    function show(value,index) {
+      current = index;
+      slider.value = value;
+      const ratio = value/1000;
+      const text = (ratio*100).toFixed(1)+"%";
+      slider.setAttribute("aria-valuetext",text+" retained");
+      set("retained",text);
+      let feasible = 0;
+      buttons.forEach((b,i) => {
+        const d = pairs[i];
+        const yes = ratio >= d.minimum;
+        feasible += Number(yes);
+        b.dataset.ok = yes ? "1" : "0";
+        b.setAttribute("aria-label","Pair "+d.id+", "+d.a+" and "+d.b+
+          ", needs "+(d.minimum*100).toFixed(4)+"%, "+(yes ? "possible" : "impossible"));
+        b.setAttribute("aria-pressed",String(i === current));
+        b.tabIndex = i === current ? 0 : -1;
+      });
+      set("yes",feasible);
+      set("no",buttons.length-feasible);
+      const d = pairs[current];
+      set("label","Pair "+d.id);
+      set("numbers",d.a+" and "+d.b);
+      set("min",(d.minimum*100).toFixed(4)+"%");
+      set("leftTag",d.a+" needs"); set("left",pct(d.left/ratio));
+      set("rightTag",d.b+" needs"); set("right",pct(d.right/ratio));
+      const total = d.minimum/ratio, extent = Math.max(1,total);
+      set("sum",pct(total));
+      const diff = Math.abs(1-total)*100;
+      set("result",(diff < 0.005 ? "<0.005" : diff.toFixed(2))+"% "+(total>1?"over":"left"));
+      info.toggleAttribute("data-short",total>1);
+      strip.style.setProperty("--one",100/extent+"%");
+      strip.style.setProperty("--left",d.left*100/(ratio*extent)+"%");
+      strip.style.setProperty("--sum",total*100/extent+"%");
+    }
+    buttons.forEach((b,i) => {
+      b.disabled = false;
+      b.addEventListener("click",()=>show(slider.valueAsNumber,i));
+      b.addEventListener("keydown",e=>{
+        const next = {ArrowRight:i+1,ArrowLeft:i-1,ArrowUp:i-8,ArrowDown:i+8,Home:0,End:63}[e.key];
+        if(next===undefined)return;
+        e.preventDefault();
+        if(buttons[next]) {show(slider.valueAsNumber,next); buttons[next].focus();}
+      });
+    });
+    root.querySelector("label").hidden = false;
+    root.querySelector(".lw-hint").hidden = false;
+    slider.addEventListener("input",()=>show(slider.valueAsNumber,current));
+    window.addEventListener("beforeprint",()=>{saved=[slider.valueAsNumber,current];show(990,28);});
+    window.addEventListener("afterprint",()=>{if(saved)show(...saved);});
+    show(990,28);
+  }
 })();

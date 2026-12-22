@@ -20,7 +20,7 @@ Put a mass of +1 at each vertex of an equilateral triangle centered at zero. Giv
 
 [![Figure 8.3. A single ReLU layer misses both patterns. Two layers can detect the triangles. A variable bias also reveals the balanced ray.](book/figures/activation_atlas.png)](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#figure-activation_atlas)
 
-The [figure index](http://localhost:8000/figures.html) lists 41 comparisons, including 21 you can change. In [Figure 8.3](http://localhost:8000/ch08.html#fig-activation_atlas), select a cell to see a calculation or the reason every permitted measurement gives zero. Use the arrow keys to compare neighbors. In the manuscript, expand the text table below the figure. [Figure 8.4](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#figure-activation_reference) gives the quantities each family recovers and one change it misses when such a change exists.
+The [figure index](http://localhost:8000/figures.html) lists 42 comparisons, including 22 you can change. In [Figure 8.3](http://localhost:8000/ch08.html#fig-activation_atlas), select a cell to see a calculation or the reason every permitted measurement gives zero. Use the arrow keys to compare neighbors. In the manuscript, expand the text table below the figure. [Figure 8.4](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#figure-activation_reference) gives the quantities each family recovers and one change it misses when such a change exists.
 
 ## Finding your way
 

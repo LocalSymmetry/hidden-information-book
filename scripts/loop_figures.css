@@ -96,3 +96,50 @@
   .loop-example .lw-hint, .lw-head label, .loop-example .lc-control { display:none !important; }
   .lw-grid .lw-cell[aria-pressed="true"] { outline:2px solid #e2b500; outline-offset:-2px; }
 }
+
+
+/* A/B mass stress test. The stripes work in grayscale. */
+.mr-split {display:grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); gap:1.25rem; align-items:center}
+.mr-control {margin-bottom:14px; display:grid; grid-template-columns:auto minmax(60px,1fr) auto}
+.mr-control input {width:100%; min-width:0; margin:0; accent-color:var(--green)}
+.mr-grid {display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px}
+.mr-grid .mr-cell,.mr-key i {
+  background:var(--green);color:var(--paper);padding:0;border:none;border-radius:2px;margin:0;
+  opacity:1; min-width:0;min-height:0;display:block;text-align:center;
+  font:600 clamp(11.5px,2.4cqi,14px)/1.2 var(--font-sans);
+}
+.mr-grid .mr-cell {width:100%;height:clamp(26px,5.2cqi,35px); cursor:pointer}
+.mr-grid [data-ok="0"],.mr-key .mr-impossible i {
+  color:var(--ink);background:repeating-linear-gradient(-45deg,transparent 0 4px,
+  color-mix(in srgb,var(--rule) 47%,transparent) 4px 5px),color-mix(in srgb,var(--rule) 38%,var(--paper));
+}
+.mr-grid .mr-cell[aria-pressed="true"] {box-shadow:inset 0 0 0 3px #e3ad11; text-decoration:underline; text-underline-offset:2px}
+.mr-grid .mr-cell:disabled {cursor:default}
+.mr-grid .mr-cell:focus-visible {outline:2px solid var(--violet);outline-offset:1px; z-index:1}
+.mr-key,.mr-row,.mr-key span {display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.mr-key,.mr-row {justify-content:space-between}
+.mr-key {margin-top:8px;font:clamp(11.5px,2.3cqi,13.5px)/1.3 var(--font-sans)}
+.mr-key i {width:12px;height:12px}
+.mr-info {padding:clamp(12px,2.6cqi,23px);background:color-mix(in srgb,var(--rule) 25%,var(--paper));font-size:clamp(.875rem,2.65cqi,1rem)}
+.mr-info>span {color:var(--slate);font:.79rem/1.3 var(--font-sans)}
+.mr-info>strong {display:block;font-size:1.27em;color:var(--green);margin-bottom:13px}
+.mr-info>strong:last-child {margin:10px 0 0; font-size:1.12em}
+.mr-info[data-short] strong:last-child {color:var(--violet)}
+.mr-row {margin:5px 0;gap:4px 8px}
+.mr-row b {text-align:right}
+.mr-strip {position:relative;height:12px;background:var(--paper);margin:13px 0}
+.mr-strip span {position:absolute;inset:0 auto 0 0;background:var(--green);width:var(--left)}
+.mr-strip span+span {left:var(--left);width:calc(var(--sum) - var(--left));background:var(--violet)}
+.mr-strip::after {content:""; position:absolute;left:var(--one,100%);top:-4px;bottom:-4px;border-left:2px solid var(--ink)}
+.mr-info .mr-row:nth-child(4) span {color:var(--green);font-weight:bold}
+.mr-info .mr-row:nth-child(5) span {color:var(--violet);font-weight:bold}
+@container (max-width:520px) {
+  .mr-split {grid-template-columns:minmax(0,1fr); gap:14px}
+  .mr-grid .mr-cell {height:clamp(25px,10cqi,42px)}
+  .mr-info {font-size:.91rem}
+}
+@media print {
+  .mr-grid .mr-cell {height:26px}
+  .mr-grid .mr-cell[aria-pressed="true"] {outline:2px solid #e3ad11;outline-offset:-2px}
+  .mr-grid, .mr-key, .mr-strip {-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

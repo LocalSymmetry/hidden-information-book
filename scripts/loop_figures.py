@@ -1,4 +1,4 @@
-"""Two figures from the same measured tables as the Chapter 18 replay."""
+"""Three figures from the same measured tables as the Chapter 18 replay."""
 from html import escape
 from pathlib import Path
 import json
@@ -151,4 +151,68 @@ def probability_chord():
       <label class="lc-control" hidden>Last strength
         <input aria-label="Last strength, seventeen measured settings" type="range" min="0" max="16" step="1" value="8">
       </label>
+    </div>"""
+
+
+def mass_rows():
+    """Geometric means of the two aligned shares on the 64 clean groups."""
+    from math import exp, log1p
+    from statistics import fmean
+    signs = DATA["composition"]["align"] * 2
+    rows = []
+    for j, r in enumerate(DATA["decisions"]["main"]):
+        margins = [s*x for s, x in zip(signs, r["clean"], strict=True)]
+        g, h = (exp(-fmean(log1p(exp(-s*x)) for x in margins)) for s in (1, -1))
+        a, b = r["pair"]
+        rows.append(dict(id=j+1, a=a, b=b, left=g, right=h, minimum=g+h))
+    assert [r["id"] for r in rows if r["minimum"] <= .95] == [29]
+    assert sum(r["minimum"] <= .99 for r in rows) == 38
+    return rows
+
+
+def mass_markdown():
+    table = ["| Pair | Numbers | First minimum | Second minimum | Mass needed |",
+             "|---:|---|---:|---:|---:|"]
+    for r in mass_rows():
+        table.append(f'| {r["id"]} | {r["a"]} and {r["b"]} | {r["left"]:.4f} | '
+                     f'{r["right"]:.4f} | {r["minimum"]:.4%} |')
+    return "\n".join(table)
+
+
+def mass_room():
+    rows = mass_rows()
+    active = rows[28]
+    cells = []
+    for r in rows:
+        possible = r["minimum"] <= .99
+        selected = r["id"] == 29
+        label = (f'Pair {r["id"]}, {r["a"]} and {r["b"]}, needs {r["minimum"]:.4%}, '
+                 + ("possible" if possible else "impossible"))
+        cells.append(f'<button type="button" class="mr-cell" disabled data-ok="{int(possible)}" '
+                     f'aria-pressed="{str(selected).lower()}" aria-label="{label}">{r["id"]}</button>')
+    left, right = (active[k]/.99 for k in ("left", "right"))
+    return f"""<div data-visual="mass" class="loop-example" data-pairs="{escape(json.dumps(rows))}">
+      <div class="lw-head"><strong>Retain <span data-room="retained">99.0%</span> of each view’s A/B mass</strong>
+        <span>64 pairs · 8 views per pair</span></div>
+      <label class="lc-control mr-control" hidden>90%
+        <input type="range" min="900" max="1000" step="1" value="990" aria-label="Fraction of the old answer mass retained">
+        100%</label>
+      <div class="mr-split">
+        <div>
+          <div class="mr-grid" role="group" aria-label="One cell per pair, in recorded order">{''.join(cells)}</div>
+          <div class="mr-key" role="status"><span><i></i>Possible <b data-room="yes">38</b></span>
+            <span class="mr-impossible"><i></i>Impossible <b data-room="no">26</b></span></div>
+        </div>
+        <div class="mr-info" role="status" aria-atomic="true">
+          <span data-room="label">Pair 29</span><strong data-room="numbers">25 and 36</strong>
+          <div class="mr-row"><span>Mass needed</span><b data-room="min">{active['minimum']:.4%}</b></div>
+          <div class="mr-row"><span data-room="leftTag">25 needs</span><b data-room="left">{left:.2%}</b></div>
+          <div class="mr-row"><span data-room="rightTag">36 needs</span><b data-room="right">{right:.2%}</b></div>
+          <div class="mr-strip" aria-hidden="true" style="--left:{left:.7%};--sum:{left+right:.7%}">
+            <span></span><span></span></div>
+          <div class="mr-row"><span>Required total</span><b data-room="sum">{left+right:.2%}</b></div>
+          <strong data-room="result">{1-left-right:.2%} left</strong>
+        </div>
+      </div>
+      <div class="lw-hint" hidden>Choose a pair or use the arrow keys. Try retaining 95%.</div>
     </div>"""

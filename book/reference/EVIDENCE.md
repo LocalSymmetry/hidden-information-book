@@ -113,3 +113,7 @@ The two-sided paired Wilcoxon tests use 24 document losses. A baseline check rec
 ## Can the common prediction change its mind?
 
 [Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#when-can-a-different-choice-win) reports `LOOP-018E`. On 64 of 64 main pairs the larger geometric mean of the two aligned clean probabilities exceeded one half. On 7 of 32 fitting pairs both geometric means were below one half. The [interval calculation](https://github.com/LocalSymmetry/gnomon-public/blob/main/results/loop-composition/code/common_choice.py) uses the unedited margins. It tests feasibility without labels. It checks correctness separately.
+
+## What if A and B lose probability together?
+
+[Figure 18.5](https://localsymmetry.github.io/hidden-information-book/ch18.html#fig-mass_room) reports `LOOP-018F`. On 64 stored groups of eight views, suppose each view retains the same fraction of its A/B mass. At 100%, 99%, 95% and 90%, respectively 64, 38, one and zero groups admit a common conditional prediction protecting both mean losses on either answer. The lone pair at 95% is 25 versus 36. The [interval calculation](https://github.com/LocalSymmetry/gnomon-public/blob/main/results/loop-composition/code/mass_room.py) checks 101 retention settings on all 160 groups. These are hypothetical changes to probabilities, with no additional model executions.

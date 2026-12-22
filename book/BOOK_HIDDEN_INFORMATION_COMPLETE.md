@@ -6344,6 +6344,121 @@ There is a quick test for two answers. If the winner's geometric mean exceeds $1
 
 This test compares one common prediction with the original views. The earlier switch allowed different probabilities on each view and used a fitted last-only reference. The two comparisons answer different questions.
 
+#### How much answer mass can we lose?
+
+Suppose the model used to put 80% of its probability on A and B together. After an edit it puts 76% there. We have kept $76/80=95\%$ of the old answer mass. The conditional probabilities still add to one, so a table showing only those two probabilities would hide the loss.
+
+Take the recorded comparison of 25 and 36. Line up the eight views by which number would be larger. The two geometric means are about $0.40957$ and $0.53575$. Suppose each view keeps 95% of its original answer mass. To protect the full loss as well, our two conditional shares must now be at least
+
+$$
+\frac{0.40957}{0.95}\approx0.4311,\qquad
+\frac{0.53575}{0.95}\approx0.5639.
+$$
+
+Together they need about 99.51% of the available probability. At 94% retention they would need more than 100%. No choice of the two shares can fix that.
+
+<a id="figure-mass_room"></a>
+
+**[Figure 18.5 · Which pairs can still protect both losses?](../docs/ch18.html#fig-mass_room)**
+
+![Keeping 99% of the original A/B mass leaves 38 of 64 pairs feasible. At 95% only the comparison of 25 with 36 is feasible.](figures/mass_room.png)
+
+Each square is one pair. Stripes mean that even the best common prediction would raise at least one loss for some answer. The black mark shows 100% of the available probability.
+
+<details>
+<summary>Read the measurements as text</summary>
+
+| Pair | Numbers | First minimum | Second minimum | Mass needed |
+|---:|---|---:|---:|---:|
+| 1 | 33 and 20 | 0.5167 | 0.4653 | 98.2054% |
+| 2 | 23 and 26 | 0.4735 | 0.5201 | 99.3663% |
+| 3 | 15 and 10 | 0.5329 | 0.4567 | 98.9633% |
+| 4 | 28 and 17 | 0.5248 | 0.4656 | 99.0432% |
+| 5 | 36 and 18 | 0.5315 | 0.4528 | 98.4313% |
+| 6 | 27 and 16 | 0.5296 | 0.4478 | 97.7397% |
+| 7 | 10 and 16 | 0.4684 | 0.5210 | 98.9364% |
+| 8 | 29 and 18 | 0.5214 | 0.4654 | 98.6746% |
+| 9 | 30 and 11 | 0.5137 | 0.4803 | 99.3930% |
+| 10 | 24 and 19 | 0.5285 | 0.4656 | 99.4046% |
+| 11 | 29 and 11 | 0.5148 | 0.4761 | 99.0847% |
+| 12 | 36 and 29 | 0.5223 | 0.4660 | 98.8300% |
+| 13 | 20 and 10 | 0.5305 | 0.4594 | 98.9872% |
+| 14 | 39 and 31 | 0.5210 | 0.4656 | 98.6571% |
+| 15 | 28 and 36 | 0.4600 | 0.5217 | 98.1716% |
+| 16 | 16 and 32 | 0.4598 | 0.5270 | 98.6810% |
+| 17 | 15 and 26 | 0.4656 | 0.5233 | 98.8901% |
+| 18 | 18 and 24 | 0.4576 | 0.5334 | 99.0979% |
+| 19 | 10 and 12 | 0.4564 | 0.5301 | 98.6461% |
+| 20 | 39 and 18 | 0.5220 | 0.4630 | 98.4985% |
+| 21 | 20 and 28 | 0.4626 | 0.5251 | 98.7701% |
+| 22 | 36 and 17 | 0.5216 | 0.4685 | 99.0056% |
+| 23 | 35 and 27 | 0.5185 | 0.4701 | 98.8639% |
+| 24 | 22 and 36 | 0.4553 | 0.5199 | 97.5235% |
+| 25 | 33 and 35 | 0.4726 | 0.5214 | 99.4005% |
+| 26 | 17 and 24 | 0.4612 | 0.5287 | 98.9904% |
+| 27 | 12 and 24 | 0.4407 | 0.5390 | 97.9620% |
+| 28 | 39 and 36 | 0.5234 | 0.4617 | 98.5124% |
+| 29 | 25 and 36 | 0.4096 | 0.5357 | 94.5314% |
+| 30 | 22 and 10 | 0.5204 | 0.4711 | 99.1563% |
+| 31 | 27 and 32 | 0.4767 | 0.5158 | 99.2520% |
+| 32 | 32 and 37 | 0.4644 | 0.5207 | 98.5022% |
+| 33 | 81 and 89 | 0.4724 | 0.5221 | 99.4439% |
+| 34 | 70 and 95 | 0.4496 | 0.5270 | 97.6554% |
+| 35 | 50 and 80 | 0.4566 | 0.5296 | 98.6124% |
+| 36 | 41 and 79 | 0.4606 | 0.5205 | 98.1010% |
+| 37 | 75 and 77 | 0.4748 | 0.5175 | 99.2329% |
+| 38 | 53 and 56 | 0.4685 | 0.5246 | 99.3082% |
+| 39 | 96 and 70 | 0.5227 | 0.4599 | 98.2550% |
+| 40 | 74 and 99 | 0.4692 | 0.5209 | 99.0070% |
+| 41 | 58 and 80 | 0.4646 | 0.5241 | 98.8680% |
+| 42 | 61 and 68 | 0.4612 | 0.5299 | 99.1113% |
+| 43 | 70 and 61 | 0.5250 | 0.4671 | 99.2158% |
+| 44 | 68 and 88 | 0.4689 | 0.5211 | 99.0007% |
+| 45 | 88 and 79 | 0.5191 | 0.4727 | 99.1871% |
+| 46 | 77 and 53 | 0.5200 | 0.4688 | 98.8776% |
+| 47 | 99 and 87 | 0.5268 | 0.4568 | 98.3629% |
+| 48 | 86 and 59 | 0.5203 | 0.4709 | 99.1211% |
+| 49 | 40 and 94 | 0.4626 | 0.5154 | 97.8019% |
+| 50 | 93 and 53 | 0.5214 | 0.4654 | 98.6861% |
+| 51 | 78 and 76 | 0.5252 | 0.4655 | 99.0691% |
+| 52 | 95 and 99 | 0.4693 | 0.5197 | 98.8944% |
+| 53 | 62 and 74 | 0.4456 | 0.5319 | 97.7561% |
+| 54 | 96 and 44 | 0.5229 | 0.4594 | 98.2334% |
+| 55 | 74 and 68 | 0.5246 | 0.4620 | 98.6628% |
+| 56 | 71 and 63 | 0.5227 | 0.4637 | 98.6405% |
+| 57 | 45 and 41 | 0.5224 | 0.4740 | 99.6437% |
+| 58 | 59 and 85 | 0.4780 | 0.5166 | 99.4617% |
+| 59 | 41 and 48 | 0.4654 | 0.5273 | 99.2731% |
+| 60 | 68 and 72 | 0.4635 | 0.5244 | 98.7974% |
+| 61 | 86 and 80 | 0.5193 | 0.4730 | 99.2246% |
+| 62 | 75 and 72 | 0.5279 | 0.4636 | 99.1472% |
+| 63 | 54 and 47 | 0.5207 | 0.4711 | 99.1775% |
+| 64 | 65 and 50 | 0.5221 | 0.4620 | 98.4094% |
+
+</details>
+
+The same test works when every view loses a different amount. Write $M_i$ for the old mass of the answer set and $M'_i$ for the new mass. Let $\rho$ be the geometric mean of $M'_i/M_i$, capped at one, and set $Z=\sum_k g_k$. To protect both mean losses on every possible answer we need
+
+$$
+\rho s_k\ge g_k\quad\text{for every }k.
+$$
+
+<details>
+<summary><strong>Why cap the ratio at one?</strong></summary>
+
+On answer $k$ the change in mean full loss is $\log g_k-\log s_k-\operatorname{mean}_i\log(M'_i/M_i)$. The conditional change leaves out the last term. If mass rises on the geometric average, the conditional comparison is stricter. If it falls, the full comparison is stricter. Taking the smaller of one and the geometric mean ratio enforces both.
+
+Summing gives $Z\le\rho$. This is sufficient too. Allocate $g_k/\rho$ to each answer and distribute the rest freely. To make $b$ beat the original winner $a$, give the rest to $b$. The sharp condition is $g_a-g_b<\rho-Z$.
+
+</details>
+
+There are two separate questions to ask before spending another pass.
+
+1. **Can any common prediction work?** We need $\rho\ge Z$.
+2. **Can it change the winner?** We need enough left to cover the lead, $g_a-g_b<\rho-Z$.
+
+At 99% retention, 38 of the 64 main pairs passed the first test. At 95%, only 25 versus 36 did. At 90%, none did. These are hypothetical reductions applied to recorded scores. No extra model run is involved. The [interval check](https://github.com/LocalSymmetry/gnomon-public/blob/main/results/loop-composition/code/mass_room.py) covers all the slider settings.
+
 The two resets give us a question to carry into the next chapter. Two states agree on everything we have read so far. Which future question might still tell them apart?
 
 [Chapter 19](#section-what-can-a-future-query-see) asks that question about the queries a transformer can send to its stored keys and values.
@@ -8045,3 +8160,7 @@ The two-sided paired Wilcoxon tests use 24 document losses. A baseline check rec
 ## Can the common prediction change its mind?
 
 [Chapter 18](#section-when-can-a-different-choice-win) reports `LOOP-018E`. On 64 of 64 main pairs the larger geometric mean of the two aligned clean probabilities exceeded one half. On 7 of 32 fitting pairs both geometric means were below one half. The [interval calculation](https://github.com/LocalSymmetry/gnomon-public/blob/main/results/loop-composition/code/common_choice.py) uses the unedited margins. It tests feasibility without labels. It checks correctness separately.
+
+## What if A and B lose probability together?
+
+[Figure 18.5](#figure-mass_room) reports `LOOP-018F`. On 64 stored groups of eight views, suppose each view retains the same fraction of its A/B mass. At 100%, 99%, 95% and 90%, respectively 64, 38, one and zero groups admit a common conditional prediction protecting both mean losses on either answer. The lone pair at 95% is 25 versus 36. The [interval calculation](https://github.com/LocalSymmetry/gnomon-public/blob/main/results/loop-composition/code/mass_room.py) checks 101 retention settings on all 160 groups. These are hypothetical changes to probabilities, with no additional model executions.

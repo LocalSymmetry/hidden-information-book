@@ -295,7 +295,7 @@ Hamming distance charges the same amount for a reading off by a millionth and on
 ## Chapter 6 · Why Some Recoverable Answers Are Practically Unrecoverable
 ### *Noise in a particular answer and the value of an extra measurement*
 
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[EMPIRICAL]` · `[FAILED GATE]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]`
 
 [Sources and contributions](#sources-and-contributions-for-chapter-6)
 
@@ -362,8 +362,9 @@ Suppose the rows themselves are random. Draw an $n\times m$ matrix $A$ with inde
 
 To calculate this norm, rotate the coordinates so that $\ell=e_1$. Standard Gaussian rows have the same law after rotation. Write $a$ for the first column of $A$, and project it perpendicular to the other columns to get $a_\perp$. An exact linear estimate of $x_1$ needs weights orthogonal to every other column and must satisfy $u^\top a=1$. On that perpendicular space $u^\top a=u^\top a_\perp$, so the shortest choice is
 $$u=\frac{a_\perp}{\|a_\perp\|_2^2},\qquad \kappa^2=\frac1{\|a_\perp\|_2^2}.$$
-The other $m-1$ columns span $m-1$ dimensions almost surely. Conditional on them, the remaining $r+1$ components of $a$ in an orthonormal basis are independent standard normals. The sum of their squares has a chi-square distribution. Thus This is the projection argument behind the [inverse Wishart calculation](https://arxiv.org/pdf/1903.07571#page=5).
+The other $m-1$ columns span $m-1$ dimensions almost surely. Conditional on them, the remaining $r+1$ components of $a$ in an orthonormal basis are independent standard normals. The sum of their squares has a chi-square distribution. Thus
 $$\kappa(A,\ell)^2\ \overset{d}{=}\ \frac1{\chi^2_{r+1}}.$$
+This is the projection argument behind the [inverse Wishart calculation](https://arxiv.org/pdf/1903.07571#page=5).
 
 | Surplus $r$ | Mean amplification $\mathbb E[\kappa]$ | Mean squared amplification $\mathbb E[\kappa^2]$ |
 |---:|---:|---:|
@@ -505,7 +506,7 @@ Find the amplification $\kappa(A,\ell)$ for the unit targets $e_1=(1,0)^\top$ an
 
 Add a row $(0,1)$ measuring only $x_2$. Call the enlarged matrix $A_{\mathrm{new}}$. With the same bound on the length of the entire error vector, by what factor does the worst-case error for $x_1$ decrease? Explain why the extra row helps.
 
-**(b)** Four families of independent Gaussian sensors must survive two arbitrary erasures. Each family has private dimension $c(\{j\})=3$. Under the model of Chapter 6, use the four singleton cuts in `U.5` to obtain lower bounds on the number of rows needed for almost-sure recovery, finite mean amplification and finite mean squared amplification, all for $K_2$. What further check would establish that these bounds are attainable?
+**(b)** Four families of independent Gaussian sensors must survive two arbitrary erasures. Each family has private dimension 3, meaning three independent directions that no other family can measure. Consider the largest amplification over all unit targets and all choices of two lost rows. Apply the rule at the end of Chapter 6 to one family at a time. How many rows are needed, at least, for almost-sure recovery, a finite mean and a finite mean square? What further check would establish that these bounds are attainable?
 
 <!-- SOLUTION_START: Worked solution to Problem 2.4 -->
 **(a)** The inverse transpose sends $e_1$ to $(1001,-1000)^\top$. For the second target divide the first reading by $\sqrt2$. By Theorem 6.1 (`U.2-L`), the two amplifications are
@@ -520,7 +521,7 @@ Dividing the old amplification by the new gives the reduction factor
 $$\sqrt{\frac{2{,}002{,}001(2+\epsilon^2)}{3+2\epsilon+\epsilon^2}}\approx1{,}154.89.$$
 One simple estimator already explains most of the gain. Use $y_1-y_3$ to cancel $x_2$ directly. It has amplification $\sqrt2$ even when the first two rows coincide. The optimal estimate uses all three rows.
 
-**(b)** Each singleton requires $3+2+\lfloor p\rfloor$ rows. Adding the four disjoint demands gives
+**(b)** Each family requires $3+2+\lfloor p\rfloor$ rows. Adding the four separate demands gives
 
 | Requirement | Rows per family, at least | Total, at least |
 |---|---:|---:|
@@ -528,6 +529,6 @@ One simple estimator already explains most of the gain. Use $y_1-y_3$ to cancel 
 | Finite first moment ($p=1$) | 6 | 24 |
 | Finite second moment ($p=2$) | 7 | 28 |
 
-Check the balanced allocations against every larger cut with positive private dimension. For example, with four mutually orthogonal three-dimensional subspaces spanning $\mathbb R^{12}$, a group of $h$ families has private dimension $3h$. Each balanced allocation supplies $h(3+2+\lfloor p\rfloor)\ge3h+2+\lfloor p\rfloor$, so all three bounds are attained.
+Check the balanced allocations against every larger group of families with positive private dimension. [Study 1](https://localsymmetry.github.io/hidden-information-book/study01.html#sensors-with-different-fields-of-view) proves that passing every such check is enough (`U.5`). For example, with four mutually orthogonal three-dimensional subspaces spanning $\mathbb R^{12}$, a group of $h$ families has private dimension $3h$. Each balanced allocation supplies $h(3+2+\lfloor p\rfloor)\ge3h+2+\lfloor p\rfloor$, so all three bounds are attained.
 <!-- SOLUTION_END -->
 <!-- PROBLEM_END -->

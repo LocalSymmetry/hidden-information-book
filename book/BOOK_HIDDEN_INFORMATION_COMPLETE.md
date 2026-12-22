@@ -1459,7 +1459,7 @@ Hamming distance charges the same amount for a reading off by a millionth and on
 
 ### *Noise in a particular answer and the value of an extra measurement*
 
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[EMPIRICAL]` · `[FAILED GATE]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]`
 
 [Sources and contributions](#section-sources-and-contributions-for-chapter-6)
 
@@ -1545,8 +1545,9 @@ Suppose the rows themselves are random. Draw an $n\times m$ matrix $A$ with inde
 
 To calculate this norm, rotate the coordinates so that $\ell=e_1$. Standard Gaussian rows have the same law after rotation. Write $a$ for the first column of $A$, and project it perpendicular to the other columns to get $a_\perp$. An exact linear estimate of $x_1$ needs weights orthogonal to every other column and must satisfy $u^\top a=1$. On that perpendicular space $u^\top a=u^\top a_\perp$, so the shortest choice is
 $$u=\frac{a_\perp}{\|a_\perp\|_2^2},\qquad \kappa^2=\frac1{\|a_\perp\|_2^2}.$$
-The other $m-1$ columns span $m-1$ dimensions almost surely. Conditional on them, the remaining $r+1$ components of $a$ in an orthonormal basis are independent standard normals. The sum of their squares has a chi-square distribution. Thus This is the projection argument behind the [inverse Wishart calculation](https://arxiv.org/pdf/1903.07571#page=5).
+The other $m-1$ columns span $m-1$ dimensions almost surely. Conditional on them, the remaining $r+1$ components of $a$ in an orthonormal basis are independent standard normals. The sum of their squares has a chi-square distribution. Thus
 $$\kappa(A,\ell)^2\ \overset{d}{=}\ \frac1{\chi^2_{r+1}}.$$
+This is the projection argument behind the [inverse Wishart calculation](https://arxiv.org/pdf/1903.07571#page=5).
 
 | Surplus $r$ | Mean amplification $\mathbb E[\kappa]$ | Mean squared amplification $\mathbb E[\kappa^2]$ |
 |---:|---:|---:|
@@ -1732,7 +1733,7 @@ Find the amplification $\kappa(A,\ell)$ for the unit targets $e_1=(1,0)^\top$ an
 
 Add a row $(0,1)$ measuring only $x_2$. Call the enlarged matrix $A_{\mathrm{new}}$. With the same bound on the length of the entire error vector, by what factor does the worst-case error for $x_1$ decrease? Explain why the extra row helps.
 
-**(b)** Four families of independent Gaussian sensors must survive two arbitrary erasures. Each family has private dimension $c(\{j\})=3$. Under the model of Chapter 6, use the four singleton cuts in `U.5` to obtain lower bounds on the number of rows needed for almost-sure recovery, finite mean amplification and finite mean squared amplification, all for $K_2$. What further check would establish that these bounds are attainable?
+**(b)** Four families of independent Gaussian sensors must survive two arbitrary erasures. Each family has private dimension 3, meaning three independent directions that no other family can measure. Consider the largest amplification over all unit targets and all choices of two lost rows. Apply the rule at the end of Chapter 6 to one family at a time. How many rows are needed, at least, for almost-sure recovery, a finite mean and a finite mean square? What further check would establish that these bounds are attainable?
 
 <details>
 <summary><strong>Worked solution to Problem 2.4</strong></summary>
@@ -1749,7 +1750,7 @@ Dividing the old amplification by the new gives the reduction factor
 $$\sqrt{\frac{2{,}002{,}001(2+\epsilon^2)}{3+2\epsilon+\epsilon^2}}\approx1{,}154.89.$$
 One simple estimator already explains most of the gain. Use $y_1-y_3$ to cancel $x_2$ directly. It has amplification $\sqrt2$ even when the first two rows coincide. The optimal estimate uses all three rows.
 
-**(b)** Each singleton requires $3+2+\lfloor p\rfloor$ rows. Adding the four disjoint demands gives
+**(b)** Each family requires $3+2+\lfloor p\rfloor$ rows. Adding the four separate demands gives
 
 | Requirement | Rows per family, at least | Total, at least |
 |---|---:|---:|
@@ -1757,7 +1758,7 @@ One simple estimator already explains most of the gain. Use $y_1-y_3$ to cancel 
 | Finite first moment ($p=1$) | 6 | 24 |
 | Finite second moment ($p=2$) | 7 | 28 |
 
-Check the balanced allocations against every larger cut with positive private dimension. For example, with four mutually orthogonal three-dimensional subspaces spanning $\mathbb R^{12}$, a group of $h$ families has private dimension $3h$. Each balanced allocation supplies $h(3+2+\lfloor p\rfloor)\ge3h+2+\lfloor p\rfloor$, so all three bounds are attained.
+Check the balanced allocations against every larger group of families with positive private dimension. [Study 1](RESEARCH_COMPANION.md#section-sensors-with-different-fields-of-view) proves that passing every such check is enough (`U.5`). For example, with four mutually orthogonal three-dimensional subspaces spanning $\mathbb R^{12}$, a group of $h$ families has private dimension $3h$. Each balanced allocation supplies $h(3+2+\lfloor p\rfloor)\ge3h+2+\lfloor p\rfloor$, so all three bounds are attained.
 
 </details>
 
@@ -3820,7 +3821,7 @@ As a concrete example, let either of two switches add $0.004$ to 1. Compute each
 
 **(a)** Let $Z\sim\mathcal N(0,I_d)$ with $d=30$. The target is $Y=(\|Z\|^2-d)/\sqrt{2d}$. A team will only test candidates that can be written as $\widehat Y=Z^\top BZ-\operatorname{tr}B$ for a symmetric matrix $B$ of rank at most 3. Use the Eckart–Young theorem to find the smallest population mean squared error and the largest $R^2$ for this class. Give a matrix attaining both.
 
-**(b)** A fraud study has 250,000 transactions from 10,000 customers across four regional banks. It will test five frozen candidates, including a dense neural network and several simpler models. Design the discovery, confirmation and shifted splits. Assume a single valid one-sided concordance test per candidate for Gate II. Give the Bonferroni threshold for a familywise error rate of $0.05$. If all comparisons succeed, how many independent comparisons from the same population would suffice for the adjusted one-sided binomial check? Why include the dense model?
+**(b)** A fraud study has 250,000 transactions from 10,000 customers across four regional banks. It will test five frozen candidates, including a dense neural network and several simpler models. Design the discovery, confirmation and shifted splits. Each candidate gets one valid one-sided test of concordance. It asks whether the predicted and observed differences between two customers have the same sign more than half the time. Give the Bonferroni threshold for a familywise error rate of $0.05$. If all comparisons succeed, how many independent comparisons from the same population would suffice for the adjusted one-sided binomial check? Why include the dense model?
 
 <details>
 <summary><strong>Worked solution to Problem 4.4</strong></summary>
@@ -3831,7 +3832,7 @@ $$\mathbb E[(Y-\widehat Y)^2]=2\|A-B\|_F^2\ge2\sum_{j>r}\sigma_j(A)^2=1-\frac rd
 
 Choose any rank-$r$ orthogonal projector $P$ and take $B=P/\sqrt{2d}$. The error attains the lower bound. At $d=30$, $r=3$ the smallest mean squared error is $0.90$ and the largest $R^2$ is $0.10$.
 
-**(b)** Reserve Bank 4 before fitting anything. Exclude its customers from the other splits, resolving customer identities across banks. Among the remaining customers at Banks 1 through 3, assign about $60\%$ to discovery and $40\%$ to confirmation by a fixed random split of customer IDs. Keep every transaction for a given customer on the same side. Fit and choose candidates entirely within discovery. Check direction and agreement across the three confirmation environments, then evaluate shifted utility at Bank 4.
+**(b)** Reserve Bank 4 before fitting anything. Exclude its customers from the other splits, resolving customer identities across banks. Among the remaining customers at Banks 1 through 3, assign about $60\%$ to discovery and $40\%$ to confirmation by a fixed random split of customer IDs. Keep every transaction for a given customer on the same side. Fit and choose candidates entirely within discovery. Check direction and agreement across the three confirmation environments, then evaluate shifted utility at Bank 4. [Study 2](RESEARCH_COMPANION.md#section-testing-a-feature-after-selecting-it) explains these checks.
 
 Use $0.05/5=0.01$ per candidate. With independent, identically distributed Bernoulli comparisons, require a one-sided 99% Clopper–Pearson lower bound above $0.5$. Do not reuse customers across pairs in that binomial calculation. If tests or sampling units differ, revise the multiplicity and dependence analysis accordingly.
 
@@ -4355,7 +4356,11 @@ The tie distribution below appears in [Jain et al., Appendix D](https://proceedi
 >
 > [Lean · On paper](#section-addresses-and-approximation)
 
-**Proof.** Apply the arithmetic case of [Theorem 14.1](RESEARCH_COMPANION.md#theorem-14-1) with one group containing every answer and one required rival. Here $p$ denotes the original distribution. Only the two largest masses are averaged. $\square$
+**Proof.** Suppose rival $j$ ties or beats the leader. Put $s=p_1+p_j$ and $t=q_1/(q_1+q_j)$, so $t\le1/2$. Grouping answers 1 and $j$, the chain rule for KL gives
+$$D_{\mathrm{KL}}(p\Vert q)\ge p_1\log\frac{p_1}{st}+p_j\log\frac{p_j}{s(1-t)}.$$
+The right side decreases in $t$ up to $p_1/s$, which exceeds $1/2$. The cheapest permitted value is therefore $t=1/2$, at a cost of $p_1\log(2p_1/s)+p_j\log(2p_j/s)$. Its derivative in $p_j$ is $\log(2p_j/s)<0$, so the runner-up is the cheapest rival. Replacing $p_1$ and $p_2$ by their average and leaving every other answer alone attains the bound. $\square$
+
+[Theorem 14.1](RESEARCH_COMPANION.md#theorem-14-1) in the companion prices the loss of several ranks at once, in either direction of KL.
 
 The **decision margin** is the winning score minus its nearest rival. For $p=(0.52,0.45,0.03)$ the distribution $(0.485,0.485,0.03)$ reaches the tie at just 0.00253 nats. If the logits change by $\delta$, any pairwise margin changes by at most $\max_j\delta_j-\min_j\delta_j\le2\|\delta\|_\infty$ (`Q.MARGIN`). These are tests for one distribution or one decision. The mean token KL in the table was measured on a separate set of texts.
 
@@ -4737,7 +4742,7 @@ For equality, let the true costs be $0$ and $2\epsilon$ and the estimated costs 
 
 **(a)** A teacher assigns probabilities $p=(0.55,0.43,0.02)$ to three answers. Find the nearest distribution in forward KL at which answer 2 ties or beats answer 1. Compute the original log-probability margin and the smallest possible $\ell_\infty$ logit change that closes the margin (`Q.KL-FLIP` and `Q.MARGIN`).
 
-**(b)** A two-pass model reads the same index $q_i$ from two tables, $c^A=\mu+v$ and $c^B=\mu-v$. Give a concrete example in which both passes contribute equally and the second table cannot reduce the best loss. Explain this using Theorem 18.1 (`U.L3-A`).
+**(b)** A two-pass model reads the same index $q_i$ from two tables, $c^A=\mu+v$ and $c^B=\mu-v$. Give a concrete example in which both passes contribute equally and the second table cannot reduce the best loss. Explain why.
 
 **(c)** In a different linearized fit, keep $\mu$ fixed and write $L(t)=\|r_0+tDv\|^2$. You measure $L(1)=1.40$, $L(-1)=1.00$ and $L(0)=1.15$. Which table order is better? Is that order at unit magnitude the best possible choice if we can scale $v$ freely?
 
@@ -4750,7 +4755,7 @@ This is a tie. Transferring an arbitrarily small additional mass from answer 1 t
 
 The log-probability margin is $m=\ln(0.55/0.43)\approx0.24613$. Since the difference of two logit changes is at most $2\|\delta\|_\infty$ in magnitude, we need $\|\delta\|_\infty\ge m/2$. Taking $\delta=(-m/2,m/2,0)$ attains the bound, about 0.12307.
 
-**(b)** Let the model return the average of the two table values for each weight. Each output is $(\mu_{q_i}+v_{q_i}+\mu_{q_i}-v_{q_i})/2=\mu_{q_i}$. Hence $D_q=0$, so $D_\perp^\top r=0$ for every residual. No gain is possible.
+**(b)** Let the model return the average of the two table values for each weight. Each output is $(\mu_{q_i}+v_{q_i}+\mu_{q_i}-v_{q_i})/2=\mu_{q_i}$. The offsets cancel, so every choice of $v$ gives the same loss as the tied table $v=0$. No gain is possible. [Theorem 18.1](RESEARCH_COMPANION.md#theorem-18-1) in the companion computes the gain for any fixed list of indices (`U.L3-A`).
 
 **(c)** Subtract the two orders. Their difference $0.40=4\langle r_0,Dv\rangle$ is positive, so swapping the tables reduces the loss from 1.40 to 1.00. Averaging the two losses removes the cross term. This gives $\|Dv\|^2=(1.40+1.00)/2-1.15=0.05$. Thus
 $$L(t)=1.15+0.20t+0.05t^2=0.95+0.05(t+2)^2.$$
@@ -5284,7 +5289,7 @@ With $L=0.7$ and $m=6$, $\eta$ is about $0.0000663$. For scalar values the state
 
 #### What a recurrent layer kept
 
-A trained hybrid model poses a different question. In the reported Qwen3.8-27B experiment, each group of four layers had three GatedDeltaNet layers with recurrent state and one layer with full attention. At a cut in the sequence the researchers varied which states could carry a change from the prefix to the suffix. Chapter 14 describes the precision control for this measurement.
+A trained hybrid model poses a different question. In Qwen3.8-27B, each group of four layers has three GatedDeltaNet layers with recurrent state and one layer with full attention. At a cut in the sequence we varied which states could carry a change from the prefix to the suffix. [Study 2](RESEARCH_COMPANION.md#section-counting-the-cases-the-software-checked) describes the precision control for this measurement, called `Gate 3`.
 
 The [experiment record](#measurements) (`KV-HYBRID-CUT-008`, `EXT-13/14B`, `S.5`) reports 24 WikiText-103 blocks, a cut at 24 and a measured core in FP32. On suffix positions 64 through 127 in a single pass, the recurrent matrices received 83.9% of the measured attribution in block `M_9` and 78.3% in `M_8`. The full-attention cache received 16.1% and 21.5%, respectively.
 

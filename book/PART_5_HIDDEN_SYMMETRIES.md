@@ -388,7 +388,11 @@ The tie distribution below appears in [Jain et al., Appendix D](https://proceedi
 > =p_1\log\frac{2p_1}{p_1+p_2}+p_2\log\frac{2p_2}{p_1+p_2}.
 > $$
 
-**Proof.** Apply the arithmetic case of [Theorem 14.1](https://localsymmetry.github.io/hidden-information-book/study02.html#theorem-14-1) with one group containing every answer and one required rival. Here $p$ denotes the original distribution. Only the two largest masses are averaged. $\square$
+**Proof.** Suppose rival $j$ ties or beats the leader. Put $s=p_1+p_j$ and $t=q_1/(q_1+q_j)$, so $t\le1/2$. Grouping answers 1 and $j$, the chain rule for KL gives
+$$D_{\mathrm{KL}}(p\Vert q)\ge p_1\log\frac{p_1}{st}+p_j\log\frac{p_j}{s(1-t)}.$$
+The right side decreases in $t$ up to $p_1/s$, which exceeds $1/2$. The cheapest permitted value is therefore $t=1/2$, at a cost of $p_1\log(2p_1/s)+p_j\log(2p_j/s)$. Its derivative in $p_j$ is $\log(2p_j/s)<0$, so the runner-up is the cheapest rival. Replacing $p_1$ and $p_2$ by their average and leaving every other answer alone attains the bound. $\square$
+
+[Theorem 14.1](https://localsymmetry.github.io/hidden-information-book/study02.html#theorem-14-1) in the companion prices the loss of several ranks at once, in either direction of KL.
 
 The **decision margin** is the winning score minus its nearest rival. For $p=(0.52,0.45,0.03)$ the distribution $(0.485,0.485,0.03)$ reaches the tie at just 0.00253 nats. If the logits change by $\delta$, any pairwise margin changes by at most $\max_j\delta_j-\min_j\delta_j\le2\|\delta\|_\infty$ (`Q.MARGIN`). These are tests for one distribution or one decision. The mean token KL in the table was measured on a separate set of texts.
 
@@ -693,7 +697,7 @@ For equality, let the true costs be $0$ and $2\epsilon$ and the estimated costs 
 <!-- PROBLEM_START: 5.3 | ★★★ Diagnosis | A tied decision and a table swap -->
 **(a)** A teacher assigns probabilities $p=(0.55,0.43,0.02)$ to three answers. Find the nearest distribution in forward KL at which answer 2 ties or beats answer 1. Compute the original log-probability margin and the smallest possible $\ell_\infty$ logit change that closes the margin (`Q.KL-FLIP` and `Q.MARGIN`).
 
-**(b)** A two-pass model reads the same index $q_i$ from two tables, $c^A=\mu+v$ and $c^B=\mu-v$. Give a concrete example in which both passes contribute equally and the second table cannot reduce the best loss. Explain this using Theorem 18.1 (`U.L3-A`).
+**(b)** A two-pass model reads the same index $q_i$ from two tables, $c^A=\mu+v$ and $c^B=\mu-v$. Give a concrete example in which both passes contribute equally and the second table cannot reduce the best loss. Explain why.
 
 **(c)** In a different linearized fit, keep $\mu$ fixed and write $L(t)=\|r_0+tDv\|^2$. You measure $L(1)=1.40$, $L(-1)=1.00$ and $L(0)=1.15$. Which table order is better? Is that order at unit magnitude the best possible choice if we can scale $v$ freely?
 
@@ -704,7 +708,7 @@ This is a tie. Transferring an arbitrarily small additional mass from answer 1 t
 
 The log-probability margin is $m=\ln(0.55/0.43)\approx0.24613$. Since the difference of two logit changes is at most $2\|\delta\|_\infty$ in magnitude, we need $\|\delta\|_\infty\ge m/2$. Taking $\delta=(-m/2,m/2,0)$ attains the bound, about 0.12307.
 
-**(b)** Let the model return the average of the two table values for each weight. Each output is $(\mu_{q_i}+v_{q_i}+\mu_{q_i}-v_{q_i})/2=\mu_{q_i}$. Hence $D_q=0$, so $D_\perp^\top r=0$ for every residual. No gain is possible.
+**(b)** Let the model return the average of the two table values for each weight. Each output is $(\mu_{q_i}+v_{q_i}+\mu_{q_i}-v_{q_i})/2=\mu_{q_i}$. The offsets cancel, so every choice of $v$ gives the same loss as the tied table $v=0$. No gain is possible. [Theorem 18.1](https://localsymmetry.github.io/hidden-information-book/study11.html#theorem-18-1) in the companion computes the gain for any fixed list of indices (`U.L3-A`).
 
 **(c)** Subtract the two orders. Their difference $0.40=4\langle r_0,Dv\rangle$ is positive, so swapping the tables reduces the loss from 1.40 to 1.00. Averaging the two losses removes the cross term. This gives $\|Dv\|^2=(1.40+1.00)/2-1.15=0.05$. Thus
 $$L(t)=1.15+0.20t+0.05t^2=0.95+0.05(t+2)^2.$$

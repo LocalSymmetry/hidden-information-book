@@ -1,5 +1,6 @@
 """Exercise the generated book with Playwright, Chromium and no external requests."""
 
+from editions import BOOKMARKS, studies
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from math import exp, isclose, sqrt, tanh
@@ -391,6 +392,7 @@ def check_site(browser, origin):
         page.locator(f'.search-item[href$="#fig-{key}"]').wait_for()
     for key, x in EXPERIMENTS.items():
         href = f"ch{x.chapter:02d}.html#fig-{key}"
+        href = BOOKMARKS.get(href, href)
         page.goto(origin + href)
         assert page.locator(f"#fig-{key}.ready").is_visible() and page.locator(".katex").count()
         exercise(page, key)
@@ -407,8 +409,10 @@ def check_site(browser, origin):
 
     chapters = {int(x.number.split(".")[0]) for x in (*DIAGRAMS.values(), *EXPERIMENTS.values())}
     seen = set()
-    for chapter in [0, *sorted(chapters)]:
-        page.goto(origin + (f"ch{chapter:02d}.html" if chapter else "index.html"))
+    pages = ["index.html", *(f"ch{n:02d}.html" for n in sorted(chapters)),
+             "companion.html", *(s["slug"] for s in studies())]
+    for slug in pages:
+        page.goto(origin + slug)
         seen.update(page.locator(".book-figure").evaluate_all("figs => figs.map(f => f.id)"))
         for width, theme, font in ((320, "dark", "sans"), (390, "light", "serif"), (1280, "light", "serif")):
             page.set_viewport_size({"width": width, "height": 850})
@@ -419,7 +423,7 @@ def check_site(browser, origin):
             }""", [theme, font])
             overflow = page.locator("figure, .roadmap").evaluate_all("""figs => figs.filter(
                 f => f.scrollWidth > f.clientWidth + 1).map(f => f.id || f.className)""")
-            assert not overflow, (chapter, width, overflow)
+            assert not overflow, (slug, width, overflow)
     assert seen == {"fig-" + key for key in DIAGRAMS}
     check_recorded_labs(page, origin)
     check_memory_labs(page, origin)

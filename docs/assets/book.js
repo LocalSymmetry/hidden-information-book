@@ -12,6 +12,16 @@
   if (savedFont) htmlEl.setAttribute("data-font", savedFont);
 
   document.addEventListener("DOMContentLoaded", function () {
+    // Old bookmarks may now belong to a different volume. The offline
+    // reader handles these anchors in its iframe navigation instead.
+    function followBookmark() {
+      const a = document.getElementById(location.hash.slice(1));
+      if (a?.matches("a.moved-heading") && location.protocol !== "about:") {
+        location.replace(a.href);
+      }
+    }
+    window.addEventListener("hashchange", followBookmark);
+    followBookmark();
     // The Markdown parser has already located every equation. Scanning the
     // entire page again would turn currency and code samples into math.
     if (window.katex) {

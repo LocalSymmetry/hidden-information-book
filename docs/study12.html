@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="serif">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study 12 · The sign arrives late · Hidden Information</title>
+  <meta name="description" content="The sign arrives late · A controlled test of what a second pass can read">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/figures.css">
+  <script defer src="assets/figures.js"></script>
+  <link rel="stylesheet" href="assets/guides.css">
+  <script defer src="assets/guides.js"></script>
+  <link rel="stylesheet" href="assets/companion.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html" aria-label="Hidden Information home"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link" href="figures.html"><strong>Figures by chapter</strong></a>
+<a class="nav-link" href="glossary.html"><strong>Illustrated glossary</strong></a>
+<a class="nav-link volume" href="companion.html"><strong>Research companion</strong></a>
+<div class="nav-part"><div class="nav-part-title">I · Measurements under noise</div><ul>
+<li><a class="nav-link" href="study01.html"><span class="ch-num">1.</span> Sensor budgets for overlapping families</a></li>
+</ul></div>
+<div class="nav-part"><div class="nav-part-title">II · Evidence for a hidden signal</div><ul>
+<li><a class="nav-link" href="study02.html"><span class="ch-num">2.</span> Evidence for a change of prediction</a></li>
+<li><a class="nav-link" href="study03.html"><span class="ch-num">3.</span> A message that travels between prompts</a></li>
+<li><a class="nav-link" href="study04.html"><span class="ch-num">4.</span> Neurons and the answers they change</a></li>
+</ul></div>
+<div class="nav-part"><div class="nav-part-title">III · What a task forces a network to store</div><ul>
+<li><a class="nav-link" href="study05.html"><span class="ch-num">5.</span> Two readers and a shared bank</a></li>
+<li><a class="nav-link" href="study06.html"><span class="ch-num">6.</span> A change that leaves the other answer alone</a></li>
+<li><a class="nav-link" href="study07.html"><span class="ch-num">7.</span> The cost of keeping a bit editable</a></li>
+<li><a class="nav-link" href="study08.html"><span class="ch-num">8.</span> Noise through a stack or a tree</a></li>
+<li><a class="nav-link" href="study09.html"><span class="ch-num">9.</span> Commands that force a shared path</a></li>
+<li><a class="nav-link" href="study10.html"><span class="ch-num">10.</span> Two reads and a late sign</a></li>
+</ul></div>
+<div class="nav-part"><div class="nav-part-title">IV · Repeated computation</div><ul>
+<li><a class="nav-link" href="study11.html"><span class="ch-num">11.</span> One set of indices for two passes</a></li>
+<li><a class="nav-link active" href="study12.html"><span class="ch-num">12.</span> The sign arrives late</a></li>
+<li><a class="nav-link" href="study13.html"><span class="ch-num">13.</span> One answer key across four passes</a></li>
+<li><a class="nav-link" href="study14.html"><span class="ch-num">14.</span> The last write and the winning answer</a></li>
+</ul></div>
+<a class="nav-link volume" href="index.html"><strong>Practitioner book</strong></a>
+<div class="nav-part"><div class="nav-part-title">Reference</div><ul><li><a class="nav-link" href="feature-roles.html">Research note on feature roles</a></li><li><a class="nav-link" href="records.html">Recorded experiments</a></li><li><a class="nav-link" href="appendix.html">Appendix · Tools and notation</a></li><li><a class="nav-link" href="sources.html">Sources and contributions</a></li><li><a class="nav-link" href="theorems.html">Theorems and proof checks</a></li><li><a class="nav-link" href="negative-results.html">Failed predictions and counterexamples</a></li><li><a class="nav-link" href="evidence.html">Experiments and measurements</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <header class="ch-open"><div class="dial" role="img" aria-label="Study 12 of 14, Part IV"><svg class="dial-svg" viewBox="0 0 180 170" aria-hidden="true" focusable="false"><line class="d-ground" x1="32.0" y1="160.0" x2="170.0" y2="160.0"/><path class="d-arc" d="M170.0 28.0 A132.0 132.0 0 0 0 38.0 160.0"/><line class="d-tick d-tick-part" x1="156.2" y1="28.7" x2="158.0" y2="45.6"/><line class="d-tick" x1="142.6" y1="30.9" x2="144.2" y2="38.7"/><line class="d-tick" x1="129.2" y1="34.5" x2="131.7" y2="42.1"/><line class="d-tick d-tick-part" x1="116.3" y1="39.4" x2="123.2" y2="54.9"/><line class="d-tick" x1="104.0" y1="45.7" x2="108.0" y2="52.6"/><line class="d-tick" x1="92.4" y1="53.2" x2="97.1" y2="59.7"/><line class="d-tick" x1="81.7" y1="61.9" x2="87.0" y2="67.9"/><line class="d-tick" x1="71.9" y1="71.7" x2="77.9" y2="77.0"/><line class="d-tick" x1="63.2" y1="82.4" x2="69.7" y2="87.1"/><line class="d-tick d-tick-part" x1="55.7" y1="94.0" x2="70.4" y2="102.5"/><line class="d-tick" x1="49.4" y1="106.3" x2="56.7" y2="109.6"/><line class="d-tick" x1="44.5" y1="119.2" x2="52.1" y2="121.7"/><line class="d-tick" x1="40.9" y1="132.6" x2="48.7" y2="134.2"/><line class="d-tick d-tick-part" x1="38.7" y1="146.2" x2="55.6" y2="148.0"/><line class="d-shadow" x1="170.0" y1="160.0" x2="39.7" y2="117.7"/><text class="d-part" x="159.3" y="62.6" text-anchor="middle">I</text><text class="d-part" x="138.5" y="67.0" text-anchor="middle">II</text><text class="d-part" x="97.9" y="91.9" text-anchor="middle">III</text><text class="d-part d-part-cur" x="71.5" y="137.6" text-anchor="middle">IV</text><text class="d-ch" x="30.2" y="118.6" text-anchor="middle">12</text><line class="d-rod" x1="170.0" y1="160.0" x2="170.0" y2="16.0"/><circle class="d-foot" cx="170.0" cy="160.0" r="2.5"/></svg></div><div class="page-kicker">Research companion · IV · Repeated computation</div>
+<div class="read-meta">About 5 minutes</div>
+        <h1>Study 12 · The sign arrives late</h1><h3>A controlled test of what a second pass can read</h3></header><details class="outline"><summary>In this study</summary>
+      <nav aria-label="Chapter sections and figures">
+        <ol class="outline-figures"><li><a href="#fig-signs"><b>18.2</b> What changes when we borrow the values?</a></li></ol>
+        <ol><li><a href="#the-information-needed-before-the-sign">The information needed before the sign</a></li><li><a href="#a-fresh-set-of-numbers">A fresh set of numbers</a></li><li><a href="#restoring-the-original-values">Restoring the original values</a></li></ol>
+        <a href="part5-problems.html">Part V practice problems</a>
+      </nav></details><nav class="study-bridge" aria-label="Related chapter"><a href="companion.html">All studies</a><span>·</span><a href="ch18.html">Back to Chapter 18</a></nav><div class="chapter-text"><p>The register experiment in <a href="ch18.html#a-test-on-five-registers">Chapter 18</a> left us without evidence that a new path helped the answers. This study starts with a proposed update and then tests a simpler question. What has to be available before we know whether to add or subtract?</p>
+<p>In our implementation the one-pass network reproduced the original computation bit for bit on the test. Freezing keys and values on the second pass reduced measured transfer between tokens to zero (<code>U.L2-A</code>). A DeltaNet side channel with fixed state size as the sequence grew gave a suffix-transfer score of 0.496, against 0.0183 for the matched KV reference. The channel could carry a signal. Disabling it produced no drop in register accuracy.</p>
+<p>One proposed follow-up, the Anchored Defect-Correction Loop (<code>ADCL</code>), uses</p>
+<div class="math-block">$$h_{s+1}=h_s+\alpha_s\big(F_\theta(h_s)-F_{\theta_0}(h_s)\big).$$</div>
+<p>At <span class="math-inline">$\theta=\theta_0$</span> the correction vanishes. A test would compare the trained update with ordinary fine-tuning and disable the learned correction at inference. Whether it improves multi-step reasoning remains open.</p>
+<h4 id="the-information-needed-before-the-sign">The information needed before the sign</h4>
+<p>In <a href="study10.html#reconstructing-a-shared-path-from-two-reads">Study 10</a> a sign revealed at the last moment told us which cells a machine had to read. Glimmer has many more paths than that machine. We can still use the late sign to test what reaches the answer. If we change what it can read, will it use the change in <strong>two different calculations</strong>?</p>
+<p>Work out the inner sum and stop.</p>
+<div class="math-block">$$
+(125+421)\ \square\ 189
+$$</div>
+<p>In a moment we will fill the square with a minus or a plus. The sum is 546, so the two answers should be 357 and 735. Now borrow part of the attention cache from a second calculation beginning with <span class="math-inline">$484+229$</span>. If the borrowed information replaces 546 by 713 and leaves 189 alone, what should the two answers be?</p>
+<p>We used Muse Glimmer 1.5 30B with its weights frozen. In one group at one block, we could replace the <strong>keys</strong> that help decide which positions get attention, the <strong>values</strong> those positions contribute, or both. The other layers still had the original expression. After processing the last operand, 189, we copied the same cache for the two possible signs.</p>
+<figure class="experiment" id="fig-signs" data-experiment="signs" data-readings="[[357, 735], [357, 735], [524, 902], [357, 735]]" aria-labelledby="signs-title"><figcaption><span class="track-tag">Figure 18.2</span><strong id="signs-title">What changes when we borrow the values?</strong></figcaption><div class="paper-example"><table><thead><tr><th scope="col">Borrowed</th><th scope="col">Minus</th><th scope="col">Plus</th><th scope="col">Midpoint</th><th scope="col">Half gap</th></tr></thead><tbody><tr><th scope="row">Neither</th><td>357</td><td>735</td><td>546</td><td>189</td></tr><tr><th scope="row">Keys</th><td>357</td><td>735</td><td>546</td><td>189</td></tr><tr><th scope="row">Values</th><td>524</td><td>902</td><td>713</td><td>189</td></tr><tr><th scope="row">Both</th><td>357</td><td>735</td><td>546</td><td>189</td></tr></tbody></table></div><p class="static-example">Start with 125 + 421 = 546 and keep the final operand 189. Borrow from 484 + 229 = 713. Without an edit, the minus and plus answers were 357 and 735. Borrowing keys alone or both keys and values gave the same answers. Borrowing only values changed the answers to 524 and 902.</p></figure>
+<p>With <strong>Values</strong>, Glimmer gives <strong>524</strong> for minus and <strong>902</strong> for plus. With <strong>Both</strong>, the old answers, <strong>357</strong> and <strong>735</strong>, come back. Borrowing the keys along with the values undid the change on this example.</p>
+<p>Why ask for both signs? Take the midpoint and half the gap of the answers we got with values alone.</p>
+<div class="math-block">$$
+\frac{902+524}{2}=713,\qquad \frac{902-524}{2}=189.
+$$</div>
+<p>One correct answer could hide a change to both numbers. The pair fixes the inner sum and the last operand under this arithmetic rule. It still leaves open when the addition happened. The model could have kept both inputs and added them later.</p>
+<h4 id="a-fresh-set-of-numbers">A fresh set of numbers</h4>
+<p>On our first addition sample we had predicted at least 72 correct pairs of worked equations when we moved both keys and values. We got 40 out of 144. Asking for just the final number gave 43. Moving values alone gave 109. We froze that comparison and tried 24 fresh families of six pairs each.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" style="text-align:left">What we borrowed in block 38</th><th scope="col" style="text-align:right">Both new answers correct out of 144</th></tr></thead><tbody><tr><td style="text-align:left">Values in group 1</td><td style="text-align:right"><strong>105</strong></td></tr><tr><td style="text-align:left">Keys and values in group 1</td><td style="text-align:right">41</td></tr><tr><td style="text-align:left">Keys alone in group 1</td><td style="text-align:right">0</td></tr><tr><td style="text-align:left">Values in the neighboring group</td><td style="text-align:right">0</td></tr></tbody></table></div>
+<p>Block and group numbers start at zero. Each pair had to give both final numbers on the first line, using the full vocabulary. The unedited model solved 143 of its own 144 pairs and none of the substituted pairs. Values alone won 65 comparisons against the joint edit and lost one. Resampling whole families gave a gain of 44.4 percentage points, with a simultaneous 95% interval of 31.9 to 56.9 points across three planned comparisons.</p>
+<details class="proof-drawer"><summary>Why can borrowing the keys undo the change?</summary><div class="proof-body"><p>For a single attention read at a fixed query, write <span class="math-inline">$A_0,A_1$</span> for the two rows of attention weights and <span class="math-inline">$V_0,V_1$</span> for the two arrays of values. The part of a joint edit missed by adding the two separate effects is</p>
+<div class="math-block">$$
+A_1V_1-A_1V_0-A_0V_1+A_0V_0=(A_1-A_0)(V_1-V_0).
+$$</div>
+<p>That product can have either sign along the direction the next layer needs. On the fresh sample the mean first-token logit margin for the substituted answer over the original was <span class="math-inline">$-78.18$</span> unedited, <span class="math-inline">$-73.06$</span> with keys, <span class="math-inline">$49.01$</span> with values and <span class="math-inline">$-6.64$</span> with both. The mixed difference of these downstream margins is about <span class="math-inline">$-60.77$</span>. This includes later nonlinear computation. It is a different measurement from the identity for a single read.</p></div></details>
+<h4 id="restoring-the-original-values">Restoring the original values</h4>
+<p>If the decoder had already saved everything it needed elsewhere, restoring the original values just before the sign should leave the new answers intact. We tried that and the reverse intervention.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" style="text-align:left">Borrowed while reading the last operand</th><th scope="col" style="text-align:left">Borrowed from the sign onward</th><th scope="col" style="text-align:right">Pairs correct</th></tr></thead><tbody><tr><td style="text-align:left">No</td><td style="text-align:left">No</td><td style="text-align:right">0</td></tr><tr><td style="text-align:left">Yes</td><td style="text-align:left">No</td><td style="text-align:right">0</td></tr><tr><td style="text-align:left">No</td><td style="text-align:left">Yes</td><td style="text-align:right">105</td></tr><tr><td style="text-align:left">Yes</td><td style="text-align:left">Yes</td><td style="text-align:right">105</td></tr></tbody></table></div>
+<p>The last two settings solved the same pairs. Whatever remained from earlier access was insufficient on its own. In a separate test, changing only the two numeral positions throughout reproduced all 288 output sequences of the full value edit, including the mistakes. We have yet to combine that position restriction with the timing restriction.</p>
+<p>We then replaced the inner addition by multiplication. On two-digit factors the untouched model solved 144 pairs, and the value edit transferred only 16. The information came from a supplied second calculation. This experiment shows how Glimmer used it on these prompts. Whether an extra pass can produce the useful information on its own remains open.</p>
+<p><a href="records.html#glimmer-before-the-sign">Check the recorded pairs</a>. The first pair gives a test for any proposed summary of this cache. A summary that answers <span class="math-inline">$546-189$</span> correctly can still fail on <span class="math-inline">$546+189$</span>. For example, storing only the difference 357 leaves the same record for <span class="math-inline">$500-143$</span>. Yet the sums are 735 and 643. At the moment the cache is compressed, which questions are still possible?</p></div>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="study11.html"><span class="pager-dir">← Previous</span><span class="pager-title">Study 11 · One set of indices for two passes</span></a>
+        <a class="pager-card next" href="study13.html"><span class="pager-dir">Next →</span><span class="pager-title">Study 13 · One answer key across four passes</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="companion.html">Research companion</a> · <a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

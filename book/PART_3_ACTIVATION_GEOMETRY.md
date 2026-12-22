@@ -7,7 +7,7 @@ Two samples can have the same mean before a neuron processes them and different 
 ## Chapter 7 · ReLU, Sigmoid, and the Shapes They Can Detect
 ### *Lines, rays and antipodal pairs*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
 
 [Sources and contributions](#sources-and-contributions-for-chapter-7)
 
@@ -23,7 +23,7 @@ $$\tanh(1)-2\tanh(2)+\tanh(3)\approx-0.1714.$$
 
 All three inputs lie on the same ray. ReLU is linear along that ray. The three tanh values lie on a curve that bends between 1 and 3.
 
-#### What does it mean to see a difference?
+#### Comparing two signed populations
 
 Give each input a signed mass. In our example, subtracting the second batch's counts from the first gives $t_1=1$, $t_2=-2$, $t_3=1$. Using frequencies would divide each mass by two and leave the zero tests unchanged.
 
@@ -67,7 +67,7 @@ For SiLU, $\phi(s)=s\sigma(s)$. The sum of its two values at $\pm s$ is $s\tanh(
 
 #### From pairs to lines
 
-ReLU splits into $|s|/2+s/2$. The linear term contributes $w^\top M_1/2$ across the entire sample. On a line $L$ through zero choose either unit direction $u_L$. For $v\in L$, $|w^\top v|=\|v\|\,|w^\top u_L|$. All the radii on that line therefore enter through a single number,
+ReLU splits into $|s|/2+s/2$. The linear term contributes $w^\top M_1/2$ across the entire sample. On a line $L$ through zero choose either unit direction $u_L$. For $v\in L$, $|w^\top v|=\|v\|\,|w^\top u_L|$. All the radii on that line therefore enter through a single number, The linear-plus-even restriction also holds for the output of a whole bias-free hidden layer, as [Zhang, Saxe and Latham](https://arxiv.org/pdf/2406.12615#page=4) show.
 
 $$R_L=\sum_{v\in L}\|v\|t_v,\qquad \mathcal O_{\rm ReLU}(t)(w)=\frac12\left(w^\top M_1+\sum_L R_L|w^\top u_L|\right).$$
 
@@ -95,6 +95,14 @@ The ring and the triangles reverse the roles of tanh and SiLU. Suppose one pair 
 
 **What we contribute.** We put these restrictions in the same signed-mass test. The ring and the balanced ray let a reader check separately which antipodal sums, differences and radial moments a neuron can see.
 
+| Result | Earlier mathematics | What we work out here |
+|---|---|---|
+| ReLU and reflection | [Zhang, Saxe and Latham, Theorem 1](https://arxiv.org/pdf/2406.12615#page=4) | A first moment across lines and an absolute radial moment on each line |
+| SiLU and GELU | [Sigmoid weighting](https://arxiv.org/pdf/1702.03118#page=1) and [normal weighting](https://arxiv.org/pdf/1606.08415#page=2) | An odd part shared by both activations and two even parts that differ |
+| Reading a distribution | [Tanh identifiability](https://doi.org/10.1016/S0893-6080%2805%2980037-1) | Compare a contrast that cancels within every antipodal pair with one that cancels across pairs |
+
+[Derivations and checks for Chapter 7](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/07.md)
+
 ##### Earlier and related work
 
 - [Héctor J. Sussmann (1992), Uniqueness of the weights for minimal feedforward nets with a given input-output map](https://doi.org/10.1016/S0893-6080%2805%2980037-1). The main theorem identifies irreducible single-hidden-layer tanh networks up to sign changes and permutations. Reading the signed input points as neuron weights gives the antecedent for tanh contrasts. The logistic case follows by centering and rescaling.
@@ -108,7 +116,7 @@ The ring and the triangles reverse the roles of tanh and SiLU. Suppose one pair 
 ## Chapter 8 · A General Theory of What an Activation Can See
 ### *How an activation groups directions, radii and opposite points*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
 
 [Sources and contributions](#sources-and-contributions-for-chapter-8)
 
@@ -118,15 +126,15 @@ Place four points on the unit circle, one at each compass point. Give the east a
 
 The ReLU reading is $|w_1|-|w_2|$. A diagonal weight gives zero, but a horizontal one need not. Even when the radii agree, the directions can matter.
 
-#### Which points belong together?
+#### Points on a common line
 
 Draw a line through a point and the origin. Choosing one side of zero picks out a ray. Fixing a distance on the line picks out an antipodal pair. Each choice gives a different way to group signed masses.
 
 <!-- FIG:geometry_key -->
 
-Try the [five patterns](#which-contrasts-does-each-activation-see) or go straight to the [geometric table](#how-can-we-design-a-contrast-that-a-probe-will-miss). To derive the grouping from the curve, we will first compare lines, then compare radii on one line. These two steps form the geometric part of the General Activation Structure Theorem (`ACT.MASTER`).
+Try the [five patterns](#the-activation-table) or go straight to the [geometric table](#building-a-contrast-that-disappears). To derive the grouping from the curve, we will first compare lines, then compare radii on one line. These two steps form the geometric part of the General Activation Structure Theorem (`ACT.MASTER`).
 
-#### Can contributions from different lines cancel?
+#### Cancellation between lines
 
 Group the nonzero points of a finite set $V\subset\mathbb R^d$ by their $q$ distinct lines through the origin. Pick a unit direction $u_\ell$ on each line. At each represented radius $r>0$ use the sum and difference
 
@@ -139,6 +147,8 @@ $$h_{\ell,+}(s)=\sum_r p_{\ell r} f_+(rs),\qquad h_{\ell,-}(s)=\sum_r d_{\ell r}
 Each term $h_{\ell,\pm}(w^\top u_\ell)$ is a ridge function of the weight. A step perpendicular to $u_\ell$ leaves that whole term unchanged. With two lines, step perpendicular to the first. The second coordinate can change by any amount. If the two functions always sum to zero, the second function must be constant. It vanishes at zero, so it vanishes everywhere. The same holds for the first.
 
 With three lines the answer changes. For instance, put unit masses at $(1,0),(0,1),(-1,-1)$. Under the identity activation, the three projections $w_1,w_2,-w_1-w_2$ cancel for every $w$ even though each is nonzero for some $w$. The next theorem bounds the degree of any such cancellation.
+
+The step from many lines to a degree bound is a [ridge-function uniqueness result](https://doi.org/10.1016/j.indag.2012.10.004). Our question is what can still cancel once each line has passed that test.
 
 > **Theorem 8.1 (Exact activation quotient, `ACT.1`).** For continuous $\phi$ and all weights $w\in\mathbb R^d$, a contrast is silent precisely when these three tests hold.
 > 1. The constant contribution $\phi(0)M_0$ is zero.
@@ -175,6 +185,8 @@ $$f(s)=\sum_{n=0}^N c_n s^n+o(s^N)\qquad(s\downarrow 0).$$
 
 Smoothness up to zero from the right suffices. The series need never converge to $f$. For instance, $e^{-1/s^2}$ extended by zero at the origin has every $c_n=0$.
 
+For an analytic activation, infinitely many nonzero coefficients can certify independence. [Zhang, Zhang and Luo](https://arxiv.org/pdf/2309.00508#page=13) use this kind of test. The flat example above has no such coefficients. We will need a second argument.
+
 > **Theorem 8.2 (One-sided dilation rigidity, `ACT.1g+`, `ACT.1g++`, `ACT.ORDINARY`).** Let $f$ be continuous on $[0,\infty)$ and have a complete integer-power expansion at $0^+$. Either one polynomial agrees with $f$ on the entire half-line, or $f$ is DIP there.
 
 The odd part of tanh is tanh itself. It is smooth, bounded and nonconstant, so it cannot be a polynomial on the half-line. As a result, all antipodal differences must vanish in a silent contrast. The same argument works for the centered sigmoid. For SiLU, the even part is $s\tanh(s/2)/2$. It approaches $s/2$ with an error tending to zero as $s\to\infty$. A polynomial doing this would have to equal $s/2$ everywhere. It differs already at 1, so all antipodal sums must vanish.
@@ -191,7 +203,7 @@ Choose $N$ large enough that $\gamma=\sum_{i<m}|b_i|\rho_i^N<1$. For any $R>0$, 
 The Lean file checks the largest-radius limit argument, the choice of contraction degree and the final contraction in `largest_dilation_eventually_nonzero`, `exists_contraction_degree` and `flat_dilation_contraction_zero`. The argument matching the asymptotic coefficients is given here.
 <!-- PROOF_END -->
 
-#### What if the half-line curve is a polynomial?
+#### Polynomial profiles on a half-line
 
 Take the power $s^j$ on $s\ge 0$. Extending it with the same parity as $j$ gives an ordinary polynomial on $\mathbb R$. Its coefficient tests the global polynomial moment $M_j=\sum_v t_v v^{\otimes j}$. Extending it with the opposite parity gives a change of formula at zero. For example, extending $s$ evenly gives $|s|$, and extending $s^2$ oddly gives $s|s|$.
 
@@ -207,7 +219,7 @@ Consider one parity on one line with $m$ distinct positive radii. The $k$ distin
 A polynomial with $n$ nonzero monomials has at most $n-1$ distinct positive roots. Divide out the lowest power. The remaining polynomial has a nonzero constant, so differentiating leaves $n-1$ monomials. Rolle's theorem puts a derivative root between each consecutive pair of roots. Induction from a single monomial gives the bound.
 <!-- PROOF_END -->
 
-#### Which contrasts does each activation see?
+#### The activation table
 
 <!-- FIG:activation_atlas -->
 
@@ -236,7 +248,7 @@ Count the distinct rows. Squared ReLU, SwiGLU and ELU share one row, and exponen
 A new pattern might separate probes that agree here. [Chapter 9](https://localsymmetry.github.io/hidden-information-book/ch09.html#can-the-swiglu-and-elu-rows-disagree) constructs two such patterns for the three-way tie.
 <!-- PROOF_END -->
 
-#### How can we design a contrast that a probe will miss?
+#### Building a contrast that disappears
 
 Take the squared ReLU. Put four units of mass at $u$ and subtract one at $2u$. For any weight $w$, write $s=w^\top u$. The reading is
 $$4\max(s,0)^2-\max(2s,0)^2=0.$$
@@ -248,7 +260,7 @@ For instance, the same two points give a single ReLU the reading $4\max(s,0)-\ma
 
 To test a probe, subtract the two lists of masses. If every quantity the probe keeps vanishes on the difference, the two lists give identical readings. Conversely, if the readings agree, Theorem 8.1 and the one-line tests force every listed quantity to agree. The two-layer, gated and variable-bias cases use the constructions in [Chapter 9](https://localsymmetry.github.io/hidden-information-book/ch09.html).
 
-#### How many independent readings are there?
+#### Counting independent readings
 
 Take the seven points $V_7=\{-3,-2,-1,0,1,2,3\}$. Each weight gives a vector of seven responses. The **rank** is the dimension of the span of these vectors. On any fixed set it equals the number of independent linear measurements kept by that family in Figure 8.4. Other point sets can give different ranks.
 
@@ -300,7 +312,7 @@ For a second example with total mass zero, put masses $+2,-2,-1,+1$ at $1,-1,2,-
 
 If all the sums $P_v$ vanish, the total mass reduces to $t_0$. This explains the extra condition for Softplus, whose value at zero is $\log 2$. Lean checks this implication in `origin_vanish_of_antipodal_sum`.
 
-#### Where can the smoothness test fail?
+#### The smoothness assumption
 
 The curve $s^2\log s$ extends continuously to zero with value zero, but the logarithm prevents an expansion through order two. The curves $s^2$ and $s^2\log s$ for $s>0$ span a two-dimensional space closed under dilation. For example, changing $s$ to $2s$ gives $4s^2\log s+4(\log 2)s^2$ for the second curve. This is an Euler–Cauchy module.
 
@@ -348,6 +360,14 @@ The weights matter too. Restrict a sine probe on the integers to weights in $\pi
 
 **What we contribute.** We organize the finite-set kernel by parity, radius and the tensor moments that can cancel across lines. Theorem 8.2 gives a useful further test. One nontrivial relation among positive dilates modulo polynomials forces a continuous profile with a full integer-power expansion at zero to be polynomial everywhere on the half-line.
 
+| Result | Earlier mathematics | What we work out here |
+|---|---|---|
+| [8.1](#theorem-8-1) | [Pinkus, Proposition 3.1](https://doi.org/10.1016/j.indag.2012.10.004) and [Buhmann and Pinkus](https://doi.org/10.1006/aama.1998.0623) | Classify all silent contrasts by line, parity and a final tensor test |
+| [8.2](#theorem-8-2) | [Analytic coefficients](https://arxiv.org/pdf/2309.00508#page=13) and [independence in a continuous integrable class](https://arxiv.org/pdf/1210.6825#page=13) | Allow a polynomial right side and a full one-sided expansion, even with all coefficients zero |
+| Finite span | [Anselone and Korevaar](https://doi.org/10.1090/S0002-9939-1964-0169048-7) | Change variables from radius to log radius before applying the translation theorem |
+
+[Derivations and checks for Chapter 8](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/08.md)
+
 ##### Earlier and related work
 
 - [Martin D. Buhmann and Allan Pinkus (1999), Identifying Linear Combinations of Ridge Functions](https://doi.org/10.1006/aama.1998.0623). The uniqueness argument for sums of ridge functions gives the polynomial ambiguity behind ACT.1a. Here the directions are input lines and the variable is the neuron weight.
@@ -364,7 +384,7 @@ The weights matter too. Restrict a sine probe on the integers to weights in $\pi
 ## Chapter 9 · What Biases and Gates Change
 ### *Moving the hinge, multiplying features and adding a layer*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
 
 [Sources and contributions](#sources-and-contributions-for-chapter-9)
 
@@ -372,7 +392,7 @@ Return to the two batches $(1,3)$ and $(2,2)$. A ReLU at zero gives the same ave
 
 Could we have reached the same result by stacking more ReLU layers with no bias? What if we multiplied the original output by $x$? The answers depend on which parts of the input geometry these operations preserve.
 
-#### Why does a variable bias separate points?
+#### Moving a threshold between two projections
 
 Appending one coordinate lets us write the affine input as a dot product,
 
@@ -384,7 +404,7 @@ Each lifted line now contains just one data point. A continuous nonpolynomial ac
 
 $$\bigcap_{b\in\mathbb R} K_{\phi(\cdot+b)}(V)=\{0\}.$$
 
-This conclusion allows the weights and biases to vary independently. It says that for each nonzero contrast some choice of parameters works.
+This conclusion allows the weights and biases to vary independently. It says that for each nonzero contrast some choice of parameters works. It also follows on finite sets from the [nonpolynomial approximation theorem](https://doi.org/10.1016/S0893-6080%2805%2980131-5). Fixing the bias changes the question.
 
 #### Does a single fixed bias suffice?
 
@@ -410,7 +430,7 @@ Suppose one profile $f$ fails DIP. There are distinct positive $r_i$ and a nontr
 After combining equal radii, the new coefficients sum to zero because the product contains $D_2-I$. For an even profile, split each coefficient equally between the two ends of its diameter. For an odd profile, put half at one end and its negative at the other. These masses have zero total, the other parity cancels and the selected profile gives zero. Separation therefore fails on the constructed set. A particular prescribed set may still admit separation.
 <!-- PROOF_END -->
 
-#### Which differences can a gate reveal?
+#### The extra measurement supplied by a gate
 
 First try a multiplication on the opening example. Along the positive ray, $x\operatorname{ReLU}(x)=x^2$. The signed reading changes from $1-4+3=0$ to $1-8+9=2$.
 
@@ -424,7 +444,7 @@ $$P_v(g_u\odot t)=(u^\top v)D_v(t),\qquad D_v(g_u\odot t)=(u^\top v)P_v(t).$$
 
 Its first moment is $M_1(g_u\odot t)=M_2(t)u$, where $M_2(t)=\sum_v t_v vv^\top$. More generally, a linear gate contracts one index of the next higher moment with $u$.
 
-A bias-free SwiGLU unit multiplies SiLU by this linear gate. GEGLU uses GELU in its place. The ungated families test $P$ and $M_1$. With $u$ and $w$ varying independently, their gated versions therefore test $D$ and $M_2$. For a single fixed $u$ the weaker conditions $(u^\top v)D_v=0$ for every pair and $M_2u=0$ suffice and are necessary.
+A bias-free SwiGLU unit multiplies SiLU by this linear gate, as in [Shazeer’s formulas](https://arxiv.org/pdf/2002.05202#page=2). GEGLU uses GELU in its place. The ungated families test $P$ and $M_1$. With $u$ and $w$ varying independently, their gated versions therefore test $D$ and $M_2$. For a single fixed $u$ the weaker conditions $(u^\top v)D_v=0$ for every pair and $M_2u=0$ suffice and are necessary.
 
 What if the network keeps both the ungated and gated features? Suppose an antipodal pair passes the two sum tests $P_v(t)=P_v(g\odot t)=0$. When can either mass be nonzero?
 
@@ -462,7 +482,7 @@ $$K_{\rm ELU}\subsetneq K_{\rm SwiGLU}\subsetneq K_{\rm ReLU^2}.$$
 ELU misses only the origin, which both other families miss too. Any contrast silent for SwiGLU has $M_2=0$ and every $D_v=0$, so it passes both tests for squared ReLU. The two examples show that neither inclusion can be reversed.
 <!-- PROOF_END -->
 
-#### How much does a second hidden layer buy?
+#### A second hidden layer
 
 One ReLU layer missed the two triangles in [Figure 7.3](https://localsymmetry.github.io/hidden-information-book/ch07.html#fig-geometry). A second layer can distinguish them. It can make a narrow sector that contains just the vertex $(1,0)$.
 
@@ -496,6 +516,15 @@ These are existence results. A very small positive bias suffices for the ReLU ar
 
 **What we contribute.** We use signed masses to compare a fixed shift with variable bias and a fixed gate with an entire family of linear gates. Pairing a first-layer feature with its reflected feature also gives a short separation proof for two bias-free SiLU or GELU layers.
 
+| Result | Earlier mathematics | What we work out here |
+|---|---|---|
+| Variable bias | [Leshno and colleagues](https://doi.org/10.1016/S0893-6080%2805%2980131-5) | Lift the finite point set by one coordinate |
+| Fixed shift | [Ridge uniqueness](https://doi.org/10.1016/j.indag.2012.10.004) | Test both parity profiles and the value at the origin |
+| Linear gate | [GLU](https://proceedings.mlr.press/v70/dauphin17a/dauphin17a.pdf) and [SwiGLU](https://arxiv.org/pdf/2002.05202#page=2) | Identify the antipodal sums and moments that change after gating |
+| Depth | [Positive homogeneity](https://arxiv.org/pdf/2308.02836#page=6) | Isolate a chosen ray with a finite two-layer network |
+
+[Derivations and checks for Chapter 9](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/09.md)
+
 ##### Earlier and related work
 
 - [Moshe Leshno, Vladimir Ya. Lin, Allan Pinkus and Shimon Schocken (1993), Multilayer feedforward networks with a nonpolynomial activation function can approximate any function](https://doi.org/10.1016/S0893-6080%2805%2980131-5). The main density theorem with variable thresholds implies separation on any finite set for continuous nonpolynomial activations. With only finitely many points, a dense linear subspace of the response vectors already spans the whole space.
@@ -509,7 +538,7 @@ These are existence results. A very small positive bias suffices for the ReLU ar
 ## Chapter 10 · Why a Tiny Direction Can Dominate a Network
 ### *Probe gain, rare inputs, small biases and RMSNorm*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
 
 [Sources and contributions](#sources-and-contributions-for-chapter-10)
 
@@ -517,7 +546,7 @@ Give a ReLU a fixed bias of $0.01$. Try weights $0,\pm0.02,\pm0.04,\ldots$ on th
 
 Chapter 9 says a separating weight exists. To find it we need to know how wide a range of weights works. To use it on noisy data we also need to know how large the response is relative to variation in the measurements.
 
-#### How narrow is the useful interval?
+#### The width of the useful interval
 
 For $b>0$ write $w=-bu$. The signed reading from the three points is
 
@@ -534,6 +563,8 @@ As $u$ increases the three arguments cross zero at $1/3$, $1/2$ and 1. Checking 
 
 The reading is a triangle of height $b/2$ over $-b<w<-b/3$. For a uniform draw from $[-1,1]$ and $0<b\le1$, the chance of hitting it is $b/3$. At $b=0.01$ that is one draw in 300 on average. A grid can miss it indefinitely.
 
+If the weights are drawn independently, the chance that all $m$ miss is $(1-b/3)^m$. At $b=0.01$ it takes 898 draws to get the miss probability below 5%. A fixed grid can keep missing forever.
+
 Halve $b$. What happens to the mean square of the raw reading under the same uniform draw?
 
 <!-- PROOF_START: Integrate the two sides of the triangle -->
@@ -549,7 +580,7 @@ $$\mathbb E_w |A_b t(w)|^2=\frac{b^3}{2}(I_1+I_2)=\frac{b^3}{36}.$$
 The root mean square is $b^{3/2}/6$. This calculation uses the signed counts $(1,-2,1)$. Using the difference of the two averages would halve the reading.
 <!-- PROOF_END -->
 
-#### How much of the target does one probe capture?
+#### Best fit with one probe
 
 If we multiply every observation from a probe by 10, its covariance with the target scales by 10 and its variance by 100. Squared correlation stays fixed. We use this **normalized gain** to compare probes measured in different units.
 
@@ -612,9 +643,9 @@ The odd probe $\tanh(aX)$ has squared correlation $(\mathbb E\tanh(a|X|))^2/\mat
 
 At slope one and $R=100$ the ratio is about 50. Change the target to centered magnitude and the same tanh probe has correlation zero by symmetry. ReLU still responds. [Problem 3.3](https://localsymmetry.github.io/hidden-information-book/part3-problems.html#problem-3-3) computes both comparisons.
 
-#### Why does a small key turn so far?
+#### The turn of a short key
 
-A different normalization occurs inside networks such as Qwen3. For a key $k$ in dimension $d$, write RMSNorm before its learned gains as
+[Qwen3](https://arxiv.org/pdf/2505.09388#page=3) normalizes queries and keys. This is a different use of normalization from standardizing an entire feature across inputs. For a key $k$ in dimension $d$, write RMSNorm before its learned gains as
 
 $$N(k)=\frac{k}{r(k)},\qquad r(k)=\sqrt{\|k\|_2^2/d+\epsilon}.$$
 
@@ -631,6 +662,14 @@ A learned gain vector $\gamma$ changes the derivative to $\operatorname{diag}(\g
 #### Sources and contributions for Chapter 10
 
 **What we contribute.** We compare the same probes on three-point targets and a symmetric outlier mixture, then contrast continuous weights with a finite grid in a seven-point ReLU example. These calculations distinguish a weak but visible contrast from a contrast lost by discretization.
+
+| Result | Earlier mathematics | What we work out here |
+|---|---|---|
+| Narrow response | [Random feature sampling](https://jmlr.org/papers/v18/15-178.html) | Compute the hit probability and integrated square of one contrast |
+| Three-point targets | [Odd and even components](https://arxiv.org/pdf/2406.12615#page=4) | Compare squared correlations for slope, bend and endpoint |
+| Normalized keys | [RMSNorm, Eq. 4](https://arxiv.org/pdf/1910.07467#page=3) and [Qwen3, §2](https://arxiv.org/pdf/2505.09388#page=3) | Separate tangential changes from radial changes |
+
+[Derivations and checks for Chapter 10](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/10.md)
 
 ##### Earlier and related work
 
@@ -659,7 +698,7 @@ $$H(s)=(1-s)_+-2(2-s)_++(3-s)_+=(1-|s-2|)_+.$$
 
 Direct substitution for the square function confirms the prediction in the figure, $1^2-2(2^2)+3^2=2$. For a curve whose second derivative varies across the tent, we must weight each strip of area separately.
 
-#### Why does area times curvature work?
+#### Area weighted by curvature
 
 Choose a direction $w$ and project each input to $z=w^\top x$. Denote the resulting signed masses by $\nu_w$. For finite data, integrating against $\nu_w$ means summing with those weights. Suppose the total mass and first projected moment vanish,
 
@@ -693,7 +732,7 @@ Move the three points two units left without changing their masses. What happens
 The tent becomes $(1-|s|)_+$. Its product with the odd tanh curvature is odd, so the integral is zero. ReLU samples the peak and gives 1. Direct evaluation at $-1,0,1$ agrees. An odd signed contrast with zero first moment has a different property. It gives zero against ReLU because the $|s|/2$ part cancels in opposite pairs and the $s/2$ part sums to zero.
 <!-- PROOF_END -->
 
-#### Which degrees occur on a Gaussian input?
+#### Degrees under a Gaussian input
 
 When the inputs follow a known probability law, we can ask how a feature correlates with particular targets. For $X\sim\mathcal N(0,I_d)$ and $\|w\|=1$, the projection $Z=w^\top X$ is standard normal. Its first three orthonormal Hermite polynomials are
 
@@ -716,8 +755,10 @@ Odd derivatives at zero vanish. Expand $e^{-z^2/2}$ to read off the even derivat
 
 $$c_{2m}=\frac{(-1)^{m-1}(2m-3)!!}{\sqrt{2\pi(2m)!}}.$$
 
-The double factorial multiplies the positive odd integers through $2m-3$, with empty product 1. Stirling's formula gives $|c_{2m}|\asymp m^{-5/4}$. The constant term is $\mathbb E Z_+=1/\sqrt{2\pi}$.
+The double factorial multiplies the positive odd integers through $2m-3$, with empty product 1. Stirling's formula gives $|c_{2m}|\asymp m^{-5/4}$. The constant term is $\mathbb E Z_+=1/\sqrt{2\pi}$. The formula and decay rate appear in [Zhou and Ge, Lemma A.1](https://proceedings.neurips.cc/paper_files/paper/2024/file/527d9d8f89aec80d634e366a97f49ba8-Paper-Conference.pdf#page=14).
 <!-- PROOF_END -->
+
+[Goel and colleagues, Remark A.11](https://arxiv.org/pdf/2006.12011#page=23) report numerical evidence for the odd sigmoid coefficients and leave their nonvanishing unproved there. The next calculation determines their signs.
 
 <!-- PROOF_START: Why every odd sigmoid coefficient is nonzero -->
 Odd symmetry after centering rules out even degrees. To check the odd degrees we use a Fourier integral. With $\widehat f(\xi)=\int e^{-i\xi x}f(x)\,dx$, substitute $u=\sigma(x)$. The beta integral gives
@@ -733,7 +774,7 @@ The integral is strictly positive, so each odd coefficient is nonzero. Since $\t
 
 Whitening alone sets the covariance. A fair random sign already has mean zero and variance one, yet $X^2=1$ identically. Its second Hermite direction vanishes. For binary inputs we return to the Walsh basis from [Chapter 4](https://localsymmetry.github.io/hidden-information-book/ch04.html).
 
-#### How does a gate change a three-way interaction?
+#### A gate and a three-way interaction
 
 On the uniform binary cube each $X_i$ is an independent random sign. The Walsh coefficient for a set $S$ is the average of the feature times $\chi_S(X)=\prod_{i\in S}X_i$. Averaging over one sign with its multiplier takes a finite difference,
 
@@ -799,6 +840,14 @@ Only the SiLU argument was scaled. Multiplying the $X_1$ branch by $a$ as well w
 #### Sources and contributions for Chapter 11
 
 **What we contribute.** We use the hinge, Hermite and Walsh representations to ask which contrast a probe can detect. In the eight-row example, multiplying by a known parent variable changes the leading power of the raw parity coefficient from cubic for tanh to quadratic for the specified gated probe.
+
+| Result | Earlier mathematics | What we work out here |
+|---|---|---|
+| Curvature | [Peano’s integral formula, historical account](https://dolecki.perso.math.cnrs.fr/dolecki_greco_pro_Peano_II.pdf#page=11) | Turn a balanced projected contrast into an area calculation |
+| Gaussian inputs | [Normalized Hermite basis](https://arxiv.org/pdf/1602.05897#page=15) and [ReLU coefficients](https://proceedings.neurips.cc/paper_files/paper/2024/file/527d9d8f89aec80d634e366a97f49ba8-Paper-Conference.pdf#page=14) | Use the sign of the Fourier transform of the logistic density |
+| Binary inputs | [O’Donnell, Proposition 2.19](https://arxiv.org/pdf/2105.10386#page=47) | Evaluate one coefficient with and without an observed factor |
+
+[Derivations and checks for Chapter 11](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/11.md)
 
 ##### Earlier and related work
 

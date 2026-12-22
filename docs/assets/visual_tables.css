@@ -401,3 +401,50 @@
   .activation-reference th, .activation-reference td { padding-block: 5px; line-height: 1.18; }
   .activation-reference svg { width: 70px; max-height: 48px; }
 }
+
+/* Unnumbered worked examples beside the two short calculations. */
+.prose figure.practice-table {
+  margin: 1.55em 0;
+  padding: 1.05em 0;
+  font-variant-numeric: lining-nums tabular-nums;
+  border-block: 1px solid var(--rule);
+  break-inside: avoid;
+}
+.prose .practice-table figcaption {
+  font: 600 1.09em/1.27 var(--font-serif); color: var(--ink); margin: 0 0 .75rem;
+}
+.prose .practice-table p { margin: .4em 0; line-height: 1.38; }
+.seat-key { display: flex; gap: .8em; flex-wrap: wrap; font: 500 .92em/1.4 var(--font-sans); }
+.seat-key span:first-child, .seat-grid .round-0 span, .mix-values span:first-child { color: var(--green); }
+.seat-key span:nth-child(2), .seat-grid .round-1 span, .mix-values span:nth-child(3) { color: var(--violet); }
+.seat-grid { width: 100%; border-collapse: collapse; }
+.seat-grid thead th, .seat-grid tbody th { font-weight: 500; color: var(--slate); }
+.seat-grid tbody b { display: inline-block; min-width: 2.5em; text-align: end; font-size: 1.15em; }
+.seat-grid tbody td { border: 1px solid var(--rule); }
+.seat-grid .round-0 { background: var(--mist); }
+.seat-grid .round-1 { background: var(--violet-tint); }
+.seat-grid .round-2 { border: 1px dashed var(--slate); }
+.seat-grid .unexpected-score b { text-decoration: underline; text-decoration-color: var(--red-orange); text-underline-offset: .17em; }
+.mix-plane, .mix-values, .mix-costs { display: grid; align-items: center; gap: .5em 1em; }
+.mix-plane { grid-template-columns: 1fr 1fr; }
+.mix-plane svg { width: 100%; max-width: 212px; display: block; margin: auto; }
+.mix-values { grid-template-columns: max-content 1fr; }
+.mix-costs { grid-template-columns: max-content 1fr 3em; }
+.mix-costs > i { display: block; height: .8em; background: var(--mist); border-right: 1px solid var(--slate); }
+.mix-costs > i i { display: block; height: 100%; background: var(--green); }
+.mix-costs > i:last-of-type i { background: var(--violet); }
+.mix-costs b { text-align: right; }
+@media screen and (max-width: 480px) {
+  .prose .practice-table :is(th,td) { font-size: .91em; }
+  .seat-grid tbody b { min-width: 1.9em; }
+  .seat-key { font-size: .79em; }
+  .mix-plane, .mix-values, .mix-costs { gap: .35em .5em; }
+  .mix-plane p, .mix-values, .mix-costs { font-size: .91em; }
+  [data-visual="drift"] .risk { margin-left: 2.35em; }
+  [data-visual="drift"] .risk-stack b { font-size: .76rem; }
+}
+@media print {
+  .prose figure.practice-table { margin: 0; padding: .65em 0; }
+  .mix-plane svg { max-height: 142px; }
+  .seat-grid tbody b { font-size: 1em; }
+}

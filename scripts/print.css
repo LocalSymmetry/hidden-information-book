@@ -192,6 +192,23 @@ body {
 .leaf .vt-table { margin-block: 10px; }
 .leaf .table-choice, .leaf .vt-controls, .leaf .restore { display: none !important; }
 .leaf .static-example { display: block !important; }
+/* Some PDF readers stretch repeating gradients into a single band.
+   Tile short vector strokes so the two series also differ in greyscale. */
+.leaf .risk { isolation: isolate; background: none; }
+.leaf .risk::before, .leaf .risk::after {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 50%;
+  border-block: 1px solid var(--rule);
+}
+.leaf .risk::after { inset: 25% 0; }
+.leaf .risk-key span + span::before, .leaf .risk-stack i + i:empty,
+.leaf .test-row + .test-row i, .leaf .vt-weights::after,
+.leaf .experiment .key span + span::before, .leaf .experiment .discarded,
+.leaf .experiment .intervals i + i {
+  background: #e7e1ed url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-4 4L4 -4M-4 12L12 -4M4 12L12 4' stroke='%236f489b' stroke-width='3'/%3E%3C/svg%3E");
+}
+.leaf .mr-grid [data-ok="0"], .leaf .mr-key .mr-impossible i, .leaf .atlas td.covered {
+  background: #f0f4f4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-4 4L4 -4M-4 12L12 -4M4 12L12 4' stroke='%23becdcd'/%3E%3C/svg%3E");
+}
 .leaf .track-list { font-size: .97rem; line-height: 1.28; }
 .leaf .track-list :is(th,td) { font-size: 1em; vertical-align: middle; padding-block: 7px; }
 .leaf .track-list thead th { padding-block: 5px; }

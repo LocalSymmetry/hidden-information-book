@@ -115,10 +115,10 @@ class Guide:
                 '<path d="M8 1v13M2 8l6 6 6-6" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></a>'
                 f'{self.links(context=True)}</nav>')
 
-    def chapter_glossary(self, inline):
+    def chapter_glossary(self, inline, label):
         entries = "".join(t.section(inline, in_chapter=True) for t in self.terms)
         return f'''<section class="chapter-glossary" id="glossary" tabindex="-1" aria-labelledby="glossary-heading">
-          <h2 id="glossary-heading">Chapter {self.number} glossary</h2>
+          <h2 id="glossary-heading">{label} glossary</h2>
           {entries}
           <nav class="guide-trail" aria-label="More glossary resources">
             <a class="full-guide" href="{self.slug}">Full guide and self-check →</a>

@@ -18,6 +18,9 @@ from interactive_figures import FIGURES as INTERACTIVE, PART_FIGURES
 from comparison_plates import cover_drawing
 from svg_figures import FIGURES, roadmap
 
+import editions
+from visual_tables import worked_html
+
 ROOT = Path(__file__).resolve().parent.parent
 BOOK_DIR = ROOT / "book"
 SITE_DIR = ROOT / "docs"
@@ -29,7 +32,7 @@ PART_FILES = [
     (3, "Part III", "Why Neural Activations See Different Shapes", "PART_3_ACTIVATION_GEOMETRY.md"),
     (4, "Part IV", "How Neural Networks Learn Hidden Information", "PART_4_NEURAL_LEARNING.md"),
     (5, "Part V", "How to Change a Neural Network Without Losing What Matters", "PART_5_HIDDEN_SYMMETRIES.md"),
-    (6, "Part VI", "Why Transformer KV Caches Can Be Much Smaller", "PART_6_KV_CACHE_REDUCTION.md"),
+    (6, "Part VI", "What a Smaller Transformer Cache Can Lose", "PART_6_KV_CACHE_REDUCTION.md"),
 ]
 
 # Gnomon Certainty Ladder badge mapping (Rules R1–R4: tier word always travels with fill;
@@ -38,7 +41,6 @@ PART_FILES = [
 # unknown words) wears the neutral NOTE_BADGE class.
 NOTE_BADGE = "badge-note"
 BADGE_META = {
-    "FORMALIZED": ("badge-formal", "FORMALIZED"),
     "PROVED": ("badge-proved", "PROVED"),
     "NUMERICALLY CHECKED": ("badge-checked", "NUMERICALLY CHECKED"),
     "PREREGISTERED": (NOTE_BADGE, "PREREGISTERED"),
@@ -298,6 +300,11 @@ def md_to_html(md: str) -> str:
             i += 1
             continue
 
+        if worked := re.fullmatch(r"<!--\s*WORKED:(\w+)\s*-->", stripped):
+            out.append(worked_html(worked[1]))
+            i += 1
+            continue
+
         # A responsive figure has HTML labels even when its marks are SVG.
         m_fig = re.match(r"^<!--\s*FIG:([a-zA-Z0-9_]+)\s*-->$", stripped)
         if m_fig:
@@ -455,11 +462,16 @@ def md_to_html(md: str) -> str:
             first = q_lines[0] if q_lines else ""
             if first.startswith("**Badges:**"):
                 out.append(_render_badges_from_line(first))
-            elif first.startswith("**Theorem "):
+            elif first.startswith(("**Theorem ", "**The Gaussian family rule")):
                 inner = _mark_theorem_number(md_to_html("\n".join(q_lines)))
                 number = re.match(r"\*\*Theorem (\d+\.\d+)\b", first)
                 ident = f' id="theorem-{number[1].replace(".", "-")}"' if number else ''
-                out.append(f'<div class="theorem-box"{ident}>{inner}</div>')
+                key = number[1] if number else "U.5"
+                label, heading = editions.proof_index()[key]
+                link = f'theorems.html#{heading_id(heading)}'
+                check = (f'<a class="proof-status" href="{link}" data-result="{key}">'
+                         f'Lean · {label}</a>')
+                out.append(f'<div class="theorem-box"{ident}>{inner}{check}</div>')
             elif first.startswith("**Sidebar"):
                 inner = md_to_html("\n".join(q_lines))
                 out.append(f'<aside class="sidebar-note">{inner}</aside>')
@@ -667,6 +679,8 @@ def build_evidence_md_and_json() -> tuple[str, dict]:
     manifest = json.loads(reference_page("measurements.json"))
     notes = ROOT / "labs" / "recordings"
     manifest["claims"].extend(json.loads((notes / "summary.json").read_bytes()))
+    for claim in manifest["claims"]:
+        claim["section"] = editions.BOOKMARKS.get(claim["section"], claim["section"])
     return reference_page("EVIDENCE.md"), manifest
 
 
@@ -688,7 +702,9 @@ def build_sidebar_html(chapters: list[dict], problem_sets: list[dict], active_sl
     guide_cls = "nav-link active" if active_slug.startswith(("glossary", "guide")) else "nav-link"
     parts_html.append(f'<a class="{guide_cls}" href="glossary.html"><strong>Illustrated glossary</strong></a>')
 
-    for pidx, pnum, ptitle, _ in PART_FILES:
+    research = editions.in_companion(active_slug)
+    parts_html.append(editions.study_nav(active_slug))
+    for pidx, pnum, ptitle, _ in (() if research else PART_FILES):
         items = []
         for ch in by_part[pidx]:
             cls = "nav-link active" if ch["slug"] == active_slug else "nav-link"
@@ -716,6 +732,9 @@ def build_sidebar_html(chapters: list[dict], problem_sets: list[dict], active_sl
         ("negative-results.html", "Failed predictions and counterexamples"),
         ("evidence.html", "Experiments and measurements"),
     ]
+    if research:
+        hubs = [("feature-roles.html", "Research note on feature roles"),
+                ("records.html", "Recorded experiments"), *hubs]
     hub_lis = []
     for slug, lbl in hubs:
         cls = "nav-link active" if slug == active_slug else "nav-link"
@@ -743,6 +762,7 @@ def render_page(
     the kicker, reading meta and opening_html (title, subtitle, badge row) are wrapped in
     header.ch-open with the dial first; body_html follows the header."""
     sidebar = build_sidebar_html(chapters, problem_sets, active_slug)
+    body_html = editions.legacy_links(active_slug) + body_html
     prev_html = (
         f'<a class="pager-card prev" href="{prev_link[0]}"><span class="pager-dir">← Previous</span>'
         f'<span class="pager-title">{html.escape(prev_link[1])}</span></a>'
@@ -777,7 +797,7 @@ def render_page(
         figure_assets += '\n  <script defer src="assets/loop_figures.js"></script>'
     if 'data-experiment="' in body_html:
         figure_assets += '\n  <script defer src="assets/figures.js"></script>'
-    if active_slug.startswith(("ch", "guide", "glossary")):
+    if active_slug.startswith(("ch", "guide", "glossary", "study")):
         figure_assets += '\n  <link rel="stylesheet" href="assets/guides.css">'
         figure_assets += '\n  <script defer src="assets/guides.js"></script>'
 
@@ -801,6 +821,7 @@ def render_page(
   <meta name="description" content="{html.escape(meta_desc)}">
   <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">{figure_assets}
+  <link rel="stylesheet" href="assets/companion.css">
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <script defer src="assets/vendor/katex/katex.min.js"></script>
   <script defer src="assets/book.js"></script>
@@ -836,7 +857,7 @@ def render_page(
       </nav>
       <footer class="site-footer">
         <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
-        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+        <div><a href="companion.html">Research companion</a> · <a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
       </footer>
     </main>
   </div>
@@ -1080,7 +1101,6 @@ p, li { overflow-wrap: break-word; }
   display: inline-block; font-size: 16px; line-height: 1.3;
   padding: 1px 8px 2px; border-radius: 0; white-space: nowrap;
 }
-.badge-formal  { background: var(--petrol-3); color: #FFFFFF; }
 .badge-proved  { background: var(--petrol-1); color: #FFFFFF; }
 .badge-checked { background: var(--petrol-2); color: #FFFFFF; }
 .badge-open    { background: var(--yellow); color: #001A20; }
@@ -1384,6 +1404,16 @@ BOOK_JS = """// Hidden Information · Gnomon Static Book UX (KaTeX, Theme/Font, 
   if (savedFont) htmlEl.setAttribute("data-font", savedFont);
 
   document.addEventListener("DOMContentLoaded", function () {
+    // Old bookmarks may now belong to a different volume. The offline
+    // reader handles these anchors in its iframe navigation instead.
+    function followBookmark() {
+      const a = document.getElementById(location.hash.slice(1));
+      if (a?.matches("a.moved-heading") && location.protocol !== "about:") {
+        location.replace(a.href);
+      }
+    }
+    window.addEventListener("hashchange", followBookmark);
+    followBookmark();
     // The Markdown parser has already located every equation. Scanning the
     // entire page again would turn currency and code samples into math.
     if (window.katex) {
@@ -1629,7 +1659,7 @@ BOOK_JS = """// Hidden Information · Gnomon Static Book UX (KaTeX, Theme/Font, 
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.16},
+  edition   = {2nd, revision 2.2.0},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -1640,7 +1670,7 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.16"
+version: "2.2.0"
 date-released: "2026-12-22"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:
@@ -1660,7 +1690,7 @@ def main() -> None:
     (SITE_DIR / ".nojekyll").write_text("", encoding="utf-8", newline="\n")
     (ASSETS_DIR / "style.css").write_text(STYLE_CSS, encoding="utf-8", newline="\n")
     (ASSETS_DIR / "book.js").write_text(BOOK_JS, encoding="utf-8", newline="\n")
-    for filename in ("preface.css", "preface.js", "figures.css", "figures.js", "visual_tables.css", "visual_tables.js", "loop_figures.css", "loop_figures.js", "labs.css", "guides.css", "guides.js"):
+    for filename in ("companion.css", "preface.css", "preface.js", "figures.css", "figures.js", "visual_tables.css", "visual_tables.js", "loop_figures.css", "loop_figures.js", "labs.css", "guides.css", "guides.js"):
         shutil.copyfile(ROOT / "scripts" / filename, ASSETS_DIR / filename)
     lab_dir = SITE_DIR / "labs"
     lab_dir.mkdir(exist_ok=True)
@@ -1751,6 +1781,11 @@ def main() -> None:
         </nav>
       </div>
     </header>
+
+    <nav class="volume-switch" aria-label="Two volumes">
+      <strong>Practitioner book</strong><span>·</span>
+      <a href="companion.html">Research companion</a><span>14 studies and their proofs</span>
+    </nav>
 
     <section class="reading-paths" aria-labelledby="reading-tracks">
       <h2 id="reading-tracks"><span id="four-reading-tracks-start-where-your-problem-lives">{html.escape(tracks_title)}</span></h2>
@@ -1855,24 +1890,37 @@ def main() -> None:
         title="Figures by chapter",
         meta_desc="All the drawings, comparison tables and interactive experiments in chapter order.",
         active_slug="figures.html", chapters=chapters, problem_sets=problem_sets,
-        body_html=figure_directory(chapters), kicker="Hidden Information · Visual index",
+        body_html=figure_directory(list(editions.reading_units(chapters))), kicker="Hidden Information · Visual index",
         prev_link=("index.html", "Preface"), next_link=("ch01.html", chapters[0]["title"]),
     )
     (SITE_DIR / "figures.html").write_text(figure_page, encoding="utf-8", newline="\n")
     search_docs.append(dict(slug="figures.html", title="Figures by chapter",
                             subtitle="Visual index", text="Drawings, interactive figures and tables of comparisons"))
 
-    # Lab letters follow the order of executable blocks in the book.
-    lab_letters = iter("ABCDEFGHI")
+    # Lab G moved with its worked example. Keep all nine stable URLs.
+    main_letters = iter("ABCDEFHI")
 
     def label_lab(match):
         letter = next(lab_letters)
         prefix = f'<div id="lab-{letter.lower()}" class="code-wrap"><div class="code-head">'
         return prefix + f'<span class="code-lang">Lab {letter} · Python</span>'
 
-    # 2. Build All 21 Chapter Pages
-    for ch in chapters:
-        pv, nx = prev_next(ch["slug"])
+    front = render_page(
+        title="Research companion", meta_desc="Fourteen studies in measurement, memory and repeated computation.",
+        active_slug=editions.CONTENTS, chapters=chapters, problem_sets=problem_sets,
+        body_html=editions.companion_intro(md_to_html), kicker="Hidden Information · Second volume",
+        prev_link=("index.html", "Practitioner book"), next_link=("study01.html", "Study 1 · Sensor budgets"),
+    )
+    (SITE_DIR / editions.CONTENTS).write_text(front, encoding="utf8")
+    search_docs.append(dict(slug=editions.CONTENTS, title="Research companion",
+                            subtitle="Fourteen studies", text=strip_plain_text(editions.FRONT.read_text(encoding="utf8"))))
+
+    # The two reading orders share one search, glossary and figure directory.
+    for ch in editions.reading_units(chapters):
+        study = ch.get("study")
+        lab_letters = iter("G") if study == 11 else (iter(()) if study else main_letters)
+        pv, nx = editions.study_neighbors(study) if study else prev_next(ch["slug"])
+        heading = f"Study {study}" if study else f"Chapter {ch['num']}"
         part_banner = ""
         if ch["part_intro"]:
             intro_lines = [l for l in ch["part_intro"].splitlines() if not l.startswith("# ") and l.strip() != "---"]
@@ -1884,6 +1932,7 @@ def main() -> None:
         badges_md, rest_md = split_leading_badges(ch["body_md"])
         badges_html = md_to_html(badges_md) if badges_md else ""
         # The outline also links to the source notes.
+        rest_md = rest_md.lstrip()
         rest_md = re.sub(r"^\[Sources and contributions\]\(#sources-and-contributions-for-chapter-\d+\)\s*", "", rest_md)
         rest_html = md_to_html(rest_md)
         rest_html = re.sub('<div class="code-wrap"><div class="code-head">'
@@ -1899,22 +1948,33 @@ def main() -> None:
                 "subtitle": ch["title"], "text": strip_plain_text(line)[:360],
             })
         for title in re.findall(r"^#{3,4} (.*)$", rest_md, re.M):
-            if not title.endswith("?"):
+            if title.startswith("Sources and contributions"):
                 continue
             slug = heading_id(title)
             search_docs.append({"slug": ch["slug"] + "#" + slug, "title": title,
-                                "subtitle": "Chapter " + str(ch["num"]), "text": ch["title"]})
+                                "subtitle": heading, "text": ch["title"]})
         ch_opening = (
-            f"<h1>Chapter {ch['num']} · {html.escape(ch['title'])}</h1>"
+            f"<h1>{heading} · {html.escape(ch['title'])}</h1>"
             f"<h3>{_inline_md(ch['subtitle'])}</h3>"
             f"{badges_html}"
             f"{part_banner}"
         )
-        guide = guides[ch["num"]]
-        ch_html_body = (outline(ch, _inline_md) + guide.heading() + '<div class="chapter-text">' + rest_html + '</div>'
-                        + guide.chapter_glossary(_inline_md))
+        guide = editions.local_guide(guides[ch["num"]], study)
+        terms = guide.heading() if guide.terms else ""
+        definitions = guide.chapter_glossary(_inline_md, heading) if guide.terms else ""
+        ch_html_body = (outline(ch, _inline_md) + terms + editions.bridge(ch)
+                        + '<div class="chapter-text">' + rest_html + '</div>' + definitions)
+        if study:
+            spans = [(ns[0], ns[-1]) for _, _, _, ns in editions.GROUPS]
+            romans = [g[1] for g in editions.GROUPS]
+            dial = (f'<div class="dial" role="img" aria-label="Study {study} of 14, Part {ch["roman"]}">'
+                    + dial_svg(spans, romans, len(editions.studies()), chapter=study) + "</div>")
+            kicker = f"Research companion · {ch['roman']} · {ch['group_title']}"
+        else:
+            dial = dial_html(chapters, chapter=ch["num"])
+            kicker = f"{ch['part_num']} · {ch['part_title']}"
         page_html = render_page(
-            title=f"Chapter {ch['num']}: {ch['title']}",
+            title=f"{heading} · {ch['title']}",
             meta_desc=f"{ch['title']} · {ch['subtitle']}",
             active_slug=ch["slug"],
             chapters=chapters,
@@ -1922,9 +1982,9 @@ def main() -> None:
             body_html=ch_html_body,
             prev_link=pv,
             next_link=nx,
-            kicker=f"{ch['part_num']} · {ch['part_title']}",
+            kicker=kicker,
             read_min=ch["read_min"],
-            dial=dial_html(chapters, chapter=ch["num"]),
+            dial=dial,
             opening_html=ch_opening,
         )
         (SITE_DIR / ch["slug"]).write_text(page_html, encoding="utf-8", newline="\n")
@@ -1943,7 +2003,7 @@ def main() -> None:
             })
         search_docs.append({
             "slug": ch["slug"],
-            "title": f"Chapter {ch['num']} · {ch['title']}",
+            "title": f"{heading} · {ch['title']}",
             "subtitle": ch["subtitle"],
             "text": strip_plain_text(ch["body_md"]),
         })
@@ -2025,10 +2085,10 @@ def main() -> None:
     proof_source = html.escape((notes / "Role.lean").read_text(encoding="utf8"))
     role_page = render_page(title="Feature roles", meta_desc="Five Qwen samples and a finite recovery theorem",
         active_slug="feature-roles.html", chapters=chapters, problem_sets=problem_sets,
-        body_html='<nav><a href="ch14.html#where-was-the-letter">Chapter 14</a> · <a href="labs/feature-role.html">Drawer experiment</a></nav>'
+        body_html='<nav><a href="study04.html#the-letter-and-its-spelling">Study 4</a> · <a href="labs/feature-role.html">Drawer experiment</a></nav>'
                   + md_to_html(detail) + md_to_html(lean.replace("# A Lean check", "## A Lean check", 1))
                   + f'<details id="lean-source"><summary>Read the Lean source</summary><pre><code>{proof_source}</code></pre></details>',
-        prev_link=("ch14.html#where-was-the-letter","Chapter 14"), next_link=("records.html","Recorded experiments"), kicker="Research note · Chapter 14")
+        prev_link=("study04.html#the-letter-and-its-spelling","Study 4"), next_link=("records.html","Recorded experiments"), kicker="Research companion · Study 4")
     (SITE_DIR / "feature-roles.html").write_bytes(role_page.encode())
     search_docs.extend([
         dict(slug="feature-roles.html", title="Which part of the answer?", subtitle="Qwen · full study", text=strip_plain_text(detail)),
@@ -2055,7 +2115,7 @@ def main() -> None:
                         f'<pre><code>{values}</code></pre></details>')
     record_page = render_page(title="Recorded experiments", meta_desc="Qwen, finite commands, Glimmer and Ouro",
         active_slug="records.html", chapters=chapters, problem_sets=problem_sets, body_html=record_html,
-        prev_link=("ch14.html#where-was-the-letter", "Chapter 14"), next_link=("evidence.html", "Evidence ledger"), kicker="Data notes")
+        prev_link=("feature-roles.html", "Feature roles"), next_link=("evidence.html", "Evidence ledger"), kicker="Data notes")
     (SITE_DIR / "records.html").write_bytes(record_page.encode())
     search_docs.append(dict(slug="records.html", title="Recorded experiments", subtitle="Data notes",
                             text=strip_plain_text(records)))
@@ -2080,6 +2140,19 @@ def main() -> None:
         (SITE_DIR / guide.slug).write_text(page, encoding="utf-8", newline="\n")
         search_docs.extend(guide.search())
 
+    # Rewrite links from the older guide and laboratory sources at build time.
+    for path in (SITE_DIR / "labs").glob("*.html"):
+        raw = path.read_text(encoding="utf8")
+        updated = editions.lab_links(raw)
+        if updated != raw:
+            path.write_text(updated, encoding="utf8")
+    for path in SITE_DIR.glob("*.html"):
+        raw = path.read_text(encoding="utf8")
+        updated = editions.canonical_html(raw, path.name)
+        if updated != raw:
+            path.write_text(updated, encoding="utf8")
+    for item in search_docs:
+        item["slug"] = editions.BOOKMARKS.get(item["slug"], item["slug"])
     index_data = json.dumps(search_docs, ensure_ascii=False)
     (SITE_DIR / "search-index.json").write_bytes(index_data.encode())
     (ASSETS_DIR / "local-index.js").write_bytes(("window.localBookIndex=" + index_data + ";\n").encode())
@@ -2087,7 +2160,7 @@ def main() -> None:
     total_pages = len(list(SITE_DIR.rglob("*.html")))
     print(f"BUILT GNOMON STATIC GITHUB.IO SITE: {SITE_DIR}")
     print(f"Pages: {total_pages} HTML files ({len(chapters)} chapters, {len(guides)} guides, glossary, "
-          f"{len(problem_sets)} practice sets, 9 other pages and {lab_count} labs) | search-index: {len(search_docs)} docs")
+          f"{len(problem_sets)} practice sets, 14 studies, companion, 9 other pages and {lab_count} labs) | search-index: {len(search_docs)} docs")
 
 
 if __name__ == "__main__":

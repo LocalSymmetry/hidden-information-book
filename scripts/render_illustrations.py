@@ -10,6 +10,7 @@ from pathlib import Path
 from shutil import which
 from threading import Thread
 
+from editions import reading_units
 from build_site import BOOK_DIR, SITE_DIR, parse_all_parts
 from playwright.sync_api import sync_playwright
 from reading_nav import list_figures
@@ -45,7 +46,7 @@ def export(browser, base: str, dest: Path):
     page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
     page.emulate_media(media="print")
     count = 0
-    for chapter in parse_all_parts()[0]:
+    for chapter in reading_units(parse_all_parts()[0]):
         page.goto(base + chapter["slug"])
         page.add_style_tag(content=CSS)
         page.evaluate("document.fonts.ready")

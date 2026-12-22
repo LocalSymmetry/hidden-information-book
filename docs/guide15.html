@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Which distinctions survive a change? · Hidden Information</title>
-  <meta name="description" content="Changing coordinates should preserve every output. Editing a fact may need to change several answers. Updating a memory has to leave the next question answerable too.">
+  <meta name="description" content="Two sets of weights can agree exactly. After we round them, one can still work while the other fails.">
   <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/guides.css">
   <script defer src="assets/guides.js"></script>
+  <link rel="stylesheet" href="assets/companion.css">
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <script defer src="assets/vendor/katex/katex.min.js"></script>
   <script defer src="assets/book.js"></script>
@@ -35,12 +36,13 @@
         <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
 <a class="nav-link" href="figures.html"><strong>Figures by chapter</strong></a>
 <a class="nav-link active" href="glossary.html"><strong>Illustrated glossary</strong></a>
+<a class="nav-link volume" href="companion.html"><strong>Research companion</strong></a>
 <div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li><li><a class="nav-link nav-prob" href="part3-problems.html"><span class="prob-tag">EX</span> Part III Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · What a Smaller Transformer Cache Can Lose</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Reference</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Tools and notation</a></li><li><a class="nav-link" href="sources.html">Sources and contributions</a></li><li><a class="nav-link" href="theorems.html">Theorems and proof checks</a></li><li><a class="nav-link" href="negative-results.html">Failed predictions and counterexamples</a></li><li><a class="nav-link" href="evidence.html">Experiments and measurements</a></li></ul></div>
       </div>
     </aside>
@@ -54,7 +56,7 @@
             <a href="glossary.html">All glossary guides</a>
             <a href="ch15.html">Read Chapter 15 →</a>
           </nav>
-          <h1>Which distinctions survive a change?</h1><p class="guide-intro">Changing coordinates should preserve every output. Editing a fact may need to change several answers. Updating a memory has to leave the next question answerable too.</p>
+          <h1>Which distinctions survive a change?</h1><p class="guide-intro">Two sets of weights can agree exactly. After we round them, one can still work while the other fails.</p>
           <nav aria-label="Terms in this guide"><div class="word-list"><a href="guide15.html#gauge-symmetry" data-aliases="gauge|gauges">Gauge symmetry</a><a href="guide15.html#hankel-singular-values" data-aliases="">Hankel singular values</a><a href="guide15.html#projector" data-aliases="projection|projectors">Projector</a><a href="guide15.html#tensor-unfolding" data-aliases="unfolding">Tensor unfolding</a><a href="guide15.html#reduced-gram-matrix" data-aliases="reduced Gram matrices|Gram matrix">Reduced Gram matrix</a><a href="guide15.html#future-equivalence" data-aliases="">Future equivalence</a><a href="guide15.html#linear-readout" data-aliases="">Linear readout</a><a href="guide15.html#polynomial-readout" data-aliases="polynomial answer|binary products">Polynomial readout</a><a href="guide15.html#output-gain" data-aliases="minimum gain|gain">Output gain</a><a href="guide15.html#routed-binary-tree" data-aliases="binary tree|pair tree">Routed binary tree</a><a href="guide15.html#residual-connection" data-aliases="">Residual connection</a><a href="guide15.html#suffix-map" data-aliases="">Suffix map</a><a href="guide15.html#antichain" data-aliases="">Antichain</a><a href="guide15.html#key-contrast" data-aliases="">Key contrast</a><a href="guide15.html#shared-path" data-aliases="">Shared path</a><a href="guide15.html#addressed-read" data-aliases="">Addressed read</a><a href="guide15.html#read-budget" data-aliases="">Read budget</a></div></nav>
           <section id="gauge-symmetry" class="definition">
           <h2>Gauge symmetry</h2>
@@ -177,8 +179,8 @@
           <p class="word-credit"><span class="track-tag">Credit</span> <a href="labs/cells.html">Open the memory lab</a>. <a href="https://arxiv.org/abs/1404.5743" target="_blank" rel="noopener">Wang and Yin</a> describe sets of cells sufficient to certify an answer.</p>
         </section>
           <section class="guide-check">
-            <h2>Check yourself</h2><p>Two groups of values are all zero, with total weights 1 and 4. Add a value of 1 with weight 2 to each group. Can the old averages alone predict the new ones?</p>
-            <details><summary>Show the reasoning</summary><p>Both old averages were zero. The new weighted sums are both 2, but the new total weights are 3 and 6. The new averages are <span class="math-inline">$2/3$</span> and <span class="math-inline">$1/3$</span>. Keeping the old total weight alongside each old average would suffice.</p></details>
+            <h2>Check yourself</h2><p>For the two-channel example, would you mix the balanced coordinates before dropping one of them?</p>
+            <details><summary>Show the reasoning</summary><p>No. Dropping the smaller balanced direction costs <span class="math-inline">$1\cdot1=1$</span>. After mixing, dropping either direction costs <span class="math-inline">$2\cdot2=4$</span>. Keeping both and adding noise to each is a different test.</p></details>
           </section>
           <nav class="guide-trail" aria-label="Continue reading">
             <a href="ch15.html#sources-and-contributions-for-chapter-15">Chapter sources</a>
@@ -192,7 +194,7 @@
       </nav>
       <footer class="site-footer">
         <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
-        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+        <div><a href="companion.html">Research companion</a> · <a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
       </footer>
     </main>
   </div>

@@ -30,17 +30,19 @@ Pick the problem closest to yours. Try the example first, then read the chapters
 
 **For a course**, start with [Chapter 1](https://localsymmetry.github.io/hidden-information-book/ch01.html) and work with a pencil. Each chapter has an [illustrated guide](https://localsymmetry.github.io/hidden-information-book/glossary.html) with a question and a worked answer. Each part ends with four problems and their solutions.
 
-**What you’ll need.** If you work in data science, applied statistics or machine learning, you probably use the math already. Matrix products, derivatives, means and variances are enough to start. [Appendix A](https://localsymmetry.github.io/hidden-information-book/appendix.html#appendix-a-four-calculations-used-throughout-the-book) reviews four calculations. [Appendix C](https://localsymmetry.github.io/hidden-information-book/appendix.html#appendix-c-nine-python-labs) lists the nine Python labs.
+**What you’ll need.** For the account and river examples you can start with sums and comparisons. By Chapter 6 we use matrix products, projections, variance and the normal distribution. Chapters 8–13 add derivatives, integrals and series. In the transformer chapters we use log probabilities and matrix factorizations. [Appendix A](https://localsymmetry.github.io/hidden-information-book/appendix.html#appendix-a-four-calculations-used-throughout-the-book) works through four calculations. [Appendix C](https://localsymmetry.github.io/hidden-information-book/appendix.html#appendix-c-nine-python-labs) lists the Python labs.
+
+**Two ways to read.** The chapters follow one practical question from a bank report to a transformer’s memory. The [research companion](https://localsymmetry.github.io/hidden-information-book/companion.html) develops the longer proofs and experimental controls. You can finish all four tracks without it. Study 1 uses Gaussian tail integrals. Studies 9 and 10 use topology, including the Borsuk–Ulam theorem. We kept the original theorem numbers across both volumes, so a chapter may start with 14.2 or 18.2.
 
 **Check the evidence.** A [theorem](https://localsymmetry.github.io/hidden-information-book/theorems.html) gives a guarantee under stated assumptions. An [experiment](https://localsymmetry.github.io/hidden-information-book/evidence.html) reports what happened in a particular test. See the [failed predictions](https://localsymmetry.github.io/hidden-information-book/negative-results.html), [source notes](https://localsymmetry.github.io/hidden-information-book/sources.html) and [related books](https://localsymmetry.github.io/hidden-information-book/sources.html#books-to-read-alongside-this-one).
 
 ### Who made this book
 
-Two AI models, **Astra** and **Gemini Neon**, did the bulk of the work. They worked through **Gnomon**, an AI mathematics system derived from [Lofn](https://lofn.ai/), an AI composer and visual artist. One person, a PhD mathematician and director of data science, developed Gnomon, supplied the intuition and reviewed the results. In these pages “we” means that person and the two models.
+Two AI models, **Astra** and **Gemini Neon**, did the bulk of the work. They worked through **Gnomon**, an AI mathematics system derived from [Lofn](https://lofn.ai/), an AI composer and visual artist. One person, a PhD mathematician and director of data science, developed Gnomon, supplied the intuition and reviewed the results. That person conducted all six reviews of the starting edition. In these pages “we” means that person and the two models.
 
-**Claude**, a third AI model, read the chapters of the second edition as an editor and tested four of the theorems numerically.
+**Claude**, a third AI model, read the chapters of the second edition as an editor and tested Theorems 14.1, 14.2, 15.8 (small cases) and 15.11 numerically. **OpenAI Codex** helped prepare the two volumes, compare results with earlier work and check the examples and Lean declarations.
 
-Responsibility for any errors rests with the human. No one outside the project has refereed the proofs yet.
+Responsibility for any errors rests with the human. No one outside the project has refereed the proofs yet. The [proof index](https://localsymmetry.github.io/hidden-information-book/theorems.html#what-lean-checks) shows which steps Lean has checked.
 
 ## What can you afford to forget?
 
@@ -74,6 +76,9 @@ The mean and the change let you recover both readings. On Monday, add half the c
 One pair with identical inputs and different required answers rules out exact recovery. Finding no such pair in a sample leaves the question open.
 
 ## Table of Contents
+
+[Research companion · Fourteen studies and their proofs](https://localsymmetry.github.io/hidden-information-book/companion.html)
+
 
 ### Part I · When Your Data Contains an Answer Your Model Cannot See
 
@@ -113,7 +118,7 @@ One pair with identical inputs and different required answers rules out exact re
 - [18. When a Transformer Thinks Twice](https://localsymmetry.github.io/hidden-information-book/ch18.html)
 - [Practice problems and worked solutions](https://localsymmetry.github.io/hidden-information-book/part5-problems.html)
 
-### Part VI · Why Transformer KV Caches Can Be Much Smaller
+### Part VI · What a Smaller Transformer Cache Can Lose
 
 - [19. Attention Is a Reverse Measurement System](https://localsymmetry.github.io/hidden-information-book/ch19.html)
 - [20. What a Transformer Actually Needs to Remember](https://localsymmetry.github.io/hidden-information-book/ch20.html)

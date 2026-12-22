@@ -2,7 +2,7 @@
 
 *Hidden Information · LocalSymmetry / Gnomon Research Series · December 2026*
 
-Who established the result, what did we do with it, and how much can we claim? Each chapter links a claim to its antecedents, identifies our work and separates project records from independent sources. Follow a chapter title below for the references and the precise scope of each source.
+Who established the result, what did we do with it, and how much can we claim? Each chapter links a claim to its antecedents, identifies our work and separates project records from independent sources. Follow a chapter title below for its sources. The [research companion](https://localsymmetry.github.io/hidden-information-book/companion.html) expands the proofs and controls from Chapters 6, 14, 15 and 18. The [comparison notes](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/attribution) link each result to the earlier text and to the checks you can run.
 
 ## Books to read alongside this one
 
@@ -38,19 +38,19 @@ These are statements of contribution. Priority for the narrower mathematical for
 
 The chapter turns view determinacy into a debugging procedure. It traces conflicting customer summaries back to a specific rollup and demonstrates a one-column repair on the two histories.
 
-**Assessment.** Established quotient and minimax facts. Theorem 1.2 follows by monotonicity of the prefix equivalence relations. The earliest use of the diagnostic name outside the project remains unverified.
+**Assessment.** Nash, Segoufin and Vianu give the determinacy condition in 1.1. The error bound follows from the triangle inequality. Theorem 1.2 uses the fact that a deterministic step cannot separate inputs already merged. The bank example shows how to find the responsible step and check a repair.
 
 #### [2. When Tables Lie Without Containing a Single Wrong Number](https://localsymmetry.github.io/hidden-information-book/ch02.html#sources-and-contributions-for-chapter-2)
 
 The chapter connects a target query’s interaction matrix to a warehouse design choice. With unrestricted real variation and fixed rank-one measurements, the centered rank counts how many extra sums must survive the rollup. The cycle witness and NumPy example make that count testable.
 
-**Assessment.** Application of established contingency-table moves, two-way interaction decomposition and matrix rank. The specific database formulation is already in the project notes. Priority for this measurement interpretation remains open.
+**Assessment.** The count argument uses classical moves for fixed margins. The real-table formula follows by centering the interaction and counting rank-one terms. The warehouse interpretation asks how many fixed extra sums to retain. The answer can drop for bounded integers, even with exactly the same margins.
 
 #### [3. Why Timing Is Information](https://localsymmetry.github.io/hidden-information-book/ch03.html#sources-and-contributions-for-chapter-3)
 
 The chapter pairs a one-pass order statistic with a test for information erased by pooling. It reports the project’s particular length-shift and classification experiments and gives a worked example in which a positively correlated feature raises deployed squared error.
 
-**Assessment.** Established Gaussian projection, signature coordinates and squared-loss algebra. The two-inclusion diagnostic is a project formulation of invariance and recoverability. The experiments establish observations for the recorded runs. General superiority and priority for this combination remain unresolved.
+**Assessment.** The Gaussian projection in 3.1 and the squared-loss identity in 3.2 are standard. The two inclusions let a practitioner test for leakage and lost distinctions separately. The classifier comparisons measure the entire edit on each test set. Inserting “please” also changes length and word counts.
 
 ### II · Reliable information
 
@@ -58,19 +58,19 @@ The chapter pairs a one-pass order statistic with a test for information erased 
 
 The chapter tests two ways of measuring what a missing sensor costs on the same three states. Its four-source audit and the worked parity table give readers separate checks for lost information and interactions missed by linear screening.
 
-**Assessment.** Classical entropy and Fourier identities, with a project-specific numerical audit. The three-state construction is an elementary counterexample. Its first appearance has not been established.
+**Assessment.** The switch calculation is Walsh expansion. Entropy submodularity explains the inequality for missing parts of a record. Two small examples show exactly where it breaks if we ask for a worst case or change the target. The four-bit study is a finite check.
 
 #### [5. Can You Trust Your Measurements?](https://localsymmetry.github.io/hidden-information-book/ch05.html#sources-and-contributions-for-chapter-5)
 
 The chapter translates function correction into a test for a sensor bank and pairs it with a check of how many records all sensors accept together. The project contributes the signed-query implementation and the worked tests for the short and doubled banks.
 
-**Assessment.** Established distance, intersection and derivative results, adapted here to measurement design. The signed-query mapping has a project record. The audit does not establish priority for that mapping or optimality for the doubled code.
+**Assessment.** Lenz and colleagues give the cross-target distance condition for substitution errors. Removing erased coordinates gives the mixed-error rule in 5.1. The two banks illustrate this calculation. The signed-query proof uses a different set of check labels, and doubling the short bank gives a sufficient length for two errors.
 
 #### [6. Why Some Recoverable Answers Are Practically Unrecoverable](https://localsymmetry.github.io/hidden-information-book/ch06.html#sources-and-contributions-for-chapter-6)
 
 The chapter connects a target-specific recovery bound to sensor allocation after erasures. Gnomon working notes state the Gaussian moment thresholds for overlapping families and individual targets. The chapter derives them for independent Gaussian rows with full support in each family’s subspace. The paired bank experiment and the orthogonal helper calculation illustrate how an extra row can stabilize a particular answer.
 
-**Assessment.** Classical optimal recovery, Wishart theory and partition truncation support the derivation. The overlapping-family moment threshold and the target-specific exponent are identifiable project results. The written proofs in Chapter 6 have no corresponding Lean check in the cited files. Independent priority remains open.
+**Assessment.** Theorem 6.1 is an optimal recovery calculation. A standard inverse chi-square law gives the threshold for one unrestricted Gaussian family. The Gnomon argument for overlapping families uses only cuts of positive private dimension and recomputes the usable span for a fixed target after every erasure. Priority for that combination remains open.
 
 ### III · Activation geometry
 
@@ -78,31 +78,31 @@ The chapter connects a target-specific recovery bound to sensor allocation after
 
 We put these restrictions in the same signed-mass test. The ring and the balanced ray let a reader check separately which antipodal sums, differences and radial moments a neuron can see.
 
-**Assessment.** Synthesis and worked examples. Prior identifiability and expressivity results already give the core tanh and ReLU restrictions.
+**Assessment.** Reflection separates the linear and even parts of bias-free ReLU. The restriction was known. We put three signed point sets next to one another so that a reader can test a different failure on each.
 
 #### [8. A General Theory of What an Activation Can See](https://localsymmetry.github.io/hidden-information-book/ch08.html#sources-and-contributions-for-chapter-8)
 
 We organize the finite-set kernel by parity, radius and the tensor moments that can cancel across lines. Theorem 8.2 gives a useful further test. One nontrivial relation among positive dilates modulo polynomials forces a continuous profile with a full integer-power expansion at zero to be polynomial everywhere on the half-line.
 
-**Assessment.** Theorem 8.1 combines established ridge-function uniqueness with finite-dimensional bookkeeping. The one-sided asymptotic hypothesis and global conclusion of Theorem 8.2 are a candidate contribution. Priority in the wider literature on dilation equations remains open.
+**Assessment.** The degree bound in 8.1 comes from ridge-function uniqueness. The signed-mass formulation keeps the polynomial cancellations that survive across lines. For 8.2 the important case is a flat remainder. We located related independence results with other assumptions and leave priority for this exact formulation open.
 
 #### [9. What Biases and Gates Change](https://localsymmetry.github.io/hidden-information-book/ch09.html#sources-and-contributions-for-chapter-9)
 
 We use signed masses to compare a fixed shift with variable bias and a fixed gate with an entire family of linear gates. Pairing a first-layer feature with its reflected feature also gives a short separation proof for two bias-free SiLU or GELU layers.
 
-**Assessment.** The variable-bias result, affine lifting, GLU architectures and ReLU homogeneity have clear precedents. The paired-feature construction and gate bookkeeping are useful finite-set deductions. Priority for those particular deductions remains unverified.
+**Assessment.** The variable-bias result belongs to classical approximation theory. Our finite tests distinguish one fixed shift from a variable shift, and one gate from a family of gates. We also give an explicit two-layer construction on finitely many rays.
 
 #### [10. Why a Tiny Direction Can Dominate a Network](https://localsymmetry.github.io/hidden-information-book/ch10.html#sources-and-contributions-for-chapter-10)
 
 We compare the same probes on three-point targets and a symmetric outlier mixture, then contrast continuous weights with a finite grid in a seven-point ReLU example. These calculations distinguish a weak but visible contrast from a contrast lost by discretization.
 
-**Assessment.** The Gram operator, correlation identities and normalization derivatives are established tools. The seven-point conditioning and grid comparison is a candidate worked result under the specified weight laws. Its priority is unresolved.
+**Assessment.** The calculation separates existence of a useful weight from the chance of sampling it. The powers of the bias come from a particular seven-point design. The normalization example differentiates an existing architectural choice.
 
 #### [11. Curvature, Frequencies, and Hidden Interactions](https://localsymmetry.github.io/hidden-information-book/ch11.html#sources-and-contributions-for-chapter-11)
 
 We use the hinge, Hermite and Walsh representations to ask which contrast a probe can detect. In the eight-row example, multiplying by a known parent variable changes the leading power of the raw parity coefficient from cubic for tanh to quadratic for the specified gated probe.
 
-**Assessment.** The three representations and the ReLU decay rate are established. The direct calculations for the chosen gate and the sigmoid proof are useful derivations. They do not establish priority or a training-rate advantage.
+**Assessment.** Peano’s kernel, the Hermite coefficients of ReLU and the Walsh derivative are earlier results. The Fourier calculation supplies a sign test for every odd sigmoid coefficient. The gate example compares two ways to measure the same three-way interaction.
 
 ### IV · Neural learning
 
@@ -110,19 +110,19 @@ We use the hinge, Hermite and Walsh representations to ask which contrast a prob
 
 The chapter computes the Gaussian H₃ correlation of one SwiGLU unit, including the cross-overlap term. It uses the resulting curvature to predict a local escape time and compares it with the reported PARITY-DYN-02 runs.
 
-**Assessment.** A worked specialization of Hermite integration by parts and earlier leap analyses. The explicit partial-parent formula merits attribution to this derivation. Establishing priority would require a wider search of gated single-index models.
+**Assessment.** The fixed-feature decay follows least-squares kernel flow. For a particular cubic target we work out the full correlation of one gated unit. That calculation predicts a crossing time under a specified initialization and loss. A finite training run tests the prediction.
 
 #### [13. When Learning One Pattern Prevents Learning Another](https://localsymmetry.github.io/hidden-information-book/ch13.html#sources-and-contributions-for-chapter-13)
 
 The chapter evaluates a weak quadratic mode at the strong mode’s halfway point and compares the equilibria under decay and a scaled Gram penalty. It also derives a normalized shortcut coefficient for a two-feature model and reports how a changed hop count exposed a flaw in the register generator.
 
-**Assessment.** The matrix equation, soft orthogonality and environment gradient alignment have explicit precedents. The half-time comparison and scalar normalization are useful derivations. Priority for the exact normalization and replication of the pilot remain open.
+**Assessment.** The factorization flow and its logistic solutions are prior work. Evaluating one feature when the other is halfway learned distinguishes delay from suppression. In a second example a variance penalty has an explicit effect that depends on how much the environments disagree.
 
 #### [14. How to Know Whether a Hidden Signal Is Real](https://localsymmetry.github.io/hidden-information-book/ch14.html#sources-and-contributions-for-chapter-14)
 
 Theorem 14.1 combines rival selection, separate arithmetic and geometric pools, global normalization and a correction for fixed group masses. Theorem 14.2 gives a two-pass reconstruction for a single cycle and the sharp error for each specified contrast, followed by a binary reward calculation. The book also contributes the four-gate workflow, the swapped-rate example and the digit and ink experiments, including failed predictions. Theorem 14.3 gives a sharp bound for a finite message. Our decoder experiment tests whether the predicted message actually transfers between prompts. The two-box experiment tests every subset of seven positions under two donor rules. Its exact choice description is confined to those grids. Theorem 14.4 derives a shared codebook from overlapping pairs at a tight alphabet size. The switchboard, partner transfer bound and twin circuits are exact constructions. Our [Qwen comparison](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/community) adapts the neuron community tests of Shilov and colleagues. We contribute the controlled transfer task, two ways to reselect members, and a comparison on the same eligible tests. Neither refinement established a reliable advantage. Priority for the quantitative statements is open.
 
-**Assessment.** Established methods underlie both results. The grouped two-direction formula in RANK.1 and the sharp pairwise coefficient in ORDER.1 are concrete derivations to credit here. The searches did not settle priority for either formula. Binary swap cancellation is already published.
+**Assessment.** A connected design identifies the content differences in 14.2. We give the sharp error of the stated two-order calculation. The companion treats both KL directions in 14.1, the sharp row bound in 14.3 and the threshold for a shared code in 14.4. Earlier results cover several of the exact and single-rival cases.
 
 ### V · Hidden symmetries
 
@@ -130,19 +130,19 @@ Theorem 14.1 combines rival selection, separate arithmetic and geometric pools, 
 
 The chapter translates balancing into a test for choosing coordinates at a transformer bridge. It pairs a placement rule for nested feature spaces with a minimum-energy construction for two readers, then shows how to lift the solution back to constrained raw features. The handwriting example reports when the tighter gain bound buys no additional certified decisions. Theorem 15.4 computes the minimum dimension of the error span for a fixed linear edit. The supporting notes derive the tree block test and integer width example. Theorems 15.5 and 15.6 give an exterior test on loops and a width separation for a normalized readout under repeated writes. Theorem 15.7 specializes set generation to write-invariant codes. Theorem 15.8 credits the head count to Rajaraman, Sundaram and Tesfaye. Our further calculations concern the extremal coefficient, gain, optimal settings and routed error budgets. Theorems 15.9 and 15.10 apply classical estimation and reachability to the compatibility of readers across layers and the order of residual updates. Theorems 15.11–15.13 concern optimal wiring, a local test for unwanted responses and the cost of sharing keys under explicitly stated noise models. The companion gives proofs and synthetic checks. Theorems 15.14–15.16 concern the necessity of a shared identity function, an additive update in a tied register and the minimax error of bounded attention mixtures. Their proofs use explicit resource assumptions. Theorems 15.17–15.19 derive the common cell, the accuracy cost of avoiding it and a repeated update from observation budgets. The formal checks cover future equivalence, distinguishing words, the combinatorial covering bound and the finite star count after the topological step. Priority for the specific formulations is unsettled.
 
-**Assessment.** The balancing, equalization, rank approximation, matching and binary trace formulas have established antecedents. The particular combination of placement, gain and raw-feature constraints is an application. Priority for that combination remains open.
+**Assessment.** Classical balancing, factorization and rank approximation explain 15.1. The companion compares the restrictions imposed by edits, shared readers and repeated commands. We distinguish existing formulas from our reductions and test the sharp examples. In 15.8 the unconstrained head count belongs to earlier work.
 
 #### [16. Quantization Is a Discrete Decision Problem](https://localsymmetry.github.io/hidden-information-book/ch16.html#sources-and-contributions-for-chapter-16)
 
 The chapter uses a codebook transport test to diagnose why an exact real change of coordinates can alter discrete rounding. It connects the project’s two-sided residual calculation and allocation reversal to concrete tests of the encoder and file format.
 
-**Assessment.** Theorem 16.1 is a change-of-variables argument. Related rounding and triangular decompositions are established. The particular numerical comparisons belong to the project. The evidence does not establish priority for two-sided GPTQ or isolate the effect of rotation in the native files.
+**Assessment.** Transporting the nearest-codeword set is an elementary fact about a change of coordinates. Earlier methods already use rotations, compensation and two-sided curvature. Our examples expose failures when a tie rule, grid, bit budget or byte layout changes what the encoder can do.
 
 #### [17. The Token That Was Almost Invisible](https://localsymmetry.github.io/hidden-information-book/ch17.html#sources-and-contributions-for-chapter-17)
 
 The project isolates a key-projection failure and tests a three-stratum, trace-normalized calibration rule with diagonal shrinkage. The chapter reports matched-byte comparisons alongside a decision guardrail that failed despite lower KL and a separate allocation experiment that regressed.
 
-**Assessment.** Token weighting, sink-aware quantization, optimal proportional allocation, the binary KL boundary and uniform surrogate regret all have prior art. The specific calibration recipe, model comparisons and negative controls are the project’s work. The effect of each ingredient in isolation remains unresolved.
+**Assessment.** The allocation inequality is weighted Cauchy–Schwarz, the first tie is a known KL boundary, and the surrogate comparison is a standard uniform-error argument. Our contribution here is the calibration design and its paired evaluation, including the result that lost 18 correct answers on balance.
 
 #### [18. When a Transformer Thinks Twice](https://localsymmetry.github.io/hidden-information-book/ch18.html#sources-and-contributions-for-chapter-18)
 
@@ -156,23 +156,25 @@ The two-reader width formula is an application of published fair PCA. The altern
 
 The chapter characterizes equality by projected sums of key pairs and separates two matching targets. The Gnomon analysis gives the minimum slot count for the complete first-order response via cross-covariance rank, then fits curvature within a rank-one factorization.
 
-**Assessment.** A mathematical specialization and a measured routing rule. Moment summaries, the simplex slots, anchor biases and the projected-Jacobian construction already appear in prior work. Priority for the exact projected-sum formulation or its cross-rank specialization remains unresolved.
+**Assessment.** Cross-multiplication and independence of exponentials give the equality test in 19.1. Related work already treats exact fusion, appended slots, moment correction and simplex merging. We spell out which rank is necessary for the response alone and which rank is necessary when the key covariance must also match.
 
 #### [20. What a Transformer Actually Needs to Remember](https://localsymmetry.github.io/hidden-information-book/ch20.html#sources-and-contributions-for-chapter-20)
 
 Gnomon uses retained masses and values as the center for two calibration fits, then tests a coupled per-query-head bias estimate with deletion-based selection and frozen values. The book connects these specific choices to a projection identity and records where a simple selector is competitive.
 
-**Assessment.** A documented implementation and empirical comparison. Prior-centered ridge, least-squares attention matching, partial pooling and asymmetric KV compression all have precedents. The combination’s priority and its performance outside the reused panels remain open.
+**Assessment.** Nonnegative least squares for masses and least squares for values were published before our calibration studies. We compare fits centered on the retained cache, share value rows across query heads and report the full-attention baseline. The choice of calibration queries changes which compressed method wins.
 
 #### [21. The Limit: What No Compression Method Can Remove](https://localsymmetry.github.io/hidden-information-book/ch21.html#sources-and-contributions-for-chapter-21)
 
 The chapter puts the response-covering, bit-counting and rank tests side by side, with an explicit softmax spectrum for orthonormal values. It pairs these tests with a reproducible 120-to-4 example and a byte ledger for hypothetical hybrid caches. The grouping calculation gives a softmax construction that attains the row bound on the specified finite queries with unrestricted virtual keys and values.
 
-**Assessment.** A worked synthesis of classical bounds and earlier attention-space results. The proposed needle-plus-rank budget is a testable design hypothesis. Its accuracy and storage cost across natural workloads remain unresolved.
+**Assessment.** Theorem 21.1 combines metric entropy, a finite packing, best rank approximation and a two-point minimax argument. In the independent-symbol example we can compute the exact minimum distance between two response tables by swapping their closest symbols. This calculation uses only the specified retrieval queries. The 85-fold figure is hypothetical byte accounting.
 
 ## Method and limits
 
 Six reviews, all by the person described in [Who made this book](https://localsymmetry.github.io/hidden-information-book/index.html#who-made-this-book), covered the 21 chapters and six exercise sets in [the starting edition](https://github.com/LocalSymmetry/hidden-information-book/tree/870efa9c80b694ef38335d9cb574a9194f291002). We searched for the underlying mathematical statements, special cases and neighboring methods, then compared the hypotheses and outputs with the chapter claims. We checked the [companion archive](https://github.com/LocalSymmetry/gnomon-public/tree/fa26a770c4b25761c561d2c8bf87c1fa0592734d) separately for project records. Where only bibliographic records or abstracts were available, the comparison is limited to the information they support.
+
+For this revision we compared all 45 numbered results, as well as the central examples in the eight chapters without a numbered theorem. Each number identifies a statement and its hypotheses. It carries no claim of priority. Dates on earlier drafts establish the history of this book. We cite papers separately for the mathematics. The [search log](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/search.csv) lists the queries and the number of records returned. [Chapter 18 has a separate log](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/chapter18/search.csv).
 
 The guide reports a targeted literature review. It cannot establish worldwide priority. The worked examples, laboratory scripts and model runs are different forms of evidence. The numerical checks cover selected examples. The review did not retrain the language models or independently reconstruct every historical run. [Appendix E](https://localsymmetry.github.io/hidden-information-book/appendix.html#appendix-e-what-the-lean-files-establish) maps the available formal evidence.
 

@@ -1,0 +1,38 @@
+/* The two books share type, figures and search. Violet marks the route to studies. */
+.moved-heading { display: none; }
+.moved-heading:target { display: block; padding: 1em; background: var(--raised); }
+.nav-link.volume { color: var(--violet); }
+.study-bridge, .volume-switch {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .6rem;
+  font: 500 .875rem/1.5 var(--font-sans); color: var(--slate);
+}
+.prose .study-bridge { margin: 1.1rem 0 .5rem; }
+.prose .study-bridge a:first-child, .volume-switch a { color: var(--violet); }
+.volume-switch { margin: 1.2rem 0; border-block-start: 1px solid var(--rule); padding-top: .8rem; }
+.prose p.study-deck { color: var(--slate); font-size: 1.22em; line-height: 1.25; margin: .1em 0 1.8em; }
+.prose .box-comparison { margin: 1.35rem auto 1.65rem; max-width: 28rem; }
+.prose .box-comparison a {
+  color: var(--ink); text-decoration: none; border-block: 1px solid var(--rule);
+  display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: .75em .35em;
+  align-items: center; justify-items: center; padding-block: 1em;
+  font: 500 clamp(.78rem, 2vw, .94rem)/1.35 var(--font-sans);
+}
+.box-comparison span:nth-child(4n+1) { justify-self: start; }
+.box-comparison span { color: var(--slate); }
+.box-comparison b {
+  border: 1px solid var(--pencil-3); color: var(--green); background: var(--mist);
+  width: 1.85em; font: 600 1.6em/1.85 var(--font-serif); text-align: center;
+}
+.box-comparison .changed { background: var(--violet-tint); color: var(--violet); border-color: var(--violet); }
+.box-comparison .unexpected { color: var(--red-orange); border-bottom: .17em solid var(--red-orange); }
+.box-comparison a:hover b { border-color: var(--ink); }
+@media print { .study-bridge, .volume-switch, .box-comparison, .moved-heading:target { display:none; } }
+
+.prose .proof-status {
+  display: inline-block;
+  font: 600 .76rem/1.5 var(--font-sans);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .25em;
+  margin-top: .55rem;
+}
+.proof-status:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }

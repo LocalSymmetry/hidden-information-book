@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="serif">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study 5 · Two readers and a shared bank · Hidden Information</title>
+  <meta name="description" content="Two readers and a shared bank · Where features can be stored and how much noise a reader amplifies">
+  <link rel="stylesheet" href="assets/vendor/type/type.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/guides.css">
+  <script defer src="assets/guides.js"></script>
+  <link rel="stylesheet" href="assets/companion.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/book.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="menu-toggle" aria-label="Toggle table of contents">☰</button>
+      <a class="brand" href="index.html" aria-label="Hidden Information home"><svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" fill="var(--green)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="13" height="13" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="15.5" width="7" height="7" fill="currentColor"/></svg><span class="brand-text">Hidden Information</span><span class="brand-ed">2ND ED.</span></a>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search… (/)" aria-label="Search book">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="font-toggle" title="Toggle STIX serif / sans typography">Aa</button>
+      <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light / dark theme">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-inner">
+        <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
+<a class="nav-link" href="figures.html"><strong>Figures by chapter</strong></a>
+<a class="nav-link" href="glossary.html"><strong>Illustrated glossary</strong></a>
+<a class="nav-link volume" href="companion.html"><strong>Research companion</strong></a>
+<div class="nav-part"><div class="nav-part-title">I · Measurements under noise</div><ul>
+<li><a class="nav-link" href="study01.html"><span class="ch-num">1.</span> Sensor budgets for overlapping families</a></li>
+</ul></div>
+<div class="nav-part"><div class="nav-part-title">II · Evidence for a hidden signal</div><ul>
+<li><a class="nav-link" href="study02.html"><span class="ch-num">2.</span> Evidence for a change of prediction</a></li>
+<li><a class="nav-link" href="study03.html"><span class="ch-num">3.</span> A message that travels between prompts</a></li>
+<li><a class="nav-link" href="study04.html"><span class="ch-num">4.</span> Neurons and the answers they change</a></li>
+</ul></div>
+<div class="nav-part"><div class="nav-part-title">III · What a task forces a network to store</div><ul>
+<li><a class="nav-link active" href="study05.html"><span class="ch-num">5.</span> Two readers and a shared bank</a></li>
+<li><a class="nav-link" href="study06.html"><span class="ch-num">6.</span> A change that leaves the other answer alone</a></li>
+<li><a class="nav-link" href="study07.html"><span class="ch-num">7.</span> The cost of keeping a bit editable</a></li>
+<li><a class="nav-link" href="study08.html"><span class="ch-num">8.</span> Noise through a stack or a tree</a></li>
+<li><a class="nav-link" href="study09.html"><span class="ch-num">9.</span> Commands that force a shared path</a></li>
+<li><a class="nav-link" href="study10.html"><span class="ch-num">10.</span> Two reads and a late sign</a></li>
+</ul></div>
+<div class="nav-part"><div class="nav-part-title">IV · Repeated computation</div><ul>
+<li><a class="nav-link" href="study11.html"><span class="ch-num">11.</span> One set of indices for two passes</a></li>
+<li><a class="nav-link" href="study12.html"><span class="ch-num">12.</span> The sign arrives late</a></li>
+<li><a class="nav-link" href="study13.html"><span class="ch-num">13.</span> One answer key across four passes</a></li>
+<li><a class="nav-link" href="study14.html"><span class="ch-num">14.</span> The last write and the winning answer</a></li>
+</ul></div>
+<a class="nav-link volume" href="index.html"><strong>Practitioner book</strong></a>
+<div class="nav-part"><div class="nav-part-title">Reference</div><ul><li><a class="nav-link" href="feature-roles.html">Research note on feature roles</a></li><li><a class="nav-link" href="records.html">Recorded experiments</a></li><li><a class="nav-link" href="appendix.html">Appendix · Tools and notation</a></li><li><a class="nav-link" href="sources.html">Sources and contributions</a></li><li><a class="nav-link" href="theorems.html">Theorems and proof checks</a></li><li><a class="nav-link" href="negative-results.html">Failed predictions and counterexamples</a></li><li><a class="nav-link" href="evidence.html">Experiments and measurements</a></li></ul></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <article class="prose">
+        <header class="ch-open"><div class="dial" role="img" aria-label="Study 5 of 14, Part III"><svg class="dial-svg" viewBox="0 0 180 170" aria-hidden="true" focusable="false"><line class="d-ground" x1="32.0" y1="160.0" x2="170.0" y2="160.0"/><path class="d-arc" d="M170.0 28.0 A132.0 132.0 0 0 0 38.0 160.0"/><line class="d-tick d-tick-part" x1="156.2" y1="28.7" x2="158.0" y2="45.6"/><line class="d-tick" x1="142.6" y1="30.9" x2="144.2" y2="38.7"/><line class="d-tick" x1="129.2" y1="34.5" x2="131.7" y2="42.1"/><line class="d-tick d-tick-part" x1="116.3" y1="39.4" x2="123.2" y2="54.9"/><line class="d-tick" x1="104.0" y1="45.7" x2="108.0" y2="52.6"/><line class="d-tick" x1="92.4" y1="53.2" x2="97.1" y2="59.7"/><line class="d-tick" x1="81.7" y1="61.9" x2="87.0" y2="67.9"/><line class="d-tick" x1="71.9" y1="71.7" x2="77.9" y2="77.0"/><line class="d-tick" x1="63.2" y1="82.4" x2="69.7" y2="87.1"/><line class="d-tick d-tick-part" x1="55.7" y1="94.0" x2="70.4" y2="102.5"/><line class="d-tick" x1="49.4" y1="106.3" x2="56.7" y2="109.6"/><line class="d-tick" x1="44.5" y1="119.2" x2="52.1" y2="121.7"/><line class="d-tick" x1="40.9" y1="132.6" x2="48.7" y2="134.2"/><line class="d-tick d-tick-part" x1="38.7" y1="146.2" x2="55.6" y2="148.0"/><line class="d-shadow" x1="170.0" y1="160.0" x2="101.5" y2="41.4"/><text class="d-part" x="159.3" y="62.6" text-anchor="middle">I</text><text class="d-part" x="138.5" y="67.0" text-anchor="middle">II</text><text class="d-part d-part-cur" x="97.9" y="91.9" text-anchor="middle">III</text><text class="d-part" x="71.5" y="137.6" text-anchor="middle">IV</text><text class="d-ch" x="96.5" y="36.7" text-anchor="middle">5</text><line class="d-rod" x1="170.0" y1="160.0" x2="170.0" y2="16.0"/><circle class="d-foot" cx="170.0" cy="160.0" r="2.5"/></svg></div><div class="page-kicker">Research companion · III · What a task forces a network to store</div>
+<div class="read-meta">About 8 minutes</div>
+        <h1>Study 5 · Two readers and a shared bank</h1><h3>Where features can be stored and how much noise a reader amplifies</h3></header><details class="outline"><summary>In this study</summary>
+      <nav aria-label="Chapter sections and figures">
+        <ol class="outline-figures"></ol>
+        <ol><li><a href="#two-readers-one-protected-bank">Two readers, one protected bank</a></li><li class="sub"><a href="#first-decide-which-layer-can-supply-each-distinction">First decide which layer can supply each distinction</a></li><li class="sub"><a href="#a-width-calculation-misses-the-cost-of-noise">A width calculation misses the cost of noise</a></li><li class="sub"><a href="#the-energy-saved-by-sharing">The energy saved by sharing</a></li><li class="sub"><a href="#test-the-cheaper-rival">Test the cheaper rival</a></li></ol>
+        <a href="part5-problems.html">Part V practice problems</a>
+      </nav></details><nav class="guide-nav" aria-label="Chapter 15 glossary"><a class="guide-link" href="#glossary">Jump to glossary <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1v13M2 8l6 6 6-6" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></a><div class="word-list"><a href="#glossary-projector" data-aliases="projection|projectors" data-lookup="projector">Projector</a></div></nav><nav class="study-bridge" aria-label="Related chapter"><a href="companion.html">All studies</a><span>·</span><a href="ch15.html">Back to Chapter 15</a></nav><div class="chapter-text"><p>In <a href="ch15.html">Chapter 15</a> scaling a feature by two and halving a weight left the answer fixed. Once we cap the weights, scaling becomes a design choice. How expensive is it to store enough for a second reader? The answer depends on which features can reach the store and which ones the reader already has.</p>
+<h3 id="two-readers-one-protected-bank">Two readers, one protected bank</h3>
+<p>Return to the <a href="ch14.html#the-answer-disappeared-did-the-distinction">handwriting exercise</a>. An old reader needs to distinguish <strong>1 from 7</strong>. Another needs <strong>1 from 9</strong>. Both distinctions can disappear behind the single word <em>odd</em>. If we want to preserve them, should we store two independent scores, a common representation, or nothing extra?</p>
+<p>A <strong>bank</strong> is a short vector of features saved at a chosen boundary. A <strong>reader</strong> maps that vector to the desired scores. Width counts coordinates. Energy is the sum of squared feature values in a specified metric. Halving the stored values forces a linear reader to double its weights. It then doubles the effect of any fixed additive error in storage.</p>
+<h4 id="first-decide-which-layer-can-supply-each-distinction">First decide which layer can supply each distinction</h4>
+<p>Put examples in columns and scores in rows. For example, let <span class="math-inline">$T$</span> be target logits minus original logits, with each column centered across classes. Adding a constant to a whole column cannot change a softmax. Each row of <span class="math-inline">$T$</span> is a pattern across examples.</p>
+<p>Let <span class="math-inline">$B_0$</span> be the row space available to an unrestricted final reader. Let <span class="math-inline">$B_1$</span> add one earlier layer&#x27;s features, <span class="math-inline">$B_2$</span> add a second tap, and so on. The spaces are nested because we concatenate features. The layers of a network need not themselves be nested. Write <span class="math-inline">$P_j$</span> for the orthogonal projector onto <span class="math-inline">$B_j$</span>. At level <span class="math-inline">$j&gt;0$</span> we may add <span class="math-inline">$r_j$</span> scalar channels, each a linear combination of available features with its own vector of output weights.</p>
+<div class="theorem-box" id="theorem-15-2"><p><strong><span class="thm-no">Theorem 15.2</span> · Placement.</strong> Exact fitting on this table is possible precisely when <span class="math-inline">$T=TP_L$</span> and</p>
+<div class="math-block">$$
+d_j=\operatorname{rank}\big(T(I-P_{j-1})\big)\le\sum_{i=j}^L r_i
+\quad (1\le j\le L).
+$$</div><a class="proof-status" href="theorems.html#coordinates-and-memory" data-result="15.2">Lean · On paper</a></div>
+<p><strong>Proof.</strong> Project away <span class="math-inline">$B_{j-1}$</span>. Only later banks in this list can contribute, each channel adding rank at most one. Conversely, let <span class="math-inline">$W$</span> be the row space of <span class="math-inline">$T$</span>. Extend a basis of <span class="math-inline">$W\cap B_0$</span> through the nested intersections <span class="math-inline">$W\cap B_j$</span>. Exactly <span class="math-inline">$d_j$</span> basis vectors first become available at or after level <span class="math-inline">$j$</span>. Start with the most restricted vectors and give each one any unused channel at an eligible level. The displayed inequalities guarantee enough places. Expanding <span class="math-inline">$T$</span> in this basis gives the output weights. The columns of weights are centered when <span class="math-inline">$T$</span> is centered, by independence of the basis rows. <span class="math-inline">$\square$</span></p>
+<p><strong>Try it.</strong> If <span class="math-inline">$d_1=2$</span> and <span class="math-inline">$d_2=1$</span> with all target rows in <span class="math-inline">$B_2$</span>, where should two channels go? One at each tap works. Both at the most inclusive tap work too. Both at the first tap fail. The latter choice cannot carry the second distinction, whatever optimizer we use.</p>
+<p><strong>Hard anchors.</strong> Suppose the edit must vanish on certain examples. Let <span class="math-inline">$Z$</span> be the sample vectors that vanish there. Intersect every <span class="math-inline">$B_j$</span>, including the free space, with <span class="math-inline">$Z$</span> <strong>before</strong> dropping anchor columns. For every attainable anchored output its row space <span class="math-inline">$W$</span> is inside <span class="math-inline">$Z$</span>. Thus <span class="math-inline">$W\cap B_j$</span> is unchanged by the intersection. The theorem now supplies a representation in which each term separately vanishes on anchors, even when the original terms canceled. This preserves feasibility. It gives no promise about unseen neighbors or the cost of storing a signal before subtraction.</p>
+<h4 id="a-width-calculation-misses-the-cost-of-noise">A width calculation misses the cost of noise</h4>
+<p>For the next result, let <span class="math-inline">$T_1,T_2$</span> be real matrices with the same number of columns. They may describe responses on the same examples or maps of the same whitened input. A common bank <span class="math-inline">$F$</span> must admit two readers <span class="math-inline">$W_i$</span> satisfying</p>
+<div class="math-block">$$
+W_i F=T_i,\qquad \|W_i\|_{\mathrm{op}}\le \ell_i,\qquad \ell_i&gt;0.
+$$</div>
+<p>In these coordinates the energy is <span class="math-inline">$\|F\|_F^2=\operatorname{tr}(F^\top F)$</span>. The operator norm is the largest gain on a unit input. A disturbance of length <span class="math-inline">$\epsilon$</span> in the bank changes reader <span class="math-inline">$i$</span> by at most <span class="math-inline">$\ell_i\epsilon$</span>. Assume arbitrary linear combinations in the accessible target span. Put <span class="math-inline">$A=T_1^\top T_1/\ell_1^2$</span> and <span class="math-inline">$B=T_2^\top T_2/\ell_2^2$</span>. For a symmetric matrix <span class="math-inline">$D$</span>, write <span class="math-inline">$D_+$</span> for the matrix obtained by replacing negative eigenvalues by zero. In <span class="math-inline">$\operatorname{tr}(D_+)$</span> take the positive part first.</p>
+<div class="theorem-box" id="theorem-15-3"><p><strong><span class="thm-no">Theorem 15.3</span> · Two protected readers.</strong> The minimum width is the rank of the vertically stacked targets. At that same width the minimum energy and the unique optimal bank Gram matrix are</p>
+<div class="math-block">$$
+E_*=\operatorname{tr}B+\operatorname{tr}\big((A-B)_+\big),\qquad
+F^\top F=B+(A-B)_+.
+$$</div><a class="proof-status" href="theorems.html#coordinates-and-memory" data-result="15.3">Lean · On paper</a></div>
+<p>The trace minimum is the binary state-discrimination dual behind the <a href="https://cs.uwaterloo.ca/~watrous/TQI/TQI.3.pdf" target="_blank" rel="noopener">Holevo–Helstrom theorem</a>. For <span class="math-inline">$\operatorname{tr}(A+B)&gt;0$</span>, divide both matrices by that trace to get two weighted states, then rescale the optimum. A zero matrix can be given weight zero. If both vanish the answer is zero. We use this value to construct a bank at the minimum width and lift it to the available features.</p>
+<p>No shared eigenbasis is required. The bank itself can rotate. The formula selects a minimum-trace upper bound. It need not be smaller than every other upper bound in the positive semidefinite order.</p>
+<p><strong>Proof.</strong> Put <span class="math-inline">$G=F^\top F$</span>. We need <span class="math-inline">$G\succeq A,B$</span>, where <span class="math-inline">$G\succeq A$</span> means <span class="math-inline">$v^\top Gv\ge v^\top Av$</span> for every <span class="math-inline">$v$</span>. This follows from the gain limits. Conversely, the inequalities make <span class="math-inline">$Fv\mapsto T_i v$</span> well defined and bounded by <span class="math-inline">$\ell_i$</span> on the image of <span class="math-inline">$F$</span>. Extend each map by zero on its orthogonal complement. This is the finite-dimensional <a href="https://doi.org/10.1090/S0002-9939-1966-0203464-1" target="_blank" rel="noopener">Douglas factorization argument</a>.</p>
+<p>Write <span class="math-inline">$Y=G-B$</span> and project with <span class="math-inline">$P$</span> onto the positive eigenspace of <span class="math-inline">$A-B$</span>. Since <span class="math-inline">$Y\succeq0$</span> and <span class="math-inline">$Y\succeq A-B$</span>,</p>
+<div class="math-block">$$
+\operatorname{tr}Y\ge\operatorname{tr}(PY)\ge\operatorname{tr}(P(A-B))=\operatorname{tr}\big((A-B)_+\big).
+$$</div>
+<p>Taking <span class="math-inline">$Y=(A-B)_+$</span> attains both bounds. Equality in the first forces the positive semidefinite <span class="math-inline">$Y$</span> to vanish off the range of <span class="math-inline">$P$</span>. Equality in the second fixes its compression there to <span class="math-inline">$(A-B)_+$</span>. The optimal <span class="math-inline">$G$</span> kills exactly the vectors killed by both targets. Its positive eigenvalues and eigenvectors give a square-root factor with one row per necessary direction. <span class="math-inline">$\square$</span></p>
+<h4 id="the-energy-saved-by-sharing">The energy saved by sharing</h4>
+<p>Two unit score rows meet at an angle <span class="math-inline">$\theta$</span> between <span class="math-inline">$0$</span> and <span class="math-inline">$\pi/2$</span>. Cap both gains at one. For a positive angle, choose axes in their plane so the first row is <span class="math-inline">$(1,0)$</span> and the second is <span class="math-inline">$(c,s)=(\cos\theta,\sin\theta)$</span>. Then</p>
+<div class="math-block">$$A-B=\begin{pmatrix}s^2&amp;-cs\\-cs&amp;-s^2\end{pmatrix}.$$</div>
+<p>The trace is zero and the determinant is <span class="math-inline">$-s^2(s^2+c^2)=-s^2$</span>. The eigenvalues are therefore <span class="math-inline">$\pm s$</span>. Theorem 15.3 gives a shared energy of <span class="math-inline">$1+\sin\theta$</span>, compared with 2 for separate storage.</p>
+<p>At <span class="math-inline">$30^\circ$</span> the cost is 1.5, yet two coordinates are still necessary. At zero angle the two rows coincide, so one coordinate and one unit of energy suffice. Width can jump while the energy changes continuously.</p>
+<p>Compare the two rows in <a href="ch15.html#fig-reader_angle">Figure 15.1</a>. The angle controls how much a single line misses, while the gain sets the cost of storing both rows exactly.</p>
+<p>In <a href="study11.html#a-smaller-reader-for-two-passes">Study 11</a> the same calculation will help us fit two readers with several rows.</p>
+<p><strong>Where is the signal stored?</strong> Suppose the final reader can use the first coordinate for free and the only raw feature is <span class="math-inline">$(1,1)$</span>. Both readers want <span class="math-inline">$(0,1)$</span> with unit gain. Storing the residual would cost 1. Storing the actual available feature costs 2, then the free reader cancels its first coordinate.</p>
+<p>There is an exact repair. Let <span class="math-inline">$R$</span> project off the common free space, <span class="math-inline">$U$</span> be the allowed raw row space, and <span class="math-inline">$L$</span> take each vector in <span class="math-inline">$R(U)$</span> back to its shortest preimage in <span class="math-inline">$U$</span>. Write the residual targets as <span class="math-inline">$T_iR$</span>. If their rows lie in <span class="math-inline">$R(U)$</span>, lift each row by <span class="math-inline">$L$</span> and apply Theorem 15.3 to <span class="math-inline">$T_iR L^\top$</span>. Project any stored row off <span class="math-inline">$U\cap\ker R$</span>. Its residual stays fixed, its norm cannot increase, and the new row is the unique shortest lift. Linearity makes the same statement true of every reader combination. Conversely, projecting a lifted solution recovers the required residuals. This assumes both tasks have the same free space and can use it without restriction. If each task gets a different free coordinate, the single row <span class="math-inline">$(1,1)$</span> can supply either coordinate by subtraction.</p>
+<h4 id="test-the-cheaper-rival">Test the cheaper rival</h4>
+<p>On the frozen handwriting model in Chapter 14, divide each old score difference by its training root mean square. Storing those two numbers directly costs 2 in mean squared norm. The shared construction cost a median of 1.807 at unit gain. At matched energy 2, its median worst reader gain was 0.9505 instead of 1. We measured the two score errors on fresh images. Neither exceeded <span class="math-inline">$10^{-8}$</span> in any run.</p>
+<p>Did the extra machinery help a decision? For an additive disturbance of length at most 0.25, certify a binary answer only if its signed margin exceeds 0.25 times that reader&#x27;s gain. Both designs certified a median 242 out of 242 eligible pair decisions. Some images enter both questions. For this use, save the two direct scores. A tighter bound had no median decision benefit.</p>
+<p><a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/protected_bank.py" target="_blank" rel="noopener">The bank lab</a> constructs the factors. <a href="https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/raw_bank.py" target="_blank" rel="noopener">The constrained-storage lab</a> checks the lift. The proofs of Theorems 15.2 and 15.3 concern the given score tables. Generalization to fresh images is a separate measurement.</p></div><section class="chapter-glossary" id="glossary" tabindex="-1" aria-labelledby="glossary-heading">
+          <h2 id="glossary-heading">Study 5 glossary</h2>
+          <section id="glossary-projector" class="definition" tabindex="-1">
+              <h3>Projector</h3><p>A linear map <span class="math-inline">$P$</span> is a projector when <span class="math-inline">$P^2=P$</span>. It selects the part to keep or replace. The discarded direction need not be perpendicular to the retained one.</p>
+              <details class="term-example">
+                <summary aria-label="Worked example for Projector">Worked example</summary>
+                <div class="word-body"><div><p>Take <span class="math-inline">$P(x,y)=(x,0)$</span>. To replace the first coordinate of <span class="math-inline">$(2,3)$</span> with the first coordinate of donor <span class="math-inline">$(8,9)$</span>, compute <span class="math-inline">$(2,3)+P(6,6)=(8,3)$</span>.</p></div></div>
+                <p class="word-credit"><span class="track-tag">Credit</span> <a href="https://proceedings.mlr.press/v236/geiger24a.html" target="_blank" rel="noopener">Geiger and colleagues</a> study representation interventions. <a href="ch15.html#sources-and-contributions-for-chapter-15">Gnomon</a> analyzes the dimension of the resulting error span for a fixed linear edit.</p>
+              </details>
+            </section>
+          <nav class="guide-trail" aria-label="More glossary resources">
+            <a class="full-guide" href="guide15.html">Full guide and self-check →</a>
+            <a href="glossary.html">All chapter guides</a>
+          </nav>
+        </section>
+      </article>
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="pager-card prev" href="study04.html"><span class="pager-dir">← Previous</span><span class="pager-title">Study 4 · Neurons and the answers they change</span></a>
+        <a class="pager-card next" href="study06.html"><span class="pager-dir">Next →</span><span class="pager-title">Study 6 · A change that leaves the other answer alone</span></a>
+      </nav>
+      <footer class="site-footer">
+        <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
+        <div><a href="companion.html">Research companion</a> · <a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

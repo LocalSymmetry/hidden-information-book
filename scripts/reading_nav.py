@@ -36,7 +36,8 @@ def outline(ch: dict, inline) -> str:
         f'<li><a href="#fig-{key}"><b>{fig.number}</b> {escape(fig.question)}</a></li>'
         for key, fig in list_figures(md)
     )
-    return f"""<details class="outline"><summary>In this chapter</summary>
+    scope = "study" if ch.get("study") else "chapter"
+    return f"""<details class="outline"><summary>In this {scope}</summary>
       <nav aria-label="Chapter sections and figures">
         <ol class="outline-figures">{figures}</ol>
         <ol>{"".join(sections)}</ol>
@@ -141,6 +142,8 @@ def figure_directory(chapters: list[dict]) -> str:
         topic = (ch["part_idx"], ch["part_num"], ch["part_title"])
         for key, fig in list_figures(ch["body_md"]):
             kind = " · Interactive" if is_interactive(key) else ""
+            if ch.get("study"):
+                kind += f' · Study {ch["study"]}'
             parts.setdefault(topic, []).append(f'''<li><a href="{ch["slug"]}#fig-{key}">
                 {preview(key)}<span><span class="track-tag">Figure {fig.number}{kind}</span>
                 {escape(fig.question)}</span></a></li>''')

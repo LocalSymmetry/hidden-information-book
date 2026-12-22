@@ -1,13 +1,15 @@
-# Part VI · Why Transformer KV Caches Can Be Much Smaller
+# Part VI · What a Smaller Transformer Cache Can Lose
 
-In Chapter 18 the model read two numbers before it knew which operation to perform. Now suppose we have to make room in memory before the sign arrives. A summary that preserves the sum could lose the difference. Which questions must a smaller memory still answer?
+The river gauge kept the mean of two readings. That was enough until someone asked which reading was higher. A transformer faces a similar choice when it frees up memory before the next question arrives.
+
+In our QuALITY test, full attention answered **121 of 179** questions correctly. The best compressed result in the table was **106 of 179**. That is a net loss of 15 correct answers. The next three chapters ask which queries expose a loss, when a smaller memory gives exactly the same answer and what has to be measured before we accept the trade.
 
 ---
 
 ## Chapter 19 · Attention Is a Reverse Measurement System
 ### *Exact merges, local approximations and the cost of deleting a slot*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]`
 
 [Sources and contributions](#sources-and-contributions-for-chapter-19)
 
@@ -28,7 +30,7 @@ $$D(q)=\sum_i a_i e^{q^\top k_i},\qquad p_i(q)=\frac{a_i e^{q^\top k_i}}{D(q)},$
 $$N(q)=\sum_i a_i e^{q^\top k_i}v_i,\qquad F_C(q)=\frac{N(q)}{D(q)}=\sum_i p_i(q)v_i.$$
 A **virtual slot** can have a new key, value and mass. We will ask for exact equality on a whole set of queries, then relax the requirement to agreement near one query.
 
-#### Which slots can merge exactly?
+#### Exact merges
 
 Suppose all queries lie in a linear subspace $S$. Only the orthogonal projection $P_S k_i$ affects the score. For example, a query $(t,0)$ gives the same score to $(1,2)$ and $(1,-3)$. If two keys have equal projections, the ratio of their weights is fixed. We can replace both by their total mass and their mass-weighted mean value.
 
@@ -48,6 +50,8 @@ Take $q=t(\cos\theta,\sin\theta)$. Subtracting the scores cancels their common t
 
 For whole caches, even the denominators can differ. Shifting every key by the same vector multiplies both numerator and denominator by a common exponential. The following test covers that case too.
 
+[Usami and colleagues](https://arxiv.org/pdf/2611.02943#page=1) study how many entries are needed to fuse separately normalized heads. We can use the same exponential algebra to test two given caches for equality on a prescribed set of queries.
+
 > **Theorem 19.1 (Equality of attention responses, `KV.U1-E`).** Let two finite, nonempty caches have positive masses. Their responses agree on a nonempty relatively open subset of $S$ if and only if, for every distinct projected sum $b$,
 > $$\sum_{i,j:\,P_S(k_i+\widehat k_j)=b}a_i\widehat a_j(v_i-\widehat v_j)=0.$$
 > In that case they agree throughout $S$.
@@ -60,7 +64,7 @@ If keys and masses stay fixed, the denominators already agree. Applying the same
 
 For queries in an affine set $q_*+S$, absorb $e^{q_*^\top k_i}$ into each mass first. For causal attention use the visible slots for each mask. Problem 6.3 asks how rotations, shared heads and query normalization change the test.
 
-#### What does a small change of query do?
+#### A small change of query
 
 Choose a group $g$ of slots and an anchor query $q_0$. Write $Z_g$ for its denominator, $A_g=\log Z_g$ and $F_g$ for its answer, using weights normalized **within the group**. At $q_0$ let $\mu_k,\mu_v$ be the weighted means. For $q=q_0+\delta$, the change in score of slot $i$ is $x_i=\delta^\top k_i$. Only differences among these changes matter for the weights within $g$. Their **logit span** is
 $$R_g(\delta)=\max_{i\in g}x_i-\min_{i\in g}x_i.$$
@@ -78,7 +82,7 @@ $$F''(t)=\sum_i p_i(v_i-F)(x_i-\bar x)^2.$$
 Every $v_i$ is within $D_g$ of the convex combination $F$. The variance of $x$ is at most $R_g^2/4$ because the mean minimizes expected squared distance and the midpoint of the range is at distance at most $R_g/2$ from every $x_i$. Integrating $F''(t)$ against $1-t$ from 0 to 1 gives the extra factor $1/2$.
 <!-- PROOF_END -->
 
-#### How many slots preserve the slope?
+#### Preserving the slope
 
 Suppose we want the same group mass $Z_g(q_0)$, means $\mu_k,\mu_v$ and full derivative $C_g$. With unrestricted virtual keys, values and positive masses, the smallest possible count is
 $$b=1+\operatorname{rank}(C_g).$$
@@ -96,7 +100,7 @@ Every slot has equal weight at the anchor. Averaging recovers the two means and 
 
 When both groups agree to first order, subtract their linear predictions and apply the preceding error bound twice. The resulting bound is $(D_gR_g^2+\widehat D_g\widehat R_g^2)/8$. Check the **new** span and diameter too. Rescaling a factorization can make one of them large.
 
-#### Can the rest of the cache tell?
+#### A second cache joins the first
 
 In the opening example replace the keys by $\pm 2$ and the corresponding values by $3,5$. The new response $4+\tanh(2q)$ has the same value and slope at zero as the original $4+2\tanh q$. At $q=\tfrac12\log 3$ it gives $4.8$ instead of $5$. The mass has also changed from $2\cosh q$ to $2\cosh(2q)$. That affects how much attention the other groups receive.
 
@@ -147,7 +151,7 @@ As the query moves up, the triangle puts more weight on its one upper key. Only 
 
 [He and Yu](https://arxiv.org/html/2611.38381v2#Thmtheorem1) explain why adding a slot can reveal a difference in mass. [MoMA](https://arxiv.org/html/2612.24377v1#Thmproposition3) matches moments along selected key directions. The rectangle gives a reason to check the values when choosing those directions. Here the largest key variance is vertical and the entire change in the group answer is horizontal.
 
-#### Which rows can we delete?
+#### Deleting a row
 
 A large span can mean a single winning key. It can also mean a tie. In the **tropical limit**, scaling scores $(2,1,0)$ by a large positive number sends the first probability to 1. Scaling $(2,2,0)$ leaves the top two tied. Both spans grow at the same rate.
 
@@ -165,7 +169,7 @@ $$\operatorname{TV}\le\frac{(b^2-m)(m-a^2)}{m(b^2-a^2)}\le\frac{b-a}{b+a}=\tanh(
 The second inequality follows by expanding $(m-ab)^2\ge0$, the step checked by `tv_chord_bound`. Putting all mass at the two endpoints with mean $ab$ attains equality.
 <!-- PROOF_END -->
 
-#### Does the span pick a compressor?
+#### A limit of the span test
 
 Gnomon's `LLM-GAUGE-12` study used the median span across prefix blocks and reference queries. Above 8, it kept selected tokens. At or below 8, it also used virtual slots to summarize the remainder. The cutoff was an experimental choice. For a single change of logits with span 8, TV can be as high as 0.964. A median over queries and blocks gives no error guarantee for a particular query.
 
@@ -176,6 +180,15 @@ A separate all-layer test compressed the middle 640 slots of a GPT-2 prefix to 4
 #### Sources and contributions for Chapter 19
 
 **What we contribute.** The chapter characterizes equality by projected sums of key pairs and separates two matching targets. The Gnomon analysis gives the minimum slot count for the complete first-order response via cross-covariance rank, then fits curvature within a rank-one factorization.
+
+| Result | Earlier mathematics | What we work out here |
+|---|---|---|
+| [19.1](#theorem-19-1) | [Exact fusion](https://arxiv.org/pdf/2611.02943#page=1) and [dynamic identifiability](https://arxiv.org/pdf/2611.38381v2#page=3) | Compare two fixed caches on a query subspace by collecting projected sums of keys |
+| Response and slope | [MomentKV](https://arxiv.org/pdf/2606.01563#page=1) and [sigma points](https://doi.org/10.1109/ACC.2002.1023128) | Count the slots from the value–key cross-covariance |
+| A group inside a cache | [MoMA, Proposition 3](https://arxiv.org/pdf/2612.24377v1#page=8) and [He and Yu, Theorem 1](https://arxiv.org/pdf/2611.38381v2#page=3) | Keep the denominator and distinguish the two rank tests |
+| Query range | [Cohen and Fausti, Theorem 5.1](https://arxiv.org/pdf/2309.02413#page=24) | Translate log-mass range into an attention error |
+
+[Derivations and checks for Chapter 19](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/19.md)
 
 ##### Earlier and related work
 
@@ -215,7 +228,7 @@ At three to one in favor of the first slot, B answers $5$ and A answers $3$. Rev
 
 In **attention matching** we choose a smaller set of slots, then adjust them to reproduce the answers of the original cache on some calibration queries. Rows like that middle one tell us what the fit can learn. Can the original slot values tell us what the calibration rows leave out?
 
-#### What does the fit leave alone?
+#### The part of a value that survives the fit
 
 Let $X$ contain one row of attention weights per calibration query. With the weights fixed, fitting new values $\Theta$ to a matrix of target answers $Y$ is a linear least-squares problem. In our example $X=(1/2,1/2)$ and $Y=(4)$. Every pair with sum 8 fits exactly. The shortest pair is $(4,4)$, which loses the order.
 
@@ -238,16 +251,16 @@ The residual is $5-4=1$ and $XX^\top+\lambda I=1$. The update is $(1/2,1/2)^\top
 A new query with weights $(1/4,3/4)$ now gives $5.5$, half a unit above its prior answer. It uses both the mean and the difference. Only the difference was protected. Starting with the reversed prior would preserve the reversed order just as faithfully.
 <!-- PROOF_END -->
 
-#### What do we fit when we drop a slot?
+#### Fitting the missing contribution
 
 The fit has two jobs. The retained group must compete with the rest of the cache for the right share of attention. It must also return the right conditional average. Following Zweiger and colleagues, fit the mass first and the values second.
 
 1. **Mass.** Normalize over the original group. Keep just the columns for the selected slots in a matrix $M$. A row summing to $0.6$ means that 40% of the group's mass went to deleted slots. Fit multipliers $B$ so $MB\approx\mathbf1$. Each entry of $MB$ is the proposed group mass divided by the original group mass for that query.
 2. **Values.** For each $B_j>0$ add $\beta_j=\log B_j$ to the retained score. Omit any slot with multiplier zero. Normalize within the smaller group to obtain $X$. Fit $X\Theta\approx Y$ to the original group responses.
 
-The original attention matching recipe uses nonnegative least squares for the multipliers and least squares for the values. Gnomon's prior-anchored version (`PA-AM`) applies centered ridge to both fits. The priors are $\mathbf1$ and the selected values $V_{\rm sel}$. The projection identity holds for each **unconstrained** fit with its own fixed matrix. The implementation clips the mass multipliers to $[0.1,20]$ before taking logarithms. Clipping can change the projection, and the second fit uses weights computed after clipping.
+[The original attention matching recipe](https://arxiv.org/pdf/2602.16284#page=3) uses nonnegative least squares for the multipliers and least squares for the values. Our prior-anchored version (`PA-AM`) applies centered ridge to both fits. The priors are $\mathbf1$ and the selected values $V_{\rm sel}$. The projection identity holds for each **unconstrained** fit with its own fixed matrix. The implementation clips the mass multipliers to $[0.1,20]$ before taking logarithms. Clipping can change the projection, and the second fit uses weights computed after clipping.
 
-#### Why give readers separate biases?
+#### A bias for each query head
 
 In grouped-query attention (GQA), several query heads read the same keys and values. Suppose one reader gave a retained slot half of a group's original mass and another gave it a quarter. If this is the only slot we keep in that group, the two readers need multipliers 2 and 4 to restore group mass. Sharing a single multiplier forces a compromise.
 
@@ -269,9 +282,9 @@ Differentiating with respect to the shared center gives $\lambda_0(B_0-\mathbf1)
 $$\frac{p_j}{1-p_j}\|F-v_j\|_2.$$
 Even a slot with high weight can be cheap to remove if its value is close to the current answer. The combined method (`eb_coupled_del_vfreeze`) ranked slots by the average squared change over calibration queries and readers, keeping the largest. The code floors the denominator at $10^{-4}$. Deleting several slots at once changes the weights again, so this ranking is a heuristic for the joint choice.
 
-#### What did the comparisons show?
+#### What we lost on the test questions
 
-**WikiText-103.** In Gnomon's reproduction of attention matching, the `PG2` run on Pythia-160M reached 228.9 million perplexity when 640 middle slots became 160. With 124 reference queries, a 160-column value fit has at least 36 unconstrained directions. This explains why many fits can agree on calibration. It cannot by itself explain the size of that perplexity.
+**WikiText-103.** When we reproduced attention matching, our `PG2` run on Pythia-160M reached 228.9 million perplexity when 640 middle slots became 160. With 124 reference queries, a 160-column value fit has at least 36 unconstrained directions. This explains why many fits can agree on calibration. It cannot by itself explain the size of that perplexity.
 
 Across GPT-2, Pythia-160M and Qwen3-4B at three compression ratios, PA-AM had lower aggregate perplexity than both PG2 and zero-centered ridge in all nine comparisons. Compaction was 2.48 to 3.89 times as fast as PG2. Averages hide variation. At 16× on GPT-2, PA-AM improved on PG2 on just 15 of 32 documents, below the planned 75% threshold.
 
@@ -312,13 +325,13 @@ At 16× the combined method wins 21 times against PA-AM and 19 times against Top
 | Recent 10× | 75 | 94 | 96 | 91 |
 | Recent 20× | 57 | 81 | 81 | 84 |
 
-With passage queries at 10× the combined method answered 106/179 (59.22%) correctly. With recent queries at the same ratio it trailed both TopK-RMS and PA-AM. PA-AM compacted 1.50 to 1.67 times as fast as PG2 on these four conditions. TopK-RMS compacted 2.34 times as fast as PA-AM in the first row.
+Our best compressed result in this table came from the combined method with passage queries at 10×. It answered **106 of 179** correctly (59.22%), against **121 of 179** with full attention (67.60%). We gave up 15 correct answers on balance, or 8.38 percentage points. With recent queries at the same ratio it trailed both TopK-RMS and PA-AM. PA-AM compacted 1.50 to 1.67 times as fast as PG2 on these four conditions. TopK-RMS compacted 2.34 times as fast as PA-AM in the first row.
 
 These are historical comparisons. The combined method was a follow-up on the same panels. The 20 QuALITY records draw from only 12 distinct articles. For uncertainty, resample whole articles with all their questions. A single row cannot settle the original four-condition prediction.
 
 There is also a numerical control to repeat. Running the original Qwen baseline through the cache injection code without changing the cache shifted negative log likelihood by 0.002723 nats. This passed the runner's 0.01 check but missed the planned 0.001 tolerance. The follow-up reused baseline results and used a different injection path. Replay both paths at the same precision before attributing small differences to compression. Subtracting the control discrepancy from each comparison would assume the discrepancy is constant across methods.
 
-#### Can we store shorter values?
+#### Shorter values
 
 We have changed the number of rows. Now hold attention weights fixed and ask how many coordinates we need per row. Let $h=\sum_i p_i v_i$ and let $O$ map this head's answer to its contribution $Oh$. A rank-$r_v$ replacement $O'=LR$ lets us store only $Rv_i$ because
 $$O'h=L\sum_i p_i(Rv_i).$$
@@ -351,7 +364,7 @@ $$\|F-\widetilde F\|_2\le D_V\frac{\eta}{1+\sqrt{1-\eta^2}}.$$
 With $L=0.7$ and $m=6$, $\eta$ is about $0.0000663$. For scalar values the state holds 14 numbers. In $d$ key dimensions the analogous construction uses all monomials of total degree at most $m$, or $\binom{d+m}{m}$ terms per sum. That count can exceed the number of original slots.
 <!-- PROOF_END -->
 
-#### What did a recurrent layer carry?
+#### What a recurrent layer kept
 
 A trained hybrid model poses a different question. In the reported Qwen3.8-27B experiment, each group of four layers had three GatedDeltaNet layers with recurrent state and one layer with full attention. At a cut in the sequence the researchers varied which states could carry a change from the prefix to the suffix. Chapter 14 describes the precision control for this measurement.
 
@@ -363,7 +376,16 @@ Those percentages describe the effect of one intervention on these blocks. A rea
 
 #### Sources and contributions for Chapter 20
 
-**What we contribute.** Gnomon uses retained masses and values as the center for two calibration fits, then tests a coupled per-query-head bias estimate with deletion-based selection and frozen values. The book connects these specific choices to a projection identity and records where a simple selector is competitive.
+**What we contribute.** We fit two corrections around the retained masses and values. We then freeze the values, choose slots by deletion cost and fit a bias for each query head. The comparison shows when a simpler selection rule does just as well.
+
+| Result | Earlier mathematics | What we work out here |
+|---|---|---|
+| Fitting the cache | [Attention matching](https://arxiv.org/pdf/2602.16284#page=3) and [nonzero-mean prediction](https://gaussianprocess.org/gpml/chapters/RW2.pdf#page=21) | Shrink the correction toward a retained row instead of shrinking that row toward zero |
+| Shared values | [KVSlimmer](https://arxiv.org/pdf/2603.00907#page=1) and [KVSculpt](https://arxiv.org/pdf/2603.27819#page=1) | Fit one bank of values while allowing head-specific biases |
+| Reading comprehension | [QuALITY](https://aclanthology.org/2022.naacl-main.391/) and [evaluation pitfalls](https://aclanthology.org/2026.acl-long.1926.pdf#page=1) | Compare passage and recent queries on the same 179 questions |
+| State updates | [Linear attention](https://arxiv.org/pdf/2006.16236#page=1) and [gated delta networks](https://arxiv.org/pdf/2412.06464#page=1) | Test what a recurrent layer contributes after other layers have run |
+
+[Derivations and checks for Chapter 20](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/20.md)
 
 ##### Earlier and related work
 
@@ -395,11 +417,11 @@ Those percentages describe the effect of one intervention on these blocks. A rea
 ## Chapter 21 · The Limit: What No Compression Method Can Remove
 ### *Memory in bytes, error in answers and lower bounds for retrieval*
 
-> **Badges:** `[PROVED]` · `[FORMALIZED]` · `[NUMERICALLY CHECKED]` · `[OPEN]`
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[OPEN]`
 
 [Sources and contributions](#sources-and-contributions-for-chapter-21)
 
-#### What would an 85-fold reduction buy?
+#### Accounting for an 85-fold reduction
 
 Start with the 4 GiB cache in Chapter 19. Suppose a new design uses full attention in 16 of its 32 layers. Each of those layers has 8 KV heads. Keep 2,048 slots per head, store 128 key coordinates at 8 bits each and store 64 value coordinates at 4 bits each. Before reading further, estimate the size of the new cache.
 
@@ -420,7 +442,7 @@ The compression factor is $\mathcal R=B_{\rm base}/B_{\rm packed}$.
 
 Count each allocation once. Round up to whole bytes at packing boundaries. Include padding and any resident auxiliary tables. If a method needs temporary workspace, report peak memory separately from the state retained between tokens.
 
-#### Which errors can we add?
+#### Errors that add
 
 There are four places to economize. We can summarize a group by its moments, keep a subset of slots, store fewer coordinates or bits per slot, or replace some attention layers by recurrent state. A design can use several of these together. To find where the answer changes, run the intermediate versions in order.
 
@@ -444,12 +466,14 @@ Every term must bound a change at the **same input in the same output norm**. Fo
 
 For instance, deleting a slot in our two-slot example changed $5$ to $6$. If the closest value in the chosen codebook is $5.75$, the second change costs $0.25$. The sum of the bounds is $1.25$, while the actual error is $0.75$. No independence assumption is needed, and cancellation can make the bound loose.
 
-#### How many different answers must memory distinguish?
+#### Counting distinguishable answers
 
 Fix a set of possible caches and a set $Q$ of future queries. Each cache specifies a function $F:Q\to\mathbb R^{d_v}$. Denote the family of functions by $\mathcal F_Q$. Measure the distance between two of them by their largest possible disagreement,
 $$d_Q(F,G)=\sup_{q\in Q}\|F(q)-G(q)\|_2.$$
 
 A **cover** supplies a list of possible reconstructions. Every function must lie within $\epsilon$ of an entry. The smallest possible list length is the **covering number**. A **packing** supplies a list of functions so far apart that no reconstruction can serve two of them. A cover gives a way to store answers. A packing rules out small memories.
+
+A bit limit constrains how many different functions a decoder can choose. A limit on shared value rows constrains the rank even if their entries have infinite precision. [Attention memory lower bounds](https://proceedings.mlr.press/v291/haris25a.html) also depend on the allowed queries and accuracy.
 
 > **Theorem 21.1 (Limits on cache compression, `KV.U2` and `KV.U2-R`).** The following limits concern different resources.
 >
@@ -478,11 +502,36 @@ Finally the same calibration data must produce the same prediction under either 
 
 The rank statement concerns a single fixed bank of values. A decoder that generates new value vectors from each query need not obey this row bound.
 
-For the [recurrent path in Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#does-opening-a-path-improve-the-answer) we can ask how many independent changes can cross the cut. Hold the suffix fixed. Suppose *all* dependence on a continuous prefix input $x$ passes through a state $h(x)\in\mathbb R^r$ and the suffix response is $G(h(x))$. At points of differentiability the chain rule gives
+For the [recurrent path in Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#a-test-on-five-registers) we can ask how many independent changes can cross the cut. Hold the suffix fixed. Suppose *all* dependence on a continuous prefix input $x$ passes through a state $h(x)\in\mathbb R^r$ and the suffix response is $G(h(x))$. At points of differentiability the chain rule gives
 $$D_x(G\circ h)=DG(h(x))\,Dh(x).$$
 The product has rank at most $r$ (`U.L2-A`). A separate cache carrying information around that state would invalidate the factorization. Counting real coordinates alone does not specify their precision in bits.
 
-#### How much does the score gap matter?
+#### The closest pair of caches
+
+Store four signs. Each query gives its own slot ten times the weight of any other slot. If two caches differ, how close can their four answers be?
+
+Try swapping a plus and a minus. The total stays the same. Each query returns nine times its own sign plus that total, all divided by 13.
+
+| Query | Signs before and after | Answer before | Answer after |
+|---|---|---:|---:|
+| 1 | $-1\to +1$ | $-11/13$ | $7/13$ |
+| 2 | $+1\to -1$ | $7/13$ | $-11/13$ |
+| 3 | $-1\to -1$ | $-11/13$ | $-11/13$ |
+| 4 | $-1\to -1$ | $-11/13$ | $-11/13$ |
+
+The largest change is $18/13$. The triangle inequality in the proof guaranteed only $14/13$. Could a more elaborate change bring the two caches closer?
+
+**The swap is best.** Keep exactly the $K\ge2$ queries in the independent-symbol example. Use the same finite alphabet of Euclidean vectors in every slot. The smallest possible distance between two different assignments is
+$$\lambda\Delta=\frac{e^s-1}{e^s+K-1}\,\Delta.$$
+Here $\Delta$ is the distance between the two closest letters. At any error below half this gap, each assignment still needs its own message. At equality, the midpoint of the two response functions can serve the swapped pair.
+
+<!-- PROOF_START: A change that the mean cannot cancel -->
+Let $d_i$ be the change at slot $i$ and $u=\sum_i d_i$. The change in answer $i$ is
+$$\lambda d_i+\frac{u}{e^s+K-1}.$$
+If $u=0$, every changed slot gives a change of at least $\lambda\Delta$. Otherwise, $\sum_i d_i^\top u=\|u\|^2>0$. Pick a slot with positive dot product. Adding the term along $u$ can only increase the length there. Swapping two closest letters makes $u=0$ and attains the bound at both changed slots.
+<!-- PROOF_END -->
+
+#### The size of the score gap
 
 Take $K=32$ and keep eight shared values. Predict which will happen first as the score gap $s$ shrinks. Will the rank fall, or will the error bound drop below 0.1?
 
@@ -575,7 +624,7 @@ print(f"RMS error {rms:.4f}, lower bound {floor:.4f}")
 
 The output error drops by about four each time. The log-mass error drops by about eight. These are the quadratic and cubic orders we expected for this example. A bound alone would also allow faster decay. The second calculation gives RMS error 0.8648, equal to the lower bound to the displayed precision.
 
-#### How many slots will a passage need?
+#### A passage and a slot budget
 
 One possible design keeps $K_{\rm needle}$ selected tokens and divides the remaining tokens into $G$ groups. Matching the first-order response of each group separately uses
 $$K_{\rm needle}+G+\sum_{g=1}^G\operatorname{rank}(C_g)$$
@@ -583,7 +632,7 @@ slots in all. The count can rise if we also preserve key covariance. A low rank 
 
 **[OPEN]** For which models, texts and error tolerances can we find such a partition with far fewer slots than tokens? Test the natural-context hypothesis by choosing the partition on the prefix alone. Hold out the questions. At the same packed memory, compare ordinary passages with passages containing many independent names and codes to retrieve. Record average loss, mean loss on the worst 5% of cases, retrieval accuracy and changes of answer at small decision margins. A model can predict most words well and still lose the one code the reader asks for.
 
-#### How much is the order worth?
+#### The price of preserving order
 
 Return to [the two memories in Chapter 20](https://localsymmetry.github.io/hidden-information-book/ch20.html#fig-cache_swap). The keys $-1,+1$ and the two possible values $2,6$ are public. Only the assignment of values to keys is unknown. We may store a message before the query arrives. Set $a=\tfrac12\log 3$ and allow every query between $-a$ and $a$.
 
@@ -610,6 +659,15 @@ Before replacing a record by a summary, write down a question someone might ask 
 #### Sources and contributions for Chapter 21
 
 **What we contribute.** The chapter puts the response-covering, bit-counting and rank tests side by side, with an explicit softmax spectrum for orthonormal values. It pairs these tests with a reproducible 120-to-4 example and a byte ledger for hypothetical hybrid caches. The grouping calculation gives a softmax construction attaining the row bound on the specified finite queries.
+
+| Result | Earlier mathematics | What we work out here |
+|---|---|---|
+| [21.1](#theorem-21-1) · Bits | [Covering numbers](https://www.mathnet.ru/eng/rm7289) and [attention memory barriers](https://proceedings.mlr.press/v291/haris25a.html) | Allow arbitrary decoder functions, then count independently recoverable symbols |
+| [21.1](#theorem-21-1) · Rows | [Eckart and Young](https://doi.org/10.1007/BF02288367) | Read the tail from the two eigenvalues of a softmax matrix |
+| [21.1](#theorem-21-1) · Calibration | [Radius of information](https://arxiv.org/pdf/math/9201269v1#page=8) | Give two indistinguishable parameter choices opposite effects on a new query |
+| Whole system | [Linear attention](https://arxiv.org/pdf/2006.16236#page=1) and [streaming approximation](https://arxiv.org/pdf/2606.07205#page=1) | Charge for persistent state and compare error in a common output metric |
+
+[Derivations and checks for Chapter 21](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/21.md)
 
 ##### Earlier and related work
 

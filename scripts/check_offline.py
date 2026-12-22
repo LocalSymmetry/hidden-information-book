@@ -128,12 +128,17 @@ def audit(reader, path):
     ready("ch15.html")
     assert frame.locator("html").get_attribute("data-theme") == "dark"
     assert frame.locator("html").get_attribute("data-font") == "sans"
+    frame.locator('.study-bridge a[href="companion.html"]').click()
+    ready("companion.html")
+    frame.locator('article a[href="study10.html"]').first.click()
+    ready("study10.html")
     frame.locator('a[href="labs/cells.html"]').first.click()
     ready("labs/cells.html")
     frame.locator('a[href="probes.html"]').first.click()
     ready("labs/probes.html")
-    frame.locator('a[href^="../ch14.html"]').first.click()
-    ready("ch14.html")
+    frame.locator('a[href^="../study03.html"]').first.click()
+    ready("study03.html")
+    at("the-contents-of-a-signal")
     visit("evidence.html")
     with reader.expect_download() as download:
         frame.locator('a[href="evidence.json"]').first.click()
@@ -142,7 +147,8 @@ def audit(reader, path):
     )
     print("PASS sidebar, theme, fonts, cross-directory lab links, data download", flush=True)
 
-    visit("ch18.html#fig-signed_writes")
+    reader.evaluate("location.hash='/ch18.html#fig-signed_writes'")
+    ready("study13.html")
     at("fig-signed_writes")
     assert frame.locator(".lw-cell").count() == 72
     assert frame.locator(".lw-total").first.inner_text() == "+0.04350"
@@ -150,6 +156,8 @@ def audit(reader, path):
     assert frame.locator(".lw-total").first.inner_text() == "−0.01513"
     frame.locator('[data-site="17"]').press("ArrowRight")
     assert frame.locator('[data-site="35"]').get_attribute("aria-pressed") == "true"
+    frame.locator('.pager .next').click()
+    ready("study14.html")
     frame.locator('[data-visual="chord"] input').press("End")
     assert frame.locator('[data-knot="gain"]').inner_text() == "0.000000 nats"
     assert frame.locator('[data-room="yes"]').inner_text() == "38"
@@ -157,13 +165,15 @@ def audit(reader, path):
     assert frame.locator('[data-room="yes"]').inner_text() == "0"
     frame.locator(".mr-control input").press("End")
     assert frame.locator('[data-room="yes"]').inner_text() == "64"
+    frame.locator('.pager .prev').click()
+    ready("study13.html")
     frame.locator('a[href="labs/loop-returns.html#memory"]').first.click()
     ready("labs/loop-returns.html")
     at("memory")
     assert frame.locator("#jboard button").count() == 72
-    frame.locator('a[href^="../ch18.html"]').first.click()
-    ready("ch18.html")
-    at("what-should-we-measure-on-each-pass")
+    frame.locator('a[href^="../study13.html"]').first.click()
+    ready("study13.html")
+    at("a-measurement-at-every-position")
     print("PASS signed measurements, endpoint chord, answer mass and standalone Ouro notebook", flush=True)
 
     pages = sorted(f.relative_to(SITE).as_posix() for f in SITE.rglob("*.html"))

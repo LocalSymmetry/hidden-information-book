@@ -1,6 +1,6 @@
 # Who proved what in Chapter 18?
 
-[Read the chapter](https://localsymmetry.github.io/hidden-information-book/ch18.html) · [See the seven comparisons](https://localsymmetry.github.io/hidden-information-book/ch18.html#sources-and-contributions-for-chapter-18) · [Run the checks](check.py) · [Inspect the search queries](search.csv)
+[Read the chapter](https://localsymmetry.github.io/hidden-information-book/ch18.html) · [See the seven comparisons](https://localsymmetry.github.io/hidden-information-book/study14.html#sources-and-contributions-for-chapter-18) · [Run the checks](check.py) · [Inspect the search queries](search.csv)
 
 *LocalSymmetry / Gnomon Research Series · 22 December 2026*
 
@@ -12,7 +12,7 @@ For citation, attribute the examples, derivations in this setting and reported m
 
 ## 18.1 · Partial regression and an example with 17 weights
 
-[Book statement](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-1) · [19 December version](https://github.com/LocalSymmetry/hidden-information-book/blob/54bb1f753eb3a3b0ec015d216dd7a50983e2b7fa/book/PART_5_HIDDEN_SYMMETRIES.md#L280-L282)
+[Book statement](https://localsymmetry.github.io/hidden-information-book/study11.html#theorem-18-1) · [19 December version](https://github.com/LocalSymmetry/hidden-information-book/blob/54bb1f753eb3a3b0ec015d216dd7a50983e2b7fa/book/PART_5_HIDDEN_SYMMETRIES.md#L280-L282)
 
 **Established.** [Frisch and Waugh](https://doi.org/10.2307/1907330) and [Lovell](https://doi.org/10.1080/01621459.1963.10480682) give the residualization principle. [Basu, pp. 5–9](https://arxiv.org/pdf/2307.00369v1#page=5) traces the earlier contribution of Yule and the scope of each version. With the indices fixed, write $Z$ for the tied design and $D$ for the extra columns. The larger column space is the orthogonal sum of the columns of $Z$ and those of $(I-P_Z)D$. By Pythagoras, the reduction in squared error is the squared norm of the projection of $(I-P_Z)y$ onto the latter space. This argument also works with redundant columns.
 
@@ -36,9 +36,11 @@ $$
 
 For $\rho>1$, the two subtracted terms decrease strictly to zero. Equality gives a tie between adjacent depths. The threshold depends on charging for the drift even when we ignore the new reading. The calculation supplies no optimal stopping rule for an arbitrary transformer.
 
+**What Lean checks.** In [Practitioner.lean](../../formal/Practitioner.lean) use `r = ρ²` and `n = T − 1`. The proof of `Stopping.earliest` starts with the closed risk formula and proves the first crossing, the earliest minimum and the tie criterion. The observation and drift variances still need formal proofs. See the [statement review](../../formal/NEON.md).
+
 ## 18.3 · The published two-group fair PCA result
 
-[Book statement](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-3) · [19 December version](https://github.com/LocalSymmetry/hidden-information-book/blob/09f57831f9b69af0c414ee5b9667ed632f550060/book/PART_5_HIDDEN_SYMMETRIES.md#L428-L445)
+[Book statement](https://localsymmetry.github.io/hidden-information-book/study11.html#theorem-18-3) · [19 December version](https://github.com/LocalSymmetry/hidden-information-book/blob/09f57831f9b69af0c414ee5b9667ed632f550060/book/PART_5_HIDDEN_SYMMETRIES.md#L428-L445)
 
 **Same optimization.** Take $B_i=T_i/\|T_i\|_F$ and $P=UU^\top$ with $U^\top U=I_k$. Then $1-e_i(P)=\|B_iU\|_F^2$. This is precisely the [FAIR-PCA objective on p. 2](https://papers.nips.cc/paper_files/paper/2019/file/2201611d7a08ffda97e3e8c6b667a1bc-Paper.pdf#page=2) of Tantipongpipat et al. Their [Theorems 1.1 and 1.2](https://papers.nips.cc/paper_files/paper/2019/file/2201611d7a08ffda97e3e8c6b667a1bc-Paper.pdf#page=3) establish the exact two-group optimization. A gap for three groups already appears in their [longer paper, Lemma 6.2](https://arxiv.org/pdf/1902.11281v3#page=20).
 
@@ -48,7 +50,7 @@ For $\rho>1$, the two subtracted terms decrease strictly to zero. Equality gives
 
 ## 18.4 · Reader limits become signal thresholds
 
-[Book statement](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-4) · [19 December version](https://github.com/LocalSymmetry/hidden-information-book/blob/f19bb8535d5aceeccb01f2e5eca30433ecf1f3cc/book/PART_5_HIDDEN_SYMMETRIES.md#L476-L504)
+[Book statement](https://localsymmetry.github.io/hidden-information-book/study11.html#theorem-18-4) · [19 December version](https://github.com/LocalSymmetry/hidden-information-book/blob/f19bb8535d5aceeccb01f2e5eca30433ecf1f3cc/book/PART_5_HIDDEN_SYMMETRIES.md#L476-L504)
 
 **Reduction.** For a storage direction $u$, let $c_i=|t_i u^\top|/\|t_i\|$ and $R_i=\ell_i\sqrt P/\|t_i\|$. Clipping the unconstrained scalar fit to $[0,R_i]$ gives relative squared error $1-c_i^2+\max(0,c_i-R_i)^2$. Solving for the smallest allowed $c_i$ gives the chapter's two branches for $q_i$. If $q_i>1$ even that reader alone fails.
 
@@ -64,7 +66,7 @@ This is the real two-receiver problem in [Cheng et al., equations (9)–(10)](ht
 
 ## 18.5 · One answer key across several runs
 
-[Book statement](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-5) · [22 December version](https://github.com/LocalSymmetry/hidden-information-book/blob/0694d297710373ccfc9b44203aa4a220b46ce1f7/book/PART_5_HIDDEN_SYMMETRIES.md#L1667-L1691) · [Experiment](https://github.com/LocalSymmetry/gnomon-public/tree/5e85a2a1e1c80514ce16b60fd039b7a12d8816c6/results/loop-composition)
+[Book statement](https://localsymmetry.github.io/hidden-information-book/study13.html#theorem-18-5) · [22 December version](https://github.com/LocalSymmetry/hidden-information-book/blob/0694d297710373ccfc9b44203aa4a220b46ce1f7/book/PART_5_HIDDEN_SYMMETRIES.md#L1667-L1691) · [Experiment](https://github.com/LocalSymmetry/gnomon-public/tree/5e85a2a1e1c80514ce16b60fd039b7a12d8816c6/results/loop-composition)
 
 **Established.** [Patrini et al., Table 1 and Theorem 3](https://proceedings.mlr.press/v48/patrini16.pdf#page=3) give the linear odd part of logistic loss. The scalar identity $\ell(m,y)=\log(2\cosh(m/2))-ym/2$ applies to any final margin. Their learning result assumes a class of linear hypotheses. We use only the identity. [Loog, equations (9)–(10)](https://arxiv.org/pdf/1503.00269v2#page=10) compares two fits under a common unknown labeling. Maximizing a linear expression over independent signs is [duality between the infinity and one norms](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=651).
 
@@ -74,7 +76,7 @@ If one group moves by $+1$ and then $-1$, its unknown contribution cancels exact
 
 ## 18.6 · Curvature from the outside logits
 
-[Book statement](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-6) · [22 December version](https://github.com/LocalSymmetry/hidden-information-book/blob/0694d297710373ccfc9b44203aa4a220b46ce1f7/book/PART_5_HIDDEN_SYMMETRIES.md#L1741-L1762) · [Interval calculation](https://github.com/LocalSymmetry/gnomon-public/blob/5e85a2a1e1c80514ce16b60fd039b7a12d8816c6/results/loop-composition/code/chord.py)
+[Book statement](https://localsymmetry.github.io/hidden-information-book/study14.html#theorem-18-6) · [22 December version](https://github.com/LocalSymmetry/hidden-information-book/blob/0694d297710373ccfc9b44203aa4a220b46ce1f7/book/PART_5_HIDDEN_SYMMETRIES.md#L1741-L1762) · [Interval calculation](https://github.com/LocalSymmetry/gnomon-public/blob/5e85a2a1e1c80514ce16b60fd039b7a12d8816c6/results/loop-composition/code/chord.py)
 
 **Established.** [Boyd and Vandenberghe, §2.3.3](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=53) explain why a linear-fractional map sends line segments to line segments. Here $(P_A,P_B)$ goes to $(q,H)=(P_A/M,1/M)$ with $M=P_A+P_B>0$. [Section 3.2.6](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=103) gives the perspective construction. For $x=P_A/P_B$ and $U(x)=1/P_B$ it gives $H(q)=(1-q)U(q/(1-q))$.
 
@@ -94,7 +96,7 @@ A useful check is to set one outside relative logit to $b+am$. Its contribution 
 
 ## 18.7 · A different winner under two loss requirements
 
-[Book statement](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-7) · [22 December version](https://github.com/LocalSymmetry/hidden-information-book/blob/c497789f95b113ea310c662355430f0c922a668b/book/PART_5_HIDDEN_SYMMETRIES.md#L1792-L1806) · [Mass extension](https://github.com/LocalSymmetry/hidden-information-book/blob/5dc86a8d7def621647e9517983d4ef82b1b32057/book/PART_5_HIDDEN_SYMMETRIES.md#L1808-L1840)
+[Book statement](https://localsymmetry.github.io/hidden-information-book/study14.html#theorem-18-7) · [22 December version](https://github.com/LocalSymmetry/hidden-information-book/blob/c497789f95b113ea310c662355430f0c922a668b/book/PART_5_HIDDEN_SYMMETRIES.md#L1792-L1806) · [Mass extension](https://github.com/LocalSymmetry/hidden-information-book/blob/5dc86a8d7def621647e9517983d4ef82b1b32057/book/PART_5_HIDDEN_SYMMETRIES.md#L1808-L1840)
 
 **Established.** For aligned positive forecasts let $g_k=\exp(\operatorname{mean}_i\log p_i(k))$ and $Z=\sum_k g_k$. [Chun and Shachter, Example 2, equations (7)–(8)](https://arxiv.org/pdf/1202.3710v1#page=5) give the normalized geometric mean $g/Z$ and equal gain $-\log Z$ at every outcome for ordinary log scores with equal weights. [Neyman and Roughgarden, Theorem 4.1](https://arxiv.org/pdf/2102.07081v2#page=15) give its max-min guarantee. In the binary case this prediction is the logistic transform of the average aligned log odds. Equal gain across outcomes and optimal pooling are established results.
 

@@ -17,9 +17,10 @@ from threading import Thread
 from urllib.parse import unquote, urljoin, urlsplit
 
 import fitz
+import editions
 from build_site import SITE_DIR, md_to_html, parse_all_parts
 from playwright.sync_api import sync_playwright
-from print_frontmatter import REFERENCES, Plates, diagram_svg
+from print_frontmatter import REFERENCES, STUDY_NOTES, Plates, StudyPlates, diagram_svg
 from reading_nav import list_figures
 from render_illustrations import QuietHandler
 
@@ -28,7 +29,7 @@ WEB = "https://localsymmetry.github.io/hidden-information-book/"
 TITLE = "Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See"
 NOTE = """### Reading on paper
 
-In the PDF, each part opens with links to its figures. The index links terms to chapter glossaries. Select a page number in the footer to return to the contents."""
+In the PDF, each part opens with links to its figures. The index links terms to chapter glossaries. Select a page number in the footer to return to the contents. Links to [research studies](companion.html) open the corresponding pages online."""
 
 
 def plan(chapters):
@@ -69,6 +70,27 @@ def plan(chapters):
     return sections
 
 
+def study_plan(studies):
+    sections = [
+        dict(slug="cover", title="Hidden Information · Research companion", pages=1, kind="plate"),
+        dict(slug="cover-task", title="The cover problem", pages=1, kind="plate"),
+        dict(slug="contents", title="Contents", pages=1, kind="plate"),
+        dict(slug=editions.CONTENTS, title="How to read the studies", kind="unit"),
+    ]
+    for part, (number, roman, name, _) in enumerate(editions.GROUPS, 1):
+        info = dict(part=part, part_num="Part " + roman)
+        sections.append(dict(slug=f"part-{part}", title=f"Part {roman} · {name}",
+                             kind="part", pages=1, **info))
+        for item in studies:
+            if item["group"] == part:
+                sections.append(dict(slug=item["slug"], title=item["title"], study=item["study"],
+                                     source=number, kind="unit", **info))
+    for slug, title in STUDY_NOTES:
+        sections.append(dict(slug=slug, title=title, kind="unit"))
+    sections.append(dict(slug="glossary.html", title="Index of terms", kind="plate", pages=1))
+    return sections
+
+
 @contextmanager
 def browser():
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(SITE_DIR))) as server:
@@ -99,8 +121,8 @@ def typeset(sections, temp):
                 continue
             slug = s["slug"]
             guide = ""
-            if "number" in s:
-                page.goto(base + f"guide{s['number']:02d}.html")
+            if number := s.get("number", s.get("source")):
+                page.goto(base + f"guide{number:02d}.html")
                 guide = page.locator(".guide-page").evaluate("e=>e.innerHTML")
             page.goto(base + slug)
             page.add_style_tag(content=style)
@@ -126,13 +148,18 @@ def gather(sections, temp):
     targets, links, terms = [], [], []
     # Give a picture the same searchable title on screen and in the PDF.
     index = json.loads((SITE_DIR / "search-index.json").read_bytes())
-    indexed = {e["slug"]: e["title"] for e in index if re.search(r"#(?:fig-|theorem-)", e["slug"])}
+    slugs = {s["slug"] for s in sections}
+    indexed = {e["slug"]: e["title"] for e in index if e["slug"].partition("#")[0] in slugs
+               and re.search(r"#(?:fig-|theorem-)", e["slug"])}
     toc = []
     start = 0
     for s in sections:
         slug = s["slug"]
         level = 2 if s.get("part") and s["kind"] == "unit" else 1
-        label = (f"Chapter {s['number']} · " if "number" in s else "") + s["title"]
+        lead = f"Chapter {s['number']} · " if "number" in s else ""
+        if "study" in s:
+            lead = f"Study {s['study']} · "
+        label = lead + s["title"]
         targets.append((slug, (start, 0)))
         toc.append((level, label, slug))
         if s["kind"] == "unit":
@@ -160,7 +187,8 @@ def gather(sections, temp):
                 )
         start += s["pages"]
     assert set(indexed) <= {where for _, _, where in toc}
-    assert len(terms) == 122
+    assert len(terms) == (len(editions.TERM_PAGE) if editions.CONTENTS in slugs
+                          else 122 - len(editions.TERM_PAGE)), len(terms)
     assert len(targets) == len(dict(targets))
     terms.sort(key=lambda entry: entry[0].casefold())
     return dict(targets), links, terms, toc
@@ -173,13 +201,26 @@ def normalize(link):
         return WEB + link
     match = re.fullmatch(r"guide(\d\d)\.html(?:#(.+))?", link)
     if match:
-        return f"ch{match[1]}.html#glossary" + ("-" + match[2] if match[2] else "")
-    return link
+        link = f"ch{match[1]}.html#glossary" + ("-" + match[2] if match[2] else "")
+    return editions.BOOKMARKS.get(link, link)
+
+
+def online_target(dest):
+    """Allow a cross-volume URI only if the corresponding web target exists."""
+    page, _, anchor = unquote(dest).partition("#")
+    path = (SITE_DIR / page).resolve()
+    if not page.endswith(".html") or not path.is_relative_to(SITE_DIR) or not path.is_file():
+        raise KeyError(f"Unknown print link {dest}")
+    if anchor and f'id="{anchor}"' not in path.read_text(encoding="utf-8"):
+        raise KeyError(f"Missing web anchor {dest}")
+    return WEB + dest
 
 
 def assemble(sections, chapters, temp, out):
     targets, links, terms, toc = gather(sections, temp)
-    art, index_links, images = Plates(sections, targets, chapters, terms).draw()
+    research = editions.CONTENTS in targets
+    layout = StudyPlates if research else Plates
+    art, index_links, images = layout(sections, targets, chapters, terms).draw()
     plates = fitz.open(stream=art, filetype="pdf")
     doc = fitz.open()
     for s in sections:
@@ -203,6 +244,8 @@ def assemble(sections, chapters, temp, out):
         dest = normalize(ref)
         if urlsplit(dest).scheme in ("https", "http", "mailto"):
             action = dict(kind=fitz.LINK_URI, uri=dest)
+        elif unquote(dest) not in targets and dest.partition("#")[0] not in targets:
+            action = dict(kind=fitz.LINK_URI, uri=online_target(dest))
         else:
             where, top = targets[unquote(dest)]
             action = dict(kind=fitz.LINK_GOTO, page=where, to=fitz.Point(0, top), zoom=0)
@@ -213,9 +256,9 @@ def assemble(sections, chapters, temp, out):
     )
     doc.set_metadata(
         {
-            "title": TITLE,
+            "title": "Hidden Information · Research companion" if research else TITLE,
             "author": "LocalSymmetry / Gnomon Research Series",
-            "subject": "Second edition · Illustrated revision",
+            "subject": "Second edition · " + ("Research companion" if research else "Practitioner book"),
             "keywords": "data, neural activations, measurements, attention, Transformer memory",
             "creator": "Hidden Information · print edition",
             "producer": "Chromium / ReportLab / PyMuPDF",
@@ -239,12 +282,17 @@ def assemble(sections, chapters, temp, out):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("target", type=Path)
+    p.add_argument("--companion", action="store_true", help="export the fourteen research studies")
     args = p.parse_args()
     if args.target.exists():
         p.error("Choose a new file for the print edition.")
     args.target.parent.mkdir(parents=True, exist_ok=True)
-    chapters, _ = parse_all_parts()
-    sections = plan(chapters)
+    if args.companion:
+        chapters = editions.studies()
+        sections = study_plan(chapters)
+    else:
+        chapters, _ = parse_all_parts()
+        sections = plan(chapters)
     with TemporaryDirectory(prefix="hi-print-") as tmp:
         typeset(sections, Path(tmp))
         assemble(sections, chapters, Path(tmp), args.target)

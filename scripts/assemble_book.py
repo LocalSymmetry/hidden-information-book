@@ -4,6 +4,8 @@ import re
 from collections import Counter
 from pathlib import Path
 
+import editions
+from visual_tables import worked_markdown
 from activation_atlas import markdown_matrix, markdown_readings
 from activation_reference import markdown_reference
 from interactive_figures import FIGURES as INTERACTIVE
@@ -20,7 +22,8 @@ def figure(match: re.Match) -> str:
     kind, key = match.groups()
     fig = FIGURES[key] if kind == "FIG" else INTERACTIVE[key]
     chapter = int(fig.number.split(".")[0])
-    url = f"{BASE}ch{chapter:02d}.html#fig-{key}"
+    key_url = f"ch{chapter:02d}.html#fig-{key}"
+    url = BASE + editions.BOOKMARKS.get(key_url, key_url)
     if kind == "FIG":
         description = fig.setup or fig.question
         caption = fig.takeaway
@@ -61,6 +64,8 @@ def figure(match: re.Match) -> str:
 def render_markdown_directives(text: str) -> str:
     text = re.sub(r"<!--\s*(FIG|EXPLORE):(\w+)\s*-->", figure, text)
 
+    text = re.sub(r"<!--\s*WORKED:(\w+)\s*-->", lambda m: worked_markdown(m[1]), text)
+
     def drawer(m: re.Match) -> str:
         title = m.group(1).strip()
         return f"<details>\n<summary><strong>{title}</strong></summary>\n"
@@ -78,31 +83,58 @@ def render_markdown_directives(text: str) -> str:
     return text
 
 
-def local_links(full: str) -> str:
-    """Go to the chapter text first, then to the matching local web edition.
+MANUAL = "BOOK_HIDDEN_INFORMATION_COMPLETE.md"
+RESEARCH = "RESEARCH_COMPANION.md"
+HUBS = {
+    "index": ("# Hidden Information", "preface"),
+    "appendix": ("# Appendix ·", "appendix"),
+    "sources": ("# Sources & Contributions", "sources"),
+    "theorems": ("# Theorems and proof checks", "theorems"),
+    "negative-results": ("# Failed predictions and counterexamples", "failed-predictions"),
+    "evidence": ("# Experiments and measurements", "measurements"),
+    "companion": ("# Research companion", "companion"),
+}
 
-    Explicit anchors keep long section links stable when a Markdown viewer
-    generates different slugs for punctuation or inline math.
-    """
+
+def volume(files, *, research):
+    chunks = []
+    for f in files:
+        text = f.read_text(encoding="utf8").strip()
+        chunks.append(render_markdown_directives(text))
+    full = "\n\n---\n\n".join(chunks)
+    full = re.sub(r"^(## Chapter (\d+) · .*)$", r'<a id="chapter-\2"></a>\n\n\1', full, flags=re.M)
+    full = re.sub(r"^(# Study (\d+) · .*)$", r'<a id="study-\2"></a>\n\n\1', full, flags=re.M)
     full = re.sub(
-        r"\]\(" + re.escape(BASE) + r"part[1-6]-problems\.html#(problem-\d-\d)\)", r"](#\1)", full
+        r"^(## Part ([IVX]+) Practice Problems.*)$",
+        lambda m: f'<a id="practice-{m[2].lower()}"></a>\n\n{m[1]}',
+        full,
+        flags=re.M,
     )
-    title = re.compile(r"^(#{2,5}) (.+)$", re.M)
-    ids = Counter(heading_id(m[2]) for m in title.finditer(full))
-    internal = re.compile(
-        r"\]\("
-        + re.escape(BASE)
-        + r"(?:ch\d\d|appendix|theorems|sources|evidence|negative-results)\.html#([-\w]+)\)"
+    full = re.sub(
+        r"^> \*\*Theorem (\d+)\.(\d+)\b",
+        r'<a id="theorem-\1-\2"></a>\n\n> **Theorem \1.\2',
+        full, flags=re.M,
     )
-    targets = {m[1] for m in internal.finditer(full) if ids[m[1]] == 1}
+    def status(m):
+        label, heading = editions.proof_index()[m[2] or "U.5"]
+        return f"{m[0]}\n>\n> [Lean · {label}]({BASE}theorems.html#{heading_id(heading)})"
 
+    full = re.sub(r"^> \*\*(Theorem (\d+\.\d+)\b|The Gaussian family rule)[^\n]*(?:\n>[^\n]*)*",
+                  status, full, flags=re.M)
+    letters = iter("g" if research else "abcdefhi")
+    full = re.sub(
+        r"^```python$", lambda _: f'<a id="lab-{next(letters)}"></a>\n\n```python', full, flags=re.M
+    )
+    for heading, key in HUBS.values():
+        full = re.sub(r"^" + re.escape(heading), f'<a id="{key}"></a>\n\n{heading}', full, 1, flags=re.M)
+    # GitHub slugs and the site's heading IDs differ for punctuation.
+    # Use explicit targets for all unique sections in these manuscripts.
+    title = re.compile(r"^(#{2,5}) (.+)$", re.M)
+    counts = Counter(heading_id(m[2]) for m in title.finditer(full))
     def linked(m):
         key = heading_id(m[2])
-        return f'<a id="section-{key}"></a>\n\n{m[0]}' if key in targets else m[0]
-
-    full = title.sub(linked, full)
-    full = internal.sub(lambda m: f"](#section-{m[1]})" if m[1] in targets else m[0], full)
-    return full.replace(f"]({BASE}", "](../docs/")
+        return f'<a id="section-{key}"></a>\n\n{m[0]}' if key and counts[key] == 1 else m[0]
+    return title.sub(linked, full)
 
 
 def main() -> None:
@@ -111,58 +143,46 @@ def main() -> None:
         *sorted(BOOK.glob("PART_*.md")),
         BOOK / "APPENDIX_TOOLKIT_AND_GLOSSARY.md",
         BOOK / "SOURCES.md",
-        *(
-            BOOK / "reference" / filename
-            for filename in ("THEOREMS.md", "NEGATIVE_RESULTS.md", "EVIDENCE.md")
-        ),
+        *(BOOK / "reference" / f for f in ("THEOREMS.md", "NEGATIVE_RESULTS.md", "EVIDENCE.md")),
     ]
-    chunks = []
-    for f in files:
-        text = f.read_text(encoding="utf-8").strip()
-        text = re.sub(r"\]\(" + re.escape(BASE) + r"ch\d+\.html#fig-([\w-]+)\)", r"](#figure-\1)", text)
-        chunks.append(render_markdown_directives(text))
-    full = "\n\n---\n\n".join(chunks)
-    # Chapter and exercise links work in the standalone file. Links into a
-    # live experiment or a glossary still open the corresponding web page.
-    full = re.sub(r"^(## Chapter (\d+) · .*)$", r'<a id="chapter-\2"></a>\n\n\1', full, flags=re.M)
-    full = re.sub(
-        r"^(## Part ([IVX]+) Practice Problems.*)$",
-        lambda m: f'<a id="practice-{m[2].lower()}"></a>\n\n{m[1]}',
-        full,
-        flags=re.M,
-    )
-    full = re.sub(
-        r"\]\(" + re.escape(BASE) + r"ch(\d\d).html\)", lambda m: f"](#chapter-{int(m[1])})", full
-    )
-    full = re.sub(
-        r"\]\(" + re.escape(BASE) + r"part([1-6])-problems.html\)",
-        lambda m: "](#practice-" + ("i", "ii", "iii", "iv", "v", "vi")[int(m[1]) - 1] + ")",
-        full,
-    )
-    full = re.sub(
-        r"^> \*\*Theorem (\d+)\.(\d+)\b",
-        r'<a id="theorem-\1-\2"></a>\n\n> **Theorem \1.\2',
-        full,
-        flags=re.M,
-    )
-    full = re.sub(r"\]\(" + re.escape(BASE) + r"ch\d\d\.html#(theorem-\d+-\d+)\)", r"](#\1)", full)
-    full = full.replace(f"]({BASE}evidence.json)", "](../docs/evidence.json)")
-    letters = iter("abcdefghi")
-    full = re.sub(
-        r"^```python$", lambda _: f'<a id="lab-{next(letters)}"></a>\n\n```python', full, flags=re.M
-    )
-    full = re.sub(r"\]\(" + re.escape(BASE) + r"ch\d\d\.html#(lab-[a-i])\)", r"](#\1)", full)
-    for filename, heading, key in (
-        ("appendix", "# Appendix ·", "appendix"),
-        ("sources", "# Sources & Contributions", "sources"),
-        ("theorems", "# Theorems and proof checks", "theorems"),
-        ("negative-results", "# Failed predictions and counterexamples", "failed-predictions"),
-        ("evidence", "# Experiments and measurements", "measurements"),
-    ):
-        full = full.replace(f"\n{heading}", f'\n<a id="{key}"></a>\n\n{heading}', 1)
-        full = full.replace(f"]({BASE}{filename}.html)", f"](#{key})")
-    full = local_links(full)
-    (BOOK / "BOOK_HIDDEN_INFORMATION_COMPLETE.md").write_bytes((full + "\n").encode("utf-8"))
+    texts = {
+        MANUAL: volume(files, research=False),
+        RESEARCH: volume(sorted((BOOK / "companion").glob("*.md")), research=True),
+    }
+    anchors = {f: set(re.findall(r'<a id="([^"]+)"', md)) for f, md in texts.items()}
+    for filename, text in texts.items():
+        def link(m):
+            url = editions.BOOKMARKS.get(m[1], m[1])
+            page, _, key = url.partition("#")
+            where = RESEARCH if page == "companion.html" or page.startswith("study") else MANUAL
+            if page.endswith(".html") and page.split(".")[0] in HUBS:
+                target = HUBS[page.split(".")[0]][1]
+            elif hit := re.fullmatch(r"(ch|study)(\d\d)\.html", page):
+                target = ("chapter" if hit[1] == "ch" else "study") + "-" + str(int(hit[2]))
+            elif hit := re.fullmatch(r"part([1-6])-problems.html", page):
+                target = "practice-" + ("i", "ii", "iii", "iv", "v", "vi")[int(hit[1]) - 1]
+            else:
+                target = ""
+            if target and key:
+                target = key.replace("fig-", "figure-", 1) if key.startswith("fig-") else key
+                if target not in anchors[where]:
+                    target = "section-" + key
+            if target in anchors[where]:
+                dest = "" if where == filename else where
+                return f"]({dest}#{target})"
+            return f"](../docs/{url})"
+
+        text = re.sub(r"\]\(" + re.escape(BASE) + r"([^)]*)\)", link, text)
+        # Same-page Markdown links also work in the continuous edition.
+        def local(m):
+            key = m[1]
+            if key in anchors[filename]:
+                return m[0]
+            if "section-" + key in anchors[filename]:
+                return "](#section-" + key + ")"
+            return m[0]
+        text = re.sub(r"\]\(#([-\w]+)\)", local, text)
+        (BOOK / filename).write_text(text + "\n", encoding="utf8", newline="\n")
 
 
 if __name__ == "__main__":

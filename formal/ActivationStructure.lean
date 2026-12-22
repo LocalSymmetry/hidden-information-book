@@ -5,7 +5,7 @@ import Mathlib.Analysis.Normed.Group.Basic
 import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -14,12 +14,12 @@ import Mathlib.Tactic.Ring
 /-!
 # General Activation Structure & Unified KV Reduction Core (`ACT.1`–`ACT.4`, `KV.U1`–`KV.U2`)
 
-Machine-verified Lean 4.33 algebraic and analytic backbone for the unified theory of
+Selected algebraic and analytic steps for
 Hidden Information, Activation Probes, and KV Cache Reduction:
 
 1. **`ACT.1` Parity Decoupling & Origin Reduction**
    - `silent_parity_decouple`: exact decoupling of centered even/odd channels under reversal.
-   - `origin_vanish_of_antipodal_sums`: when all nonzero antipodal sums vanish, `M_0 = t_0`,
+   - `origin_vanish_of_antipodal_sum`: when all nonzero antipodal sums vanish, `M_0 = t_0`,
      so `φ(0) ≠ 0` forces `t_0 = 0`.
    - `remove_homogeneous_remainder`: dilation-difference operator eliminating homogeneous
      polynomial remainders.
@@ -40,7 +40,7 @@ Hidden Information, Activation Probes, and KV Cache Reduction:
      ReLU networks preserve positive homogeneity and miss ray-balanced discrepancies.
 
 4. **`ACT.4a` Exact Three-Point Geometry Identities**
-   - `three_point_variance_split`, `three_point_right_identity`: exact squared-correlation laws
+   - `three_point_identities`: exact squared-correlation laws
      separating odd, even, and one-sided right targets on `{-1, 0, 1}`.
 
 5. **`KV.U1` & `KV.U2` Unified Reduction & Irreducibility Core**
@@ -512,23 +512,27 @@ end KVReductionCore
 end Vor.Gnomon.ActivationStructure
 
 #print axioms Vor.Gnomon.ActivationStructure.silent_parity_decouple
+#print axioms Vor.Gnomon.ActivationStructure.total_mass_eq_origin_of_antipodal_sum
 #print axioms Vor.Gnomon.ActivationStructure.origin_vanish_of_antipodal_sum
 #print axioms Vor.Gnomon.ActivationStructure.remove_homogeneous_remainder
 #print axioms Vor.Gnomon.ActivationStructure.exists_contraction_degree
 #print axioms Vor.Gnomon.ActivationStructure.largest_dilation_eventually_nonzero
 #print axioms Vor.Gnomon.ActivationStructure.flat_dilation_contraction_zero
-#print axioms Vor.Gnomon.ActivationStructure.flat_sup_zero
 #print axioms Vor.Gnomon.ActivationStructure.silent_gate_iff
 #print axioms Vor.Gnomon.ActivationStructure.antipodal_complement_sum
 #print axioms Vor.Gnomon.ActivationStructure.antipodal_complement_diff
+#print axioms Vor.Gnomon.ActivationStructure.relu_pos_homog
+#print axioms Vor.Gnomon.ActivationStructure.relu_layer_pos_homog
 #print axioms Vor.Gnomon.ActivationStructure.pos_homog_comp
 #print axioms Vor.Gnomon.ActivationStructure.pos_homog_ray_blind
 #print axioms Vor.Gnomon.ActivationStructure.three_point_identities
 #print axioms Vor.Gnomon.ActivationStructure.four_axis_error_composition
+#print axioms Vor.Gnomon.ActivationStructure.support_deletion_identity
 #print axioms Vor.Gnomon.ActivationStructure.support_deletion_bound
 #print axioms Vor.Gnomon.ActivationStructure.calibration_nullspace_minimax
 #print axioms Vor.Gnomon.ActivationStructure.sharp_multiplicative_tv_identity
 #print axioms Vor.Gnomon.ActivationStructure.sharp_multiplicative_tv_le
+#print axioms Vor.Gnomon.ActivationStructure.flat_sup_zero
 #print axioms Vor.Gnomon.ActivationStructure.tv_chord_identity
 #print axioms Vor.Gnomon.ActivationStructure.tv_chord_bound
 #print axioms Vor.Gnomon.ActivationStructure.cubic_peak

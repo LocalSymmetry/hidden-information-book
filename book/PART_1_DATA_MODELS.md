@@ -54,7 +54,7 @@ If purchases must be positive whole numbers of dollars, our fiber consists of 1,
 
 **How many bits would you add?** For this report, an auditor who wants the exact value of $h$ needs to distinguish all 1,009 possibilities. A fixed-width field takes at least ten bits since $2^9<1009\le 2^{10}$. Storing $h$ in binary works. If the bank only asks whether $h\ge 500$, a single bit works. We need that bit because both answers occur on the line.
 
-Write $E_M$ for the set of pairs $(x,x')$ with equal measurements and $E_T$ for the pairs with equal targets. Treating the members of each nonempty fiber as one object gives the **quotient** $\mathcal A/E_M$. There is one such object per report that can actually occur. The question of **determinacy** is whether each of these objects has a single answer.
+Write $E_M$ for the set of pairs $(x,x')$ with equal measurements and $E_T$ for the pairs with equal targets. Treating the members of each nonempty fiber as one object gives the **quotient** $\mathcal A/E_M$. There is one such object per report that can actually occur. The question of **determinacy** is whether each of these objects has a single answer. This is the question [Nash, Segoufin and Vianu](https://www.di.ens.fr/~segoufin/Papers/Mypapers/views.pdf#page=1) ask about a database view and a query. The second part below uses two possible answers to bound the [radius of information](https://arxiv.org/pdf/math/9201269v1#page=8).
 
 > **Theorem 1.1 (Exact recovery and an error bound, `U.1-R` and `U.2-R`).** Suppose $\mathcal Z$ is nonempty.
 >
@@ -136,7 +136,7 @@ The decoder is $h=M(h,s)-10$. The matrix $A$ still has the same nullspace. Every
 
 A pipeline applies a sequence of operations $M_1,\ldots,M_L$. Let $F_i=M_i\circ\cdots\circ M_1$ be the full computation up to stage $i$ and let $F_0$ be the identity. If each operation receives only the preceding output, then
 $$E_{F_0}\subseteq E_{F_1}\subseteq\cdots\subseteq E_{F_L}.$$
-Each inclusion follows by applying the same deterministic operation to equal inputs.
+Each inclusion follows by applying the same deterministic operation to equal inputs. The next result uses this elementary observation to locate the first damaging operation.
 
 > **Theorem 1.2 (First-loss breakpoint).** If the raw data determine $T$ and the final report does not, there is a first stage
 > $$i_*=\min\{i:E_{F_i}\nsubseteq E_T\}.$$
@@ -189,6 +189,14 @@ Two cautions matter on a real dataset. Conflicting labels may reflect mistakes i
 
 **What we contribute.** We trace the bank’s conflicting summaries to one operation and show how to repair the report for every history covered by the review rule.
 
+| Result | Earlier mathematics | What we work out here |
+|---|---|---|
+| [1.1](#theorem-1-1) · Recovery | [View determinacy](https://www.di.ens.fr/~segoufin/Papers/Mypapers/views.pdf#page=1) and factorization through a quotient | A one-bit review decision and a ten-bit amount on the same report |
+| [1.1](#theorem-1-1) · Error | [Radius of information](https://arxiv.org/pdf/math/9201269v1#page=8) and the triangle inequality | Two accounts that give a lower bound even with uncertain readings |
+| [1.2](#theorem-1-2) | Equality persists under composition | A test of every reachable report, followed by the SQL repair |
+
+[Derivations and checks for Chapter 1](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/01.md)
+
 ##### Earlier and related work
 
 - [Cornell Math 4330, Universal Mapping Properties](https://pi.math.cornell.edu/~kassabov/math4330.fall19/cornell-only/Universal.pdf#page=2) (course access). Theorem 1 gives the quotient property behind Theorem 1.1(1). The [Lean Language Reference on quotients](https://lean-lang.org/doc/reference/latest/The-Type-System/Quotients/#Quotient___lift) states the same construction in terms of functions that respect an equivalence relation. Here the quotient corresponds to the attainable reports. The decoder is unique on those reports.
@@ -222,7 +230,7 @@ GROUP BY o.customer_id;
 
 The join pairs each order with all four tickets. That makes 12 rows, so the query reports \$1,200 and 12 tickets. This repetition of rows is **join fanout**. A customer ID identifies a customer. It can occur many times on both sides of this join.
 
-#### What should one row represent?
+#### One row per customer
 
 If we need a row per purchasing customer, first make each side return at most one row per customer.
 
@@ -251,7 +259,7 @@ Now customer 107 contributes \$300 and four tickets. The sales table determines 
 
 In this query a missing row in the ticket summary means there are no tickets, assuming the table is complete and customer IDs are present. `COUNT(*)` always returns a number for an existing group. That is why replacing the missing count with zero works here.
 
-#### When does a zero mean three things?
+#### Three ways to get a zero
 
 Suppose instead that we look up a merchant’s risk score. An unmatched purchase, a merchant with an unknown score and a merchant with score zero all produce zero under [`COALESCE(score, 0)`](https://www.postgresql.org/docs/18/functions-conditional.html#FUNCTIONS-COALESCE-NVL-IFNULL). Before filling in the zeros, use a non-null key from the merchant table to flag a match. Set a second flag only when a matched merchant has an unknown score.
 
@@ -263,7 +271,7 @@ Suppose instead that we look up a merchant’s risk score. An unmatched purchase
 
 The first flag separates the first two cases. The second separates the last two. A single binary flag cannot distinguish all three when the filled score agrees. Two bits suffice, or use a single category with three values. Problem 1.4 asks for the SQL expressions.
 
-#### Which links disappeared?
+#### Links lost in a rollup
 
 Summing each side separately worked for customer revenue and ticket counts. For a question about *which order led to which ticket*, even correct totals may be insufficient. In Chapter 1 the bank faced the same problem with prices and merchant tiers.
 
@@ -289,6 +297,8 @@ A linear query on an $I\times J$ table assigns a weight $C_{ij}$ to every cell a
 $$\langle C,X\rangle=\sum_i\alpha_i r_i+\sum_j\beta_j c_j.$$
 
 For a general weight matrix there are two questions. Is the answer already determined on the allowed tables? If we can save extra weighted sums of the form $a^\top Xb$ before discarding the table, how many do we need? The answer to the second question depends on which tables are possible.
+
+For counts we use the moves studied by [Diaconis and Sturmfels](https://www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Diaconis/Diaconis8.pdf#page=16). For real tables we separate row and column effects from the interaction, as in [Gollob’s model](https://doi.org/10.1007/bf02289676). Only the interaction can cost us another measurement.
 
 We will use a matrix that subtracts the mean of a vector from each of its entries. With $I_m$ the identity and $\mathbf1_m$ the vector of $m$ ones, this centering matrix is
 $$P_m=I_m-\tfrac1m\mathbf1_m\mathbf1_m^\top.$$
@@ -322,7 +332,7 @@ The rank is one if both weight vectors vary, zero if either is constant.
 
 For necessity, list the entries of $X$ as a vector. Each retained measurement, including each margin, is one row of a linear map. By Theorem 1.1, the vector of query weights must be perpendicular to the nullspace of that map. It therefore lies in the row space, even if the decoder may be nonlinear. Write the rows as matrices again. Double centering sends all margin weights to zero and each extra weight $ab^\top$ to a matrix of rank at most one. A sum of $k$ such matrices has rank at most $k$. Thus $k\ge r$. $\square$
 
-#### What changes on a finite set?
+#### A finite table can cost less
 
 Take $C=I_3$. The query is the diagonal sum, and $P_3 I_3 P_3=P_3$ has rank two. For unrestricted real tables we need two additional measurements. Now restrict $X$ to the six permutation matrices, with one 1 in each row and column and all other entries zero. One measurement can identify the *whole* table.
 $$s=(1,3,9)\,X\,(0,1,2)^\top.$$
@@ -330,7 +340,7 @@ Each row selects a digit, and the three digits of $s$ in base three tell us whic
 
 A schema constraint can even make an extra measurement unnecessary. Suppose two named rows have nonnegative integer values $y_1,y_2$ with sum 2. A **functional dependency** from group ID to value forces $y_1=y_2$ within the group. Of $(0,2),(1,1),(2,0)$, only $(1,1)$ remains. We still needed the total to learn the common value.
 
-#### How much can we read from a numerical rank?
+#### Numerical rank and the choice of tolerance
 
 Compute the centered rank for a sum and a product of the same two attributes.
 
@@ -366,7 +376,7 @@ With fixed column adjustments $\beta_j$ the last difference becomes $\beta_j-\be
 For $D$ use column adjustments $(0,1)$. The unused row constants 1 and 3 cancel in the normalization. For $D'$ the second key would need a relative adjustment of 1 in one row and 5 in the other. A single bias cannot supply both. This test asks for equality of the weights. Different weights can still produce the same weighted average if, for instance, all the values are equal.
 <!-- PROOF_END -->
 
-#### Do the reported margins even fit together?
+#### A consistency check on the margins
 
 In the restaurant example in the [glossary](https://localsymmetry.github.io/hidden-information-book/guide02.html#margin) there are several ways to assign payments to meals. In other problems there may be none. Suppose three reports on fair binary variables say that $A=B$, $B=C$ and $C\ne A$ each hold with probability one. Every report gives the same fair marginal for each variable it shares with another. The first two equalities force $A=C$, contradicting the third. This is the extension problem studied by Vorob’ev.
 
@@ -376,18 +386,26 @@ Even a complete table of who bought what may omit *when* each purchase occurred.
 
 **What we contribute.** The chapter connects a target query’s interaction matrix to a warehouse design choice. With unrestricted real variation and fixed rank-one measurements, the centered rank counts how many extra sums must survive the rollup. The cycle witness and NumPy example make that count testable.
 
+| Result | Earlier mathematics | What we work out here |
+|---|---|---|
+| [2.1](#theorem-2-1) · Counts | [Alternating cycles](https://www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Diaconis/Diaconis8.pdf#page=16) and [bounded tables](https://arxiv.org/pdf/0905.4841v3#page=15) | Test the query on each feasible move, including a six-cell cycle with no rectangle |
+| [2.1](#theorem-2-1) · Real tables | [Additive effects and interactions](https://doi.org/10.1007/bf02289676), then matrix rank | Count fixed product sums and see why the count changes on six permutation tables |
+| Compatibility | [Extension of marginals](https://www.mathnet.ru/php/archive.phtml?jrnid=tvp&option_lang=eng&paperid=4710&wshow=paper) | Separate the existence of a table from agreement of its possible answers |
+
+[Derivations and checks for Chapter 2](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/02.md)
+
 ##### Earlier and related work
 
 - [Persi Diaconis and Bernd Sturmfels (1998), Algebraic Algorithms for Sampling from Conditional Distributions](https://www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Diaconis/Diaconis8.pdf#page=16). Remark 3.4 describes rectangular moves, alternating bipartite cycles and forced zeros in two-way tables. Theorem 2.1 tests the query on these moves.
-- [Fabio Rapallo and Ruriko Yoshida (2010), Markov Bases and Subbases for Bounded Contingency Tables](https://www.ism.ac.jp/editsec/aism/62/0785.pdf). For two-way tables with positive cell bounds, basic moves connect the fixed-margin tables. Structural zeros can require larger moves.
-- [Harry F. Gollob (1968), A Statistical Model Which Combines Features of Factor Analytic and Analysis of Variance Techniques](https://hdl.handle.net/2027.42/45727). Additive row and column effects plus a factorized interaction provide the statistical precedent. Theorem 2.1 interprets the rank of the centered interaction as a minimum measurement count.
+- [Fabio Rapallo and Ruriko Yoshida (2010), Markov Bases and Subbases for Bounded Contingency Tables](https://arxiv.org/pdf/0905.4841v3#page=15). For two-way tables with positive cell bounds, basic moves connect the fixed-margin tables. Structural zeros can require larger moves.
+- [Harry F. Gollob (1968), A Statistical Model Which Combines Features of Factor Analytic and Analysis of Variance Techniques](https://doi.org/10.1007/bf02289676). Additive row and column effects plus a factorized interaction provide the statistical precedent. Theorem 2.1 interprets the rank of the centered interaction as a minimum measurement count.
 - [William W. Armstrong (1974), Dependency Structures of Data Base Relationships](https://apollo.inf.upol.cz/~urbanec/teaching/2021/data2/files/armstrong.pdf). Functional dependence fixes the dependent attributes within a group. The two-row example uses the observed sum to solve for that common value.
 - [PostgreSQL Global Development Group, PostgreSQL 18, Table Expressions](https://www.postgresql.org/docs/18/queries-table-expressions.html). Section 7.2.1.1 explains join multiplicity and null padding of unmatched rows. [Section 9.18.2](https://www.postgresql.org/docs/18/functions-conditional.html#FUNCTIONS-COALESCE-NVL-IFNULL) describes the first-non-null rule used in Problem 1.4.
 - [N. N. Vorob’ev (1962), Consistent Families of Measures and Their Extensions](https://www.mathnet.ru/php/archive.phtml?jrnid=tvp&option_lang=eng&paperid=4710&wshow=paper). The three binary variables illustrate the extension problem for consistent marginals. Existence of a joint distribution is a separate question from uniqueness or constancy of a query across feasible tables.
 
 ##### Project records
 
-- [LocalSymmetry / Gnomon (2026), From Hidden-Information Recovery to Invariant Statistical Discovery](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/neural-signal-discovery-and-info-theory/treatises/SIGNAL_THEORY_DATA_MODELING.md#L58-L71). Sections 1.2–1.3 state the project’s rank interpretation, its domain restriction and the database examples, including the base-three encoding of the six permutation matrices.
+- [LocalSymmetry / Gnomon (2026), From Hidden-Information Recovery to Invariant Statistical Discovery](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/neural-signal-discovery-and-info-theory/treatises/SIGNAL_THEORY_DATA_MODELING.md#L58-L71). Sections 1.2–1.3 state our rank interpretation, its domain restriction and the database examples, including the base-three encoding of the six permutation matrices.
 
 ---
 
@@ -446,7 +464,7 @@ Adding the triangles cancels their shared edges, with overlapping areas counted 
 
 Since $D=\sum_{i<j}a_i$ and $W=\sum_{i<j}b_i$ just before step $j$, expanding each update gives a sum over ordered pairs of times.
 $$R_{\mathrm{ord}}=\sum_{i<j}(a_i b_j-b_i a_j).$$
-This statistic is an **antisymmetric temporal binding**. It records how much more deposits precede withdrawals than withdrawals precede deposits, weighting each pair by the product of its amounts. Reversing time negates the result because every ordered pair trades places. Shuffling the file preserves it because the timestamps stay attached to their events.
+This is the difference of two [second-order signature coordinates](https://www.wias-berlin.de/preprint/2603/wias_preprints_2603.pdf#page=12). It compares deposits before withdrawals with withdrawals before deposits, weighting each pair by the product of its amounts. Reversing time negates the result because every ordered pair trades places. Shuffling the file preserves it because the timestamps stay attached to their events.
 
 **Does the area settle the overdraft question?** Use unit deposits `D` and unit withdrawals `W` on five distinct dates, starting at zero. Compare `D W D W D` with `W D D D W`. Compute the ending balance, $R_{\mathrm{ord}}$ and the lowest balance for each before reading on.
 
@@ -454,7 +472,7 @@ This statistic is an **antisymmetric temporal binding**. It records how much mor
 Each history ends at $(3,2)$ and leaves a balance of 1. Both read the same backward as forward, so each statistic must equal its own negative. Hence both have $R_{\mathrm{ord}}=0$. The balances after each event are $(1,0,1,0,1)$ and $(-1,0,1,2,1)$. Only the second account was overdrawn. To recover that answer for every history, keep the smallest balance reached so far as you process the timestamps.
 <!-- PROOF_END -->
 
-#### Can a model recover the order after pooling?
+#### Order after pooling
 
 **Pooling** combines the readings into one summary. A sum of event features $\sum_i\phi(z_i)$ stays fixed under any permutation of the events. Even adding a position vector $p_i$ to each event feature before summing leaves the same problem.
 $$\sum_i\big(\phi(z_i)+p_i\big)=\sum_i\phi(z_i)+\sum_i p_i.$$
@@ -462,9 +480,9 @@ A positional binding such as $\sum_i i\,\phi(z_i)$ *can* distinguish a swap. Wit
 
 A summary can discard order without losing evidence about a particular parameter. Consider $n$ independent flips of a coin with unknown head probability $p$. Each sequence with $k$ heads has probability $p^k(1-p)^{n-k}$. Given the count, all those sequences are equally likely for every $p$ for which the count is possible. The count is a **sufficient statistic** for $p$. When $0<k<n$ the count leaves the outcome of the first flip uncertain.
 
-#### How much can a mean tell us about deviations?
+#### The mean and the deviations
 
-Consider measurements such as the spread of the readings within an account or the correlation between successive deviations from the mean. How well can a nonlinear predictor estimate a target built from these deviations if we give it only the mean and the number of readings?
+Consider measurements such as the spread of the readings within an account or the correlation between successive deviations from the mean. How well can a nonlinear predictor estimate a target built from these deviations if we give it only the mean and the number of readings? The same [rotation that separates a normal sample mean from its sample variance](https://ocw.mit.edu/courses/18-443-statistics-for-applications-fall-2006/feeae6a2dbc7f6b055f4ff2216f7f96c_lecture5.pdf#page=3) gives the answer for every square-integrable function of the centered rows.
 
 > **Theorem 3.1 (Prediction after mean pooling).** Given the length $L\ge1$, suppose the rows of $Z$ are independent $\mathcal N(0,I_d)$ vectors. Write $\bar z$ for the row mean and $H_L=I_L-\mathbf1\mathbf1^\top/L$, so $H_LZ$ subtracts the mean from each row. Let $Y=g(H_L Z)+\varepsilon$ be square-integrable with $\mathbb E[\varepsilon\mid Z,L]=0$. Then
 > $$\mathbb E[Y\mid L,\bar z]=\mathbb E[Y\mid L].$$
@@ -482,7 +500,7 @@ For example, take $Y=z_1-z_2$ in the two-reading case. The best predictor from t
 
 In our `REL-NEURAL-05` experiment the distribution of sequence lengths changed between training and testing. The model fitted after pooling reported mean squared error 2.04254 against the noisy response, near the recorded theoretical minimum of 2.01. The model operating before pooling reported 0.000192 against the clean signal. Both optimizers reached their iteration limits. A direct comparison of the two errors would require the same target.
 
-#### Which changes should a representation ignore?
+#### Changes the representation should ignore
 
 Call a change a *nuisance* if we require the answer to stay fixed under that change. Let $E_N$ contain pairs connected by any sequence of nuisance changes, traversed in either direction. This is the equivalence relation generated by those changes. Even when a change cannot be undone, equality of two outputs works in both directions.
 
@@ -495,6 +513,8 @@ Recall that $E_M$ means equal measurements and $E_T$ means equal targets. For th
 | Two histories that stay solvent but have different final balances | Either | Both answers agree and shuffling cannot turn one into the other. |
 
 A pair in $\mathcal B(M,T)=E_M\setminus E_T$ witnesses **blindness**. A pair in $\mathcal L(M,\mathcal N)=E_N\setminus E_M$ witnesses **nuisance leakage**, where $\mathcal N$ denotes the allowed nuisance changes. If $E_N$ itself contains a pair with distinct targets, we must reconsider which transformations we permit.
+
+A [maximal invariant](https://arxiv.org/pdf/2106.10800#page=3) distinguishes every pair of nuisance classes. We can afford to merge some classes. The bank needs just one answer.
 
 > **Theorem 3.2 (Two fiber inclusions and the cost of a shift).** A representation ignores every designated nuisance and permits exact recovery of the target precisely when
 > $$E_N\subseteq E_M\subseteq E_T.$$
@@ -511,7 +531,15 @@ In the five-event example, the totals and the signed area leave both answers pos
 
 #### Sources and contributions for Chapter 3
 
-**What we contribute.** The chapter pairs a one-pass order statistic with a test for information erased by pooling. It reports the project’s particular length-shift and classification experiments and gives a worked example in which a positively correlated feature raises deployed squared error.
+**What we contribute.** We compare a running calculation that keeps order with a mean that erases it. In our classification test we changed the length of each question. A separate calculation shows how even a perfectly correlated correction can raise squared error.
+
+| Result | Earlier mathematics | What we work out here |
+|---|---|---|
+| Order | [Iterated sums](https://www.wias-berlin.de/preprint/2603/wias_preprints_2603.pdf#page=12) and signed area | Two paths with the same totals and area, only one of them overdrawn |
+| [3.1](#theorem-3-1) | [Independence in a Gaussian sample](https://ocw.mit.edu/courses/18-443-statistics-for-applications-fall-2006/feeae6a2dbc7f6b055f4ff2216f7f96c_lecture5.pdf#page=3) and least squares | Condition on length before deciding how much the pooled mean predicts |
+| [3.2](#theorem-3-2) | [Invariant representations](https://arxiv.org/pdf/2106.10800#page=3), determinacy and expansion of a square | Two ways a representation can fail, and a correction that hurts after a shift |
+
+[Derivations and checks for Chapter 3](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/03.md)
 
 ##### Earlier and related work
 
@@ -521,7 +549,7 @@ In the five-event example, the totals and the signed area leave both answers pos
 
 ##### Project records
 
-- [LocalSymmetry / Gnomon (2026), From Hidden-Information Recovery to Invariant Statistical Discovery](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/neural-signal-discovery-and-info-theory/treatises/SIGNAL_THEORY_DATA_MODELING.md#L89-L111). Sections 2.1–2.2 give the project’s nuisance and target conditions and the squared-risk comparison. The latter follows by expanding the square for two fixed predictors.
+- [LocalSymmetry / Gnomon (2026), From Hidden-Information Recovery to Invariant Statistical Discovery](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/neural-signal-discovery-and-info-theory/treatises/SIGNAL_THEORY_DATA_MODELING.md#L89-L111). Sections 2.1–2.2 give our nuisance and target conditions and the squared-risk comparison. The latter follows by expanding the square for two fixed predictors.
 - [LocalSymmetry / Gnomon (2026), Neural discovery lab results](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_neural_lab.json#L2520-L2545). REL-NEURAL-05, shifted lengths. The post-pooling error uses the noisy response. The pre-pooling error uses the clean signal. The run records iteration limits for the optimizers.
 - [LocalSymmetry / Gnomon (2026), IWSP field design](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/weight-space-programming-and-iwsp/iwsp-field/PREREGISTRATION.md). The predictive tests specify the four position bins, length normalization, ridge fit, image features and edits. The authors disclose earlier use of the test splits.
 - [LocalSymmetry / Gnomon (2026), IWSP field results](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/weight-space-programming-and-iwsp/iwsp-field/results.json). The rows mnist_64, trec and banking77_balanced report the counts for this project’s classifiers and perturbations. The paired tests on text compare clean predictions.

@@ -1,0 +1,94 @@
+chapters,pdf_url,cited_pdf_pages,page_count,sha256
+1 / 21,https://arxiv.org/pdf/math/9201269v1,8,24,56bf6315f7ba8f89e3796779994063656dd8f49f609f0c979b3e09ea9bfdf03a
+1,https://www.di.ens.fr/~segoufin/Papers/Mypapers/views.pdf,1,38,453e47bbf00f31bc39335207b664d277bfe62e35bf64b32669e888005579378a
+2,https://arxiv.org/pdf/0905.4841v3,15,22,46ffb6ba8f4c77ef687b2355545f7123354dcdfaf9996ae4175f6609c68d8a64
+2,https://www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Diaconis/Diaconis8.pdf,16,36,a2f814f262f1bedfcdeeac4776d148db4943a73c46d136d221d559a4d117832f
+3,https://arxiv.org/pdf/2106.10800,3,59,de01c77b2ab1a81e7dabb305f48f284bae2b53871d805f27eb9543762454a07f
+3,https://ocw.mit.edu/courses/18-443-statistics-for-applications-fall-2006/feeae6a2dbc7f6b055f4ff2216f7f96c_lecture5.pdf,3,8,ad39c09a4101deeae27457ce8b1d0ac82a37f64b1087f372762dccf37ab72991
+3,https://www.wias-berlin.de/preprint/2603/wias_preprints_2603.pdf,12,25,8c3944c0b975a2d59b37d8c7ca0784b45844cf440c79c27a20337570994c24da
+4,https://arxiv.org/pdf/1112.3471,3,14,39ad4556cc53a8e0b07476782e9e9523d9fa96d6f7ac709708bfc2695b8825fc
+4 / 11,https://arxiv.org/pdf/2105.10386,23 / 47,419,624b33577351086b7d8140d288af81ea9d60150ee1e56c5645060a45b4c9acb6
+4,https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf,12,55,6e4e3411984f3edf99dbfe8b941cb5e8a321379ff0cae6ae5c1f592ad8882ca8
+5,https://arxiv.org/pdf/2102.03094,3,19,1efdb4478dbd96e9c3415ad6ed7c1ca061e059e9774226f2f1f800ffbed72198
+5,https://www.ias.edu/sites/default/files/math/csdm/10-11/skopparty_high_rate_codes_2ith_sublinear_time_decoding.pdf,5,10,d769c43498cc71bc919189c2a070d0fb95599ca40dbdffe38645184a7df8e491
+5,https://zoo.cs.yale.edu/classes/cs323/doc/Hamming.pdf,9,14,913160af23a1b39eb71ff48923e4cc53679bd7c9af63a0fa3f93264f0c23de2a
+6,https://arxiv.org/pdf/1903.07571,5,11,fb5bfa4f1f5ecde51e035c6847ba47b0c985c628978b71775bb1afec89789b2b
+6,https://arxiv.org/pdf/2111.02601,2,30,a4734f9511f001f8f374764ee97b3ecc5fc24747e43d8f49a819a5fe49947e15
+6,https://arxiv.org/pdf/2602.21487v2,9,32,8ff542235cb2f29646945e63abd8d73ccb90e1c4176135bec5d76d6ef6d83b5a
+6,https://tkiraly.web.elte.hu/pub/tkiraly_thesis.pdf,35,143,9f684d7cffcd0102ec15ae9c980089ca3e30cb7b3cc1fac42d20972e7f3fcd29
+7,https://arxiv.org/pdf/1606.08415,2,10,ef59863c8e36d4b64c43ced6b399a95412b4f232ff1ce83e84cf10b8a786b6a8
+7,https://arxiv.org/pdf/1702.03118,1,18,c5983bc2a0f555a8a94daecf1a606268f6b008853d0d06dda1df9eec88a4a4cc
+7 / 10,https://arxiv.org/pdf/2406.12615,4 / 5,36,bdcd056c9b884f2ed6ad973195d1254d59b5874a2394c3394b660c1d88f4d00c
+8,https://arxiv.org/pdf/1210.6825,13,15,7e41f0657c5e4b7620c1fb495d8c237d63c31ecc64d1f9a452a4e3a6d738f877
+8,https://arxiv.org/pdf/2309.00508,13,40,d11782897130f970d59cde43a45e6bdd6b0f528ab6d5496344ccbd97a9ba8df2
+8,https://arxiv.org/pdf/2404.12928,5,20,2d62a760ccd0362cd125eda679fa024f1e665bb7959725bc0a6e91de3003d40d
+9 / 12,https://arxiv.org/pdf/2002.05202,2,5,7398ae8b163722a6b5410fb975722adbe6b5f6f9c7f1efa584f1c6b79eaa93e2
+9,https://arxiv.org/pdf/2308.02836,6,31,e9c15dffccb8f1a64a970da60921ec8076aacd585f211d9145ab8dabbfb5cdbd
+9,https://proceedings.mlr.press/v70/dauphin17a/dauphin17a.pdf,,9,17a5947dce0a5849a4deede7544b6d015b9c258bb8ca0b7dc7dd2e26f8049c52
+10,https://arxiv.org/pdf/1910.07467,3,14,a38ab771022fc10525d2b6b23de40307b2ca7b2bf463f5219da6a0ba1c41225f
+10,https://arxiv.org/pdf/2505.09388,3,35,84a5e2b1fa04bb774bf12ae606d1e6d9dd2147ed2ebe78a4cfeb91ba380ffdd5
+11,https://arxiv.org/pdf/1602.05897,15,37,4db323f521693b30c875fc7f13c7267a385c544858de5343b8b3bf6999db8a6c
+11,https://arxiv.org/pdf/1911.01462,17,18,78d3a5e77cc92dcd9f4e548889a42af36d8bf084473b7976e04a9f998d5cee84
+11,https://arxiv.org/pdf/2006.12011,23,25,bac4426bb65f4c738ed93b8f90fa3890b59203b5bde4e6d055997ee97ec06e6e
+11,https://dolecki.perso.math.cnrs.fr/dolecki_greco_pro_Peano_II.pdf,11,18,f84e7aeaf500b9eca1f55bbcbc67fc579eb601f0f16612af770ed75624167a87
+11,https://proceedings.neurips.cc/paper_files/paper/2024/file/527d9d8f89aec80d634e366a97f49ba8-Paper-Conference.pdf,14,58,65062656bba3ef30c839aa2ec3962e8fc98e592694b85ee1f59fa50b22aa302e
+12,https://arxiv.org/pdf/1412.2863,23,29,f39247aea697b13ff2483c566eb541121707f6e5fb34c267be5e35d37b9859b1
+12,https://arxiv.org/pdf/1806.07572,6,19,e052eb972f646747ac4554a294eb62874077e59a5f585f459e2dbd5cb2a0975d
+12,https://homepages.math.uic.edu/~lreyzin/papers/kearns98.pdf,17,24,d8eca2794becdcdd16e3a7d2796edbc1c3d49568f6af0cc0095575f7078043b7
+12,https://proceedings.mlr.press/v195/abbe23a/abbe23a.pdf,3,72,f33a4e5a6d264c1efea7f42dd2df287ef1c9b87a0dbcf90dcce8b7faa6e4d3bf
+13,https://arxiv.org/pdf/1312.6120,,22,f187bedbefaafad246c040d0384f1ca3da222c1f21e8ca9e264cadf5d64f8a12
+13,https://arxiv.org/pdf/1810.09102,3,11,05346ea424f63255e54403f7d487e78391305cbf067ac797ca4074e56371b3e8
+13,https://arxiv.org/pdf/2008.01883,2,28,eb00e10c19a23af96de11bc248fb89ffa2b6e0ee2ab3ce4d73720769e97c2a1b
+13,https://arxiv.org/pdf/2508.20344,2,6,86270445d6c5e66368a795ac38c1e9f2e09a8a6472fbad03962d164bdf5da3ff
+13,https://arxiv.org/pdf/2608.13335,10,52,2bf83169dbac1dce0a85c78198ef818e6c0bb4aa70409fc809be4937e906bed8
+13,https://proceedings.mlr.press/v162/rame22a/rame22a.pdf,2,31,8705597b65ac124d600a411eb9cc6d8c57c98604244dfbd651ea19db7d3bd8b5
+14,https://arxiv.org/pdf/2301.04709,1,63,070f2501b5175791f20b2e050dba14c0e1ae84160781973501a35adbdc74c8e7
+14,https://arxiv.org/pdf/2309.03882,1,29,857c0da05b2e64596e2e22bf8c9759b98b1dafd75302b0b29e354b025ae7670f
+14 / 17,https://proceedings.mlr.press/v151/anand-jain22a/anand-jain22a.pdf,25,38,995bcf9fd97103f394b76f95ec8635752e3a4a94e9eeca11c75693ac29dbe6d2
+14,https://proceedings.neurips.cc/paper_files/paper/2019/file/335cd1b90bfa4ee70b39d08a4ae0cf2d-Paper.pdf,4,11,93feffec20caafa730ae6f2defb78109e2385501edc6be60112d7987df9b9a6d
+14,https://webspace.maths.qmul.ac.uk/p.j.cameron/design/encyc/topics/bd.pdf,4,7,72d3bc24fbffd8d5ee82027bc458b7953b9384cf3d43e2e1d907cfd8e88cbf53
+15,https://arxiv.org/pdf/1310.4473,1,4,b3ff08d2fa70988a4d24967cd0eb10a8324398814d4eafabc2d4d4d2fa29e0a7
+15,https://arxiv.org/pdf/1404.5743,4,19,32e5b0b54576ba31b6df6a55c9d86e6244db99687e020ff7814954e2cea8209f
+15,https://arxiv.org/pdf/1410.2596,2,41,39b77b84a854d687a9e7c9935dfe9a7baab093bf4f0235313f084cedbe489b3c
+15,https://arxiv.org/pdf/1510.03007,1,20,39a57dbcc246178e716a0657efd4a0ab4ca990e54e49cfc158cffb6fcdf36e76
+15,https://arxiv.org/pdf/2001.01191,1,24,d67b223232562f84890d9404b5dd606c404b3c1a1f7680f7b77d3f840bd6d598
+15,https://arxiv.org/pdf/2110.07915,1,10,5cade21dcc8c1b1f4b7b6574539150cc896459e54e8ddd2ac9c7f8cc10649431
+15,https://arxiv.org/pdf/2305.13245,1,7,ba9094fe73db9bf515d47ae8b2d502fee9d8a6c7b1327e197ddb160f4c63b94a
+15,https://arxiv.org/pdf/2406.09347,1,37,8acf5ee1dc49b6c1075d294c237ee0abd186884fb05cdc9dc8fa51ef6f90da45
+15,https://arxiv.org/pdf/2605.12171,1,6,5d7f72d32cb9c9cebe9591b09d9f14f07c684021f0e0f7e37adafcc1154babc6
+15,https://arxiv.org/pdf/2609.04046,5,32,145a51ba1f65a56dc23c0eff116d1537f002cec493d6ac5c7783e070366c2675
+15,https://arxiv.org/pdf/2610.13881,13,35,1639e5c93e8192736f9f54c5a4f99147341a6fd081d785fa5eac61355decd5a5
+15,https://arxiv.org/pdf/2612.03155,10,44,b186980c71ed8ed9850f0acfd8b64eb047b239febdbb162cd379c47eaeac6299
+15,https://cs.uwaterloo.ca/~watrous/TQI/TQI.3.pdf,5,77,e91c1a2112676c0f0f6070f97a35099d5e6f392c5d971f7f9054b38c6dd6fe46
+15,https://drops.dagstuhl.de/storage/00lipics/lipics-vol107-icalp2018/LIPIcs.ICALP.2018.80/LIPIcs.ICALP.2018.80.pdf,,14,162e2759afce8d696c28130edc300cebc3fd5e7da10c7a6bc805a2f121c4324d
+15,https://gwern.net/doc/cs/algorithm/1989-devore.pdf,6,10,ac3b4cda5173ed23e02f453643d35fedffa88e60d21dab47bf7145b0846d0534
+15,https://instruct1.cit.cornell.edu/courses/econ620/Beamer_Lec11.pdf,,17,179b3a51f8958fd99fc58a6d21fc63eab1d6198061dc55bc8f1094fccc7189f2
+15,https://people.math.ethz.ch/~sudakovb/disjoint-unions.pdf,1,27,fdf2a13a6e9c4cacf6b30ab2f63d30b81c253b07bcdf7dd00d0ad79004d5f875
+15,https://people.tamu.edu/~terdelyi/papers-online/BEZrat.pdf,1,24,a4339b4854647d4462cb72c9eb0fbfcc3e2fc6ced8e774aaf95cf6adc9514d05
+15,https://pi.math.cornell.edu/~hatcher/AT/AT-doublepage.pdf,62 / 91 / 93,282,a1307d57314a4cb1666870e1fe531161353d7a598699319d1d50f51dc5158d2e
+15,https://proceedings.mlr.press/v80/mianjy18b/mianjy18b.pdf,3,9,3cd7cecef1852808c53db9f4072f23d6d489f9bc58c0cb76897d296b5b70dcf0
+15,https://proceedings.neurips.cc/paper_files/paper/2025/file/369d5d79908d1f7d4b4ac42e68037a13-Paper-Conference.pdf,8,40,89bbef994e276595951872cd3e26c3ef078ed65b2c18594ad8f6d1be10e1803c
+15,https://skoge.folk.ntnu.no/prost/proceedings/ifac2008/data/papers/0569.pdf,,6,6cd88ff867cde89b2eb7b41b8b7c4d90b1176c94266e33b122f85268a09868ba
+15,https://web.stanford.edu/class/archive/ee/ee263/ee263.1082/lectures/contr2.pdf,,20,0d6cb3d00161adc27dedc13682a835de6678f74448d5b330ba0abdb22394ff96
+15,https://www.numdam.org/item/ITA_1974__8_3_73_0.pdf,5,20,d1f0901b2bc966fa728ad392b6dc305b64e0e1e031cc6044cf0f6bca6410e6e3
+16,https://arxiv.org/pdf/2210.17323,5,16,35e339171cd48bbf8dda246bd018b11aa33a5cda0c4a1587cdae574208f56396
+16,https://arxiv.org/pdf/2307.13304,1,34,782982b03b97f6437df021d122ed15779454318032888db38d24b038e2062d93
+16,https://arxiv.org/pdf/2404.00456,3,21,f611888c63ef63a5c0232e2c8416619f0c9ace08d0e05692731da82791202e3e
+16,https://arxiv.org/pdf/2607.27042,1,23,4925cd4f4d92fd0fabfe604c501a3b4fbbb10d0a137dfd84d5941f1a6daec976
+17,https://arxiv.org/pdf/2309.17453,1,21,e8a7de67c7c57642648362651b4cf64fd852467e18865a298916a36098314819
+17,https://arxiv.org/pdf/2503.01820,1,22,205e012a50267d272cd9faadfe905358c8baa12e9278247cdd1521ed6d99762e
+17,https://arxiv.org/pdf/2612.21533,1,20,7339bc10184de68019731abd0c04efca9b4f93331958198b75f607edec6e9e0d
+19,https://arxiv.org/pdf/2309.02413,24,37,82667f5eae0479b408caa89b10e34815d652a7810d8d8f2a11387762f530bd30
+19,https://arxiv.org/pdf/2606.01563,1,21,08162cd94f8a6f9bc9655444532824b393f6657c22dc5a2693233b16dda9aa9a
+19,https://arxiv.org/pdf/2610.09620v1,1,47,e2b5947004d22bc60a757b0fde063d61a0d18cbcd69d403c2bc5d2ba754ebb11
+19,https://arxiv.org/pdf/2611.02943,1,9,f44679daa93f8cbb6759708ff0c91ac886767761cfe67e7913c8e6d6b62f2210
+19,https://arxiv.org/pdf/2611.38381v2,3,22,e899e59e904b2f510efd4dca104595533bc0f85b57b7d694fca0fedf30347a35
+19,https://arxiv.org/pdf/2612.24377v1,8 / 19,34,2648b15e1f146bb88035a03adf9167a29c02ea6d20197e1bca46215cdacdc880
+20,https://aclanthology.org/2026.acl-long.1926.pdf,1,24,5666b607c8c6dd614aa2366119fed9133deb04afa12c9918ec1e18adfbcdc87e
+20 / 21,https://arxiv.org/pdf/2006.16236,1,17,2e655ef4a8d85428b576c8e0827d68f1c97950318ba03c9887c5b019a9a332fd
+20,https://arxiv.org/pdf/2412.06464,1,22,55f84f2ae9c4e52ff494bfa699499867f5e9e17514994ac71de43888363a5fb9
+20,https://arxiv.org/pdf/2602.16284,3,29,ff863830889834d9c434520ba7ed1b26922b4413e629a5ade4e028fd897b1d29
+20,https://arxiv.org/pdf/2603.00907,1,17,a927badd3af47d026a04407370cfe5559b6dc11489f5688501391f232577d683
+20,https://arxiv.org/pdf/2603.27819,1,9,d6b1fe56a3a946391f2f708f2a15947b6f6c23a6b75b4e6957d4f38ee839ec50
+20,https://gaussianprocess.org/gpml/chapters/RW2.pdf,21,26,33eb573e1a15abbc04191cc57f74076e1df83024d14b934eebfac3b30a3f57ce
+21,https://arxiv.org/pdf/2606.07205,1,58,0636b951a3f9c660f6ba7cc6926bfbfea69aad4682486682ef5707fa20d76c3d

@@ -34,9 +34,11 @@ REFERENCES = (
     ("evidence.html", "Experiments and measurements"),
     ("negative-results.html", "Failed predictions and counterexamples"),
     ("sources.html", "Sources and contributions"),
+    ("glossary.html", "Index of terms"),
+)
+STUDY_NOTES = (
     ("feature-roles.html", "Research note on feature roles"),
     ("records.html", "Notes on the recorded experiments"),
-    ("glossary.html", "Index of terms"),
 )
 
 
@@ -82,6 +84,10 @@ def diagram_svg(key):
 
 class Plates:
     """Coordinates run down the page, in points, like the browser link boxes."""
+
+    running_parts = PART_BRIEF
+    running_title = "Hidden Information"
+    item_label = "CHAPTER"
 
     def __init__(self, sections, targets, chapters, terms):
         register_fonts()
@@ -148,7 +154,7 @@ class Plates:
         self.rect(L, 50, 12, 12, PAPER)
         self.rect(L, 56, 6, 6, INK)
         self.label(L + 29, 58, "GNOMON RESEARCH SERIES", 10, BOLD, GREEN, track=1.28)
-        self.label(R, 58, "SECOND EDITION", 10, ROMAN, INK, "right", track=1)
+        self.label(R, 58, "PRACTITIONER BOOK   /   SECOND EDITION", 10, ROMAN, INK, "right", track=1)
         self.rule(L, 76, R, 76, GREEN, 0.9)
         self.label(L - 3, 151, "Hidden", 71, BOLD, INK, track=-1.35)
         self.label(L - 3, 216, "Information", 71, BOLD, INK, track=-1.35)
@@ -299,7 +305,7 @@ class Plates:
             self.link(L, y - 13, R, y + 4, to)
             y += 31 if second else 43
         if second:
-            self.label(L, y, "Reference and research notes", 13.8, BOLD, GREEN)
+            self.label(L, y, "Reference", 13.8, BOLD, GREEN)
             y += 21
             for dest, h in REFERENCES:
                 self.label(L + 32, y, h, 11.65, ROMAN)
@@ -319,7 +325,9 @@ class Plates:
                 max_width=457,
             )
             self.link(L, 645, R, 674, "part-1")
-            self.link(L, 688, R, 722, "glossary.html")
+            self.link(L, 688, R, 711, "glossary.html")
+            self.label(L, 728, "Research companion   /   Fourteen studies and longer proofs online", 11.3, BOLD, GREEN)
+            self.link(L, 716, R, 736, "companion.html")
         assert y < 735, y
 
     def part(self, number):
@@ -333,6 +341,7 @@ class Plates:
             for line in first["part_intro"].splitlines()
             if not line.startswith("# ") and line.strip() != "---"
         ).strip()
+        intro = intro.replace("**", "")
         assert not re.search(r"[$`*]|\]\(", intro)
         y = self.para(L, y + 2, intro, 13.3, 18, 460)
         pictures = [
@@ -406,11 +415,11 @@ class Plates:
             return
         if section["kind"] == "unit":
             if k and idx:
-                n = section.get("number")
+                n = section.get("number", section.get("study"))
                 if p % 2 == 1 and n:
-                    left, right = f"CHAPTER {n}", section["title"]
+                    left, right = f"{self.item_label} {n}", section["title"]
                 else:
-                    left, right = section["part_num"].upper(), PART_BRIEF[idx - 1]
+                    left, right = section["part_num"].upper(), self.running_parts[idx - 1]
             elif k:
                 left, right = "HIDDEN INFORMATION", section["title"]
             else:
@@ -424,7 +433,7 @@ class Plates:
         if p % 2:
             num_x = R
             self.label(num_x, 765, str(p), 11, BOLD, INK, "right")
-            self.label(L, 765, "Hidden Information", 10, ITALIC, GREY)
+            self.label(L, 765, self.running_title, 10, ITALIC, GREY)
             self.link(L, 748, L + 118, 774, "contents")
         else:
             num_x = L
@@ -432,9 +441,10 @@ class Plates:
             self.label(R, 765, "LocalSymmetry", 10, ITALIC, GREY, "right")
             self.link(R - 108, 748, R, 774, "contents")
         if idx:
-            for i in range(6):
-                self.rect(272 + i * 12, 758, 8, 3.6, GREEN if i == idx - 1 else LIGHT)
-                self.link(270 + i * 12, 749, 281.6 + i * 12, 770, "part-" + str(i + 1))
+            for i in range(len(self.running_parts)):
+                dx = 6 * (6 - len(self.running_parts))
+                self.rect(272 + dx + i * 12, 758, 8, 3.6, GREEN if i == idx - 1 else LIGHT)
+                self.link(270 + dx + i * 12, 749, 281.6 + dx + i * 12, 770, "part-" + str(i + 1))
         self.link(num_x - 15, 748, num_x + 15, 774, "contents")
 
     def draw(self):
@@ -455,3 +465,177 @@ class Plates:
                 self.page += 1
         self.c.save()
         return self.stream.getvalue(), self.links, self.previews
+
+
+class StudyPlates(Plates):
+    """A second route through the book, starting with the read graph of Study 10."""
+
+    running_parts = ("Sensor budgets", "Hidden signals", "Storage and edits", "Repeated computation")
+    running_title = "Hidden Information · Research companion"
+    item_label = "STUDY"
+
+    def cover(self):
+        self.rect(0, 0, W, H, PAPER)
+        self.rect(L, 43, 19, 19, VIOLET)
+        self.rect(L, 50, 12, 12, PAPER)
+        self.rect(L, 56, 6, 6, INK)
+        self.label(L + 29, 58, "GNOMON RESEARCH SERIES", 10, BOLD, VIOLET, track=1.28)
+        self.label(R, 58, "SECOND EDITION", 10, ROMAN, INK, "right", track=1)
+        self.rule(L, 76, R, 76, VIOLET, 0.9)
+        self.label(L - 3, 151, "Hidden", 71, BOLD, INK, track=-1.35)
+        self.label(L - 3, 216, "Information", 71, BOLD, INK, track=-1.35)
+        self.label(L, 268, "Research companion", 30, ITALIC, VIOLET)
+        x, y = W / 2, 499
+        for r in (75, 145, 174):
+            self.circle(x, y, r, "#cfcadc", width=.72)
+        for k in range(48):
+            dx, dy = cos(k * pi / 24), sin(k * pi / 24)
+            self.rule(x + 174 * dx, y + 174 * dy, x + 180 * dx, y + 180 * dy, "#a79cb8", .75)
+        # Each edge is a possible pair of reads. The gold mark selects (x, b).
+        for k, variable in enumerate("abcdef"):
+            dx, dy = cos((k - 1) * pi / 3), sin((k - 1) * pi / 3)
+            cx, cy = x + 145 * dx, y + 145 * dy
+            self.rule(x, y, cx, cy, GOLD if k == 1 else GREEN, 4.5 if k == 1 else 2)
+            self.circle(cx, cy, 22, PAPER, True)
+            self.circle(cx, cy, 19, GREEN, True)
+            self.label(cx, cy + 6.8, variable, 23, ITALIC, PAPER, "center")
+        self.circle(x, y, 35, PAPER, True)
+        self.circle(x, y, 30, VIOLET, True)
+        self.label(x, y + 8, "x", 30, ITALIC, PAPER, "center")
+        self.rule(L, 715, R, 715, VIOLET, 0.9)
+        self.label(L, 743, "LocalSymmetry", 15, BOLD)
+        self.label(R, 743, "2026", 13, ROMAN, VIOLET, "right")
+        self.link(L, 305, R, 696, "cover-task")
+
+    def cover_question(self):
+        self.label(L, 64, "THE COVER PROBLEM", 10, BOLD, VIOLET, track=1.3)
+        self.rule(L, 78, R, 78, INK, .85)
+        self.label(L, 124, "The sign comes last", 29, BOLD)
+        self.para(L, 161, "A machine keeps seven real numbers in seven cells. One number is the "
+                  "current balance x. The others are possible adjustments, a through f.",
+                  13.3, 18)
+        self.para(L, 217, "We ask for adjustment b. The machine reads two cells. Only then do we "
+                  "tell it whether to add b or subtract it. What must those two readings reveal?", 13.3, 18)
+        self.rect(L, 288, R - L, 121, BLUE)
+        for pos, (label, reading) in enumerate((("Balance", "10"), ("Adjustment", "3"),
+                                                ("Add", "13"), ("Subtract", "7"))):
+            cx = L + (pos + .5) * (R-L) / 4
+            if pos:
+                self.rule(cx - (R-L)/8, 302, cx - (R-L)/8, 395, LIGHT)
+            self.label(cx, 326, label, 12, ROMAN, GREY, "center")
+            self.label(cx, 375, reading, 35, BOLD, (VIOLET, GREEN, INK, INK)[pos], "center")
+        self.para(L, 450, "The same readings have to support 13 and 7. Their average recovers 10. "
+                  "Half their difference recovers 3. A machine that can answer both questions "
+                  "has enough information to recover both numbers.", 13.3, 18)
+        self.para(L, 530, "The cover shows one solution. Every request reads the center and one "
+                  "outer cell. Could a machine with a continuous encoding avoid having a common "
+                  "center by storing mixtures? Study 10 takes up that question.", 13.3, 18)
+        key = "study10.html#fig-read_graphs"
+        self.label(L, 616, "Try the star, chain and triangle", 13.8, BOLD, GREEN)
+        self.label(R, 616, self.folio(key), 13.8, ROMAN, GREEN, "right")
+        self.link(L, 597, R, 622, key)
+        self.rule(L, 653, R, 653, LIGHT)
+        self.label(L, 677, "Text and figures licensed under CC BY 4.0. Code licensed under MIT.", 10.5, ROMAN, GREY)
+        self.link(L, 661, 302, 681, "https://creativecommons.org/licenses/by/4.0/")
+        self.link(302, 661, 500, 681, "https://github.com/LocalSymmetry/hidden-information-book/blob/main/LICENSE")
+        self.label(L, 702, "localsymmetry.github.io/hidden-information-book/companion.html", 10.7, ROMAN, GREEN)
+        self.link(L, 689, R, 705, "https://localsymmetry.github.io/hidden-information-book/companion.html")
+        self.label(R, 745, "Contents  ·  3", 10.8, ROMAN, INK, "right")
+        self.link(L, 718, R, 754, "contents")
+
+    def contents(self, second):
+        self.label(L, 72, "Contents", 29, BOLD)
+        self.label(R, 71, "Research companion", 15, ITALIC, VIOLET, "right")
+        self.rule(L, 88, R, 88, INK, .85)
+        y = 115
+        for dest, title in (("cover-task", "The cover problem"), ("companion.html", "How to read the studies")):
+            self.label(L, y, title, 12.6)
+            self.label(R, y, self.folio(dest), 12.6, ROMAN, INK, "right")
+            self.link(L, y-14, R, y+4, dest)
+            y += 21
+        for group in range(1, 5):
+            studies = [s for s in self.chapters if s["group"] == group]
+            where = "part-" + str(group)
+            y += 11
+            self.label(L, y, studies[0]["roman"], 14, BOLD, VIOLET)
+            self.label(L+32, y, studies[0]["group_title"], 14, BOLD, VIOLET)
+            self.label(R, y, self.folio(where), 13, BOLD, VIOLET, "right")
+            self.link(L, y-16, R, y+5, where)
+            y += 24
+            for study in studies:
+                self.label(L+2, y, str(study["study"]), 11.6, ROMAN, GREY)
+                self.label(L+32, y, study["title"], 12.1)
+                self.label(R, y, self.folio(study["slug"]), 12.1, ROMAN, INK, "right")
+                self.link(L, y-14, R, y+4, study["slug"])
+                y += 21
+        self.rule(L, y, R, y, LIGHT)
+        for dest, title in (*STUDY_NOTES, ("glossary.html", "Index of terms")):
+            y += 21
+            self.label(L, y, title, 12.5, BOLD)
+            self.label(R, y, self.folio(dest), 12.5, BOLD, INK, "right")
+            self.link(L, y-14, R, y+4, dest)
+        self.label(L, y+33, "Practitioner book online", 11.4, ITALIC, GREEN)
+        self.link(L, y+19, L+140, y+38, "index.html")
+        self.label(R, y+33, "Theorems and proof checks online", 11.4, ITALIC, GREEN, "right")
+        self.link(R-183, y+19, R, y+38, "theorems.html")
+        assert y + 38 <= 735, y
+
+    def part(self, number):
+        group = [s for s in self.chapters if s["group"] == number]
+        first = group[0]
+        self.label(L, 82, "PART " + first["roman"], 13, BOLD, VIOLET, track=1.6)
+        self.rule(L, 100, R, 100, INK, .9)
+        y = self.para(L, 145, first["group_title"], 29, 32, 462, BOLD)
+        intro = (
+            "Two families of sensors overlap in one direction. More measurements can make "
+            "reconstruction possible while leaving the average squared error infinite. "
+            "To decide where to buy another row, count which directions each family alone can see.",
+            "A new reader restores a lost answer. Does the original model still use the "
+            "information? Try transferring it to a second prompt. A second question about "
+            "the same fact may reveal that only one answer moved.",
+            "A change of coordinates can preserve every clean score yet change the cost of noise. "
+            "The next studies ask what has to survive a write, a change of reader or one more command.",
+            "A small edit can return through a shared block and undo its earlier effect. "
+            "Compare a single pass, a sum over passes and the actual winning answer on the same examples.",
+        )[number-1]
+        y = self.para(L, y + 4, intro, 13.3, 18, 463) + 30
+        pictures = [(s["slug"] + "#fig-" + k, k, f.number, f.question)
+                    for s in group for k, f in list_figures(s["body_md"])]
+        if pictures:
+            self.label(L, y, "FIGURES IN THIS PART", 10, BOLD, VIOLET, track=1)
+            self.label(R, y, "PAGE", 9.5, ROMAN, GREY, "right", .75)
+            self.rule(L, y+12, R, y+12, VIOLET, .8)
+            y += 12
+            step = min(93, (649 - y)/len(pictures))
+            for dest, key, num, question in pictures:
+                cy = y + step * .5
+                self.previews.append((self.page, (L+1, cy-13, L+42.6, cy+13), key))
+                self.label(L+56, cy+4, num, 12, BOLD, VIOLET)
+                self.label(L+99, cy+4, question, min(12.3, 345/measure(question,1,ROMAN)), ROMAN)
+                self.label(R, cy+4, self.folio(dest), 12, ROMAN, INK, "right")
+                self.link(L, y+1, R, y+step-1, dest)
+                self.rule(L, y+step, R, y+step)
+                y += step
+        else:
+            self.label(L, y, "WHICH FAMILY CAN MEASURE EACH DIRECTION?", 10, BOLD, VIOLET, track=.8)
+            self.rule(L, y+12, R, y+12, VIOLET, .8)
+            for j in range(3):
+                self.label(L+193+100*j, y+46, f"Axis {j+1}", 12, BOLD, INK, "center")
+            for i in range(2):
+                row = y+88+56*i
+                self.label(L, row+4, "Family " + "AB"[i], 13, BOLD)
+                for j in range(3):
+                    x = L + 193 + 100*j
+                    hit = i <= j <= i+1
+                    self.circle(x, row, 10, GREEN if hit else LIGHT, hit, width=1.45)
+                    if hit:
+                        self.rule(x-4, row, x+4, row, PAPER, 1.25)
+                        self.rule(x, row-4, x, row+4, PAPER, 1.25)
+                self.rule(L, row+28, R, row+28, LIGHT)
+            self.para(L, y+208, "If we lose family A, the first axis disappears. If we lose B, "
+                      "the third disappears. The second is visible to both. Which row counts "
+                      "protect the estimate of the second coordinate?", 13.3, 18, 460)
+        self.rule(L, 683, R, 683, INK, 1)
+        self.label(L, 708, "Study " + str(first["study"]) + "   /   " + first["title"], 12, BOLD)
+        self.label(R, 708, self.folio(first["slug"]), 12, ROMAN, GREEN, "right")
+        self.link(L, 682, R, 716, first["slug"])

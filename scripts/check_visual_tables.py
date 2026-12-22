@@ -121,7 +121,7 @@ def check_short_screens(page, base):
 
 
 def check_other_diagrams(page, base):
-    page.goto(base + "ch14.html")
+    page.goto(base + "study03.html")
     labels = page.locator(".matches tbody td").all_text_contents()
     assert len(labels) == 16
     for (x, y), label in zip(product(range(4), repeat=2), labels):
@@ -129,7 +129,7 @@ def check_other_diagrams(page, base):
         assert label == yes(x == y) + " → " + yes((x + 1) % 4 == y)
     assert sum(v != "No → No" for v in labels) == 8
 
-    page.goto(base + "ch15.html")
+    page.goto(base + "study08.html")
     for tr, k in zip(page.locator(".shear-paths tbody tr").all(), (1, 8, 32), strict=True):
         pts = tr.locator("polyline").get_attribute("points").split()
         heights = [min(i % (2 * k), 2 * k - i % (2 * k)) / 2 for i in range(65)]
@@ -147,6 +147,7 @@ def check_other_diagrams(page, base):
         assert "".join(tr.locator("text").all_text_contents()) == letters + ranks
         assert list(map(float, tr.locator("td").all_text_contents()[1:])) == [tenths, halves]
     assert page.locator(".tree-winner").all_text_contents() == ["1.3716", "19.0000"]
+    page.goto(base + "study10.html")
     for chart, shared in zip(page.locator(".read-graphs svg").all(), (1, 2, 3), strict=True):
         assert chart.locator("text").all_text_contents() == list("ABC")
         assert chart.locator('circle[stroke="var(--violet)"]').count() == shared
@@ -386,6 +387,65 @@ def check_corner_keys(root):
             assert isclose(n / z, tanh(s), abs_tol=1e-12)
 
 
+def check_practice_tables(page, base):
+    for n, key, count in ((14, "seats", 9), (15, "mixing", 46), (18, "drift", 27)):
+        page.goto(base + f"ch{n}.html")
+        root = page.locator(f'[data-visual="{key}"]')
+        slider = root.locator("input")
+        initial = slider.input_value()
+        status = root.locator("[role=status]").inner_text()
+        step = float(slider.get_attribute("step"))
+        slider.press("Home")
+        for i in range(count):
+            if i:
+                slider.press("ArrowRight")
+            x = float(slider.input_value())
+            assert x == float(slider.get_attribute("min")) + i * step
+            assert root.locator("[data-reading]").inner_text() == slider.get_attribute("aria-valuetext")
+            if key == "seats":
+                scores = list(map(number, root.locator(".seat-grid b").all_text_contents()))
+                assert scores == [6, -6+x, 0, 8, -4, 2-x, 4, -8, -2]
+                assert scores[6] + scores[1] + scores[5] == 0
+                assert root.locator(".unexpected-score").count() == 2 * (x != 0)
+            elif key == "mixing":
+                # Evaluate the two quadratic forms on rotated unit vectors.
+                c, s = cos(radians(x)), sin(radians(x))
+                a, b = 3*c*c + s*s, c*c + 3*s*s
+                values = root.locator("[data-first],[data-second],.mix-costs b").all_text_contents()
+                for val, expected in zip(values, (a, b, a*a+b*b, 8, b*b), strict=True):
+                    assert abs(number(val) - expected) < .000501
+                assert root.locator("[data-axes]").get_attribute("transform") == f"rotate({-int(x)})"
+            else:
+                # Sum gains explicitly so the test does not share the chart's closed form.
+                risks = []
+                for t in range(1, 17):
+                    norm = fsum(1.5**(2*j) for j in range(t))
+                    risks.append(1/t + 1/norm + (x/1000)**2 * norm)
+                best = 1 + risks.index(min(risks))
+                assert root.locator(".best-risk span").inner_text() == str(best)
+                msg = root.locator("[role=status]").inner_text()
+                assert f"Stop after {best} passes" in msg
+                assert ("eighth observation lowers" in msg) == (risks[7] < risks[6])
+                for val, expected in zip(root.locator(".risk-stack b").all_text_contents(),
+                                         risks[3:10], strict=True):
+                    assert abs(number(val) - expected) < .000501
+                assert root.locator(".risk-stack i+i").evaluate_all(
+                    'bars => bars.every(b => getComputedStyle(b).backgroundImage.includes("gradient"))'
+                )
+        assert slider.input_value() == slider.get_attribute("max")
+        for preset in root.locator("button[data-set]").all():
+            preset.press("Enter")
+            assert slider.input_value() == preset.get_attribute("data-set")
+            assert preset.get_attribute("aria-pressed") == "true"
+        slider.press("Home")
+        saved = root.locator("[role=status]").inner_text()
+        page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+        assert slider.input_value() == initial and root.locator("[role=status]").inner_text() == status
+        page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        assert root.locator("[role=status]").inner_text() == saved
+        print("PASS", count, key, "settings, including keyboard, presets and print")
+
+
 def check_sliders(page, base):
     for n, key, count in (
         (7, "tilt", 181),
@@ -565,9 +625,10 @@ def main():
                 check_other_diagrams(page, base)
                 check_short_screens(page, base)
                 check_sliders(page, base)
+                check_practice_tables(page, base)
                 check_reader_controls(page, base)
                 plain = reader(False)
-                for n in (1, 7, 8, 11, 12, 13, 16, 19, 20, 21):
+                for n in (1, 7, 8, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21):
                     plain.goto(base + f"ch{n:02d}.html")
                     root = plain.locator("[data-visual]")
                     assert not root.locator(".vt-controls:visible, input:visible, button:visible").count()

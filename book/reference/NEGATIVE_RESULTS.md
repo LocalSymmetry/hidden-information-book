@@ -20,7 +20,7 @@ At the same byte budget, `Gnomon-RD` raised held-out KL from 0.45781 to 0.49972 
 
 ### N3 · A coordinate change before rounding
 
-On Qwen3-4B with the native `IQ2_XS` encoder, WikiText-103 perplexity rose 7.84% after a SwiGLU permutation and 0.43% after RMS equalization. The increases for norm folding, signed Paley and block Hadamard were 288.7%, 283.3% and 1,362.6%. In the last three cases the file also grew by 0.778 GB. [Chapter 16](https://localsymmetry.github.io/hidden-information-book/ch16.html#what-happens-in-a-model-file) explains how grouping and weight tying affect the comparison. The separate PyTorch test used a different encoder.
+On Qwen3-4B with the native `IQ2_XS` encoder, WikiText-103 perplexity rose 7.84% after a SwiGLU permutation and 0.43% after RMS equalization. The increases for norm folding, signed Paley and block Hadamard were 288.7%, 283.3% and 1,362.6%. In the last three cases the file also grew by 0.778 GB. [Chapter 16](https://localsymmetry.github.io/hidden-information-book/ch16.html#stored-numbers-and-file-formats) explains how grouping and weight tying affect the comparison. The separate PyTorch test used a different encoder.
 
 ### N4 · Rounding a continuous repair
 
@@ -28,13 +28,13 @@ A ridge correction to `down_proj` in the Qwen3-4B `PA-AM` test had to pass throu
 
 ### N5 · A three-bit method that took 4.58 bits
 
-Alternating two stochastic three-bit approximations reduced excess negative log likelihood by 81.2% relative to the tied three-bit baseline in `EXT-14A`. Packing the two tables took 4.58 bits per weight. The resulting KL was about 4.5 times that of ordinary four-bit rounding at 4.00 bits per weight. [Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-1) asks what two tables can do when they share one index.
+Alternating two stochastic three-bit approximations reduced excess negative log likelihood by 81.2% relative to the tied three-bit baseline in `EXT-14A`. Packing the two tables took 4.58 bits per weight. The resulting KL was about 4.5 times that of ordinary four-bit rounding at 4.00 bits per weight. [Chapter 18](https://localsymmetry.github.io/hidden-information-book/study11.html#theorem-18-1) asks what two tables can do when they share one index.
 
 ### N6 · A new path through the model
 
 On the revised five-register problem, a DeltaNet side channel raised the suffix-transfer score from zero to 0.496 under the freezing protocol. The model outscored its matched control on three splits. Disabling that channel at test time caused no reported drop in accuracy. The two reported scores were 23.4% and 21.1%. Two passes reached 22.7%, compared with 21.1% at four. The loss remained close to $\ln 5$.
 
-[Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#does-opening-a-path-improve-the-answer) separates transmitting a signal from showing that the predictor uses it to compose register swaps. The older project summary supplies no run-level traces for this comparison.
+[Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#a-test-on-five-registers) separates transmitting a signal from showing that the predictor uses it to compose register swaps. The older project summary supplies no run-level traces for this comparison.
 
 ### N7 · A shortcut in the register generator
 
@@ -60,32 +60,34 @@ The position features used four bins for the first, second, third and later word
 
 A single-anchor fit matches attention near one query. The [earlier GPT-2 summary](https://github.com/LocalSymmetry/hidden-information-book/blob/d81928ffd05d4227e63eddef6238c370702af100/scripts/build_site.py) reported worse results than sparse controls in layers 5 and 10. It gave relative improvements from −105% to −3,935% and from −469% to −2,899%, respectively. The percentages alone give no absolute error.
 
-[Chapter 19](https://localsymmetry.github.io/hidden-information-book/ch19.html#does-the-span-pick-a-compressor) distinguishes a bound for one query from the empirical choice of a median span cutoff of 8. A match at the anchor supplies no uniform guarantee far from it.
+[Chapter 19](https://localsymmetry.github.io/hidden-information-book/ch19.html#a-limit-of-the-span-test) distinguishes a bound for one query from the empirical choice of a median span cutoff of 8. A match at the anchor supplies no uniform guarantee far from it.
 
 ### N11 · Two paired tables, two directions of change
 
-At the reported setting $\alpha=1$, `PQ4_MARGINAL` had 1.0165 times the KL of `TIED_RTN4`. The method that included cross-pass terms, `PQ4_Q10_ALT`, had 0.9211 times its KL. The first method also had lower negative log likelihood than the second on this test. [Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#what-happened-at-equal-file-size) lists the comparators. The public summary leaves the meaning of $\alpha$ unspecified.
+Take the two targets 0 and 1 in [Lab G](https://localsymmetry.github.io/hidden-information-book/study11.html#lab-g). The fitted tables reproduce both. Swap the tables and the two predictions exchange places. The squared error rises from zero to 2, above the best tied error of $1/2$. This is an exact counterexample to the claim that one should always alternate the tables in either order.
+
+We withdrew the previous model comparison in this entry. [Our evidence notes](https://localsymmetry.github.io/hidden-information-book/evidence.html#two-passes-at-the-same-file-size) explain the change.
 
 ### N12 · One target and five seeds
 
-[Chapter 6](https://localsymmetry.github.io/hidden-information-book/ch06.html#where-should-five-extra-rows-go) compares two allocations on a target private to the first family of sensors. In `STABLE-CUT-04`, part C, the median paired amplification ratio of the 38-row to the 35-row design was 1.458. That cleared the primary threshold of one. The stronger predictions missed. The median was below two and only three of five seeds had ratios above one.
+[Chapter 6](https://localsymmetry.github.io/hidden-information-book/study01.html#five-extra-rows) compares two allocations on a target private to the first family of sensors. In `STABLE-CUT-04`, part C, the median paired amplification ratio of the 38-row to the 35-row design was 1.458. That cleared the primary threshold of one. The stronger predictions missed. The median was below two and only three of five seeds had ratios above one.
 
 ### N13 · Finding the control that changes just one choice
 
-At 16× compression of the middle region, the combined fit in [Chapter 20](https://localsymmetry.github.io/hidden-information-book/ch20.html#what-did-the-comparisons-show) beat PA-AM on 21 of 24 documents. Against a method that also froze the values but selected by RMS, it won on 13 of 24 documents. The two-sided Wilcoxon test gave $p=0.143$ for that comparison. The evidence isolates the contribution of the selection rule less clearly than the first comparison suggests.
+At 16× compression of the middle region, the combined fit in [Chapter 20](https://localsymmetry.github.io/hidden-information-book/ch20.html#what-we-lost-on-the-test-questions) beat PA-AM on 21 of 24 documents. Against a method that also froze the values but selected by RMS, it won on 13 of 24 documents. The two-sided Wilcoxon test gave $p=0.143$ for that comparison. The evidence isolates the contribution of the selection rule less clearly than the first comparison suggests.
 
 ### N14 · A loop that lost to the unedited model
 
-On the [64 two-digit pairs in Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#the-control-that-won), a rule that could switch to early writes beat a last-only adapter by 19 choices. Both methods saw eight versions of each question. Simply aligning the eight unedited margins and averaging them beat the switch by 59 choices. The switch selected the loop on 43 of 64 pairs, then on none of 16 pairs with different wording. A reduction in worst-case loss against one fitted plan leaves open how good an inexpensive output rule can be.
+On the [64 two-digit pairs in Chapter 18](https://localsymmetry.github.io/hidden-information-book/study14.html#the-control-that-won), a rule that could switch to early writes beat a last-only adapter by 19 choices. Both methods saw eight versions of each question. Simply aligning the eight unedited margins and averaging them beat the switch by 59 choices. The switch selected the loop on 43 of 64 pairs, then on none of 16 pairs with different wording. A reduction in worst-case loss against one fitted plan leaves open how good an inexpensive output rule can be.
 
 ## Seven counterexamples to try
 
 | Claim to test | A case to compute |
 |---|---|
-| The largest-fiber count obeys the Shannon inequality. | On $(0,0),(1,0),(0,1)$, losing both coordinates costs $\log_2 3$ bits, less than the sum of the two single costs. [Chapter 4](https://localsymmetry.github.io/hidden-information-book/ch04.html#how-do-two-losses-combine) derives the Shannon inequality separately. |
-| A larger dilation span rules out any finite collision. | For $s>0$ take $f(s)=s^{1.3}\exp(\cos(2\pi\log_2 s))$. It has infinitely many log frequencies but $f(2s)=2^{1.3}f(s)$. [Chapter 8](https://localsymmetry.github.io/hidden-information-book/ch08.html#where-can-the-smoothness-test-fail) removes even the proportional pair. |
+| The largest-fiber count obeys the Shannon inequality. | On $(0,0),(1,0),(0,1)$, losing both coordinates costs $\log_2 3$ bits, less than the sum of the two single costs. [Chapter 4](https://localsymmetry.github.io/hidden-information-book/ch04.html#two-ways-to-count-a-loss) derives the Shannon inequality separately. |
+| A larger dilation span rules out any finite collision. | For $s>0$ take $f(s)=s^{1.3}\exp(\cos(2\pi\log_2 s))$. It has infinitely many log frequencies but $f(2s)=2^{1.3}f(s)$. [Chapter 8](https://localsymmetry.github.io/hidden-information-book/ch08.html#the-smoothness-assumption) removes even the proportional pair. |
 | Enough ReLU layers can distinguish every pair of radii. | On a ray, $2F(v)-F(2v)=0$ for every bias-free ReLU network. [Figure 9.1](https://localsymmetry.github.io/hidden-information-book/ch09.html#fig-ray_wall) shows what a second layer does change. |
-| A full-rank continuum guarantees a full-rank grid. | On the seven points in [Chapter 10](https://localsymmetry.github.io/hidden-information-book/ch10.html#how-narrow-is-the-useful-interval), a symmetric grid containing zero with step $\Delta$ and at least two positive samples gives rank 5 for $0<b\le\Delta$. The continuous family has rank 7. |
+| A full-rank continuum guarantees a full-rank grid. | On the seven points in [Chapter 10](https://localsymmetry.github.io/hidden-information-book/ch10.html#the-width-of-the-useful-interval), a symmetric grid containing zero with step $\Delta$ and at least two positive samples gives rank 5 for $0<b\le\Delta$. The continuous family has rank 7. |
 | Doubling a weight before rounding makes no difference. | With codewords $-1,0,1$, [Figure 16.1](https://localsymmetry.github.io/hidden-information-book/ch16.html#fig-quantizer_grid) gives $Q(0.4)=0$ and $Q(0.8)/2=0.5$. |
-| The ordinary derivative detects every nonconstant polynomial. | Over $\mathbb F_2$, $X^2$ has zero derivative and second Hasse coefficient one. [Chapter 5](https://localsymmetry.github.io/hidden-information-book/ch05.html#which-polynomial-measurements-distinguish-the-inputs) expands the shift. |
+| The ordinary derivative detects every nonconstant polynomial. | Over $\mathbb F_2$, $X^2$ has zero derivative and second Hasse coefficient one. [Chapter 5](https://localsymmetry.github.io/hidden-information-book/ch05.html#polynomial-values-and-multiplicities) expands the shift. |
 | Eight shared value rows suffice for any 32 retrievals. | With orthonormal values and score 10 on each matching key, the RMS error is at least 0.8648 to four decimal places. [Chapter 21](https://localsymmetry.github.io/hidden-information-book/ch21.html#fig-needles) constructs a softmax cache attaining the bound. An arbitrary nonlinear decoder lies outside this argument. |

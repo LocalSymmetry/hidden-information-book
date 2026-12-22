@@ -7,6 +7,7 @@
   <meta name="description" content="Five Qwen samples and a finite recovery theorem">
   <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/companion.css">
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <script defer src="assets/vendor/katex/katex.min.js"></script>
   <script defer src="assets/book.js"></script>
@@ -33,21 +34,39 @@
         <a class="nav-link" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
 <a class="nav-link" href="figures.html"><strong>Figures by chapter</strong></a>
 <a class="nav-link" href="glossary.html"><strong>Illustrated glossary</strong></a>
-<div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li><li><a class="nav-link nav-prob" href="part3-problems.html"><span class="prob-tag">EX</span> Part III Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Reference</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Tools and notation</a></li><li><a class="nav-link" href="sources.html">Sources and contributions</a></li><li><a class="nav-link" href="theorems.html">Theorems and proof checks</a></li><li><a class="nav-link" href="negative-results.html">Failed predictions and counterexamples</a></li><li><a class="nav-link" href="evidence.html">Experiments and measurements</a></li></ul></div>
+<a class="nav-link volume" href="companion.html"><strong>Research companion</strong></a>
+<div class="nav-part"><div class="nav-part-title">I · Measurements under noise</div><ul>
+<li><a class="nav-link" href="study01.html"><span class="ch-num">1.</span> Sensor budgets for overlapping families</a></li>
+</ul></div>
+<div class="nav-part"><div class="nav-part-title">II · Evidence for a hidden signal</div><ul>
+<li><a class="nav-link" href="study02.html"><span class="ch-num">2.</span> Evidence for a change of prediction</a></li>
+<li><a class="nav-link" href="study03.html"><span class="ch-num">3.</span> A message that travels between prompts</a></li>
+<li><a class="nav-link" href="study04.html"><span class="ch-num">4.</span> Neurons and the answers they change</a></li>
+</ul></div>
+<div class="nav-part"><div class="nav-part-title">III · What a task forces a network to store</div><ul>
+<li><a class="nav-link" href="study05.html"><span class="ch-num">5.</span> Two readers and a shared bank</a></li>
+<li><a class="nav-link" href="study06.html"><span class="ch-num">6.</span> A change that leaves the other answer alone</a></li>
+<li><a class="nav-link" href="study07.html"><span class="ch-num">7.</span> The cost of keeping a bit editable</a></li>
+<li><a class="nav-link" href="study08.html"><span class="ch-num">8.</span> Noise through a stack or a tree</a></li>
+<li><a class="nav-link" href="study09.html"><span class="ch-num">9.</span> Commands that force a shared path</a></li>
+<li><a class="nav-link" href="study10.html"><span class="ch-num">10.</span> Two reads and a late sign</a></li>
+</ul></div>
+<div class="nav-part"><div class="nav-part-title">IV · Repeated computation</div><ul>
+<li><a class="nav-link" href="study11.html"><span class="ch-num">11.</span> One set of indices for two passes</a></li>
+<li><a class="nav-link" href="study12.html"><span class="ch-num">12.</span> The sign arrives late</a></li>
+<li><a class="nav-link" href="study13.html"><span class="ch-num">13.</span> One answer key across four passes</a></li>
+<li><a class="nav-link" href="study14.html"><span class="ch-num">14.</span> The last write and the winning answer</a></li>
+</ul></div>
+<a class="nav-link volume" href="index.html"><strong>Practitioner book</strong></a>
+<div class="nav-part"><div class="nav-part-title">Reference</div><ul><li><a class="nav-link active" href="feature-roles.html">Research note on feature roles</a></li><li><a class="nav-link" href="records.html">Recorded experiments</a></li><li><a class="nav-link" href="appendix.html">Appendix · Tools and notation</a></li><li><a class="nav-link" href="sources.html">Sources and contributions</a></li><li><a class="nav-link" href="theorems.html">Theorems and proof checks</a></li><li><a class="nav-link" href="negative-results.html">Failed predictions and counterexamples</a></li><li><a class="nav-link" href="evidence.html">Experiments and measurements</a></li></ul></div>
       </div>
     </aside>
 
     <main class="content">
       <article class="prose">
-        <div class="page-kicker">Research note · Chapter 14</div>
+        <div class="page-kicker">Research companion · Study 4</div>
 
-        <nav><a href="ch14.html#where-was-the-letter">Chapter 14</a> · <a href="labs/feature-role.html">Drawer experiment</a></nav><h1 id="when-does-a-feature-carry-an-answer-and-when-does-it-help-pr">When does a feature carry an answer, and when does it help produce one?</h1>
+        <nav><a href="study04.html#the-letter-and-its-spelling">Study 4</a> · <a href="labs/feature-role.html">Drawer experiment</a></nav><h1 id="when-does-a-feature-carry-an-answer-and-when-does-it-help-pr">When does a feature carry an answer, and when does it help produce one?</h1>
 <p><strong>Gnomon research note · 20 December 2026 · Qwen3-4B</strong></p>
 <p>A card names two drawers. One holds K, the other H. Fix the same 66 numbers in the model for both questions. Now change just one of those numbers, from −2.5 to +2.5. The model starts giving both answers exactly as requested. Where were the letters?</p>
 <p>We replayed the prompts and looked up the token IDs. Qwen had first given <strong>␠K</strong> and <strong>␠H</strong>, where ␠ denotes a space. It then gave <strong>K</strong> and <strong>H</strong>. An experiment that counted only the exact next token would have made an answer look newly available. Looking inside the output distribution changed our interpretation.</p>
@@ -349,12 +368,12 @@ end Role
 </code></pre></details>
       </article>
       <nav class="pager" aria-label="Chapter navigation">
-        <a class="pager-card prev" href="ch14.html#where-was-the-letter"><span class="pager-dir">← Previous</span><span class="pager-title">Chapter 14</span></a>
+        <a class="pager-card prev" href="study04.html#the-letter-and-its-spelling"><span class="pager-dir">← Previous</span><span class="pager-title">Study 4</span></a>
         <a class="pager-card next" href="records.html"><span class="pager-dir">Next →</span><span class="pager-title">Recorded experiments</span></a>
       </nav>
       <footer class="site-footer">
         <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
-        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+        <div><a href="companion.html">Research companion</a> · <a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
       </footer>
     </main>
   </div>

@@ -8,7 +8,7 @@ from activation_atlas import activation_atlas, geometry_key
 from comparison_plates import (turn_triangles, box_grid, shear_paths, message_trees,
                                read_graphs, key_projection, grouped_queries)
 from visual_tables import (cache_corners, cache_swap, hinge_sweep, learning_modes, order_area, parity_readers,
-                           quantizer_grid, reader_angle, slow_modes)
+                           quantizer_grid, reader_angle, slow_modes, slider)
 
 from activation_geometry import activation_comparison, key_directions, ray_wall, same_radius
 
@@ -163,13 +163,19 @@ def risk() -> str:
     for t in range(4, 11):
         s = (rho**(2*t) - 1) / (rho**2 - 1)
         estimate, drift = 1/t + 1/s, sigma**2 * s
-        bars.append(f'''<div class="risk-stack">
+        bars.append(f'''<div class="risk-stack{' best-risk' if t == 7 else ''}" role="img"
+          aria-label="Pass {t}. Estimation {estimate:.4f}, drift {drift:.4f}, total {estimate+drift:.4f}">
           <b style="bottom:{(estimate+drift)*250}%">{estimate+drift:.3f}</b>
           <i style="height:{estimate*250}%"></i><i style="height:{drift*250}%"></i><span>{t}</span></div>''')
-    return ('''<p>Lab H, with ρ = 1.5 and σ = 0.01. The height of each stack gives total risk.</p>
+    control = slider("drift-scale", "Drift per step, σ", 4, 30, 10, 1,
+                     ((4, "0.004"), (10, "0.01"), (20, "0.02"), (30, "0.03")))
+    return ('''<div data-visual="drift"><p>Lab H, with ρ = 1.5 and σ = <span data-sigma>0.01</span>.
+        The height of each stack gives total risk.</p>''' + control + '''
         <div class="risk-key"><span>Estimation error</span><span>Added drift</span></div>
         <div class="risk"><div class="ruler"><span>0.4</span><span>0.3</span><span>0.2</span><span>0.1</span><span>0</span></div>'''
-        + "".join(bars) + '</div><div class="passes">Passes T</div>')
+        + "".join(bars) + '</div><div class="passes">Passes T</div>'
+        + '<div role="status" class="vt-answer">Stop after 7 passes. The risk there is 0.1704. '
+          'The eighth observation raises the risk by 0.0089.</div></div>')
 
 
 def merge() -> str:
@@ -340,8 +346,8 @@ FIGURES = {
         "and still lost 3.6 percentage points on MMLU-Pro-500, missing the guardrail."),
     "fig07_loops_horizon": Diagram(
         "18.1", "Does the eighth observation help?", risk(),
-        "From seven to eight passes, estimation error falls from 0.1472 to 0.1269. "
-        "Drift more than offsets the gain. Total risk rises from 0.1704 to 0.1794."),
+        "The green part falls at every step. Stop as soon as the added drift "
+        "would cost as much as the next observation saves. This rule holds for the stated drift model."),
     "signed_writes": Diagram(
         "18.3", "Which tokens move the final answer?", signed_writes(),
         "On pass one the last token contributes −0.01507 to the margin derivative. "

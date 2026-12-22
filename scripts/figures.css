@@ -363,7 +363,7 @@
 .test-row b { text-align: right; }
 .test-row div:not(.axis) { background: var(--mist); }
 .test-row i { height: 12px; }
-.test-row + .test-row i, .risk-stack i + i {
+.test-row + .test-row i, .risk-stack i + i:empty {
   background: repeating-linear-gradient(135deg, var(--violet), var(--violet) 3px, var(--violet-tint) 3px, var(--violet-tint) 5px);
 }
 .word-pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
@@ -414,7 +414,7 @@
 .risk-stack { flex: 1; display: flex; flex-direction: column-reverse; align-items: center; position: relative; }
 .risk-stack i { width: 60%; }
 .risk-stack b { position: absolute; margin-bottom: 2px; background: var(--paper); font-weight: 400; }
-.risk-stack:nth-child(5) b { color: var(--green); font-weight: 600; background: var(--yellow-tint); }
+.risk-stack.best-risk b { color: var(--green); font-weight: 600; background: var(--yellow-tint); }
 .risk-stack span { position: absolute; top: calc(100% + 2px); }
 .passes { text-align: center; margin-left: 2em; }
 

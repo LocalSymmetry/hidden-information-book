@@ -366,3 +366,94 @@ def cache_swap():
         <tbody>{"".join(rows)}</tbody></table>
         <p class="vt-answer" role="status">All three agree at zero. On either outside query, swapping the
         values changes the answer by 2. The single slot misses each answer by 1.</p></div>"""
+
+
+def seats():
+    """Two measured orders plus the remaining cells in a three-by-three design."""
+    rows = []
+    for i, f in enumerate((0, 2, -2)):
+        cells = [f'<th scope="row">{4+i}</th>']
+        for j, bias in enumerate((6, -6, 0)):
+            order = (i - j) % 3
+            model = f + bias
+            score = model + (4, -4, 0)[i] if order == 2 else model
+            more = f' data-seat="{i}"' if order == 2 else ""
+            mark = "●▲□"[order]
+            cells.append(f'<td class="round-{order}"{more}>'
+                         f'<span aria-label="Order {order+1}" role="img">{mark}</span>'
+                         f'<b>{str(score).replace("-", "−")}</b></td>')
+        rows.append("<tr>"+"".join(cells)+"</tr>")
+    control = slider("seat-shift", "Transfer from answer 5 to answer 4", 0, 4, 4, .5,
+                     ((0, "Exact fit"), (2, "Two points"), (4, "Four points")))
+    return f'''<div data-visual="seats">
+      <div class="seat-key"><span>● First order</span><span>▲ Second</span><span>□ Third</span></div>
+      <table class="vt-table seat-grid" aria-label="Centered scores for each answer in each seat">
+        <thead><tr><th scope="col">Answer</th><th scope="col">Seat 1</th>
+        <th scope="col">Seat 2</th><th scope="col">Seat 3</th></tr></thead>
+        <tbody>{"".join(rows)}</tbody></table>
+      <p>The squares show the test scores. Read them from left to right for the order 6, 4, 5.
+      The fitted model predicts 4, −6, 2.</p>
+      {control}
+      <div role="status" class="vt-answer">The test gives 4, −2, −2. Answer 6 still wins.
+      Two scores miss the prediction by 4 points each.</div></div>'''
+
+
+def mixing():
+    """Two independent cost scales. Both start at zero and share the same unit."""
+    control = slider("mix-angle", "Turn the balanced axes", 0, 45, 30, 1,
+                     ((0, "No mixing"), (30, "30°"), (45, "Equal diagonals")), unit="°")
+    return f'''<div data-visual="mixing">
+      <div class="mix-plane">
+        <svg role="img" aria-label="A covariance ellipse with two perpendicular axes turned 30 degrees"
+             viewBox="-108 -101 216 202">
+          <ellipse rx="84" ry="48.4974" fill="var(--mist)" stroke="var(--green)" stroke-width="1.25"/>
+          <path d="M-92 0H92 M0 -92V92" class="vt-axis" stroke-dasharray="3 3"/>
+          <g data-axes transform="rotate(-30)">
+            <path d="M-84 0H84" class="vt-first"/><path d="M0 84V-84" class="vt-second"/>
+            <circle cx="84" cy="0" r="4" fill="var(--green)"/>
+            <rect x="-4" y="-88" width="8" height="8" fill="var(--violet)"/>
+          </g>
+          <circle r="2.5" fill="var(--ink)"/>
+        </svg>
+        <div><p>At <b data-turn>30°</b>, both matrices have the same diagonal.</p>
+        <div class="mix-values"><span>● First</span><b data-first>2.5</b>
+          <span>■ Second</span><b data-second>1.5</b></div></div>
+      </div>
+      {control}
+      <div class="mix-costs">
+        <span>Channel cost</span><i><i style="width:85%"></i></i><b>8.5</b>
+        <span>Row cost</span><i><i style="width:80%"></i></i><b>8</b>
+        <span>Delete second</span><i><i style="width:22.5%"></i></i><b>2.25</b>
+      </div>
+      <div role="status" class="vt-answer">Mixing saves 1.5 on the channel cost.
+      Deleting the second coordinate now costs 2.25 instead of 1.</div></div>'''
+
+
+def worked_html(key):
+    title, draw = {
+        "seats": ("An answer in every seat", seats),
+        "mixing": ("A rotation that makes deletion more expensive", mixing),
+    }[key]
+    return (f'<figure class="practice-table" id="worked-{key}"><figcaption>{title}</figcaption>'
+            + draw() + '</figure>')
+
+
+def worked_markdown(key):
+    return {
+        "seats": """**An answer in every seat.** The circle marks the first order, the triangle the second and the square the test.
+
+| Answer | Seat 1 | Seat 2 | Seat 3 |
+|---|---:|---:|---:|
+| 4 | ● 6 | □ −2 | ▲ 0 |
+| 5 | ▲ 8 | ● −4 | □ −2 |
+| 6 | □ 4 | ▲ −8 | ● −2 |
+
+Read the squares left to right. Two scores differ from the prediction by four points, and the winner stays the same.""",
+        "mixing": """**A rotation that makes deletion more expensive.** Both matrices have the same diagonal at every angle.
+
+| Turn | First | Second | Channel cost | Row cost | Delete second |
+|---|---:|---:|---:|---:|---:|
+| 0° | 3 | 1 | 10 | 8 | 1 |
+| 30° | 2.5 | 1.5 | 8.5 | 8 | 2.25 |
+| 45° | 2 | 2 | 8 | 8 | 4 |""",
+    }[key]

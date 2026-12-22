@@ -36,7 +36,7 @@ Write down a column for every product of distinct switches. Include the empty pr
 | 3 | $+1$ | $+1$ | $-1$ | $-1$ |
 | 4 | $+1$ | $+1$ | $+1$ | $+1$ |
 
-Multiply any two of the four product columns row by row. Two entries are positive and two negative, so the average is zero. Each product column has mean square 1. These four columns form the **Walsh basis** for functions on two signs, with inner product $\langle f,g\rangle=\mathbb E[fg]$. The last column alone explains the entire response. Its product with $Y$ is 1 in every row.
+Multiply any two **distinct** columns row by row. Two entries are positive and two negative, so the average is zero. Each product column has mean square 1. These four columns form the **Walsh basis** [on two signs](https://arxiv.org/pdf/2105.10386#page=23), with inner product $\langle f,g\rangle=\mathbb E[fg]$. The last column alone explains the entire response. Its product with $Y$ is 1 in every row.
 
 For $d$ independent fair signs, put $\chi_S(X)=\prod_{i\in S}X_i$ for each subset of positions. In $\chi_S\chi_T$, the repeated factors square to 1. If $S\ne T$, at least one independent sign remains to make the expectation zero. There are $2^d$ orthonormal columns and $2^d$ possible inputs, so the columns span every real-valued response on the cube. Its coefficients and expansion are
 $$\widehat g(S)=\mathbb E[g(X)\chi_S(X)],\qquad g(X)=\sum_S\widehat g(S)\chi_S(X).$$
@@ -56,7 +56,7 @@ Listing all $2^d$ products soon becomes expensive. Sometimes a single symmetry r
 $$\chi_S(-X)=(-1)^{|S|}\chi_S(X).$$
 On the uniform cube, $X_1X_2X_3$ changes sign while an even function of $w^\top X$ stays fixed, so their products cancel in pairs. A linear function of $X$ also has zero inner product with this triple by the Walsh calculation. Thus every feature $\phi(w^\top X)$ with $\phi(t)=at+g(t)$ and $g$ even misses the triple in a linear fit. Chapter 7 shows why that includes a single hidden layer of ReLU, SiLU or GELU units with zero bias.
 
-#### How much information does a lost switch cost?
+#### The cost of a missing switch
 
 The sum kept enough information for the light but lost the distinction between $(-1,+1)$ and $(+1,-1)$. Now suppose the goal is to reconstruct the entire record. Put three equally likely records in a file, `00`, `10` and `01`. Hide the first column. If the second column says `1`, there is just one possibility. If it says `0`, the two remaining possibilities are equally likely.
 
@@ -70,15 +70,15 @@ where the sum uses only pairs of positive probability. For a uniform conditional
 
 Let $X$ have finite support $\mathcal A$ and let $M_1,\ldots,M_k$ be deterministic sensors of $X$. Write $M_{-T}$ for the readings left after losing sensors in $T$. Two measures of the private bits of that group are
 $$c_{\mathrm{disc}}(T)=\log_2\max_w\bigl|\{x\in\mathcal A:M_{-T}(x)=w\}\bigr|,\qquad c_H(T)=H_{\mathrm{Sh}}(X\mid M_{-T}).$$
-Both quantities measure **remaining uncertainty**. To measure just the increase caused by the loss, subtract the corresponding value at $T=\varnothing$.
+Both quantities measure **remaining uncertainty**. To measure just the increase caused by the loss, subtract the corresponding value at $T=\varnothing$. The maximum in the first expression is the convention in [Nair’s equation (10)](https://arxiv.org/pdf/1112.3471#page=3).
 
-#### How do two losses combine?
+#### Two ways to count a loss
 
 If losing one sensor leaves a second sensor as the only copy of some information, losing that second sensor now costs more. The inequality that expresses these increasing costs for all sets $A,C$ is called **supermodularity**. It requires
 $$c(A\cup C)+c(A\cap C)\ \ge\ c(A)+c(C).$$
 For the three records above, losing either column alone costs one bit in the worst case. Losing both leaves just three records, so the left side for the two singleton sets is $\log_2 3+0<1+1$. The two worst cases cannot be multiplied together. Among the four pairs of bits, `11` never occurs.
 
-The Shannon calculation gives $\log_2 3+0>2/3+2/3$. In fact $c_H$ is supermodular for every distribution on the records, even if every reader also has the same side information $B$.
+The Shannon calculation gives $\log_2 3+0>2/3+2/3$. In fact $c_H$ is supermodular for every distribution on the records, even if every reader also has the same side information $B$. This follows from the [submodularity of joint entropy](https://doi.org/10.1016/s0019-9958%2878%2991063-x) applied to the surviving sensors.
 
 <!-- PROOF_START: Why the Shannon inequality holds -->
 Write $H$ for Shannon entropy in this proof. Compute the joint entropy of the record and the surviving readings in either order, conditional on $B$. Once $X$ is given, the readings are fixed. The chain rule therefore gives
@@ -88,7 +88,7 @@ $$H(U\mid W)+H(V\mid W)-H(U,V\mid W)=H(U\mid W)-H(U\mid V,W)\ge 0.$$
 Knowing $V$ reduces uncertainty on average. For each fixed $W$, the distribution before seeing $V$ is a mixture of the distributions after seeing it. Entropy is concave because $-p\log_2p$ is concave, so the entropy of this mixture is at least the average of the component entropies.
 <!-- PROOF_END -->
 
-The project’s `SCHEMA-CYCLE-01` experiment sampled 200 supports of size 3 through 15 from the 16 four-bit records. Every sample gave a violation for the largest-fiber count. None gave a violation beyond $10^{-10}$ for Shannon entropy. The argument using the chain rule applies to any distribution on a finite support.
+Our `SCHEMA-CYCLE-01` experiment sampled 200 supports of size 3 through 15 from the 16 four-bit records. Every sample gave a violation for the largest-fiber count. None gave a violation beyond $10^{-10}$ for Shannon entropy. The argument using the chain rule applies to any distribution on a finite support.
 
 **What if we only want the light?** Return to the two fair switches and use $H_{\mathrm{Sh}}(Y\mid M_{-T})$ in place of $H_{\mathrm{Sh}}(X\mid M_{-T})$, with $M_i=X_i$. Does the inequality survive?
 
@@ -102,13 +102,21 @@ When we care only about the light, a third sensor could report $X_1X_2$. That al
 
 **What we contribute.** The chapter compares the cost of a missing sensor under two measures of uncertainty, first on three records and then on samples of four-bit records. The switch diagram shows how a reading can determine an answer while a linear fit explains none of its variance.
 
+| Result | Earlier mathematics | What we work out here |
+|---|---|---|
+| Switches | [Walsh characters and orthogonality](https://arxiv.org/pdf/2105.10386#page=23) | A light fully predicted by the product and missed by either main effect |
+| Worst case | [Conditional order-zero entropy](https://arxiv.org/pdf/1112.3471#page=3) | Three equally likely records violate the proposed inequality for lost sensors |
+| Average | [Shannon’s chain rule](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=12) and [Fujishige’s entropy inequality](https://doi.org/10.1016/s0019-9958%2878%2991063-x) | Verify the inequality for a whole record and break it for the light alone |
+
+[Derivations and checks for Chapter 4](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/04.md)
+
 ##### Earlier and related work
 
 - [Tishby, Pereira and Bialek (1999), The Information Bottleneck Method](https://arxiv.org/abs/physics/0004057). They trade the information a description retains about the input against the information it preserves about a target. [Tishby and Zaslavsky (2015)](https://arxiv.org/abs/1503.02406) apply this idea to deep networks. Both quantities depend on a probability law. The bank’s exact test asks whether even one admissible pair can disagree.
 - [Ralph V. L. Hartley (1928), Transmission of Information](https://onlinelibrary.wiley.com/doi/10.1002/j.1538-7305.1928.tb01236.x). The logarithm of a count of possibilities. Maximizing over surviving sensor readings is an additional conditional convention.
 - [Girish N. Nair (2013), A Nonstochastic Information Theory for Communication and State Estimation](https://arxiv.org/abs/1112.3471). Equation (10) gives the worst-case conditional order-zero entropy, crediting Shingin and Ohta [8]. On a finite support it is the log of the largest fiber.
 - [Claude E. Shannon (1948), A Mathematical Theory of Communication](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf). Part I defines entropy and conditional entropy and derives the chain rule. Problem 2.1(a) averages over the retained reading.
-- [Satoru Fujishige (1978), Polymatroidal dependence structure of a set of random variables](https://www.sciencedirect.com/science/article/pii/S001999587891063X). Joint entropy is submodular as a function of the set of variables. Conditioning on common side information preserves that inequality. Subtracting the entropy of the retained sensors gives the lost-set inequality here.
+- [Satoru Fujishige (1978), Polymatroidal dependence structure of a set of random variables](https://doi.org/10.1016/s0019-9958%2878%2991063-x). Joint entropy is submodular as a function of the set of variables. Conditioning on common side information preserves that inequality. Subtracting the entropy of the retained sensors gives the lost-set inequality here.
 - [Joseph L. Walsh (1923), A Closed Set of Normal Orthogonal Functions](https://www.maths.ed.ac.uk/~v1ranick/papers/walsh.pdf). Historical source for the Walsh system on the interval. The finite sign-cube formulation uses products of coordinate signs.
 - [Ryan O’Donnell (2014, revised 2021), Analysis of Boolean Functions](https://arxiv.org/abs/2105.10386). Chapter 1 gives the parity basis, Fourier inversion and Parseval’s identity under the uniform measure. These are the tools used in Problem 2.1(b).
 
@@ -135,11 +143,13 @@ Suppose instead that each sensor reports the light. Encode on as 1 and off as 0.
 
 The distinction also matters for ordinary linear measurements. The states $(1,0)$ and $(0,1)$ cast the same shadow under the projection $x_1+x_2$. Adding the reading $x_1-x_2$ separates them. But changing that second reading from $+1$ to $-1$ turns the first state's report into the second state's report. Both solve the equations exactly.
 
-#### How far apart do different answers have to be?
+#### Separation between conflicting answers
 
 A measurement bank $F$ sends each state $x\in\mathcal A$ to a word of $n$ readings in an alphabet $\Sigma$. Call $F(x)$ a **codeword**. Its Hamming distance from another word counts the positions where they differ, regardless of the size of each difference. To recover a target $T(x)$, the distance that matters is
 $$d_T=\min_{T(x)\ne T(x')} d_H\bigl(F(x),F(x')\bigr).$$
 Use $d_T=+\infty$ for a constant target. Distance zero means that two different answers already share a reading before any fault occurs.
+
+[Lenz and colleagues](https://arxiv.org/pdf/2102.03094#page=3) require separation only when the answers differ. To handle a marked erasure, cross out that position before measuring the distance.
 
 > **Theorem 5.1 (Recovering a target after errors and erasures, `CODE.U1`).**
 > Suppose at most $s$ readings are missing and their positions are known. Up to $t$ of the remaining readings may be changed arbitrarily, at unknown positions. A decoder can always recover $T(x)$ if and only if
@@ -167,7 +177,7 @@ Suppose one position is erased and one remaining reading may be wrong. Can you i
 Both `0001` and `1111` fit. In the first case the third reading changed. In the second case the first reading changed. With $s=t=1$ the theorem requires distance 4. A fourth copy of $a$ supplies it.
 <!-- PROOF_END -->
 
-#### How can five extra readings protect thirteen bits?
+#### Thirteen bits and five checks
 
 Tripling every bit of a 13-bit message would take 39 readings. A **parity check** lets one extra reading help with several bits. Arithmetic is modulo two, so a check passes if an even number of the selected bits are 1.
 
@@ -216,9 +226,9 @@ for A, t in [(P_check, 1), (P_check2, 2)]:
 
 The program finds 19 distinct syndromes for zero or one error in 18 positions. For 36 positions it finds $1+36+\binom{36}{2}=667$ for zero, one or two errors. Outside the promised range, a syndrome can point to a valid but wrong word. Problem 2.3 gives an example.
 
-The project’s `Signs.lean` proves one-error recovery for a related 18-reading bank of signed queries. It uses the label 28 in place of 15, which makes the all-ones word valid. This distinction matters if you compare the query masks with the columns used here. `Recovery.lean` proves a deletion argument for full-state recovery. The proof of Theorem 5.1 also covers nonlinear banks, arbitrary alphabets and targets that can assign the same answer to several states.
+Our `Signs.lean` proves one-error recovery for a related 18-reading bank of signed queries. It uses the label 28 in place of 15, which makes the all-ones word valid. This distinction matters if you compare the query masks with the columns used here. `Recovery.lean` proves a deletion argument for full-state recovery. The proof of Theorem 5.1 also covers nonlinear banks, arbitrary alphabets and targets that can assign the same answer to several states.
 
-#### How many records pass every check?
+#### The records that pass every check
 
 Suppose two sensors each agree with a reference on nine of ten records. Their reports could look like either row below.
 
@@ -235,11 +245,11 @@ It is sharp. Place failures on fresh records until all failures are assigned or 
 
 Sometimes a test examines a random combination $u_0+\gamma u_1$ of two tables. For example, it might check the distance to a table of low-degree polynomial values, as in a Reed–Solomon code. A **proximity gap** bounds the chance of passing when the tables lack a common structured explanation on enough of the same positions. To interpret such a claim, we need the code, the distribution of $\gamma$, the acceptance rule and the probability bound. The intersection count above alone gives no such probability.
 
-#### Which polynomial measurements distinguish the inputs?
+#### Polynomial values and multiplicities
 
 Over the two-element field $\mathbb F_2$, the polynomials $X$ and $X^2$ give the same values at both available inputs, 0 and 1. To distinguish formal polynomials one can also record coefficients after a shift. The binomial theorem gives, for $f(X)=\sum_{i=0}^n a_i X^i$,
 $$f(X+T)=\sum_{j=0}^n D^{[j]}f(X)\,T^j,\qquad D^{[j]}f(X)=\sum_{i=j}^n\binom ij a_i X^{i-j}.$$
-The coefficient $D^{[j]}f$ is the order-$j$ **Hasse derivative** (`CODE.U3-A`). Over the reals it equals $f^{(j)}/j!$. In arithmetic modulo two, division by $2!$ is impossible, but the binomial expansion still gives
+The coefficient $D^{[j]}f$ is the order-$j$ [Hasse derivative](https://www.ias.edu/sites/default/files/math/csdm/10-11/skopparty_high_rate_codes_2ith_sublinear_time_decoding.pdf#page=5) (`CODE.U3-A`). Over the reals it equals $f^{(j)}/j!$. In arithmetic modulo two, division by $2!$ is impossible, but the binomial expansion still gives
 $$(X+T)^2=X^2+T^2\pmod 2.$$
 
 | Polynomial | Values at 0 and 1 | First derivative | Second ordinary derivative | Coefficient of $T^2$ |
@@ -257,7 +267,15 @@ Hamming distance charges the same amount for a reading off by a millionth and on
 
 #### Sources and contributions for Chapter 5
 
-**What we contribute.** The chapter translates function correction into a test for a sensor bank and pairs it with a check of how many records all sensors accept together. The project contributes the signed-query implementation and the worked tests for the short and doubled banks.
+**What we contribute.** We apply the distance criterion to a sensor bank and count how many records pass every check. We give a signed-query implementation and compare the short bank with the doubled one.
+
+| Result | Earlier mathematics | What we work out here |
+|---|---|---|
+| [5.1](#theorem-5-1) | [Function-correcting distance](https://arxiv.org/pdf/2102.03094#page=3) and [Hamming separation](https://zoo.cs.yale.edu/classes/cs323/doc/Hamming.pdf#page=9) | Allow missing positions, an arbitrary alphabet and reports that omit the input |
+| Binary banks | [Parity checks](https://zoo.cs.yale.edu/classes/cs323/doc/Hamming.pdf#page=9) | Test all 19 and 667 allowed patterns and compare the signed-query variant |
+| Joint checks | [Fréchet bounds](https://www.impan.pl/en/publishing-house/journals-and-series/fundamenta-mathematicae/all/25/0/93246/generalisation-du-theoreme-des-probabilites-totales) and [Hasse derivatives](https://www.ias.edu/sites/default/files/math/csdm/10-11/skopparty_high_rate_codes_2ith_sublinear_time_decoding.pdf#page=5) | Count records that pass together and distinguish two binary polynomials |
+
+[Derivations and checks for Chapter 5](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/05.md)
 
 ##### Earlier and related work
 
@@ -269,7 +287,7 @@ Hamming distance charges the same amount for a reading off by a millionth and on
 
 ##### Project records
 
-- [LocalSymmetry / Gnomon (2026), Signs.lean](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/nonlinear-kernels/Signs.lean). Theorems `systematic`, `decode`, `unique` and `query_columns` treat the project’s 13-bit single-mode message and 18 signed queries. Theorem `length_bound` checks the counting bound for shorter words. The doubled bank is a separate example.
+- [LocalSymmetry / Gnomon (2026), Signs.lean](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/nonlinear-kernels/Signs.lean). Theorems `systematic`, `decode`, `unique` and `query_columns` treat our 13-bit single-mode message and 18 signed queries. Theorem `length_bound` checks the counting bound for shorter words. The doubled bank is a separate example.
 - [LocalSymmetry / Gnomon (2026), Recovery.lean](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/Recovery.lean). IWSP.deletion_iff_unique and four_iff_two connect deletion injectivity to full-state uniqueness. The proof in the chapter applies the argument to target-distinct pairs and also allows known erasures.
 
 ---
@@ -302,6 +320,8 @@ The largest difference $|\eta_2-\eta_1|$ is $0.01\sqrt{2}$, by Cauchy–Schwarz.
 
 #### Could another decoder do better?
 
+[Optimal recovery](https://arxiv.org/pdf/2111.02601#page=2) asks for a decoder with the smallest worst error. Here the state can be arbitrarily large. Only its measurement error has a fixed budget.
+
 Take $n$ readings of $m$ unknowns. The matrix $A$ has size $n\times m$ and the required answer is $Bx$. A decoder $D$ sees $z=Ax+\eta$. For each decoder, take the supremum of its error over all states and all errors of length at most $\delta$. The **minimax error** is the infimum of those worst cases over all decoders.
 $$R_\delta^\star=\inf_D\sup_{x\in\mathbb R^m,\,\|\eta\|_2\le\delta}\|D(Ax+\eta)-Bx\|_2.$$
 
@@ -318,7 +338,7 @@ To see why this bound is best possible, choose a unit vector $u$ attaining $\|BA
 $$x_\pm=\pm\delta A^\dagger u,\qquad \eta_\pm=\mp\delta AA^\dagger u.$$
 The errors are allowed because $AA^\dagger$ is an orthogonal projection. Both readings are zero. The two answers are $2\delta\|BA^\dagger\|_2$ apart, so the larger of the two errors must be at least half this distance (Theorem 1.1). $\square$
 
-#### Which singular values matter?
+#### Singular values seen by the target
 
 For a single target $\ell^\top x$, a weighted sum $u^\top z$ is exact without noise precisely when $A^\top u=\ell$. Its maximum error under the noise bound is $\delta\|u\|_2$. The smallest possible amplification is
 $$\kappa(A,\ell)=\inf_{A^\top u=\ell}\|u\|_2=\begin{cases}\|(A^\top)^\dagger\ell\|_2,&\ell\in\operatorname{row}(A),\\+\infty,&\text{otherwise}.\end{cases}$$
@@ -336,13 +356,13 @@ Each squared projection is $1/2$. The amplification is $\sqrt{(0.5^2+5^2)/2}\app
 
 Ridge regression replaces $1/\sigma_i$ by $\sigma_i/(\sigma_i^2+\lambda)$ for $\lambda>0$. It reduces amplification at the cost of shrinking even noiseless signals. With unrestricted states, any nonzero bias along a direction can be scaled up without bound. To justify that trade one needs a size restriction or a distribution for the states.
 
-#### Why do two extra rows matter?
+#### Two extra rows and a finite mean
 
 Suppose the rows themselves are random. Draw an $n\times m$ matrix $A$ with independent standard normal entries and set $r=n-m\ge0$. Choose a fixed unit target $\ell$ before seeing the matrix. Among linear unbiased estimates, the one with the smallest coefficient norm has conditional mean squared error $\kappa^2$ when reading errors are centered, independent of the design and have identity covariance.
 
 To calculate this norm, rotate the coordinates so that $\ell=e_1$. Standard Gaussian rows have the same law after rotation. Write $a$ for the first column of $A$, and project it perpendicular to the other columns to get $a_\perp$. An exact linear estimate of $x_1$ needs weights orthogonal to every other column and must satisfy $u^\top a=1$. On that perpendicular space $u^\top a=u^\top a_\perp$, so the shortest choice is
 $$u=\frac{a_\perp}{\|a_\perp\|_2^2},\qquad \kappa^2=\frac1{\|a_\perp\|_2^2}.$$
-The other $m-1$ columns span $m-1$ dimensions almost surely. Conditional on them, the remaining $r+1$ components of $a$ in an orthonormal basis are independent standard normals. The sum of their squares has a chi-square distribution. Thus
+The other $m-1$ columns span $m-1$ dimensions almost surely. Conditional on them, the remaining $r+1$ components of $a$ in an orthonormal basis are independent standard normals. The sum of their squares has a chi-square distribution. Thus This is the projection argument behind the [inverse Wishart calculation](https://arxiv.org/pdf/1903.07571#page=5).
 $$\kappa(A,\ell)^2\ \overset{d}{=}\ \frac1{\chi^2_{r+1}}.$$
 
 | Surplus $r$ | Mean amplification $\mathbb E[\kappa]$ | Mean squared amplification $\mathbb E[\kappa^2]$ |
@@ -384,170 +404,30 @@ for surplus in [0, 1, 2, 5, 10]:
 
 With this seed the largest $\kappa^2$ is about $2.27\times10^8$ at $r=0$ and $104.4$ at $r=2$. Even the second case has an infinite variance for $\kappa^2$, because a fourth moment of $\kappa$ would require $r+1>4$. A sample maximum alone cannot establish that a moment is finite.
 
-#### What if each sensor can see only part of the state?
+#### Sensors with different fields of view
 
 One family of sensors can measure any combination of $x_1,x_2$. Another can measure any combination of $x_2,x_3$. Suppose all rows are independent Gaussian draws with positive variance in every direction of their allowed planes. Five readings leave two extra rows for three unknowns. Can they give a finite mean squared amplification for every direction?
 
 Imagine assigning two rows to the first family and three to the second. If $x_2$ and $x_3$ were known, only those first two rows would say anything about $x_1$. For standard normal coefficients, that is a one-dimensional problem with just one surplus row. Even with this extra knowledge, its expected squared amplification is infinite. Reversing the allocation gives the same problem for $x_3$. We need at least three rows on each side.
 
-For the general calculation, let $J$ index the $k$ families. Family $j$ supplies $b_j$ independent Gaussian rows in a fixed subspace $W_j$ of $\mathbb R^m$. Each row has full support in its subspace, the families are independent, and together the subspaces span $\mathbb R^m$. Write
-$$W(S)=\sum_{j\in S}W_j,\qquad d(S)=\dim W(S),\qquad b(S)=\sum_{j\in S}b_j.$$
-A **cut** separates a set $T$ of families from the rest. Its private dimension
-$$c(T)=m-d(J\setminus T)$$
-counts independent directions invisible to every measurement outside $T$. In the two-plane example each singleton cut has private dimension 1 and the full set has private dimension 3.
+A sixth reading solves this example if it goes to the short side. Counting the whole bank would have missed the problem. When you inspect a proposed purchase, cover the rows supplied by one site. Which directions have just disappeared? Only that site can help with those directions.
 
-Allow up to $s$ known erasures. Write $A_{-D}$ for the matrix remaining after deleting the rows in $D$. The greatest amplification over unit targets and allowed erasures is
-$$K_s(A)=\max_{|D|\le s}\frac1{\sigma_{\min}(A_{-D})},$$
-with value $+\infty$ if any surviving matrix lacks full column rank.
-
-**The Gaussian family rule (`U.5`).** For $p>0$, the Gnomon result for this model is
-$$\mathbb E[K_s^p]<\infty\quad\Longleftrightarrow\quad b(T)\ge c(T)+s+\lfloor p\rfloor\quad\text{for every }T\text{ with }c(T)>0.$$
-With $p=0$ we use the right side for almost-sure recovery after erasures. In the two-plane example $p=2$ and $s=0$ impose lower bounds of three rows per family and five from the full cut. Three in each family satisfy all the inequalities. The proof below covers overlapping families as well as separate blocks.
-
-**Why skip cuts with $c(T)=0$?** Suppose both families measure the same scalar. With one erasure, three independent standard Gaussian rows give finite mean amplification. Every surviving pair has this property, so the maximum over the three pairs does too. Two rows would leave a single Gaussian after an erasure, with infinite mean reciprocal magnitude. Charging each singleton for protection would demand four rows, even though neither family measures anything private.
-
-#### Where should five extra rows go?
-
-In the project’s `even30.json` example, five families together measure 26 dimensions. Each family has two private dimensions. Start with six rows per family. Erasing four readings from any one family leaves just two for its private directions.
-
-An extra five rows buy a seventh row for every family, bringing the total to 35. Could a *larger* budget make up for neglecting the first family? Spend eight extra rows on the other four, two per family, for a total of 38.
-
-The smallest surplus
-$$r_{\min}=\min_{c(T)>0}\bigl[b(T)-s-c(T)\bigr]$$
-determines which moments of $K_s$ exist. The last column reports a separate measurement from `STABLE-CUT-04`, part C. For each of five paired seeds, the experiment drew rows in the family subspaces and found the largest amplification after four deletions for a single target, the three-sign interaction $m_{123}$. The column gives the median of these five maxima.
-
-| Total | Rows by family | $r_{\min}$ | Moments of $K_s$ | Median for $m_{123}$ |
-|---:|---|---:|---|---:|
-| 30 | 6, 6, 6, 6, 6 | 0 | Infinite mean | 922,531 |
-| 35 | 7, 7, 7, 7, 7 | 1 | Finite mean, infinite second moment | 61.95 |
-| 38 | 6, 8, 8, 8, 8 | 0 | Infinite mean | 21.61 |
-| 40 | 8, 8, 8, 8, 8 | 2 | Finite second moment | 10.62 |
-
-In the 38-row allocation the first family still has only six rows. Yet the projection of $m_{123}$ onto its private directions has norm about $8.2\times10^{-17}$ in the numerical calculation. On this target the observed median improves over 35 rows even as the guarantee across *all* targets gets weaker.
-
-For a target private to the first family, the study compared the ratio of the 38-row to the 35-row amplification within each seed. The median ratio was 1.458, above the primary threshold of 1. The two stronger predictions failed. The median was below 2 and only three of the five ratios exceeded 1. A moment threshold does not give a ranking on every draw.
-
-#### How many rows are enough?
-
-If every family has a positive private dimension, the minimum total row budget is given by the upper Dilworth truncation
-$$N_s^{(p)}=\max_{\text{partitions }\pi\text{ of }J}\sum_{T\in\pi}\bigl(c(T)+s+\lfloor p\rfloor\bigr).$$
-Each partition gives a lower bound by adding the demands on disjoint groups. In the five-family example the singleton groups already require 30, 35 and 40 rows for $p=0,1,2$ respectively. The balanced allocations in the table attain these bounds.
-
-<!-- PROOF_START: Why one partition accounts for the whole cost -->
-Set $g(T)=c(T)+s+\lfloor p\rfloor$ for nonempty $T$. The dimension function satisfies
-$$d(A)+d(C)\ge d(A\cup C)+d(A\cap C)$$
-because $W(A\cap C)\subseteq W(A)\cap W(C)$ and dimensions add by inclusion and exclusion for two subspaces. Taking complements and subtracting from $m$ makes $c$ supermodular, as in the entropy argument in Chapter 4. Consequently $g$ is supermodular for **intersecting** pairs.
-
-Choose any feasible integer allocation and remove rows one at a time while all demands remain satisfied. When this stops, each family lies in a tight set $T$ with $b(T)=g(T)$. Otherwise we could remove another row from that family, whose singleton demand is positive.
-
-If tight sets $A,C$ intersect, then
-$$b(A)+b(C)=b(A\cup C)+b(A\cap C)\ge g(A\cup C)+g(A\cap C)\ge g(A)+g(C).$$
-The endpoints agree, so the union is tight. Merge intersecting tight sets until the resulting sets partition $J$. Their demands sum to the number of rows left. This attains a partition lower bound. $\square$
-<!-- PROOF_END -->
-
-#### What changes if we need just one answer?
-
-Suppose three rows measure the first coordinate and one row measures the second, each with an independent standard Gaussian coefficient. There are no erasures. The squared amplification for $x_1$ has mean 1. For $x_2$ even the mean amplification is infinite. A specification that protects every answer can overprice an easy one.
-
-To price a fixed nonzero target $\ell$, define the surplus of a collection $S$ and the union of the collections with greatest surplus by
-$$F_b(S)=b(S)-d(S),\qquad S_*=\bigcup\{S:F_b(S)=\max_{R\subseteq J}F_b(R)\}.$$
-Because $F_b$ is supermodular, the union of two maximizers is again a maximizer. This makes $S_*$ the unique largest maximizer, called the **saturated core**. The fixed target is recoverable almost surely exactly when $\ell\in W(S_*)$. For such a target and no erasures, the Gnomon exponent is
-$$q_*(b;\ell)=1+F_b(S_*)-\max_{\substack{R\subseteq S_*\\\ell\notin W(R)}} F_b(R).$$
-The moment $\mathbb E[\kappa(A,\ell)^p]$ is finite precisely for $0<p<q_*(b;\ell)$. Look at the best surplus among collections in the core that still cannot measure the target. The drop from the maximum surplus, plus one, is the threshold.
-
-In the example, the full collection has surplus $4-2=2$. Excluding $x_1$ leaves at best the second family, with surplus zero, so $q_*=3$. Excluding $x_2$ allows the first family, with surplus $3-1=2$, so $q_*=1$. These are the thresholds from the chi-square calculation.
-
-The proof that follows treats the two questions together. For all targets, a small singular value is dangerous in any direction. For one target, the nearly invisible direction must also move that answer.
-
-<!-- PROOF_START: Proof of the Gaussian thresholds, step 1. Count directions with small readings -->
-First take no erasures and suppose $F_b(J)=n-m$ is maximal, where $n=b(J)$. This means $b(T)\ge c(T)$ for every $T$. Use one of two functions $a$ to measure how much a direction matters. Normalize $\ell$ to length 1 in the second case, which does not change which moments are finite.
-
-| Quantity | $a(x)$ | Collections $S$ to include in the maximum $G$ |
-|---|---|---|
-| All targets | $\lVert x\rVert_2$ | $d(S)<m$ |
-| One target | $\lvert\ell^\top x\rvert$ | $\ell\notin W(S)$ |
-
-Let $G$ be the maximum of $F_b(S)$ over the indicated collections and put $r=n-m-G\ge0$. We will bound
-$$Z=\sup_{a(v)>0}\frac{a(v)}{\|Av\|_2},$$
-using infinity when the denominator is zero. In the first case $Z=K_0$. For a full-rank design in the second case $Z=\kappa(A,\ell)$, since the minimum-norm vector $u$ with $A^\top u=\ell$ belongs to the column space of $A$ and $|\ell^\top v|=|u^\top Av|$. Choosing $Av=u$ attains the Cauchy–Schwarz bound.
-
-**A thin cylinder.** Fix an integer $L\ge2$. Suppose $Z>2^L$. Some unit vector $v$ then has $\|Av\|_2<2^{-L}a(v)$. Group candidates by the size of $a(v)$, taking $2^{-j-1}<a(v)\le 2^{-j}$, $j\ge0$. Put $N=L+j$ and $\rho=2^{-N}$.
-
-Here $C$ and $c$ denote positive constants that may change from line to line and depend on the fixed row laws, spaces, counts and target. Except on an event of probability at most $C\exp(-cL^2)$, the operator norm of $A$ is at most $L$ by the Gaussian tails of its finitely many entries. On this event of bounded norm, thicken the segment from $v$ to $2v$ by adding perpendicular vectors of length at most $\rho/L$. Every point $x$ in the resulting cylinder satisfies
-$$\|x\|_2\le3,\qquad a(x)\ge2^{-j-2},\qquad\|Ax\|_2\le3\rho.$$
-Indeed, $a$ changes by at most the added length and the readings by at most $L$ times that length. This cylinder has volume $c_m(\rho/L)^{m-1}$. Therefore the probability of finding such a $v$ with bounded matrix norm is at most the expected volume of the displayed region divided by the cylinder volume. This step lets us integrate over **fixed** points $x$ even though $v$ depends on $A$.
-
-**Group projections by powers of two.** Let $P_i$ project onto $W_i$. For each $x$ in the ball of radius 3, choose the largest integer $h_i$ between 0 and $N$ with $\|P_i x\|_2\le3\cdot2^{-h_i}$. At level $l=1,\ldots,N$, take $S_l=\{i:h_i\ge l\}$.
-
-For a fixed $x$ and $h_i<N$, a row in family $i$ gives a Gaussian reading with standard deviation at least a positive constant times $\|P_i x\|_2$, which exceeds $3\cdot2^{-h_i-1}$. Its density is bounded by $C2^{h_i}$. The probability that its magnitude is at most $3\rho$ is at most $C2^{h_i-N}$. At $h_i=N$ the bound 1 suffices. Independence gives an upper bound for all the readings together,
-$$C2^{-nN+\sum_i b_i h_i}=C2^{-nN+\sum_{l=1}^N b(S_l)}.$$
-
-The volume of the points with these $h_i$ is at most
-$$C2^{-\sum_{l=1}^N d(S_l)}.$$
-To see this, visit the families in decreasing order of $h_i$. For each possible family order, fix a basis by adding unit vectors from each successive family until the basis spans all spaces visited. Every added vector has inner product with $x$ bounded in magnitude by $3\cdot2^{-h_i}$. These inner products are coordinates in an invertible linear change of variables. A vector added at level $h_i$ contributes a factor $2^{-h_i}$ to the box volume, a factor of $1/2$ for each level from 1 to $h_i$. At level $l$ exactly $d(S_l)$ vectors contribute. All basis constants are bounded because only finitely many family orders occur.
-
-**Combine probability and volume.** Integrating the pointwise probability over each group bounds its expected volume by
-$$C2^{-nN+\sum_{l=1}^N F_b(S_l)}.$$
-At every level $F_b(S_l)\le n-m$. Once $l>j+C_0$, the stronger bound $F_b(S_l)\le G$ applies. Indeed, if $W(S_l)$ spans the whole space in the first case, or contains $\ell$ in the second, then the small projections imply $a(x)\le C2^{-l}$. Expand the coordinate vectors or $\ell$ in a basis from those families. There are finitely many subsets, so one constant works for all of them. This contradicts $a(x)\ge2^{-j-2}$ for a sufficiently large fixed $C_0$.
-
-Thus at least $L-C_0$ levels gain the extra factor $2^{-r}$. Summing over at most $(N+1)^k$ groups bounds the expected volume by $C(N+1)^k2^{-mN-rL}$. Dividing by the cylinder volume bounds the probability for band $j$ and bounded matrix norm by
-$$C L^{m-1}(1+L+j)^k 2^{-j-(1+r)L}.$$
-Sum over $j\ge0$ and add back the exceptional Gaussian tail. Since $\sum_{j\ge0}(1+j)^k2^{-j}$ converges and $1+L+j\le(1+L)(1+j)$, we obtain
-$$\Pr(Z>2^L)\le C(1+L)^{m-1+k}2^{-(1+r)L}.$$
-In particular, applying this bound to $K_0$ shows that $A$ has full column rank almost surely.
-<!-- PROOF_END -->
-
-<!-- PROOF_START: Step 2. Construct a matching obstruction and allow erasures -->
-Keep the notation of step 1. Choose a collection $R$ attaining $G$ and put $V=W(R)^\perp$, of dimension $h=m-d(R)>0$. On $V$ all rows from $R$ vanish. The remaining $n-b(R)=h+r$ rows project onto a spanning set of $V$ almost surely, by full rank.
-
-Choose $h-1$ of those rows whose projections are independent and let $v$ be a unit normal to them within $V$. We can fix the indices in advance so that $a(v)\ge c_0>0$ on an event of positive probability determined by just those rows. For all targets, $a(v)=1$. For one target, the projection of $\ell$ onto $V$ is nonzero. In any projected basis, omit a vector with a nonzero coefficient in that projection. The normal then satisfies $a(v)>0$. Since there are finitely many choices of indices, one choice works with positive probability. For that choice, some event $a(v)\ge 1/q$ with positive integer $q$ must have positive probability too. If $h=1$, no rows need to be chosen.
-
-Conditional on the selected rows, $r+1$ independent rows remain. Each has probability at least $c2^{-L}$ of giving a reading on $v$ of magnitude less than $c_0 2^{-L}/\sqrt{r+1}$. For a zero projection the reading is zero. Otherwise first normalize the projection of $v$ into the subspace of that family. Gaussian densities on these unit directions have a uniform positive lower bound near zero, by full support and compactness. Scaling the projection back only helps.
-
-Together these readings give $\|Av\|_2<2^{-L}a(v)$. Including the positive probability of the initial event gives
-$$\Pr(Z>2^L)\ge c\,2^{-(1+r)L}.$$
-By integrating $\Pr(Z>t)$ against $p t^{p-1}$ on successive intervals $[2^L,2^{L+1}]$, the two bounds imply $\mathbb E[Z^p]<\infty$ exactly when $p<1+r$ for $p>0$. The lower bound gives divergence at equality.
-
-For all targets, taking $T=J\setminus R$ gives $r=\min_{c(T)>0}(b(T)-c(T))$. If some $b(T)<c(T)$, the rows in $T$ cannot span the $c(T)$ private directions, so recovery already fails. Otherwise $F_b(J)$ is maximal, as assumed in step 1.
-
-Now allow up to $s$ deletions. A maximum of finitely many nonnegative random variables has finite $p$-th moment precisely when each does. For any fixed cut we can remove up to $s$ of its rows, down to zero. Thus the worst remaining count on that cut is $\max\{b(T)-s,0\}$. On positive cuts this must be at least $c(T)+\lfloor p\rfloor$, giving the stated rule. $\square$
-<!-- PROOF_END -->
-
-<!-- PROOF_START: Step 3. Why a fixed target uses the saturated core -->
-The rows in $S_*$ span $H_*=W(S_*)$ almost surely. Indeed, restrict the coordinates to $H_*$ and apply step 1 to these families, where the full set maximizes the surplus. If $H_*=\{0\}$ the claim is immediate.
-
-Project the exterior families onto $H_*^\perp$. For every nonempty set $T$ of these families, the sum of their projected subspaces has dimension
-$$d(S_*\cup T)-d(S_*)>b(T),$$
-since otherwise $S_*\cup T$ would do at least as well as $S_*$. Even after projecting away one further fixed direction, every subset of exterior rows has available subspaces whose sum has dimension at least the size of that subset.
-
-**Why this implies independence.** Suppose a list of subspaces satisfies this dimension condition, one subspace per row. Draw the first row. For each subset of remaining rows with dimension exactly equal to its size, the first row's subspace cannot lie in their sum, by the condition applied to that subset plus the first row. The draw avoids all these finitely many sums almost surely. After projecting away the first row, the tight subsets keep their dimensions and the others lose at most one. The condition persists, so induction proves linear independence almost surely.
-
-Thus no nontrivial combination of exterior rows lies in $H_*$. In any exact linear estimate of a target in $H_*$, all exterior weights must vanish. For a fixed target outside $H_*$, project away its component perpendicular to $H_*$. The exterior rows remain independent after both projections. They cannot combine to give that component, so recovery fails almost surely.
-
-For a target in the core, steps 1 and 2 on $H_*$ give $1+r=q_*(b;\ell)$. With erasures, repeat the calculation for each surviving allocation, recomputing the core each time. Any failure of recovery rules out a finite moment. Otherwise the smallest surviving exponent is the threshold. $\square$
-<!-- PROOF_END -->
-
-A related effect appears in ridgeless regression, which uses the minimum-norm least-squares fit. With two independent orthogonal Gaussian blocks, isotropic test inputs and independent noise of positive variance, prediction variances add. Suppose one block has 100 samples and 100,000 features, the other four samples and four features. The square block alone makes the expected prediction variance infinite. Each block can reach its own interpolation threshold, a source of multiple peaks in a double descent curve.
+[Study 1 in the research companion](https://localsymmetry.github.io/hidden-information-book/study01.html) gives the exact budget for overlapping sensor families and proves it, including the case of known erasures. It also shows why protecting just one answer can be cheaper. For [Problem 2.4](https://localsymmetry.github.io/hidden-information-book/part2-problems.html#problem-2-4), each group of sensors needs one row per private dimension, one more per allowed erasure and $\lfloor p\rfloor$ more for a finite moment of order $p>0$. Apply the rule only when the private dimension is positive.
 
 The meters at the start of the chapter take two linear projections. A neuron applies a nonlinear function to a projection. If we compare two populations by the average response of the neuron, can its choice of function make them indistinguishable in every direction?
 
 #### Sources and contributions for Chapter 6
 
-**What we contribute.** The chapter connects a target-specific recovery bound to sensor allocation after erasures. The Gnomon treatises state the Gaussian thresholds for overlapping families and individual targets. This chapter derives them by grouping small projections by powers of two. The paired experiment and the calculation in Problem 2.4 illustrate how the value of an extra row depends on the target.
+The pseudoinverse supplies the estimate. Two states producing the same noisy reading prove that no other decoder can improve its worst error. The companion extends the Gaussian example to families whose fields of view overlap.
 
-##### Earlier and related work
+| Result | Earlier mathematics | What we work out here |
+|---|---|---|
+| [6.1](#theorem-6-1) | [Generalized inverse](https://doi.org/10.1017/S0305004100030401) and [worst-case recovery](https://arxiv.org/pdf/2111.02601#page=2) | Match a decoder with a pair of opposite states, even when the state itself is lost |
+| One family | [Inverse Wishart calculation](https://arxiv.org/pdf/1903.07571#page=5) and [Gaussian inverse moments](https://arxiv.org/pdf/2602.21487v2#page=9) | Read the threshold for a single preselected direction from the row surplus |
+| Overlapping families | [Partition bound](https://tkiraly.web.elte.hu/pub/tkiraly_thesis.pdf#page=35) for intersecting supermodular demands | Identify the cuts to charge and prove necessity at the moment threshold |
+| One target | Minimum-norm estimation and independence of projected rows | Find the largest surplus maximizer and repeat after each allowed deletion |
 
-- [Roger Penrose (1955), A generalized inverse for matrices](https://doi.org/10.1017/S0305004100030401). The generalized inverse and its projection identities underlie the decoder in Theorem 6.1. E. H. Moore’s earlier work is also recognized in the name Moore–Penrose inverse.
-- [Simon Foucart and Chunyang Liao (2021 preprint), Optimal Recovery from Inaccurate Data in Hilbert Spaces: Regularize, but what of the Parameter?](https://arxiv.org/abs/2111.02601). Section 1.1 places bounded observation errors and worst-case reconstruction in the optimal recovery literature. Theorem 6.1 here takes unrestricted finite-dimensional states and proves the simple case directly.
-- [John I. Marden (2015), Multivariate Statistics: Old School](https://sites.stat.washington.edu/people/mdperlma/542%20Multivariate%20Analysis%20Material/Marden%20Multivariate%20book.pdf). Proposition 8.1 gives the Schur complement of a partitioned Wishart matrix. Rotate a fixed unit target to the first axis. Removing the other m − 1 columns leaves a chi-square variable with n − m + 1 degrees of freedom whose reciprocal is squared amplification.
-- [Mikhail Belkin, Daniel Hsu and Ji Xu (2019 preprint), Two models of double descent for weak features](https://arxiv.org/abs/1903.07571). Theorem 1 gives the Gaussian regression risk singularity near interpolation. The example of independent orthogonal blocks adds the separate variance contributions.
-- [Tamás Király (2003), Edge-connectivity of undirected and directed hypergraphs](https://tkiraly.web.elte.hu/pub/tkiraly_thesis.pdf). Equation (2.10) defines upper Dilworth truncation by a maximum over partitions. Proposition 2.14 credits Lovász for its supermodularity properties. This accounts for the combinatorial operation once the cut demands are known.
-
-##### Project records
-
-- [LocalSymmetry / Gnomon (2026), From Hidden-Information Recovery to Invariant Statistical Discovery: Extending Gnomon Signal Theory to Data Modeling & Unknown Pattern Discovery](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/neural-signal-discovery-and-info-theory/treatises/SIGNAL_THEORY_DATA_MODELING.md). Section 3.2, results 14–16, states the independent Gaussian family model, the worst-deletion moment threshold on positive private cuts and the essential-catalog budget. These are project results, with the partition step inherited from truncation theory.
-- [LocalSymmetry / Gnomon (2026), Neural Signal Discovery Theory: Why Neural Networks Work and How to Generalize Them to All Data Discovery](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/neural-signal-discovery-and-info-theory/treatises/NEURAL_SIGNAL_DISCOVERY_THEORY.md). Section 2.3, A.2–A.3, gives the saturated set and the target-specific surplus exponent for independent Gaussian rows. A.4 treats deletions separately. The proof here allows constants that depend on the fixed target and the Gaussian laws of the rows.
-- [LocalSymmetry / Gnomon (2026), Signal theory laboratory results](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/results_signal_lab.json). STABLE-CUT-04, part C, stores five paired seed runs on the even30 families. The [lab script](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/stable-dilworth-target-distance/signal_data_lab.py#L834-L1016) specifies the allocations and the two targets. The table uses `kappa_m123`. The paired comparison uses `R_priv_38_over_35`. Section 3.3 of the data modeling treatise reports the primary and secondary predictions.
+[Full references and proof](https://localsymmetry.github.io/hidden-information-book/study01.html#sources-and-contributions-for-chapter-6) · [Derivations and checks](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/06.md)
 
 ---
 

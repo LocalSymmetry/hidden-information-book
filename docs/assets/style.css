@@ -229,7 +229,6 @@ p, li { overflow-wrap: break-word; }
   display: inline-block; font-size: 16px; line-height: 1.3;
   padding: 1px 8px 2px; border-radius: 0; white-space: nowrap;
 }
-.badge-formal  { background: var(--petrol-3); color: #FFFFFF; }
 .badge-proved  { background: var(--petrol-1); color: #FFFFFF; }
 .badge-checked { background: var(--petrol-2); color: #FFFFFF; }
 .badge-open    { background: var(--yellow); color: #001A20; }

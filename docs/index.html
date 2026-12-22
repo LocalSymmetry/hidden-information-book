@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="assets/figures.css">
   <link rel="stylesheet" href="assets/preface.css">
   <script defer src="assets/preface.js"></script>
+  <link rel="stylesheet" href="assets/companion.css">
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <script defer src="assets/vendor/katex/katex.min.js"></script>
   <script defer src="assets/book.js"></script>
@@ -24,12 +25,13 @@
         <a class="nav-link active" href="index.html"><strong>Preface &amp; Reading Tracks</strong></a>
 <a class="nav-link" href="figures.html"><strong>Figures by chapter</strong></a>
 <a class="nav-link" href="glossary.html"><strong>Illustrated glossary</strong></a>
+<a class="nav-link volume" href="companion.html"><strong>Research companion</strong></a>
 <div class="nav-part"><div class="nav-part-title">Part I · When Your Data Contains an Answer Your Model Cannot See</div><ul><li><a class="nav-link" href="ch01.html"><span class="ch-num">1.</span> Where Information First Disappears</a></li><li><a class="nav-link" href="ch02.html"><span class="ch-num">2.</span> When Tables Lie Without Containing a Single Wrong Number</a></li><li><a class="nav-link" href="ch03.html"><span class="ch-num">3.</span> Why Timing Is Information</a></li><li><a class="nav-link nav-prob" href="part1-problems.html"><span class="prob-tag">EX</span> Part I Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part II · Enough Information Is Not the Same as Reliable Information</div><ul><li><a class="nav-link" href="ch04.html"><span class="ch-num">4.</span> Bits, Surprise, and Invisible Interactions</a></li><li><a class="nav-link" href="ch05.html"><span class="ch-num">5.</span> Can You Trust Your Measurements?</a></li><li><a class="nav-link" href="ch06.html"><span class="ch-num">6.</span> Why Some Recoverable Answers Are Practically Unrecoverable</a></li><li><a class="nav-link nav-prob" href="part2-problems.html"><span class="prob-tag">EX</span> Part II Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part III · Why Neural Activations See Different Shapes</div><ul><li><a class="nav-link" href="ch07.html"><span class="ch-num">7.</span> ReLU, Sigmoid, and the Shapes They Can Detect</a></li><li><a class="nav-link" href="ch08.html"><span class="ch-num">8.</span> A General Theory of What an Activation Can See</a></li><li><a class="nav-link" href="ch09.html"><span class="ch-num">9.</span> What Biases and Gates Change</a></li><li><a class="nav-link" href="ch10.html"><span class="ch-num">10.</span> Why a Tiny Direction Can Dominate a Network</a></li><li><a class="nav-link" href="ch11.html"><span class="ch-num">11.</span> Curvature, Frequencies, and Hidden Interactions</a></li><li><a class="nav-link nav-prob" href="part3-problems.html"><span class="prob-tag">EX</span> Part III Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part IV · How Neural Networks Learn Hidden Information</div><ul><li><a class="nav-link" href="ch12.html"><span class="ch-num">12.</span> What Neural Networks Learn First</a></li><li><a class="nav-link" href="ch13.html"><span class="ch-num">13.</span> When Learning One Pattern Prevents Learning Another</a></li><li><a class="nav-link" href="ch14.html"><span class="ch-num">14.</span> How to Know Whether a Hidden Signal Is Real</a></li><li><a class="nav-link nav-prob" href="part4-problems.html"><span class="prob-tag">EX</span> Part IV Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Part V · How to Change a Neural Network Without Losing What Matters</div><ul><li><a class="nav-link" href="ch15.html"><span class="ch-num">15.</span> Different Parameters, the Same Computation</a></li><li><a class="nav-link" href="ch16.html"><span class="ch-num">16.</span> Quantization Is a Discrete Decision Problem</a></li><li><a class="nav-link" href="ch17.html"><span class="ch-num">17.</span> The Token That Was Almost Invisible</a></li><li><a class="nav-link" href="ch18.html"><span class="ch-num">18.</span> When a Transformer Thinks Twice</a></li><li><a class="nav-link nav-prob" href="part5-problems.html"><span class="prob-tag">EX</span> Part V Practice Problems</a></li></ul></div>
-<div class="nav-part"><div class="nav-part-title">Part VI · Why Transformer KV Caches Can Be Much Smaller</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">Part VI · What a Smaller Transformer Cache Can Lose</div><ul><li><a class="nav-link" href="ch19.html"><span class="ch-num">19.</span> Attention Is a Reverse Measurement System</a></li><li><a class="nav-link" href="ch20.html"><span class="ch-num">20.</span> What a Transformer Actually Needs to Remember</a></li><li><a class="nav-link" href="ch21.html"><span class="ch-num">21.</span> The Limit: What No Compression Method Can Remove</a></li><li><a class="nav-link nav-prob" href="part6-problems.html"><span class="prob-tag">EX</span> Part VI Practice Problems</a></li></ul></div>
 <div class="nav-part"><div class="nav-part-title">Reference</div><ul><li><a class="nav-link" href="appendix.html">Appendix · Tools and notation</a></li><li><a class="nav-link" href="sources.html">Sources and contributions</a></li><li><a class="nav-link" href="theorems.html">Theorems and proof checks</a></li><li><a class="nav-link" href="negative-results.html">Failed predictions and counterexamples</a></li><li><a class="nav-link" href="evidence.html">Experiments and measurements</a></li></ul></div>
       </div>
     </aside>
@@ -84,6 +86,11 @@
       </div>
     </header>
 
+    <nav class="volume-switch" aria-label="Two volumes">
+      <strong>Practitioner book</strong><span>·</span>
+      <a href="companion.html">Research companion</a><span>14 studies and their proofs</span>
+    </nav>
+
     <section class="reading-paths" aria-labelledby="reading-tracks">
       <h2 id="reading-tracks"><span id="four-reading-tracks-start-where-your-problem-lives">Four reading tracks</span></h2>
       <p>Pick the problem closest to yours. Try the example first, then read the chapters that explain it.</p>
@@ -114,12 +121,13 @@
       <h2 id="how-to-use-this-book">How to use this book</h2>
 <p><strong>At work</strong>, start with a chapter’s opening example. Predict what will change in the figure, then try the test on two cases of your own. Read the proof to see which assumptions matter.</p>
 <p><strong>For a course</strong>, start with <a href="ch01.html">Chapter 1</a> and work with a pencil. Each chapter has an <a href="glossary.html">illustrated guide</a> with a question and a worked answer. Each part ends with four problems and their solutions.</p>
-<p><strong>What you’ll need.</strong> If you work in data science, applied statistics or machine learning, you probably use the math already. Matrix products, derivatives, means and variances are enough to start. <a href="appendix.html#appendix-a-four-calculations-used-throughout-the-book">Appendix A</a> reviews four calculations. <a href="appendix.html#appendix-c-nine-python-labs">Appendix C</a> lists the nine Python labs.</p>
+<p><strong>What you’ll need.</strong> For the account and river examples you can start with sums and comparisons. By Chapter 6 we use matrix products, projections, variance and the normal distribution. Chapters 8–13 add derivatives, integrals and series. In the transformer chapters we use log probabilities and matrix factorizations. <a href="appendix.html#appendix-a-four-calculations-used-throughout-the-book">Appendix A</a> works through four calculations. <a href="appendix.html#appendix-c-nine-python-labs">Appendix C</a> lists the Python labs.</p>
+<p><strong>Two ways to read.</strong> The chapters follow one practical question from a bank report to a transformer’s memory. The <a href="companion.html">research companion</a> develops the longer proofs and experimental controls. You can finish all four tracks without it. Study 1 uses Gaussian tail integrals. Studies 9 and 10 use topology, including the Borsuk–Ulam theorem. We kept the original theorem numbers across both volumes, so a chapter may start with 14.2 or 18.2.</p>
 <p><strong>Check the evidence.</strong> A <a href="theorems.html">theorem</a> gives a guarantee under stated assumptions. An <a href="evidence.html">experiment</a> reports what happened in a particular test. See the <a href="negative-results.html">failed predictions</a>, <a href="sources.html">source notes</a> and <a href="sources.html#books-to-read-alongside-this-one">related books</a>.</p>
 <h3 id="who-made-this-book">Who made this book</h3>
-<p>Two AI models, <strong>Astra</strong> and <strong>Gemini Neon</strong>, did the bulk of the work. They worked through <strong>Gnomon</strong>, an AI mathematics system derived from <a href="https://lofn.ai/" target="_blank" rel="noopener">Lofn</a>, an AI composer and visual artist. One person, a PhD mathematician and director of data science, developed Gnomon, supplied the intuition and reviewed the results. In these pages “we” means that person and the two models.</p>
-<p><strong>Claude</strong>, a third AI model, read the chapters of the second edition as an editor and tested four of the theorems numerically.</p>
-<p>Responsibility for any errors rests with the human. No one outside the project has refereed the proofs yet.</p>
+<p>Two AI models, <strong>Astra</strong> and <strong>Gemini Neon</strong>, did the bulk of the work. They worked through <strong>Gnomon</strong>, an AI mathematics system derived from <a href="https://lofn.ai/" target="_blank" rel="noopener">Lofn</a>, an AI composer and visual artist. One person, a PhD mathematician and director of data science, developed Gnomon, supplied the intuition and reviewed the results. That person conducted all six reviews of the starting edition. In these pages “we” means that person and the two models.</p>
+<p><strong>Claude</strong>, a third AI model, read the chapters of the second edition as an editor and tested Theorems 14.1, 14.2, 15.8 (small cases) and 15.11 numerically. <strong>OpenAI Codex</strong> helped prepare the two volumes, compare results with earlier work and check the examples and Lean declarations.</p>
+<p>Responsibility for any errors rests with the human. No one outside the project has refereed the proofs yet. The <a href="theorems.html#what-lean-checks">proof index</a> shows which steps Lean has checked.</p>
       <h2 id="river-gauge">What can you afford to forget?</h2>
       <p>A data scientist summarizes a million purchases. An engineer compresses a Transformer’s memory to fit on a GPU. What each can safely discard depends on the next question.</p>
 <p>A river gauge records the depth in feet at noon and at dusk. Your database keeps the daily mean. A colleague asks for a list of days when the river rose.</p>
@@ -189,30 +197,30 @@
 
     <h2 id="recorded-labs">Experiments by chapter</h2>
 
-    <h3><a href="ch14.html#can-we-read-a-decoder-s-intermediate-answer">Chapter 14 · Following a letter</a></h3>
+    <h3><a href="study03.html#an-intermediate-letter-in-a-decoder">Chapter 14 · Following a letter</a></h3>
     <p><a href="labs/decoder-bridge.html">Swap an intermediate letter</a> between two problems.
     Then <a href="labs/two-boxes.html">change one fact</a> and check whether the comparison follows.
     <a href="labs/probes.html">Identify two hidden switches</a> or
-    <a href="ch14.html#fig-drawers">try the same neuron setting on two different answers</a>.</p>
+    <a href="study04.html#fig-drawers">try the same neuron setting on two different answers</a>.</p>
 
-    <h3><a href="ch15.html#what-does-one-division-buy">Chapter 15 · Editing a memory</a></h3>
+    <h3><a href="study07.html#what-does-one-division-buy">Chapter 15 · Editing a memory</a></h3>
     <p><a href="labs/one-division.html">Write a zero into two memories</a> that give the same answer.
     <a href="labs/head-gain.html">Flip a bit and vary the noise</a> in three attention circuits.
     Then <a href="labs/composition.html">move an error through a stack</a> that computes the identity.</p>
 
-    <h3><a href="ch15.html#what-should-a-network-keep">Chapter 15 · Which connections does the task force?</a></h3>
+    <h3><a href="study08.html#the-order-of-the-computation">Chapter 15 · Which connections does the task force?</a></h3>
     <p><a href="labs/selectivity.html">Change the noise and find the best tree.</a>
     <a href="labs/overlap.html">Try a third command</a> on two machines that agreed on the first two.
     Then <a href="labs/cells.html">choose a star, a chain or a triangle</a> to answer a question in two reads.</p>
 
-    <h3><a href="ch18.html#what-must-stay-available-until-the-sign-arrives">Chapter 18 · Before the sign arrives</a></h3>
-    <p><a href="ch18.html#fig-signs">Borrow the keys, the values or both.</a>
+    <h3><a href="study12.html#the-information-needed-before-the-sign">Chapter 18 · Before the sign arrives</a></h3>
+    <p><a href="study12.html#fig-signs">Borrow the keys, the values or both.</a>
     Which change survives when the decoder must be ready to add or subtract?</p>
 
-    <h3><a href="ch18.html#what-should-we-measure-on-each-pass">Chapter 18 · What survives two resets?</a></h3>
+    <h3><a href="study13.html#a-measurement-at-every-position">Chapter 18 · What survives two resets?</a></h3>
     <p><a href="labs/loop-returns.html">Put both probabilities back on passes two and three.</a>
     Can you tell which answer Ouro will give on pass four? Then
-    <a href="ch18.html#fig-signed_writes">read the response of every token</a>.</p>
+    <a href="study13.html#fig-signed_writes">read the response of every token</a>.</p>
 
     <h2 id="cite">Cite This Book</h2>
     <div class="code-wrap">
@@ -220,7 +228,7 @@
       <pre><code>@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.16},
+  edition   = {2nd, revision 2.2.0},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -234,7 +242,7 @@
       </nav>
       <footer class="site-footer">
         <div><strong>Hidden Information</strong> · LocalSymmetry / Gnomon Research Series (Second Edition, Dec 2026)</div>
-        <div><a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
+        <div><a href="companion.html">Research companion</a> · <a href="theorems.html">Theorem Index</a> · <a href="negative-results.html">Negative Results</a> · <a href="evidence.html">Evidence Ledger</a> · <a href="appendix.html">Appendix</a></div>
       </footer>
     </main>
   </div>

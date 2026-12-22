@@ -373,6 +373,69 @@
     return percent + "%";
   }
 
+  function seats(root, delta) {
+    const scores = [-6 + delta, 2 - delta, 4];
+    for (const slot of root.querySelectorAll("[data-seat]")) {
+      const i = +slot.dataset.seat;
+      slot.querySelector("b").textContent = decimal(scores[i]);
+      slot.classList.toggle("unexpected-score", delta !== 0 && i < 2);
+    }
+    root.querySelector("[role=status]").textContent =
+      "The test gives " + [scores[2], scores[0], scores[1]].map(x => decimal(x)).join(", ") +
+      ". Answer 6 still wins. " + (delta === 0 ? "All three scores agree with the prediction." :
+      "Two scores miss the prediction by " + decimal(delta) + (delta === 1 ? " point" : " points") + " each.");
+    return decimal(delta);
+  }
+
+  function mixing(root, angle) {
+    const c = Math.cos(angle * Math.PI / 90);
+    const a = 2 + c, b = 2 - c, costs = [a*a + b*b, 8, b*b];
+    root.querySelector("[data-axes]").setAttribute("transform", "rotate(" + (-angle) + ")");
+    root.querySelector("svg").setAttribute("aria-label",
+      "A covariance ellipse with two perpendicular axes turned " + angle + " degrees");
+    root.querySelector("[data-turn]").textContent = angle + "°";
+    root.querySelector("[data-first]").textContent = decimal(a, 3);
+    root.querySelector("[data-second]").textContent = decimal(b, 3);
+    const bars = root.querySelectorAll(".mix-costs > i > i");
+    const labels = root.querySelectorAll(".mix-costs b");
+    costs.forEach((v,i) => {
+      bars[i].style.width = (10*v) + "%";
+      labels[i].textContent = decimal(v, 3);
+    });
+    root.querySelector("[role=status]").textContent = angle === 0 ?
+      "No rotation. Deleting the smaller coordinate costs 1." :
+      "Mixing saves " + decimal(10-costs[0], 3) + " on the channel cost. Deleting the second coordinate now costs " +
+      decimal(costs[2], 3) + " instead of 1.";
+    return angle + "°";
+  }
+
+  function drift(root, scale) {
+    const sigma = scale / 1000;
+    const items = Array.from(root.querySelectorAll(".risk-stack"), (row,i) => {
+      const t = i + 4, s = (2.25**t-1)/1.25;
+      const estimate = 1/t + 1/s, added = sigma*sigma*s;
+      return {row, t, estimate, added, total: estimate+added};
+    });
+    const top = Math.max(.4, Math.ceil(2.7 * Math.max(...items.map(d => d.total))) * .4);
+    const best = items.reduce((a,b) => a.total <= b.total ? a : b);
+    root.querySelectorAll(".ruler span").forEach((span,i) => span.textContent = decimal(top*(4-i)/4));
+    for (const {row,t,estimate,added,total} of items) {
+      row.querySelector("b").style.bottom = (100*total/top) + "%";
+      row.querySelector("b").textContent = decimal(total, 3);
+      row.querySelector("i").style.height = (100*estimate/top) + "%";
+      row.querySelector("i+i").style.height = (100*added/top) + "%";
+      row.classList.toggle("best-risk", t === best.t);
+      row.setAttribute("aria-label", "Pass " + t + ". Estimation " + decimal(estimate, 4) +
+                        ", drift " + decimal(added, 4) + ", total " + decimal(total, 4));
+    }
+    root.querySelector("[data-sigma]").textContent = decimal(sigma, 3);
+    root.querySelector("[role=status]").textContent =
+      "Stop after " + best.t + " passes. The risk there is " + decimal(best.total, 4) +
+      ". The eighth observation " + (items[4].total < items[3].total ? "lowers" : "raises") +
+      " the risk by " + decimal(Math.abs(items[4].total - items[3].total),4) + ".";
+    return decimal(sigma, 3);
+  }
+
   for (const root of document.querySelectorAll("[data-visual]")) {
     const key = root.dataset.visual;
     if (root.classList.contains("loop-example")) continue; // loop_figures.js
@@ -380,7 +443,7 @@
       atlas(root);
     } else {
       const input = root.querySelector("input"), label = root.querySelector("[data-reading]");
-      const render = {tilt, hinge, rates, growth, rounding, project, corners, swap, groups}[key];
+      const render = {tilt, hinge, rates, growth, rounding, project, corners, swap, groups, seats, mixing, drift}[key];
       function update() {
         const text = render(root, input.valueAsNumber);
         input.setAttribute("aria-valuetext", text);

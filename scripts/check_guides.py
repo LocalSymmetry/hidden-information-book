@@ -1,5 +1,6 @@
 """Check the built illustrated glossary, lookup dialogs and return to reading."""
 
+from editions import TERM_PAGE
 from functools import partial
 from http.server import ThreadingHTTPServer
 from shutil import which
@@ -124,54 +125,61 @@ def check_guides(browser, origin):
             layout(*settings)
             errors = page.evaluate(AUDIT)
             assert not errors, (name, settings, errors)
-        page.goto(origin + f"ch{n:02}.html")
-        assert get(".chapter-text + #glossary:last-child").count() == 1
-        assert get("#glossary h2").inner_text() == f"Chapter {n} glossary"
-        assert get("#glossary .full-guide").get_attribute("href") == name
-        assert get("#glossary .definition > p:visible").all_text_contents() == copy
-        assert get("#glossary .term-example[open]").count() == 0
-        assert get("#glossary .definition").evaluate_all("es => es.map(e => e.id)") == [
-            "glossary-" + key for key in terms]
-        links = get(".guide-nav [data-lookup]").evaluate_all("as => as.map(a => a.hash)")
-        assert links == [f"#glossary-{key}" for key in terms]
-        linked += [f"{name}#{key}" for key in terms]
-        get(".term-example").evaluate_all("es => es.forEach(e => e.open = true)")
-        for settings in reversed(LAYOUTS):
-            layout(*settings)
-            assert not (errors := page.evaluate(AUDIT)), (n, settings, errors)
-        get(".term-example").evaluate_all("es => es.forEach(e => e.open = false)")
-        if n == 1:
-            get(".guide-link").click()
-            page.wait_for_url("**/ch01.html#glossary")
-            assert 52 <= get("#glossary-heading").bounding_box()["y"] < 160
-            get("#glossary-measurement summary").press("Enter")
-            assert get("#glossary-measurement figure").is_visible()
-            page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
-            assert get(".term-example[open]").count() == len(terms)
-            page.evaluate("window.dispatchEvent(new Event('afterprint'))")
-            assert get(".term-example[open]").count() == 1
-        assert get(".term-link").count() == len(terms), (n, terms)
-        errors = page.evaluate(f"() => ({LOOKUPS})({AUDIT})")
-        assert not errors, (n, errors)
-        first_uses += get(".term-link").count()
-        assert not get("code .term-link, .math-inline .term-link, figure .term-link, a .term-link").count()
-        if n == 7:
-            a = get(".term-link[data-lookup=silu]").first
-            a.evaluate("el => el.scrollIntoView({block:'center',behavior:'instant'})")
-            before = page.evaluate("scrollY")
-            a.press("Enter")
-            get("dialog[open] #lookup-heading").wait_for()
-            assert get("#lookup-heading").inner_text() == "SiLU"
-            page.keyboard.press("Escape")
-            get("dialog[open]").wait_for(state="detached")
-            assert a.evaluate("el => el === document.activeElement")
-            assert abs(page.evaluate("scrollY") - before) < 2
-            get(".guide-nav [data-lookup=symmetric-ring]").press("Enter")
-            get('dialog[open] a[href$="#fig-cancellation"]').press("Enter")
-            get("dialog[open]").wait_for(state="detached")
-            page.wait_for_url("**/ch07.html#fig-cancellation")
-        print(f"PASS Chapter {n:2} · {len(terms)} lookups, self-check and layouts")
-    assert directory == linked and diagrams == len(PLOTS)
+        complete = dict(zip(terms, copy, strict=True))
+        units = {TERM_PAGE.get((n, key), 0) for key in complete}
+        for study in sorted(units):
+            terms = [k for k in complete if TERM_PAGE.get((n, k), 0) == study]
+            copy = [complete[k] for k in terms]
+            heading = f"Study {study}" if study else f"Chapter {n}"
+            slug = f"study{study:02}.html" if study else f"ch{n:02}.html"
+            page.goto(origin + slug)
+            linked.extend(f"{name}#{key}" for key in terms)
+            assert get(".chapter-text + #glossary:last-child").count() == 1
+            assert get("#glossary h2").inner_text() == heading + " glossary"
+            assert get("#glossary .full-guide").get_attribute("href") == name
+            assert get("#glossary .definition > p:visible").all_text_contents() == copy
+            assert get("#glossary .term-example[open]").count() == 0
+            assert get("#glossary .definition").evaluate_all("es => es.map(e => e.id)") == [
+                "glossary-" + key for key in terms]
+            links = get(".guide-nav [data-lookup]").evaluate_all("as => as.map(a => a.hash)")
+            assert links == [f"#glossary-{key}" for key in terms]
+            get(".term-example").evaluate_all("es => es.forEach(e => e.open = true)")
+            for settings in reversed(LAYOUTS):
+                layout(*settings)
+                assert not (errors := page.evaluate(AUDIT)), (n, settings, errors)
+            get(".term-example").evaluate_all("es => es.forEach(e => e.open = false)")
+            if n == 1:
+                get(".guide-link").click()
+                page.wait_for_url("**/ch01.html#glossary")
+                assert 52 <= get("#glossary-heading").bounding_box()["y"] < 160
+                get("#glossary-measurement summary").press("Enter")
+                assert get("#glossary-measurement figure").is_visible()
+                page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+                assert get(".term-example[open]").count() == len(terms)
+                page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+                assert get(".term-example[open]").count() == 1
+            assert get(".term-link").count() == len(terms), (n, terms)
+            errors = page.evaluate(f"() => ({LOOKUPS})({AUDIT})")
+            assert not errors, (n, errors)
+            first_uses += get(".term-link").count()
+            assert not get("code .term-link, .math-inline .term-link, figure .term-link, a .term-link").count()
+            if n == 7:
+                a = get(".term-link[data-lookup=silu]").first
+                a.evaluate("el => el.scrollIntoView({block:'center',behavior:'instant'})")
+                before = page.evaluate("scrollY")
+                a.press("Enter")
+                get("dialog[open] #lookup-heading").wait_for()
+                assert get("#lookup-heading").inner_text() == "SiLU"
+                page.keyboard.press("Escape")
+                get("dialog[open]").wait_for(state="detached")
+                assert a.evaluate("el => el === document.activeElement")
+                assert abs(page.evaluate("scrollY") - before) < 2
+                get(".guide-nav [data-lookup=symmetric-ring]").press("Enter")
+                get('dialog[open] a[href$="#fig-cancellation"]').press("Enter")
+                get("dialog[open]").wait_for(state="detached")
+                page.wait_for_url("**/ch07.html#fig-cancellation")
+        print(f"PASS Chapter {n:2} · {len(complete)} lookups, self-check and layouts")
+    assert sorted(directory) == sorted(linked) and diagrams == len(PLOTS)
     plain = browser.new_page(java_script_enabled=False, reduced_motion="reduce",
                              viewport={"width": 390, "height": 844})
     plain.goto(origin + "ch01.html")

@@ -29,7 +29,7 @@
       "tg128_ratio": 1.0014,
       "guardrails_pass": true,
       "status": "PREREGISTERED / PASS",
-      "section": "ch17.html#what-happened-on-the-held-out-questions"
+      "section": "ch17.html#the-answers-we-gained-and-lost"
     },
     {
       "claim_id": "Q-SINK-IQ2XS-002",
@@ -57,7 +57,7 @@
       "tg128_ratio": 1.001,
       "guardrails_pass": true,
       "status": "PREREGISTERED / PASS",
-      "section": "ch17.html#what-happened-on-the-held-out-questions"
+      "section": "ch17.html#the-answers-we-gained-and-lost"
     },
     {
       "claim_id": "Q-SINK-Q4KM-003",
@@ -85,7 +85,7 @@
       "tg128_ratio": 0.9904,
       "guardrails_pass": true,
       "status": "PREREGISTERED / PASS",
-      "section": "ch17.html#what-happened-on-the-held-out-questions"
+      "section": "ch17.html#the-answers-we-gained-and-lost"
     },
     {
       "claim_id": "Q-SINK-IQ3XXS-004-FAIL",
@@ -113,7 +113,7 @@
       "mmlu_pro_mean_margin_delta_nats": -1.16957,
       "guardrails_pass": false,
       "status": "PREREGISTERED / FAILED GATE (MMLU-Pro guardrail)",
-      "section": "ch17.html#what-happened-on-the-held-out-questions"
+      "section": "ch17.html#the-answers-we-gained-and-lost"
     },
     {
       "claim_id": "Q-RD-MILP-005-FAIL",
@@ -140,28 +140,7 @@
         47
       ],
       "mmlu_pro_mean_margin_delta_nats": -4.15,
-      "section": "ch17.html#where-should-we-spend-the-available-bytes"
-    },
-    {
-      "claim_id": "LOOP-PQ4-27B-006",
-      "chapter": 18,
-      "model": "Qwen/Qwen3.8-27B (M_9 down_proj, 356.5M weights)",
-      "candidate": "PQ4_Q10_ALT (equal-storage paired 4-bit)",
-      "comparator": "TIED_RTN4 & TIED_FIT16",
-      "candidate_bytes": 183828768,
-      "comparator_bytes": 183828768,
-      "delta_bytes": 0,
-      "kraft_4bpw_pages_passed": "64/64 (100.0%, 0.0 roundtrip err)",
-      "split": "24 unseen WT103 512-token blocks [100, 124)",
-      "alpha_030_kl_ratio_vs_rtn4": 0.9249,
-      "alpha_100_kl_ratio_vs_rtn4": 0.9211,
-      "alpha_100_nll_delta_vs_fit16": -0.00688,
-      "alpha_100_wins_vs_fit16": "19/24 (Wilcoxon p=0.00175; 1-sided sign test p=0.00331)",
-      "guardrails_pass": true,
-      "status": "PREREGISTERED / PASS at alpha=1.00 (Gates 3.1-3.2 PASS at alpha=0.30)",
-      "alpha_note": "The available summary labels the settings 0.30 and 1.00 without defining alpha.",
-      "payload_note": "The separate 64-page packing check concerns the payload. Complete files use about 4.125 bits per weight.",
-      "section": "ch18.html#what-happened-at-equal-file-size"
+      "section": "ch17.html#a-choice-under-a-byte-budget"
     },
     {
       "claim_id": "KV-EB-VFREEZE-007",
@@ -196,7 +175,7 @@
       "scored_transitions_per_continuation": 127,
       "wins_vs_frozen_rms_16x": 13,
       "paired_wilcoxon_vs_frozen_rms_16x": 0.143,
-      "section": "ch20.html#what-did-the-comparisons-show"
+      "section": "ch20.html#what-we-lost-on-the-test-questions"
     },
     {
       "claim_id": "KV-HYBRID-CUT-008",
@@ -222,7 +201,7 @@
       "frozen_kv_T3_ppl_cost_nats": 0.00247,
       "guardrails_pass": true,
       "status": "PREREGISTERED / PASS (Gate 3 FP32 max=0.0030)",
-      "section": "ch20.html#what-did-a-recurrent-layer-carry"
+      "section": "ch20.html#what-a-recurrent-layer-kept"
     },
     {
       "claim_id": "READ-DIGITS-009",
@@ -248,7 +227,7 @@
         0.00314
       ],
       "source": "labs/reader_geometry.json",
-      "section": "ch18.html#how-much-did-the-two-fitted-readers-share"
+      "section": "study11.html#overlap-in-the-fitted-readers"
     },
     {
       "claim_id": "DECODER-MESSAGE-011",
@@ -266,7 +245,7 @@
       "followup_separate_chat": 177,
       "symbolic": 256,
       "source": "labs/decoder_bridge/results.json",
-      "section": "ch14.html#what-happened-on-a-frozen-decoder"
+      "section": "study03.html#results-on-a-frozen-decoder"
     },
     {
       "claim_id": "TWO-BOXES-012",
@@ -299,7 +278,7 @@
         16
       ],
       "source": "labs/boundary/README.md",
-      "section": "ch14.html#can-we-change-one-fact"
+      "section": "study03.html#can-we-change-one-fact"
     },
     {
       "claim_id": "Q-SINK-U-IQ2XXS",
@@ -324,7 +303,7 @@
       "mmlu_pro_mean_margin_delta_nats": 10.73,
       "guardrails_pass": true,
       "status": "REPORTED / PASS",
-      "section": "ch17.html#what-happened-on-the-held-out-questions"
+      "section": "ch17.html#the-answers-we-gained-and-lost"
     },
     {
       "claim_id": "Q-SINK-U-IQ3XXS",
@@ -349,7 +328,7 @@
       "mmlu_pro_mean_margin_delta_nats": 0.71,
       "guardrails_pass": true,
       "status": "REPORTED / PASS",
-      "section": "ch17.html#what-happened-on-the-held-out-questions"
+      "section": "ch17.html#the-answers-we-gained-and-lost"
     },
     {
       "claim_id": "Q-SINK-U-Q4KM",
@@ -374,7 +353,7 @@
       "mmlu_pro_mean_margin_delta_nats": 0.52,
       "guardrails_pass": true,
       "status": "REPORTED / PASS",
-      "section": "ch17.html#what-happened-on-the-held-out-questions"
+      "section": "ch17.html#the-answers-we-gained-and-lost"
     },
     {
       "claim_id": "KV-QUALITY-007b",
@@ -384,7 +363,7 @@
       "records": 20,
       "articles": 12,
       "status": "HISTORICAL REANALYSIS",
-      "section": "ch20.html#what-did-the-comparisons-show",
+      "section": "ch20.html#what-we-lost-on-the-test-questions",
       "full_attention": 121,
       "methods": [
         "PG2",
@@ -424,7 +403,7 @@
       "chapter": 6,
       "model": "Gaussian row families on even30",
       "paired_seeds": 5,
-      "section": "ch06.html#where-should-five-extra-rows-go",
+      "section": "study01.html#five-extra-rows",
       "status": "PRIMARY THRESHOLD MET / TWO SECONDARY PREDICTIONS MISSED",
       "rows": [
         30,
@@ -453,7 +432,7 @@
       "source": "labs/recordings/ouro.json",
       "replay": "labs/recordings/check_ouro.py",
       "research_record": "https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition",
-      "section": "ch18.html#what-should-we-measure-on-each-pass",
+      "section": "study13.html#a-measurement-at-every-position",
       "status": "Retrospective measurements and a finite comparison from saved coefficients",
       "passes": 4,
       "tokens": 18,
@@ -518,7 +497,7 @@
       "source": "labs/recordings/ouro.json",
       "replay": "labs/recordings/check_ouro.py",
       "research_record": "https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition",
-      "section": "ch18.html#can-the-last-pass-do-the-job-alone",
+      "section": "study14.html#can-the-last-pass-do-the-job-alone",
       "status": "Final-strength interval bound on stored inputs and retrospective group decisions",
       "recorded_inputs": 8448,
       "outside_tokens": 49150,
@@ -551,7 +530,7 @@
       "chapter": 18,
       "model": "ByteDance/Ouro-1.4B",
       "model_revision": "574fa66cb8bf5abdc979642d01cf2b79b16bfab1",
-      "section": "ch18.html#when-can-a-different-choice-win",
+      "section": "study14.html#when-can-a-different-choice-win",
       "status": "Retrospective interval check of a common probability distribution against clean conditional loss for every orientation",
       "source": "labs/recordings/ouro.json",
       "replay": "labs/recordings/check_ouro.py",
@@ -571,7 +550,7 @@
       "chapter": 18,
       "model": "ByteDance/Ouro-1.4B",
       "model_revision": "574fa66cb8bf5abdc979642d01cf2b79b16bfab1",
-      "section": "ch18.html#how-much-answer-mass-can-we-lose",
+      "section": "study14.html#a-budget-for-lost-answer-mass",
       "status": "Hypothetical retention of A/B mass using clean logged margins, no additional inference",
       "source": "labs/recordings/ouro.json",
       "replay": "labs/recordings/check_ouro.py",
@@ -633,7 +612,7 @@
         501,
         502
       ],
-      "section": "ch14.html#where-was-the-letter"
+      "section": "study04.html#the-letter-and-its-spelling"
     },
     {
       "claim_id": "SIGN-018B",
@@ -648,7 +627,14 @@
       "keys_and_values": 41,
       "key_only": 0,
       "adjacent_values": 0,
-      "section": "ch18.html#what-must-stay-available-until-the-sign-arrives"
+      "section": "study12.html#the-information-needed-before-the-sign"
+    }
+  ],
+  "withdrawn": [
+    {
+      "claim_id": "LOOP-PQ4-27B-006",
+      "reason": "We could not reconstruct an evaluation setting. Excluded from current results.",
+      "section": "evidence.html#two-passes-at-the-same-file-size"
     }
   ]
 }

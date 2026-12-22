@@ -19,6 +19,7 @@ async input => {
   const galley = make("article", "prose galley");
   const nodes = [], warnings = [], redirects = {};
   const chapter = /^ch\d+\.html$/.test(slug);
+  const study = /^study\d+\.html$/.test(slug);
   const practice = /^part\d-problems/.test(slug);
   let sourceList = slug === "sources.html", inGlossary = false, group = 0;
   let title = source.querySelector("h1")?.textContent || "";
@@ -61,7 +62,7 @@ async input => {
   }
 
   function read(el, opts={}) {
-    if (el.matches("nav,hr,.read-meta,.table-choice,.river-view,.page-kicker,.outline,.guide-trail,script,style")) return;
+    if (el.matches("nav,hr,.study-bridge,.read-meta,.table-choice,.river-view,.page-kicker,.outline,.guide-trail,script,style")) return;
     if (el.matches(".moved-heading")) {
       redirects[el.id] = el.getAttribute("href");
       return;
@@ -111,12 +112,19 @@ async input => {
       const label = make("div","folio-label");
       label.id = "glossary-heading";
       label.textContent = text(el.querySelector("h2"));
-      h.append(label, make("h2","",src.querySelector("h1").innerHTML),src.querySelector(".guide-intro"));
+      if (study) {
+        label.textContent = "Research companion";
+        h.append(label, make("h2","","Terms in this study"));
+      } else {
+        h.append(label, make("h2","",src.querySelector("h1").innerHTML),src.querySelector(".guide-intro"));
+      }
+      const here = new Set(find(el, ".definition").map(d => d.id));
       add(h);
       for(const d of find(src, ".definition")) {
         d.id = "glossary-" + d.id;
-        add(d);
+        if (here.has(d.id)) add(d);
       }
+      if (study) return;
       const check = src.querySelector(".guide-check");
       const details = check.querySelector("details");
       details.querySelector("summary").remove();
@@ -131,7 +139,7 @@ async input => {
       el.className = "folio-title";
       find(el, ".dial,.read-meta,.part-intro").forEach(e => e.remove());
       const h = el.querySelector("h1");
-      if (chapter) {
+      if (chapter || study) {
         const split = title.indexOf(" · ");
         const label = make("span", "chapter-label", title.slice(0,split));
         el.querySelector(".page-kicker").prepend(label, "     /     ");
@@ -346,7 +354,7 @@ async input => {
     for(const el of find(page,".leaf > h2,.leaf > h3,.leaf > h4,.problem-head,.gloss-title")) {
       if (!el.id) continue;
       const heading = el.matches(".problem-head") ? text(el.querySelector(".problem-id"))+" · "+text(el.querySelector(".problem-title")) :
-        el.matches(".gloss-title") ? "Glossary and self-check" : text(el);
+        el.matches(".gloss-title") ? (study ? "Terms in this study" : "Glossary and self-check") : text(el);
       heads.push([heading,el.id]);
     }
     for(const el of find(page,".leaf > .definition")) definitions.push([text(el.querySelector("h2")),el.id]);

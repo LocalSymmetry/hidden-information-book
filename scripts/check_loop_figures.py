@@ -23,11 +23,17 @@ def exercise(browser, width, scripts=True, snap=None):
         else:
             route.abort()
     page.route("**/*", local)
-    page.goto(ORIGIN + "ch18.html")
-    if scripts and width == 320:
-        page.evaluate("""Object.assign(document.documentElement.dataset,{theme:'dark',font:'sans'})""")
-    page.evaluate("document.fonts.ready")
-    left = page.locator("#fig-signed_writes")
+    early = browser.new_page(viewport={"width": width, "height": 890},
+                             java_script_enabled=scripts, offline=True)
+    early.set_default_timeout(5000)
+    early.route("**/*", local)
+    early.on("pageerror", lambda exc: errors.append(str(exc)))
+    for use, slug in ((early, "study13.html"), (page, "study14.html")):
+        use.goto(ORIGIN + slug)
+        if scripts and width == 320:
+            use.evaluate("""Object.assign(document.documentElement.dataset,{theme:'dark',font:'sans'})""")
+        use.evaluate("document.fonts.ready")
+    left = early.locator("#fig-signed_writes")
     right = page.locator("#fig-probability_chord")
     mass = page.locator("#fig-mass_room")
     assert mass.locator(".mr-cell").count() == 64
@@ -93,11 +99,13 @@ def exercise(browser, width, scripts=True, snap=None):
         mass.locator(".mr-cell").nth(63).click()
         assert mass.locator('[data-room="label"]').inner_text() == "Pair 64"
         page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+        early.evaluate("window.dispatchEvent(new Event('beforeprint'))")
         assert mass.locator('[data-room="yes"]').inner_text() == "38"
         assert mass.locator('[data-room="label"]').inner_text() == "Pair 29"
         assert "−0.015073" in left.locator(".lw-readout").inner_text()
         assert slider.input_value() == "8"
         page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        early.evaluate("window.dispatchEvent(new Event('afterprint'))")
         assert mass.locator('[data-room="yes"]').inner_text() == "0"
         assert mass.locator('[data-room="label"]').inner_text() == "Pair 64"
         assert slider.input_value() == "16" and left.locator("select").input_value() == "2"
@@ -105,6 +113,7 @@ def exercise(browser, width, scripts=True, snap=None):
         assert mass.locator("input").is_hidden()
         assert left.locator("select").is_hidden() and right.locator("input").is_hidden()
     assert not errors, errors
+    early.close()
     page.close()
     print("PASS", width, "scripted" if scripts else "static")
 

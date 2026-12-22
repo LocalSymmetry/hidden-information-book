@@ -6317,6 +6317,33 @@ by convexity. There is no guarantee that $\bar x$ has the right sign. Here it di
 
 [Inspect the 64 decisions](../docs/labs/loop-returns.html#switchTest). The switch used the loop on **none of 16** pairs with different wording and **3 of 16** three-digit pairs. It also had to evaluate both paths. If the eight versions are available, the clean average is the method to beat. If we have only one question, we still need to find out whether the model can produce the useful second reading itself.
 
+<a id="section-when-can-a-different-choice-win"></a>
+
+#### When can a different choice win?
+
+Imagine that after aligning two views, A has probability 0.80 in the first and 0.45 in the second. You want to use one prediction on both. If A is correct, matching the old mean log loss requires giving A at least $\sqrt{0.80\cdot0.45}=0.60$. If B is correct, it needs at least $\sqrt{0.20\cdot0.55}\approx0.332$. You can split the remaining 0.068 as you please. Even if B gets all of it, A still wins.
+
+<a id="theorem-18-7"></a>
+
+> **Theorem 18.7 · Room to change the winner.** Let $p_i(k)>0$ be the aligned conditional probabilities of $K$ possible answers in view $i$. Set $g_k=\exp(\operatorname{mean}_i\log p_i(k))$ and $R=1-\sum_k g_k$. A common prediction $s$ protects the old mean log loss for every answer exactly when $s_k\ge g_k$ for all $k$. If $a$ is the unique largest component of $g$, another answer $b$ can win outright exactly when
+>
+> $$
+> g_a-g_b<R.
+> $$
+
+<details>
+<summary><strong>Where can the remaining probability go?</strong></summary>
+
+For answer $k$ the old mean loss is $-\log g_k$. The new loss is $-\log s_k$. The geometric mean is at most the arithmetic mean, so $\sum_k g_k\le1$. Each allowed prediction therefore has the form $s=g+R u$ for some probability vector $u$. Give all the remaining probability to $b$ to maximize its advantage. Equality in the displayed test only permits a tie.
+
+The normalized geometric mean $g/\sum_k g_k$ gives the same change $\log\sum_k g_k$ in mean loss for every key. To improve on that for all keys would require more than one unit of probability. For two answers, normalizing the geometric means gives exactly the average of the aligned log odds, converted back to a probability. Keeping each view's answer mass fixed gives the same changes in full loss.
+
+</details>
+
+There is a quick test for two answers. If the winner's geometric mean exceeds $1/2$, the other answer can never catch up. This happened on **all 64** main pairs. We could have ruled out a different common choice under that guarantee before checking which number was larger. On **7 of 32** fitting pairs there was room to change the choice. Only one of those seven needed a correction.
+
+This test compares one common prediction with the original views. The earlier switch allowed different probabilities on each view and used a fitted last-only reference. The two comparisons answer different questions.
+
 The two resets give us a question to carry into the next chapter. Two states agree on everything we have read so far. Which future question might still tell them apart?
 
 [Chapter 19](#section-what-can-a-future-query-see) asks that question about the queries a transformer can send to its stored keys and values.
@@ -6325,7 +6352,7 @@ The two resets give us a question to carry into the next chapter. Two states agr
 
 #### Sources and contributions for Chapter 18
 
-**What we contribute.** The chapter gives an alternating two-table construction with a shared index stream, a collision example and a table-swap diagnostic. It derives a finite stopping threshold in an explicit drift model and translates two-reader compression into a width calculation and a one-channel test with gain and energy limits. The project reports comparisons against fitted tied tables and a reasoning test that missed its target. Theorems 18.5 and 18.6 derive a signed comparison across runs and a curvature test for mixing two output distributions.
+**What we contribute.** The chapter gives an alternating two-table construction with a shared index stream, a collision example and a table-swap diagnostic. It derives a finite stopping threshold in an explicit drift model and translates two-reader compression into a width calculation and a one-channel test with gain and energy limits. The project reports comparisons against fitted tied tables and a reasoning test that missed its target. Theorems 18.5 through 18.7 derive a signed comparison across runs, a curvature test for mixing two outputs and a criterion for changing the common choice.
 
 ##### Earlier and related work
 
@@ -6337,6 +6364,7 @@ The two resets give us a question to carry into the next chapter. Two states agr
 - [Uthaipon Tantipongpipat, Samira Samadi, Mohit Singh, Jamie H. Morgenstern and Santosh Vempala (2019), Multi-Criteria Dimensionality Reduction with Applications to Fairness](https://papers.nips.cc/paper_files/paper/2019/hash/2201611d7a08ffda97e3e8c6b667a1bc-Abstract.html). The exact two-group fair PCA result precedes 18.3. The normalized reader objectives are captured-variance criteria on two positive semidefinite matrices.
 - [Junhui Shen, Aaron Davis, Ding Lu and Zhaojun Bai (2026), Fair principal component analysis via eigenvalue optimization](https://doi.org/10.1007/s10543-026-01109-9). The published version of the linked 2025 preprint gives the eigenvalue optimization approach to two-group fair PCA. Chapter 18 applies the two-criterion method to squared relative map errors.
 
+- [Eric Neyman and Tim Roughgarden, From Proper Scoring Rules to Max-Min Optimal Forecast Aggregation](https://doi.org/10.1287/opre.2022.2414) give the optimal aggregation rule for logarithmic scores. Theorem 18.7 asks which choices are still possible when every answer must be protected.
 - [Hu et al. (2021)](https://arxiv.org/abs/2106.09685) introduced low-rank adaptation. [Gurnee et al. (2026)](https://arxiv.org/abs/2607.15495) develop J-space. [Wang et al. (2026)](https://arxiv.org/abs/2610.10623) study cross-loop interactions. [Gahlot (2026)](https://doi.org/10.5281/zenodo.24660822) compares looped adapters with strong alternatives. Here we ask what measurements suffice for two loss guarantees.
 
 ##### Project records
@@ -7659,9 +7687,9 @@ The project isolates a key-projection failure and tests a three-stratum, trace-n
 
 #### [18. When a Transformer Thinks Twice](#section-sources-and-contributions-for-chapter-18)
 
-The chapter gives an alternating two-table construction with a shared index stream, a collision example and a table-swap diagnostic. It derives a finite stopping threshold in an explicit drift model and translates two-reader compression into a width calculation and a one-channel test with gain and energy limits. The project reports comparisons against fitted tied tables and a reasoning test that missed its target. Theorems 18.5 and 18.6 derive a signed comparison across runs and a curvature test for mixing two output distributions.
+The chapter gives an alternating two-table construction with a shared index stream, a collision example and a table-swap diagnostic. It derives a finite stopping threshold in an explicit drift model and translates two-reader compression into a width calculation and a one-channel test with gain and energy limits. The project reports comparisons against fitted tied tables and a reasoning test that missed its target. Theorems 18.5 through 18.7 derive a signed comparison across runs, a curvature test for mixing two outputs and a criterion for changing the common choice.
 
-**Assessment.** Residual regression, recurrent quantization and the two-reader fair PCA optimization have prior art. The alternating table witness and the joint-limit test are specific constructions presented here. Priority for their precise formulations remains unresolved, and the reported trials do not establish a general benefit for reasoning. The [Ouro record](https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition) connects [J-space](https://arxiv.org/abs/2607.15495) and [LoRA](https://arxiv.org/abs/2106.09685) to an exact finite loss comparison. Its curvature bound holds on stored inputs. The clean average won the eight-view test.
+**Assessment.** Residual regression, recurrent quantization and the two-reader fair PCA optimization have prior art. The alternating table witness and the joint-limit test are specific constructions presented here. Priority for their precise formulations remains unresolved, and the reported trials do not establish a general benefit for reasoning. The [Ouro record](https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition) connects [J-space](https://arxiv.org/abs/2607.15495) and [LoRA](https://arxiv.org/abs/2106.09685) to an exact finite loss comparison. Its curvature bound holds on stored inputs. The clean average won the eight-view test. The common choice calculation uses [logarithmic pooling](https://doi.org/10.1287/opre.2022.2414).
 
 ### VI · KV-cache reduction
 
@@ -7781,6 +7809,7 @@ Select a theorem number to read the statement and its assumptions. The short ide
 | [Theorem 18.4](#theorem-18-4) `READ.4` | **Exact one-channel feasibility with two error tolerances.** Two scalar score rows with a common energy budget. Angular intervals and a bounded scalar fit. |
 | [Theorem 18.5](#theorem-18-5) `LOOP.5` | **One key across passes.** Add the changes in mean aligned margin before taking the absolute value. One independently reversible key per group, fixed across the runs. |
 | [Theorem 18.6](#theorem-18-6) `LOOP.6` | **When the endpoint mixture wins.** On a fixed incoming state, negative curvature of reciprocal answer mass in the conditional share lets a probability mixture improve both full losses at fixed odds. |
+| [Theorem 18.7](#theorem-18-7) `LOOP.7` | **Room to change the winner.** A common distribution must cover the geometric mean for each answer. The remaining mass gives a sharp test for a different winner. |
 
 ## VI · What a cache must keep
 
@@ -8012,3 +8041,7 @@ The two-sided paired Wilcoxon tests use 24 document losses. A baseline check rec
 ## How good was the last pass alone?
 
 [Chapter 18](#section-can-the-last-pass-do-the-job-alone) reports `LOOP-018D`. The [continuous bound](https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition) covers every last strength on 8,448 stored inputs. The comparison on 64 two-digit pairs used eight related views per pair. The last-only mixture, switch and aligned clean average made 434, 453 and 512 correct A/B choices respectively. The comparison is retrospective. It does not test a general ability to improve on new questions.
+
+## Can the common prediction change its mind?
+
+[Chapter 18](#section-when-can-a-different-choice-win) reports `LOOP-018E`. On 64 of 64 main pairs the larger geometric mean of the two aligned clean probabilities exceeded one half. On 7 of 32 fitting pairs both geometric means were below one half. The [interval calculation](https://github.com/LocalSymmetry/gnomon-public/blob/main/results/loop-composition/code/common_choice.py) uses the unedited margins. It tests feasibility without labels. It checks correctness separately.

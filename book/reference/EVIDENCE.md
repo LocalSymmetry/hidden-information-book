@@ -109,3 +109,7 @@ The two-sided paired Wilcoxon tests use 24 document losses. A baseline check rec
 ## How good was the last pass alone?
 
 [Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#can-the-last-pass-do-the-job-alone) reports `LOOP-018D`. The [continuous bound](https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition) covers every last strength on 8,448 stored inputs. The comparison on 64 two-digit pairs used eight related views per pair. The last-only mixture, switch and aligned clean average made 434, 453 and 512 correct A/B choices respectively. The comparison is retrospective. It does not test a general ability to improve on new questions.
+
+## Can the common prediction change its mind?
+
+[Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#when-can-a-different-choice-win) reports `LOOP-018E`. On 64 of 64 main pairs the larger geometric mean of the two aligned clean probabilities exceeded one half. On 7 of 32 fitting pairs both geometric means were below one half. The [interval calculation](https://github.com/LocalSymmetry/gnomon-public/blob/main/results/loop-composition/code/common_choice.py) uses the unedited margins. It tests feasibility without labels. It checks correctness separately.

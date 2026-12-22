@@ -1629,7 +1629,7 @@ BOOK_JS = """// Hidden Information · Gnomon Static Book UX (KaTeX, Theme/Font, 
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.13},
+  edition   = {2nd, revision 2.1.14},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -1640,7 +1640,7 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.13"
+version: "2.1.14"
 date-released: "2026-12-22"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:

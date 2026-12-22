@@ -30,11 +30,12 @@ The source digests identify the specific analysis outputs used to prepare these 
 
 [Open the notebook](https://localsymmetry.github.io/hidden-information-book/labs/loop-returns.html) or [start with Figure 18.3](https://localsymmetry.github.io/hidden-information-book/ch18.html#fig-signed_writes). The model is [ByteDance/Ouro-1.4B](https://huggingface.co/ByteDance/Ouro-1.4B/tree/574fa66cb8bf5abdc979642d01cf2b79b16bfab1). Each pass runs all 24 blocks. The two answer tokens contain a leading space.
 
-Run `python3 -B labs/recordings/check_ouro.py`. The script reads `ouro.json` and checks four calculations.
+Run `python3 -B labs/recordings/check_ouro.py`. The script reads `ouro.json` and checks five calculations.
 
 - Multiply each signed read by its response to a unit write at that position. Add across each row. The first row reverses the sign of its last token. The reset table describes a separate edit after normalization.
 - Compare four complete runs on 32 groups of four. Each run supplies the final margins and the common full loss $-(\log P_A+\log P_B)/2$. The stepwise bound and the result with one key use the same runs.
 - At each of 17 final strengths, reconstruct the mixture that preserves the share of A. The half-strength example still favors the wrong letter.
 - Check the signs of all 160 intervals for the refitted loop against last only. On the 64 main groups, use the stored margins to count the forced choices of five methods. Each group repeats the four presentations with B printed first.
+- From the aligned unedited margins, compute the geometric means before using the answer key. Check which common choices could change while protecting both orientations. The test uses 32 fitting groups and 64 main groups.
 
 The compact record uses midpoints for the plots. The [public research record](https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition) includes `code/book_export.py`, integer bounds for the whole final interval and a CPU replay that fits the controller from endpoint probabilities. The checks start with recorded measurements. The 512 views share 64 underlying questions.

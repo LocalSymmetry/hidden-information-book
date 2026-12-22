@@ -547,6 +547,26 @@
       }
     },
     {
+      "claim_id": "LOOP-018E",
+      "chapter": 18,
+      "model": "ByteDance/Ouro-1.4B",
+      "model_revision": "574fa66cb8bf5abdc979642d01cf2b79b16bfab1",
+      "section": "ch18.html#when-can-a-different-choice-win",
+      "status": "Retrospective interval check of a common probability distribution against clean conditional loss for every orientation",
+      "source": "labs/recordings/ouro.json",
+      "replay": "labs/recordings/check_ouro.py",
+      "research_record": "https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition",
+      "changeable_common_choices": {
+        "fit": 7,
+        "main": 0
+      },
+      "groups": {
+        "fit": 32,
+        "main": 64
+      },
+      "minimum_log_twice_winning_geometric_mean_main_lower": 0.026988
+    },
+    {
       "claim_id": "ROLE-014E",
       "chapter": 14,
       "model": "Frozen Qwen3-4B",

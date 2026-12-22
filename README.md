@@ -73,7 +73,7 @@ Each part ends with four problems and worked solutions. The [appendix](book/APPE
 
 ## Checking the claims
 
-The [theorem index](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#theorems) links to 44 statements and records what the proofs establish. The [Lean file](formal/ActivationStructure.lean) contains 26 theorem statements. The [build log](formal/ActivationStructure_lean.log) reports the axioms used by 22 declarations.
+The [theorem index](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#theorems) links to 45 statements and records what the proofs establish. The [Lean file](formal/ActivationStructure.lean) contains 26 theorem statements. The [build log](formal/ActivationStructure_lean.log) reports the axioms used by 22 declarations.
 
 Read the [measurements](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#measurements) alongside the [failed predictions](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#failed-predictions). In Chapter 17, for example, one encoder reduced mean token KL by 25.10% at the same byte count. On 500 multiple-choice questions it gained 30 correct answers and lost 48. The [source notes](book/SOURCES.md) and [data file](docs/evidence.json) identify the experiments and their limits.
 

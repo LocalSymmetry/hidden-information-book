@@ -82,6 +82,7 @@ Select a theorem number to read the statement and its assumptions. The short ide
 | [Theorem 18.4](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-4) `READ.4` | **Exact one-channel feasibility with two error tolerances.** Two scalar score rows with a common energy budget. Angular intervals and a bounded scalar fit. |
 | [Theorem 18.5](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-5) `LOOP.5` | **One key across passes.** Add the changes in mean aligned margin before taking the absolute value. One independently reversible key per group, fixed across the runs. |
 | [Theorem 18.6](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-6) `LOOP.6` | **When the endpoint mixture wins.** On a fixed incoming state, negative curvature of reciprocal answer mass in the conditional share lets a probability mixture improve both full losses at fixed odds. |
+| [Theorem 18.7](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-7) `LOOP.7` | **Room to change the winner.** A common distribution must cover the geometric mean for each answer. The remaining mass gives a sharp test for a different winner. |
 
 ## VI · What a cache must keep
 

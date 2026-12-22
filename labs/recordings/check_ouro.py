@@ -93,6 +93,24 @@ def check_chord(data):
             print("Half strength, share, mass before / after, full weight", q, m, mass, weight)
 
 
+def check_winner(data):
+    fit = data["composition"]
+    rows = fit["runs"][0]["margin"]
+    for name, blocks in [
+        ("fit", [rows[i:i+4] for i in range(0, len(rows), 4)]),
+        ("main", [r["clean"] for r in data["decisions"]["main"]])
+    ]:
+        gaps = []
+        for row in blocks:
+            aligned = [x * fit["align"][i % 4] for i, x in enumerate(row)]
+            winner = 1 if fmean(aligned) > 0 else -1
+            gaps.append(log(2) - fmean(phi(x) - winner*x/2 for x in aligned))
+        assert sum(gap < 0 for gap in gaps) == (7 if name == "fit" else 0)
+        if name == "main":
+            assert min(gaps) > 0.026988
+        print(name, "groups admitting another strict winner", sum(gap < 0 for gap in gaps))
+
+
 def check_choices(data):
     sets = data["decisions"]
     for key, figures in dict(fit=(17, 32), reserve=(29, 32), main=(43, 64),
@@ -124,5 +142,5 @@ def check_choices(data):
 if __name__ == "__main__":
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name("ouro.json")
     record = json.loads(path.read_bytes())
-    for test in (check_response, check_runs, check_chord, check_choices):
+    for test in (check_response, check_runs, check_chord, check_winner, check_choices):
         test(record)

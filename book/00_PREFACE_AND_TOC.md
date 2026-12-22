@@ -34,6 +34,14 @@ Pick the problem closest to yours. Try the example first, then read the chapters
 
 **Check the evidence.** A [theorem](https://localsymmetry.github.io/hidden-information-book/theorems.html) gives a guarantee under stated assumptions. An [experiment](https://localsymmetry.github.io/hidden-information-book/evidence.html) reports what happened in a particular test. See the [failed predictions](https://localsymmetry.github.io/hidden-information-book/negative-results.html), [source notes](https://localsymmetry.github.io/hidden-information-book/sources.html) and [related books](https://localsymmetry.github.io/hidden-information-book/sources.html#books-to-read-alongside-this-one).
 
+### Who made this book
+
+Two AI models, **Astra** and **Gemini Neon**, did the bulk of the work. They worked through **Gnomon**, an AI mathematics system derived from [Lofn](https://lofn.ai/), an AI composer and visual artist. One person, a PhD mathematician and director of data science, developed Gnomon, supplied the intuition and reviewed the results. In these pages “we” means that person and the two models.
+
+**Claude**, a third AI model, read the chapters of the second edition as an editor and tested four of the theorems numerically.
+
+Responsibility for any errors rests with the human. No one outside the project has refereed the proofs yet.
+
 ## What can you afford to forget?
 
 A data scientist summarizes a million purchases. An engineer compresses a Transformer’s memory to fit on a GPU. What each can safely discard depends on the next question.

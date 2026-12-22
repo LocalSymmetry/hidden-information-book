@@ -80,6 +80,8 @@ Select a theorem number to read the statement and its assumptions. The short ide
 | [Theorem 18.2](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-2) `U.L4` | The chapter compares the information in an extra observation with the cost of another step. The four optimal depths in Lab H apply to its specified risk and finite horizon. |
 | [Theorem 18.3](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-3) `READ.3` | **Best worst-reader relative error at fixed width.** Two readers, no simultaneous power cap. Two-criterion fair PCA. |
 | [Theorem 18.4](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-4) `READ.4` | **Exact one-channel feasibility with two error tolerances.** Two scalar score rows with a common energy budget. Angular intervals and a bounded scalar fit. |
+| [Theorem 18.5](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-5) `LOOP.5` | **One key across passes.** Add the changes in mean aligned margin before taking the absolute value. One independently reversible key per group, fixed across the runs. |
+| [Theorem 18.6](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-6) `LOOP.6` | **When the endpoint mixture wins.** On a fixed incoming state, negative curvature of reciprocal answer mass in the conditional share lets a probability mixture improve both full losses at fixed odds. |
 
 ## VI · What a cache must keep
 

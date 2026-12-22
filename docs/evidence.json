@@ -446,6 +446,107 @@
       }
     },
     {
+      "claim_id": "LOOP-018C",
+      "chapter": 18,
+      "model": "ByteDance/Ouro-1.4B",
+      "model_revision": "574fa66cb8bf5abdc979642d01cf2b79b16bfab1",
+      "source": "labs/recordings/ouro.json",
+      "replay": "labs/recordings/check_ouro.py",
+      "research_record": "https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition",
+      "section": "ch18.html#what-should-we-measure-on-each-pass",
+      "status": "Retrospective measurements and a finite comparison from saved coefficients",
+      "passes": 4,
+      "tokens": 18,
+      "first_pass": {
+        "last_token": -0.01507,
+        "all_positions": 0.0435
+      },
+      "fit_pairs": 32,
+      "views_per_pair": 4,
+      "paths": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          0.5
+        ]
+      ],
+      "worst_full_nats_per_view_times_1e6": {
+        "stepwise_bounds": [
+          74.26,
+          74.43
+        ],
+        "one_key_bounds": [
+          -609.96,
+          -609.78
+        ]
+      },
+      "reset_probe": {
+        "interventions": 1024,
+        "letter_flips": 2,
+        "linear_widths_including_current_pair": [
+          2,
+          4,
+          4,
+          2
+        ]
+      }
+    },
+    {
+      "claim_id": "LOOP-018D",
+      "chapter": 18,
+      "model": "ByteDance/Ouro-1.4B",
+      "model_revision": "574fa66cb8bf5abdc979642d01cf2b79b16bfab1",
+      "source": "labs/recordings/ouro.json",
+      "replay": "labs/recordings/check_ouro.py",
+      "research_record": "https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition",
+      "section": "ch18.html#can-the-last-pass-do-the-job-alone",
+      "status": "Final-strength interval bound on stored inputs and retrospective group decisions",
+      "recorded_inputs": 8448,
+      "outside_tokens": 49150,
+      "upper_bound_absolute_bend_plus_squared_slope": 0.207901,
+      "main": {
+        "pairs": 64,
+        "views_per_pair": 8,
+        "switched_pairs": 43,
+        "correct_forced_choices": {
+          "clean": 297,
+          "last_only": 434,
+          "loop_against_clean": 444,
+          "switch": 453,
+          "aligned_clean_average": 512
+        }
+      },
+      "switches": {
+        "wording": {
+          "selected": 0,
+          "pairs": 16
+        },
+        "three_digit": {
+          "selected": 3,
+          "pairs": 16
+        }
+      }
+    },
+    {
       "claim_id": "ROLE-014E",
       "chapter": 14,
       "model": "Frozen Qwen3-4B",

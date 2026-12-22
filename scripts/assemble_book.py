@@ -9,6 +9,7 @@ from activation_reference import markdown_reference
 from interactive_figures import FIGURES as INTERACTIVE
 from reading_nav import heading_id
 from river_table import markdown_river
+from loop_figures import signed_markdown, chord_markdown
 from svg_figures import FIGURES
 
 BOOK = Path(__file__).resolve().parents[1] / "book"
@@ -29,6 +30,10 @@ def figure(match: re.Match) -> str:
     label = f'<a id="figure-{key}"></a>\n\n**[Figure {fig.number} · {fig.question}]({url})**'
     image = f"![{description}](figures/{key}.png)"
     caption = caption.replace("$", r"\$")
+    if key in {"signed_writes", "probability_chord"}:
+        rows = signed_markdown() if key == "signed_writes" else chord_markdown()
+        return (f"{label}\n\n{image}\n\n{caption}\n\n<details>\n"
+                f"<summary>Read the measurements as text</summary>\n\n{rows}\n\n</details>")
     if key == "activation_reference":
         return (
             f"{label}\n\n{image}\n\n{caption}\n\n<details>\n"

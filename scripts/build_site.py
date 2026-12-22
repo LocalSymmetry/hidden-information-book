@@ -772,6 +772,9 @@ def render_page(
         figure_assets += '\n  <link rel="stylesheet" href="assets/visual_tables.css">'
     if 'data-visual=' in body_html:
         figure_assets += '\n  <script defer src="assets/visual_tables.js"></script>'
+    if 'class="loop-example"' in body_html:
+        figure_assets += '\n  <link rel="stylesheet" href="assets/loop_figures.css">'
+        figure_assets += '\n  <script defer src="assets/loop_figures.js"></script>'
     if 'data-experiment="' in body_html:
         figure_assets += '\n  <script defer src="assets/figures.js"></script>'
     if active_slug.startswith(("ch", "guide", "glossary")):
@@ -1626,7 +1629,7 @@ BOOK_JS = """// Hidden Information · Gnomon Static Book UX (KaTeX, Theme/Font, 
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.12},
+  edition   = {2nd, revision 2.1.13},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -1637,8 +1640,8 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.12"
-date-released: "2026-12-20"
+version: "2.1.13"
+date-released: "2026-12-22"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:
   - hidden information
@@ -1657,10 +1660,11 @@ def main() -> None:
     (SITE_DIR / ".nojekyll").write_text("", encoding="utf-8", newline="\n")
     (ASSETS_DIR / "style.css").write_text(STYLE_CSS, encoding="utf-8", newline="\n")
     (ASSETS_DIR / "book.js").write_text(BOOK_JS, encoding="utf-8", newline="\n")
-    for filename in ("preface.css", "preface.js", "figures.css", "figures.js", "visual_tables.css", "visual_tables.js", "labs.css", "guides.css", "guides.js"):
+    for filename in ("preface.css", "preface.js", "figures.css", "figures.js", "visual_tables.css", "visual_tables.js", "loop_figures.css", "loop_figures.js", "labs.css", "guides.css", "guides.js"):
         shutil.copyfile(ROOT / "scripts" / filename, ASSETS_DIR / filename)
     lab_dir = SITE_DIR / "labs"
     lab_dir.mkdir(exist_ok=True)
+    shutil.copyfile(ROOT / "labs" / "recordings" / "loop-returns.html", lab_dir / "loop-returns.html")
     shutil.copyfile(ROOT / "labs" / "recordings" / "feature-role.html", lab_dir / "feature-role.html")
     shutil.copyfile(ROOT / "labs" / "decoder_bridge" / "decoder-bridge.html", lab_dir / "decoder-bridge.html")
     shutil.copyfile(ROOT / "labs" / "boundary" / "one-division.html", lab_dir / "one-division.html")
@@ -1785,6 +1789,11 @@ def main() -> None:
     <h3><a href="ch18.html#what-must-stay-available-until-the-sign-arrives">Chapter 18 · Before the sign arrives</a></h3>
     <p><a href="ch18.html#fig-signs">Borrow the keys, the values or both.</a>
     Which change survives when the decoder must be ready to add or subtract?</p>
+
+    <h3><a href="ch18.html#what-should-we-measure-on-each-pass">Chapter 18 · What survives two resets?</a></h3>
+    <p><a href="labs/loop-returns.html">Put both probabilities back on passes two and three.</a>
+    Can you tell which answer Ouro will give on pass four? Then
+    <a href="ch18.html#fig-signed_writes">read the response of every token</a>.</p>
 
     <h2 id="cite">Cite This Book</h2>
     <div class="code-wrap">
@@ -2023,6 +2032,7 @@ def main() -> None:
     (SITE_DIR / "feature-roles.html").write_bytes(role_page.encode())
     search_docs.extend([
         dict(slug="feature-roles.html", title="Which part of the answer?", subtitle="Qwen · full study", text=strip_plain_text(detail)),
+        dict(slug="labs/loop-returns.html", title="What comes back on the next pass?", subtitle="Ouro · four recorded passes", text="J-space, shared LoRA, signed responses, resets, one answer key, endpoint mixtures and the aligned clean average."),
         dict(slug="labs/feature-role.html", title="What did the neuron change?", subtitle="Recorded drawer experiment", text="Qwen whitespace, spelling, letter identity and a four-row matching exercise.")
     ])
 
@@ -2032,6 +2042,7 @@ def main() -> None:
         "Qwen and the four-row problem": "qwen.json",
         "Three finite commands": "cube.json",
         "Glimmer before the sign": "glimmer.json",
+        "Ouro in four passes": "ouro.json",
     }
     intro, *sections = records.split("\n## ")
     record_html = md_to_html(intro)
@@ -2042,7 +2053,7 @@ def main() -> None:
         values = html.escape((notes / filename).read_text(encoding="utf8"))
         record_html += (f'<details><summary>Inspect {filename}</summary>'
                         f'<pre><code>{values}</code></pre></details>')
-    record_page = render_page(title="Recorded experiments", meta_desc="Qwen, finite commands and Glimmer",
+    record_page = render_page(title="Recorded experiments", meta_desc="Qwen, finite commands, Glimmer and Ouro",
         active_slug="records.html", chapters=chapters, problem_sets=problem_sets, body_html=record_html,
         prev_link=("ch14.html#where-was-the-letter", "Chapter 14"), next_link=("evidence.html", "Evidence ledger"), kicker="Data notes")
     (SITE_DIR / "records.html").write_bytes(record_page.encode())

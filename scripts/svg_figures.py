@@ -2,6 +2,7 @@
 from typing import NamedTuple
 
 from river_table import river_table
+from loop_figures import signed_writes, probability_chord
 from activation_reference import activation_reference
 from activation_atlas import activation_atlas, geometry_key
 from comparison_plates import (turn_triangles, box_grid, shear_paths, message_trees,
@@ -341,6 +342,18 @@ FIGURES = {
         "18.1", "Does the eighth observation help?", risk(),
         "From seven to eight passes, estimation error falls from 0.1472 to 0.1269. "
         "Drift more than offsets the gain. Total risk rises from 0.1704 to 0.1794."),
+    "signed_writes": Diagram(
+        "18.3", "Which tokens move the final answer?", signed_writes(),
+        "On pass one the last token contributes −0.01507 to the margin derivative. "
+        "Adding all eighteen positions gives +0.04350. The two signs disagree.",
+        setup="Four passes across eighteen tokens. The first row has both signs. On the last pass "
+              "only the answer position has a nonzero contribution."),
+    "probability_chord": Diagram(
+        "18.4", "Can we keep the odds and raise both probabilities?", probability_chord(),
+        "The line joins the two endpoint predictions. At the same share of A, the lower point "
+        "has greater answer mass. Both predictions still prefer A. The correct letter is B.",
+        setup="The reciprocal of the answer mass lies above the endpoint chord at each of the "
+              "fifteen interior settings. At half strength the mixture saves 0.002096 nats."),
     "fig08_kv_axes": Diagram(
         "19.1", "When can two cache slots answer as one?", merge(),
         "With equal projected keys, a mass of 2 at value 10 and a mass of 3 at value 20 "

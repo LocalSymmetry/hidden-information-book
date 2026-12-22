@@ -142,6 +142,25 @@ def audit(reader, path):
     )
     print("PASS sidebar, theme, fonts, cross-directory lab links, data download", flush=True)
 
+    visit("ch18.html#fig-signed_writes")
+    at("fig-signed_writes")
+    assert frame.locator(".lw-cell").count() == 72
+    assert frame.locator(".lw-total").first.inner_text() == "+0.04350"
+    frame.locator(".lw-head select").select_option("1")
+    assert frame.locator(".lw-total").first.inner_text() == "−0.01513"
+    frame.locator('[data-site="17"]').press("ArrowRight")
+    assert frame.locator('[data-site="35"]').get_attribute("aria-pressed") == "true"
+    frame.locator(".lc-control input").press("End")
+    assert frame.locator('[data-knot="gain"]').inner_text() == "0.000000 nats"
+    frame.locator('a[href="labs/loop-returns.html#memory"]').first.click()
+    ready("labs/loop-returns.html")
+    at("memory")
+    assert frame.locator("#jboard button").count() == 72
+    frame.locator('a[href^="../ch18.html"]').first.click()
+    ready("ch18.html")
+    at("what-should-we-measure-on-each-pass")
+    print("PASS signed measurements, endpoint chord and standalone Ouro notebook", flush=True)
+
     pages = sorted(f.relative_to(SITE).as_posix() for f in SITE.rglob("*.html"))
     total = Counter()
     assert pages == reader.evaluate("Object.keys(data.pages).sort()")
@@ -163,7 +182,7 @@ def audit(reader, path):
             counts,
         )
         total.update(counts)
-    assert total["figures"] == 39 and total["lookups"] == 122 and total["math"] > 5000, total
+    assert total["figures"] == 41 and total["lookups"] == 122 and total["math"] > 5000, total
     assert not errors and requests == [url], (errors, requests[:8])
     print(
         "PASS",

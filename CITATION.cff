@@ -3,8 +3,8 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.12"
-date-released: "2026-12-20"
+version: "2.1.13"
+date-released: "2026-12-22"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:
   - hidden information

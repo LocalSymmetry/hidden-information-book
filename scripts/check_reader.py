@@ -61,7 +61,7 @@ def check_manuscript(full, pages, idx):
     assert len(chapters) == 21
     all_ids = [id_ for ch in chapters.values() for id_ in ch.ids]
     theorem_ids = [id_ for id_ in all_ids if re.fullmatch(r"theorem-\d+-\d+", id_)]
-    assert len(theorem_ids) == len(set(theorem_ids)) == 42
+    assert len(theorem_ids) == len(set(theorem_ids)) == 44
     cited = {urlsplit(link).fragment for link in pages[SITE / "theorems.html"].paths}
     assert set(theorem_ids) == {s for s in cited if s.startswith("theorem-")}
     assert set(theorem_ids) <= set(anchors)
@@ -70,8 +70,8 @@ def check_manuscript(full, pages, idx):
     assert set(labs) <= set(anchors) and full.count("```python") == 9
 
     figures = [e for e in idx if "#fig-" in e["slug"]]
-    assert len(figures) == 39
-    assert sum(e["subtitle"] == "Interactive figure" for e in figures) == 19
+    assert len(figures) == 41
+    assert sum(e["subtitle"] == "Interactive figure" for e in figures) == 21
     assert all(any(s.startswith("fig-") for s in ch.ids) for ch in chapters.values())
     targets = [href for href in pages[SITE / "figures.html"].paths if "#fig-" in href]
     assert targets[1:] == [e["slug"] for e in figures]
@@ -90,7 +90,7 @@ def check_manuscript(full, pages, idx):
         assert not re.search(r"\u2014|&mdash;|&#(?:8212|x2014);", f.read_text(encoding="utf8"), re.I), (
             f.name
         )
-    print("21 illustrated chapters, 39 figures, 42 theorems, 9 labs and 24 problems checked")
+    print("21 illustrated chapters, 41 figures, 44 theorems, 9 labs and 24 problems checked")
 
 
 def check():
@@ -131,7 +131,7 @@ def check():
     assert sum(1 for _ in SITE.glob("guide[0-9][0-9].html")) == 21
     check_manuscript(full, pages, idx)
     claims = json.loads((SITE / "evidence.json").read_bytes())["claims"]
-    assert len(claims) == len({c["claim_id"] for c in claims}) == 19
+    assert len(claims) == len({c["claim_id"] for c in claims}) == 21
     for c in claims:
         assert c["claim_id"] in full and c["status"].strip(), c["claim_id"]
         assert c["section"].startswith(f"ch{int(c['chapter']):02d}.html#")

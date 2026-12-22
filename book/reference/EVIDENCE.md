@@ -101,3 +101,11 @@ The two-sided paired Wilcoxon tests use 24 document losses. A baseline check rec
 ## Two answers from the same cache
 
 [Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#what-must-stay-available-until-the-sign-arrives) reports `SIGN-018B`. On the fresh addition families, borrowed values produced both target answers in 105/144 cases, compared with 41/144 for a joint key and value edit. The second expression was supplied. [Inspect the original pairs and the scoring rule](https://localsymmetry.github.io/hidden-information-book/records.html#glimmer-before-the-sign).
+
+## Can two writes cancel?
+
+[Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#what-should-we-measure-on-each-pass) reports `LOOP-018C`. For Ouro-1.4B on 16 versus 25, the final position's contribution on pass one was −0.01507. The full pass gave +0.04350. In a separate finite comparison on 32 fitting pairs the sum of the worst full-loss changes was about +74.4 millionths of a nat per view. Holding the answer key fixed through all four runs gave −609.9. The [record](https://localsymmetry.github.io/hidden-information-book/records.html#ouro-in-four-passes) distinguishes the local derivative, the finite changes and the normalized-exit resets.
+
+## How good was the last pass alone?
+
+[Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#can-the-last-pass-do-the-job-alone) reports `LOOP-018D`. The [continuous bound](https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition) covers every last strength on 8,448 stored inputs. The comparison on 64 two-digit pairs used eight related views per pair. The last-only mixture, switch and aligned clean average made 434, 453 and 512 correct A/B choices respectively. The comparison is retrospective. It does not test a general ability to improve on new questions.

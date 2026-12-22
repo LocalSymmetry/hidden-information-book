@@ -1246,6 +1246,8 @@ One key can affect many token predictions. A weight in a looped network can affe
 
 [Sources and contributions](#sources-and-contributions-for-chapter-18)
 
+If a model reads its own work, a small change can reach the answer more than once. Begin with a rounding error, or go straight to [the eighteen tokens that reverse a sign](#what-should-we-measure-on-each-pass).
+
 ### What happens to a rounding error on the second pass?
 
 Run the same update twice, starting at $h_0=0$.
@@ -1599,11 +1601,197 @@ We then replaced the inner addition by multiplication. On two-digit factors the 
 
 [Check the recorded pairs](https://localsymmetry.github.io/hidden-information-book/records.html#glimmer-before-the-sign). The first pair gives a test for any proposed summary of this cache. A summary that answers $546-189$ correctly can still fail on $546+189$. For example, storing only the difference 357 leaves the same record for $500-143$. Yet the sums are 735 and 643. At the moment the cache is compressed, which questions are still possible?
 
+### What should we measure on each pass?
+
+Glimmer borrowed a value from a second calculation. Suppose the same model has to supply its own second reading. A change early in the calculation can now change the input to the very rule that made it. How would we tell whether that helped?
+
+Try a question you can check by inspection.
+
+> Which number is larger? A: 16 B: 25
+
+Ouro-1.4B read the question four times. Each time it used the same 24 transformer blocks. We added a rank-one adapter at the last down projection. A knob controls the strength of the change on each pass. All four start at half strength. Turn the first knob up a little. Does the final answer move toward A or B?
+
+Find the outlined cell in Figure 18.3. It is the colon just before the answer, on the first pass. Its negative contribution moves the score toward B, the correct answer. Now compare it with the sum for that pass.
+
+<!-- FIG:signed_writes -->
+
+Together the other seventeen positions reverse the sign. A later attention layer can read an earlier position, so its contribution can reach the answer. On pass four there is no such layer left after our change. Only the last column contributes.
+
+#### How to fill in a cell
+
+A rank-one update adds $g_s u(v^\top x_{si})$ to the matrix output at position $i$ on pass $s$. The row $v^\top$ reads a number. The column $u$ says which way to write. The knob $g_s$ sets how strongly to write. This is the simplest case of a low-rank adapter, or LoRA.
+
+Call the edited output $y_{si}$ and the final score $F$. To get one cell, multiply the number read by the effect of a unit write on $F$. The chain rule gives the row sum
+
+$$
+\frac{\partial F}{\partial g_s}
+=\sum_i \underbrace{(v^\top x_{si})}_{\text{read}}\,
+        \underbrace{(u^\top\nabla_{y_{si}}F)}_{\text{response at the end}}.
+$$
+
+This is a use of **J-space**. A Jacobian tells us how a change here affects a specified reading there. Keep the signs of the two factors. A length alone cannot tell us which letter the change favors. With a shared knob, add the four row sums. In this example the derivative of the final A minus B score is $+0.65069$.
+
+That derivative already follows the change through later reads. As a check, we held all 72 writes fixed, measured the response of each later read to each earlier write, then put the feedback back in time order. The slopes agreed within $0.000001$. Adding the two calculations would count the same paths twice.
+
+#### How much did the whole change help?
+
+A derivative tells us what happens near one setting. For a finite change we can run the model again. Each row in the next table is a complete run. A zero turns off the adapter on that pass. The model still runs.
+
+Take the score difference $m=z_A-z_B$, the log odds of A against B. Present the question four ways. In the second view swap the numbers. In the third ask for the smaller number. In the fourth change both. Multiply the margins by $\chi=(1,-1,-1,1)$ before taking their mean. A positive aligned margin now favors the same answer to the original question in every view.
+
+| Which write did we add? | Pass 1 | Pass 2 | Pass 3 | Pass 4 | Change in the final aligned mean |
+|---|---:|---:|---:|---:|---:|
+| Start | 0 | 0 | 0 | 0 | |
+| First | 1 | 0 | 0 | 0 | $+0.008731$ |
+| Third | 1 | 0 | 1 | 0 | $-0.002586$ |
+| Fourth | 1 | 0 | 1 | $1/2$ | $-0.005344$ |
+| **Total for 16 and 25** | | | | | **$+0.000800$** |
+
+The last column uses the final margin every time. Its entries nearly cancel. We rounded each entry and the total separately. Suppose we want a guarantee before looking up the answers. Can we charge for each change as if it went the wrong way?
+
+For this pair, that would require 16 to be the larger number on one run and 25 on the next. **The right answer stays fixed while we turn the knobs.**
+
+#### One answer key for the whole calculation
+
+Let $P_A,P_B$ be the two probabilities in the full vocabulary and $M=P_A+P_B$. A choice between A and B uses the share $q=P_A/M$. A reader who scores the whole vocabulary also cares how much probability went to the other tokens.
+
+For a correct letter of sign $y$ ($+1$ for A, $-1$ for B), put $\phi(m)=\log(2\cosh(m/2))$. The two losses are
+
+$$
+\ell_{\rm pair}=\phi(m)-ym/2,\qquad
+\ell_{\rm full}=\ell_{\rm pair}-\log M.
+$$
+
+The first is the negative log probability of the right letter **given** that a letter in the pair was chosen. The second uses its probability among all tokens.
+
+> **Theorem 18.5 · One key across passes.** Use $G$ equally weighted groups. Within group $g$, the correct signs are $y_{gi}=\tau_g\chi_i$ with one unknown $\tau_g\in\{-1,1\}$ for every run. Each group may choose its orientation independently. Let $d_{jg}$ be the change at step $j$ in the group's mean aligned final margin. Let $C$ be the change in the mean of $\phi(m)$ for pair loss or of $\phi(m)-\log M$ for full loss. The largest possible change in mean loss is
+>
+> $$
+> W=C+\frac{1}{2G}\sum_{g=1}^G\left|\sum_j d_{jg}\right|.
+> $$
+
+<!-- PROOF_START: Why the absolute value comes last -->
+For each view, $q=1/(1+e^{-m})$. Taking the negative logarithm of $q$ or $1-q$ gives the pair loss above. Multiplying the chosen conditional probability by $M$ gives the full loss.
+
+At a fixed key the change in either mean loss is
+
+$$
+C-\frac{1}{2G}\sum_g\tau_g\sum_j d_{jg}.
+$$
+
+The intermediate margins cancel. For each group choose the sign opposite to its total, with either choice at zero. This attains the displayed maximum. If a single answer ties two groups together, combine their signed contributions before taking the absolute value.
+<!-- PROOF_END -->
+
+On 32 fitting pairs we first added three separate worst cases. The upper bound for the change in mean full loss was about **+74.4 millionths of a nat** per view. Keeping the same key gave **−609.9 millionths**. A negative worst case means the mean loss fell for every compatible key. It says nothing about whether every choice was correct.
+
+<!-- PROOF_START: Try it with one bit of memory -->
+Suppose you remember only that the first increment for 16 and 25 was at least $1/400$. When the next is at most $-1/400$, how much can you subtract from the separate bound?
+
+For opposite signs, $|a|+|b|-|a+b|=2\min(|a|,|b|)$. Even if we charge the last change separately, we can subtract at least $1/(400G)$. For $G=32$ that is 78.125 millionths. The one bit settles the sign of the bound in this example. It saves memory in the proof. We still had to obtain the measurements.
+<!-- PROOF_END -->
+
+#### If we put the probabilities back, what survives?
+
+Now try a different intervention. On the question with B 89 and A 91, reduce the probability of both letters after pass one, keeping their odds fixed. At each of the next two exits, adjust the last hidden vector until the two probabilities agree with the clean values to five decimal places. Leave pass four alone.
+
+[Run the two resets](https://localsymmetry.github.io/hidden-information-book/labs/loop-returns.html#memory). The clean final margin is $-0.002681$. The changed margin is $+0.000256$. Both are near ties. Across 256 prompts and four interventions per prompt there were only two flips. One suffices to rule out a predictor given just the prompt and the two restored pairs at that precision.
+
+To look for what crossed the gap, record two readings $y=(m,D)$, where $D$ is the log sum of the other tokens' exponentiated logits relative to the midpoint of the two answer logits. Together $m,D$ determine both probabilities. At each normalized exit make two independent small changes at the last position. Put the changes down the columns and the later readings down the rows of a table.
+
+[Read the response table](https://localsymmetry.github.io/hidden-information-book/labs/loop-returns.html#returnTable). On this question the derivative of the final margin with respect to $D$ at exit one was $0.02609$. With both resets it was still $0.01234$. The hidden state can carry information that the two readings miss.
+
+<!-- PROOF_START: How to read through two resets -->
+Let $S_{ts}$ be the two by two block of derivatives of reading $t$ with respect to the two pulses at $s$, with later pulses held fixed. Assume each local block $S_{ss}$ is invertible. Put $T_{ts}=S_{ts}S_{ss}^{-1}$. This expresses the pulse in units of the local readings.
+
+For the sequence $v$ of local changes, $\delta y=Tv$. The matrix $T$ is lower triangular in blocks with identity blocks on the diagonal. Write $B=I-T^{-1}$. Then
+
+$$
+\delta y_t=v_t+\sum_{s<t} B_{ts}\,\delta y_s.
+$$
+
+Hold $\delta y_2$ and $\delta y_3$ at zero by adjusting the pulses at those exits, and set $v_4=0$. What remains at exit four is $B_{41}\delta y_1$. On the 256 recorded linear response tables, predicting every future reading under arbitrary pulses required 2, 4, 4 and 2 stored scalars after the respective exits, including the current readings. The [illustrated note](https://github.com/LocalSymmetry/gnomon-public/blob/main/results/loop-composition/paper/Composition.pdf) gives the rank calculation. A prediction of just one final score can need less.
+<!-- PROOF_END -->
+
+### Can the last pass do the job alone?
+
+Give the last pass a fair chance. Fix the state that reaches the final write. We can run the output calculation once with that write off and once with it fully on. Could a mixture of the two predictions do better than a write at half strength?
+
+Ask for the smaller number, B 41 or A 48. At half strength the model gives A a 50.99% share among the two letters. It prefers the wrong one. Keep that share fixed and try to put more probability on **both** letters.
+
+<!-- FIG:probability_chord -->
+
+The horizontal coordinate is the share $q$. The vertical coordinate is reciprocal mass $H=1/M$. Lower is better at the same share. At half strength the two letters get 52.08% of the full probability. The mixture gives them 52.19%. That saves about 0.002096 nats of full loss whichever letter is correct. The choice is still wrong.
+
+#### Why draw the reciprocal?
+
+Mix the two complete probability vectors with weight $\lambda$ on the fully enabled write. Given that we got A or B, the chance that the draw came from that endpoint is
+
+$$
+t=\frac{\lambda M_1}{(1-\lambda)M_0+\lambda M_1}.
+$$
+
+Substitute the mixed probabilities. The point on the graph is exactly
+
+$$
+(q,H)=(1-t)(q_0,H_0)+t(q_1,H_1).
+$$
+
+That is a straight line. Aiming for an intermediate share, use $t=(q-q_0)/(q_1-q_0)$, then set $\lambda=tM_0/((1-t)M_1+tM_0)$. In the example the weight is about 49.82%. We mixed probabilities before taking logarithms.
+
+> **Theorem 18.6 · When the endpoint mixture wins.** On one fixed incoming state, let the logits vary twice continuously differentiably with the last strength on $[0,1]$, with nonzero margin derivative throughout. Set $r_j=z_j-(z_A+z_B)/2$. Regard each $r_j$ as a function of $m$. If
+>
+> $$
+> \sum_j P_j\left(r_{j,mm}+r_{j,m}^2-\frac14\right)<0
+> $$
+>
+> throughout, every interior strength has an endpoint mixture with the same A/B odds and strictly more probability on each answer.
+
+<!-- PROOF_START: Differentiate the curve twice -->
+Put $L=\log\sum_j e^{r_j}$. Then $\log H=L-\phi(m)$ and $q=1/(1+e^{-m})$. We have $\phi_m=q-1/2$, $\phi_{mm}=q_m$ and $q_{mm}/q_m=1-2q$. Differentiation gives
+
+$$
+\frac{H_{qq}q_m^2}{H}=L_{mm}+L_m^2-\frac14
+=\sum_j P_j\left(r_{j,mm}+r_{j,m}^2-\frac14\right).
+$$
+
+The last equality follows by differentiating $e^L=\sum_j e^{r_j}$ twice. The answer terms vanish because their relative logits are $m/2$ and $-m/2$. The hypothesis makes $H$ strictly concave in $q$. Its chord lies strictly below it between the endpoints. At the same $q$, a lower $H$ increases both $q/H$ and $(1-q)/H$.
+
+Try the three relative logits $(m/2,-m/2,m)$. The third term makes the curvature positive. Here the straight line lies above the curve. Rank one by itself gives no guarantee.
+<!-- PROOF_END -->
+
+For the 8,448 recorded inputs to this last write, we bounded $|r_{j,mm}|+r_{j,m}^2$ by less than $0.207901$ for every one of the 49,150 outside tokens. That is below $1/4$ on the whole final interval. The calculation starts from coefficients derived from rounded states. Varying the earlier writes continuously would change those states. A bound over that larger set remains open.
+
+#### The control that won
+
+Now let both methods mix their final predictions. The first writes only at the end. The second can also write on passes one and three. Fit both against the unedited model. Then try fitting the second method directly against the stored last-only plan. Switch a whole pair over only if both mean losses improve for either orientation. Otherwise keep the last-only plan.
+
+We printed each group of four views a second time with B first. That gave eight views of each of 64 pairs. The switch used the early writes on 43 pairs.
+
+| Method | Correct A/B choices in 512 views |
+|---|---:|
+| Unedited | 297 |
+| Last write only | 434 |
+| Early writes fitted against the unedited model | 444 |
+| Switch after fitting against the last-only plan | 453 |
+| Average the eight aligned unedited margins | **512** |
+
+Why is the last row a fair test? The switch already saw all eight views. Give the unedited model the same information. Put $x_i=\chi_i m_i$, average the $x_i$, then return $\chi_i\bar x$ as the margin for view $i$. Keep each view's original answer mass and all outside probabilities. Under either answer key the linear terms in the mean loss stay the same. Both mean losses change by
+
+$$
+\phi(\bar x)-\operatorname{mean}_i\phi(x_i)\le 0
+$$
+
+by convexity. There is no guarantee that $\bar x$ has the right sign. Here it did on all 64 pairs.
+
+[Inspect the 64 decisions](https://localsymmetry.github.io/hidden-information-book/labs/loop-returns.html#switchTest). The switch used the loop on **none of 16** pairs with different wording and **3 of 16** three-digit pairs. It also had to evaluate both paths. If the eight versions are available, the clean average is the method to beat. If we have only one question, we still need to find out whether the model can produce the useful second reading itself.
+
+The two resets give us a question to carry into the next chapter. Two states agree on everything we have read so far. Which future question might still tell them apart?
+
 [Chapter 19](https://localsymmetry.github.io/hidden-information-book/ch19.html#what-can-a-future-query-see) asks that question about the queries a transformer can send to its stored keys and values.
 
 #### Sources and contributions for Chapter 18
 
-**What we contribute.** The chapter gives an alternating two-table construction with a shared index stream, a collision example and a table-swap diagnostic. It derives a finite stopping threshold in an explicit drift model and translates two-reader compression into a width calculation and a one-channel test with gain and energy limits. The project reports comparisons against fitted tied tables and a reasoning test that missed its target.
+**What we contribute.** The chapter gives an alternating two-table construction with a shared index stream, a collision example and a table-swap diagnostic. It derives a finite stopping threshold in an explicit drift model and translates two-reader compression into a width calculation and a one-channel test with gain and energy limits. The project reports comparisons against fitted tied tables and a reasoning test that missed its target. Theorems 18.5 and 18.6 derive a signed comparison across runs and a curvature test for mixing two output distributions.
 
 ##### Earlier and related work
 
@@ -1615,8 +1803,11 @@ We then replaced the inner addition by multiplication. On two-digit factors the 
 - [Uthaipon Tantipongpipat, Samira Samadi, Mohit Singh, Jamie H. Morgenstern and Santosh Vempala (2019), Multi-Criteria Dimensionality Reduction with Applications to Fairness](https://papers.nips.cc/paper_files/paper/2019/hash/2201611d7a08ffda97e3e8c6b667a1bc-Abstract.html). The exact two-group fair PCA result precedes 18.3. The normalized reader objectives are captured-variance criteria on two positive semidefinite matrices.
 - [Junhui Shen, Aaron Davis, Ding Lu and Zhaojun Bai (2026), Fair principal component analysis via eigenvalue optimization](https://doi.org/10.1007/s10543-026-01109-9). The published version of the linked 2025 preprint gives the eigenvalue optimization approach to two-group fair PCA. Chapter 18 applies the two-criterion method to squared relative map errors.
 
+- [Hu et al. (2021)](https://arxiv.org/abs/2106.09685) introduced low-rank adaptation. [Gurnee et al. (2026)](https://arxiv.org/abs/2607.15495) develop J-space. [Wang et al. (2026)](https://arxiv.org/abs/2610.10623) study cross-loop interactions. [Gahlot (2026)](https://doi.org/10.5281/zenodo.24660822) compares looped adapters with strong alternatives. Here we ask what measurements suffice for two loss guarantees.
+
 ##### Project records
 
+- [LocalSymmetry, What comes back on the next pass?](https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition) gives the signed measurements, the stored response tables and checks of the finite comparisons. [Ouro in four passes](https://localsymmetry.github.io/hidden-information-book/records.html#ouro-in-four-passes) has a short replay.
 - [Glimmer with a delayed sign](https://localsymmetry.github.io/hidden-information-book/records.html#glimmer-before-the-sign). The 144 paired outputs cover 24 related families. The edit uses a second expression supplied by the experimenter.
 
 - [LocalSymmetry / Gnomon Research Series (2026), Hidden Information, public evidence register](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/docs/evidence.json). LOOP-PQ4-27B-006 records file sizes, the 64-page packing audit, KL ratios against tied rounding, and the held-out loss comparison with a fitted tied table over 24 blocks. The 17-weight witness is a separate calculation.

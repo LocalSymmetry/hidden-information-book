@@ -74,6 +74,10 @@ At the reported setting $\alpha=1$, `PQ4_MARGINAL` had 1.0165 times the KL of `T
 
 At 16× compression of the middle region, the combined fit in [Chapter 20](https://localsymmetry.github.io/hidden-information-book/ch20.html#what-did-the-comparisons-show) beat PA-AM on 21 of 24 documents. Against a method that also froze the values but selected by RMS, it won on 13 of 24 documents. The two-sided Wilcoxon test gave $p=0.143$ for that comparison. The evidence isolates the contribution of the selection rule less clearly than the first comparison suggests.
 
+### N14 · A loop that lost to the unedited model
+
+On the [64 two-digit pairs in Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#the-control-that-won), a rule that could switch to early writes beat a last-only adapter by 19 choices. Both methods saw eight versions of each question. Simply aligning the eight unedited margins and averaging them beat the switch by 59 choices. The switch selected the loop on 43 of 64 pairs, then on none of 16 pairs with different wording. A reduction in worst-case loss against one fitted plan leaves open how good an inexpensive output rule can be.
+
 ## Seven counterexamples to try
 
 | Claim to test | A case to compute |

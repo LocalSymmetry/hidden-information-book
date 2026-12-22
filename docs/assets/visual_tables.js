@@ -375,6 +375,7 @@
 
   for (const root of document.querySelectorAll("[data-visual]")) {
     const key = root.dataset.visual;
+    if (key === "writes" || key === "chord") continue; // loop_figures.js
     if (key === "atlas" || key === "river") {
       atlas(root);
     } else {

@@ -86,6 +86,8 @@ def preview(key: str) -> str:
         "fig06_attention_sink": ("M4 10H59M4 26H51", "M4 15H49M4 31H56"),
         "fig07_loops_horizon": ("M3 6C9 23 19 31 60 31", "M3 6C13 36 24 37 60 11"),
         "signs": ("M6 13H27M16.5 3V23M37 13H58", "M8 33H55"),
+        "signed_writes": ("M3 6H60M3 15H60M3 24H60M48 33H60", "M7 6H24M32 15H48M5 24H18"),
+        "probability_chord": ("M4 33L60 22", "M4 33Q30 -18 60 22", "M31 5V28"),
         "fig08_kv_axes": ("M5 6L43 20 5 34", "M43 20H60"),
         "cache_swap": ("M4 9H45M4 20H32M4 31H18", "M45 9H60M32 20H60M18 31H60"),
     }

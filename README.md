@@ -10,13 +10,17 @@ Two sets of transactions have the same total. Two triangles give the same answer
 
 Use the [four reading tracks](book/00_PREFACE_AND_TOC.md#four-reading-tracks) to find a check for your own work. The [river gauge](book/00_PREFACE_AND_TOC.md#what-can-you-afford-to-forget) shows how one extra bit changes what you can answer. For the new diagrams and controls in this checkout, serve the included site with `python -m http.server 8000 --directory docs` and open [localhost:8000](http://localhost:8000/).
 
+## What comes back on the next pass?
+
+[Read all 72 contributions](https://localsymmetry.github.io/hidden-information-book/ch18.html#fig-signed_writes) to a final answer, then [put the two probabilities back](https://localsymmetry.github.io/hidden-information-book/labs/loop-returns.html). Can you still tell which letter the model will choose? Chapter 18 follows the signs through four passes and tests a clean average against the loop. [Public log and illustrated note](https://github.com/LocalSymmetry/gnomon-public/blob/main/RESEARCH_LOG.md) · [Check the numbers](labs/recordings/check_ouro.py)
+
 ## A question from Chapter 8
 
 Put a mass of +1 at each vertex of an equilateral triangle centered at zero. Give the opposite three vertices mass −1 each. Can a ReLU network detect the difference? Read down the fourth column, then try the same question with three points on a ray.
 
 [![Figure 8.3. A single ReLU layer misses both patterns. Two layers can detect the triangles. A variable bias also reveals the balanced ray.](book/figures/activation_atlas.png)](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#figure-activation_atlas)
 
-The [figure index](http://localhost:8000/figures.html) lists 39 comparisons, including 19 you can change. In [Figure 8.3](http://localhost:8000/ch08.html#fig-activation_atlas), select a cell to see a calculation or the reason every permitted measurement gives zero. Use the arrow keys to compare neighbors. In the manuscript, expand the text table below the figure. [Figure 8.4](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#figure-activation_reference) gives the quantities each family recovers and one change it misses when such a change exists.
+The [figure index](http://localhost:8000/figures.html) lists 41 comparisons, including 21 you can change. In [Figure 8.3](http://localhost:8000/ch08.html#fig-activation_atlas), select a cell to see a calculation or the reason every permitted measurement gives zero. Use the arrow keys to compare neighbors. In the manuscript, expand the text table below the figure. [Figure 8.4](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#figure-activation_reference) gives the quantities each family recovers and one change it misses when such a change exists.
 
 ## Finding your way
 
@@ -69,7 +73,7 @@ Each part ends with four problems and worked solutions. The [appendix](book/APPE
 
 ## Checking the claims
 
-The [theorem index](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#theorems) links to 42 statements and records what the proofs establish. The [Lean file](formal/ActivationStructure.lean) contains 26 theorem statements. The [build log](formal/ActivationStructure_lean.log) reports the axioms used by 22 declarations.
+The [theorem index](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#theorems) links to 44 statements and records what the proofs establish. The [Lean file](formal/ActivationStructure.lean) contains 26 theorem statements. The [build log](formal/ActivationStructure_lean.log) reports the axioms used by 22 declarations.
 
 Read the [measurements](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#measurements) alongside the [failed predictions](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#failed-predictions). In Chapter 17, for example, one encoder reduced mean token KL by 25.10% at the same byte count. On 500 multiple-choice questions it gained 30 correct answers and lost 48. The [source notes](book/SOURCES.md) and [data file](docs/evidence.json) identify the experiments and their limits.
 
@@ -164,6 +168,8 @@ python scripts/check_reader.py
 python scripts/check_guides.py
 python scripts/check_figures.py
 python scripts/check_visual_tables.py
+python scripts/check_loop_figures.py
+python labs/recordings/check_ouro.py
 python scripts/check_offline.py ../Hidden-Information.html
 ```
 

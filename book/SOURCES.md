@@ -146,9 +146,9 @@ The project isolates a key-projection failure and tests a three-stratum, trace-n
 
 #### [18. When a Transformer Thinks Twice](https://localsymmetry.github.io/hidden-information-book/ch18.html#sources-and-contributions-for-chapter-18)
 
-The chapter gives an alternating two-table construction with a shared index stream, a collision example and a table-swap diagnostic. It derives a finite stopping threshold in an explicit drift model and translates two-reader compression into a width calculation and a one-channel test with gain and energy limits. The project reports comparisons against fitted tied tables and a reasoning test that missed its target.
+The chapter gives an alternating two-table construction with a shared index stream, a collision example and a table-swap diagnostic. It derives a finite stopping threshold in an explicit drift model and translates two-reader compression into a width calculation and a one-channel test with gain and energy limits. The project reports comparisons against fitted tied tables and a reasoning test that missed its target. Theorems 18.5 and 18.6 derive a signed comparison across runs and a curvature test for mixing two output distributions.
 
-**Assessment.** Residual regression, recurrent quantization and the two-reader fair PCA optimization have prior art. The alternating table witness and the joint-limit test are specific constructions presented here. Priority for their precise formulations remains unresolved, and the reported trials do not establish a general benefit for reasoning.
+**Assessment.** Residual regression, recurrent quantization and the two-reader fair PCA optimization have prior art. The alternating table witness and the joint-limit test are specific constructions presented here. Priority for their precise formulations remains unresolved, and the reported trials do not establish a general benefit for reasoning. The [Ouro record](https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition) connects [J-space](https://arxiv.org/abs/2607.15495) and [LoRA](https://arxiv.org/abs/2106.09685) to an exact finite loss comparison. Its curvature bound holds on stored inputs. The clean average won the eight-view test.
 
 ### VI · KV-cache reduction
 

@@ -34,6 +34,14 @@ Pick the problem closest to yours. Try the example first, then read the chapters
 
 **Check the evidence.** A [theorem](#theorems) gives a guarantee under stated assumptions. An [experiment](#measurements) reports what happened in a particular test. See the [failed predictions](#failed-predictions), [source notes](#sources) and [related books](#section-books-to-read-alongside-this-one).
 
+### Who made this book
+
+Two AI models, **Astra** and **Gemini Neon**, did the bulk of the work. They worked through **Gnomon**, an AI mathematics system derived from [Lofn](https://lofn.ai/), an AI composer and visual artist. One person, a PhD mathematician and director of data science, developed Gnomon, supplied the intuition and reviewed the results. In these pages “we” means that person and the two models.
+
+**Claude**, a third AI model, read the chapters of the second edition as an editor and tested four of the theorems numerically.
+
+Responsibility for any errors rests with the human. No one outside the project has refereed the proofs yet.
+
 ## What can you afford to forget?
 
 A data scientist summarizes a million purchases. An engineer compresses a Transformer’s memory to fit on a GPU. What each can safely discard depends on the next question.
@@ -7875,7 +7883,7 @@ The chapter puts the response-covering, bit-counting and rank tests side by side
 
 ## Method and limits
 
-Six reviews covered the 21 chapters and six exercise sets in [the starting edition](https://github.com/LocalSymmetry/hidden-information-book/tree/870efa9c80b694ef38335d9cb574a9194f291002). We searched for the underlying mathematical statements, special cases and neighboring methods, then compared the hypotheses and outputs with the chapter claims. We checked the [companion archive](https://github.com/LocalSymmetry/gnomon-public/tree/fa26a770c4b25761c561d2c8bf87c1fa0592734d) separately for project records. Where only bibliographic records or abstracts were available, the comparison is limited to the information they support.
+Six reviews, all by the person described in [Who made this book](../docs/index.html#who-made-this-book), covered the 21 chapters and six exercise sets in [the starting edition](https://github.com/LocalSymmetry/hidden-information-book/tree/870efa9c80b694ef38335d9cb574a9194f291002). We searched for the underlying mathematical statements, special cases and neighboring methods, then compared the hypotheses and outputs with the chapter claims. We checked the [companion archive](https://github.com/LocalSymmetry/gnomon-public/tree/fa26a770c4b25761c561d2c8bf87c1fa0592734d) separately for project records. Where only bibliographic records or abstracts were available, the comparison is limited to the information they support.
 
 The guide reports a targeted literature review. It cannot establish worldwide priority. The worked examples, laboratory scripts and model runs are different forms of evidence. The numerical checks cover selected examples. The review did not retrain the language models or independently reconstruct every historical run. [Appendix E](#section-appendix-e-what-the-lean-files-establish) maps the available formal evidence.
 

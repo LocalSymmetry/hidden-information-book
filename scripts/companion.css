@@ -1,6 +1,10 @@
 /* The two books share type, figures and search. Violet marks the route to studies. */
+/* An old deep link should open directly at the continuation, even without scripts. */
+html:has(.moved-heading:target) { scroll-behavior: auto; }
 .moved-heading { display: none; }
-.moved-heading:target { display: block; padding: 1em; background: var(--raised); }
+.moved-heading:target {
+  display: block; scroll-margin-top: 76px; padding: 1em; background: var(--raised);
+}
 .nav-link.volume { color: var(--violet); }
 .study-bridge, .volume-switch {
   display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .6rem;

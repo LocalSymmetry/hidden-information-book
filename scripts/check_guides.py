@@ -195,6 +195,23 @@ def check_guides(browser, origin):
     plain.wait_for_url("**/guide07.html")
     plain.locator(".guide-check summary").press("Enter")
     assert plain.locator(".guide-check details p").is_visible()
+    # A reader following an older bookmark without JavaScript must see
+    # the entire link underneath the sticky toolbar.
+    plain.emulate_media(reduced_motion="no-preference")
+    for old, new in [("ch14.html#fig-box_grid", "study03.html#fig-box_grid"),
+                     ("ch15.html#theorem-15-19", "study10.html#theorem-15-19"),
+                     ("ch18.html#lab-g", "study11.html#lab-g")]:
+        plain.goto(origin + old)
+        link = plain.locator(".moved-heading:target")
+        link.wait_for(state="visible")
+        toolbar = plain.locator(".topbar").bounding_box()
+        assert link.bounding_box()["y"] >= toolbar["y"] + toolbar["height"], old
+        link.click()
+        plain.wait_for_url(origin + new)
+        assert plain.locator("#" + new.split("#")[1]).is_visible()
+        page.goto(origin + old, wait_until="commit")
+        page.wait_for_url(origin + new)
+    print("PASS older figure, theorem and lab links with and without scripts")
     plain.close()
     page.close()
     assert not failures, failures

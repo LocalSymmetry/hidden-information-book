@@ -366,7 +366,7 @@ With $L=0.7$ and $m=6$, $\eta$ is about $0.0000663$. For scalar values the state
 
 #### What a recurrent layer kept
 
-A trained hybrid model poses a different question. In the reported Qwen3.8-27B experiment, each group of four layers had three GatedDeltaNet layers with recurrent state and one layer with full attention. At a cut in the sequence the researchers varied which states could carry a change from the prefix to the suffix. Chapter 14 describes the precision control for this measurement.
+A trained hybrid model poses a different question. In Qwen3.8-27B, each group of four layers has three GatedDeltaNet layers with recurrent state and one layer with full attention. At a cut in the sequence we varied which states could carry a change from the prefix to the suffix. [Study 2](https://localsymmetry.github.io/hidden-information-book/study02.html#counting-the-cases-the-software-checked) describes the precision control for this measurement, called `Gate 3`.
 
 The [experiment record](https://localsymmetry.github.io/hidden-information-book/evidence.html) (`KV-HYBRID-CUT-008`, `EXT-13/14B`, `S.5`) reports 24 WikiText-103 blocks, a cut at 24 and a measured core in FP32. On suffix positions 64 through 127 in a single pass, the recurrent matrices received 83.9% of the measured attribution in block `M_9` and 78.3% in `M_8`. The full-attention cache received 16.1% and 21.5%, respectively.
 

@@ -65,6 +65,10 @@ The QR reductions preserve input inner products and each map's output norm. The 
 
 Theorem 18.4 handles two scalar readers with different error budgets. The lab constructs a direction and both gains, checks boundary cases and compares 80 asymmetric problems with a grid of 65,536 lines. It also computes the follow-up handwriting estimates from the ten unit-gain energies saved in the original run. For two unit score rows, subtract 1 from the two-reader energy to get the sine of the angle between their lines. The cosine of half that angle is the best common absolute correlation. Substitute it into the clipped scalar error in Chapter 18. This reuses training-table statistics and does not re-evaluate held-out images.
 
+## Seven arguments in Chapter 18
+
+[Who proved what?](chapter18/README.md) traces the mathematics to earlier work. With NumPy and SciPy installed, run `python3 -B chapter18/check.py` from this directory. It compares the seven formulas with separate calculations. The [Ouro replay](recordings/README.md) checks the stored measurements.
+
 ## Older checks
 
 The scripts `run_all_book_labs.py`, `verify_practice_problems.py`, `verify_edition2_labs.py` and `verify_unified_theory_lab.py` are separate checks. A numerical check of a worked example does not certify its general proof.

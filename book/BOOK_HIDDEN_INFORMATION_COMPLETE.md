@@ -5715,15 +5715,19 @@ For a general linearized model with fixed indices, let $Z_q$ carry the common ta
 $$L_q(\mu,v)=\|Z_q\mu+D_qv-y\|^2.$$
 Write $P_Z$ for orthogonal projection onto the column space of $Z_q$. Set $r=(I-P_Z)y$ and $D_\perp=(I-P_Z)D_q$.
 
+Which part of $D_q$ can improve the fit? [Frisch and Waugh](https://doi.org/10.2307/1907330) and [Lovell](https://doi.org/10.1080/01621459.1963.10480682) give the regression rule. First remove what the tied table can already fit, both from the target and from the proposed corrections.
+
 <a id="theorem-18-1"></a>
 
-> **Theorem 18.1 · What the alternating table can fit (`U.L3-A/B`).** For unrestricted real tables and fixed indices,
+> **Theorem 18.1 · Partial regression for alternating tables (`U.L3-A`).** For unrestricted real tables and fixed indices,
 > $$L_{\rm tied}^\star(q)-L_{\rm paired}^\star(q)=\|P_{D_\perp}r\|^2.$$
-> Here $P_{D_\perp}$ projects onto the column space of $D_\perp$. The gain is positive precisely when $D_\perp^\top r\ne0$. For 17 integer targets $w_i=i$, $0\le i\le16$, and 16 available indices, the best tied squared error over all assignments is $1/2$. The paired error can be zero if the odd-pass shares are $a_0=3/4$, $a_1=1/4$, and $a_i=1/2$ for $i\ge2$, with effective values $a_i c^A_{q_i}+(1-a_i)c^B_{q_i}$.
+> Here $P_{D_\perp}$ projects onto the column space of $D_\perp$. The gain is positive precisely when $D_\perp^\top r\ne0$.
 
-**Proof.** For a fixed $v$, fitting $\mu$ removes the component of $y-D_qv$ in the column space of $Z_q$. We are left with $r-D_\perp v$. Fitting $v$ removes the projection of $r$ onto the remaining columns, giving the stated reduction by Pythagoras. This is [partial regression](https://doi.org/10.1080/01621459.1963.10480682).
+**Proof.** For a fixed $v$, fitting $\mu$ removes the component of $y-D_qv$ in the column space of $Z_q$. We are left with $r-D_\perp v$. Fitting $v$ removes the projection of $r$ onto the remaining columns. Pythagoras gives the reduction in squared error. This is [partial regression](https://arxiv.org/pdf/2307.00369v1#page=8). Using column spaces lets us keep the formula even when two columns coincide. $\square$
 
-At least two of the 17 integers must share an index. For two targets separated by $b$, the midpoint leaves total squared error $b^2/2\ge1/2$. Pair 0 with 1 and give each remaining target its own exact index to attain the bound. Using the two values from the calculation above at the shared index removes the entire error. $\square$
+**Example · Seventeen targets, sixteen indices (`U.L3-B`).** Take the integers $w_i=i$, $0\le i\le16$. Now let the assignment of indices vary. At least two targets must share an index. For two targets separated by $b$, their midpoint leaves total squared error $b^2/2\ge1/2$. Pair 0 with 1 and give each remaining target its own exact index. This attains $1/2$.
+
+The paired table reaches zero. Give targets 0 and 1 the odd-pass shares $3/4$ and $1/4$ from the calculation above. Use $c^A_0=-1/2$ and $c^B_0=3/2$ at their shared index. The other targets split their weight equally between passes and read the same integer from both tables. The two passes read different values from the same indices. [Check the lower bound and both constructions in Lean](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/chapter18/Collision.lean).
 
 **A test by swapping the tables.** Hold $\mu$ fixed, put $r_0=Z_q\mu-y$ and write $L(t)=L_q(\mu,tv)$. Swapping the tables sends $v$ to $-v$. Expanding both squares gives
 $$L(1)-L(-1)=4\langle r_0,D_qv\rangle.$$
@@ -5794,9 +5798,11 @@ Each extra reading can only remove ambiguities. Once an entire new block of rows
 
 Take $A=\operatorname{diag}(\rho,1)$ with $\rho>1$, $C=I$, and observations with centered noise of identity covariance across coordinates and times. Write $S_T=\sum_{s=0}^{T-1}\rho^{2s}$. Separately, suppose a drift variable starts at $d_0=0$ and obeys $d_{s+1}=\rho d_s+\sigma\xi_s$ with independent centered unit-variance innovations independent of the observations. Every additional pass requires another drift update.
 
+The two ingredients are standard. More readings shrink the [error of the initial estimate](https://web.stanford.edu/class/ee363/lectures/011_observ.pdf#page=20). Running the drift update again [propagates its variance](https://web.stanford.edu/class/ee363/lectures/021_kf.pdf#page=4). When does the second cost exceed the first saving?
+
 <a id="theorem-18-2"></a>
 
-> **Theorem 18.2 · When one more reading costs too much (`U.L4-B`).** Define risk as the expected squared error of the least-squares estimate of $x_0$ from $T$ observations plus $\mathbb E[d_T^2]$. Then
+> **Theorem 18.2 · A stopping rule for this drift model (`U.L4-B`).** Define risk as the expected squared error of the least-squares estimate of $x_0$ from $T$ observations plus $\mathbb E[d_T^2]$. Then
 > $$R_T(\sigma)=\frac1T+\frac1{S_T}+\sigma^2 S_T.$$
 > For $\sigma>0$ the earliest minimizing depth $T^\star(\sigma)$ is the first integer $T\ge1$ for which
 > $$\sigma^2\ge h_T,\qquad h_T=\frac{1}{S_T S_{T+1}}+\frac{1}{T(T+1)\rho^{2T}}.$$
@@ -5806,7 +5812,7 @@ Take $A=\operatorname{diag}(\rho,1)$ with $\rho>1$, $C=I$, and observations with
 
 Now subtract the risk at $T$ from the risk at $T+1$. Using $S_{T+1}-S_T=\rho^{2T}$ gives
 $$R_{T+1}-R_T=\rho^{2T}(\sigma^2-h_T).$$
-The threshold for $\sigma^2$ decreases strictly to zero. The first nonnegative difference therefore gives the earliest minimum. Meanwhile the smallest singular value of $\mathcal O_T$ is $\sqrt T$, which keeps growing. $\square$
+The threshold for $\sigma^2$ decreases strictly to zero. The first nonnegative difference therefore gives the earliest minimum. At equality $T$ and $T+1$ tie. With $\sigma=0$ every difference is negative, so there is no finite minimum. Meanwhile the smallest singular value of $\mathcal O_T$ is $\sqrt T$, which keeps growing. $\square$
 
 <a id="figure-fig07_loops_horizon"></a>
 
@@ -5858,9 +5864,11 @@ $$
 
 #### A width test for two readers
 
+[Tantipongpipat and colleagues](https://papers.nips.cc/paper_files/paper/2019/file/2201611d7a08ffda97e3e8c6b667a1bc-Paper.pdf#page=2) ask how much variance a projection can retain for the group it serves least well. Give their two groups the data matrices $T_1/\|T_1\|_F$ and $T_2/\|T_2\|_F$. Their captured fractions are exactly $1-e_i(P)$.
+
 <a id="theorem-18-3"></a>
 
-> **Theorem 18.3 · Two-reader width.** Write $s_k(M)$ for the sum of the $k$ largest eigenvalues of a symmetric matrix. The best worst-reader loss is
+> **Theorem 18.3 · Two-group fair PCA for readers.** Write $s_k(M)$ for the sum of the $k$ largest eigenvalues of a symmetric matrix. The best worst-reader loss is
 >
 > $$
 > \min_{\operatorname{rank}P=k}\max_i e_i(P)
@@ -5869,7 +5877,7 @@ $$
 >
 > where the left side ranges over orthogonal projectors.
 
-This is a two-criterion [fair PCA](https://papers.nips.cc/paper_files/paper/2019/hash/2201611d7a08ffda97e3e8c6b667a1bc-Abstract.html) calculation applied to readers. See also the [2025 preprint](https://arxiv.org/abs/2503.00299) and the [2026 journal article by Shen, Davis, Lu and Bai](https://doi.org/10.1007/s10543-026-01109-9).
+The same method for two traces appears in [equation (4.3) of the preprint by Shen, Davis, Lu and Bai](https://arxiv.org/pdf/2503.00299v1#page=8). They measure a loss relative to each group's own best projection. Here we measure the fraction of each map lost.
 
 **Proof.** The smaller of two captured fractions is at most any weighted average of them. For a fixed weight $t$, the best average is the sum of the top $k$ eigenvalues. To see this, diagonalize the mixture. The projector's diagonal entries lie in $[0,1]$ and sum to $k$. Putting all the weight on the largest eigenvalues attains the bound.
 
@@ -5877,7 +5885,7 @@ Why can we go back from that average to the worse reader? Each projector gives a
 
 **A repeated eigenvalue.** In the horizontal and vertical example at $k=1$, the half-and-half mixture is $I/2$. A library routine might return the first axis, wiping out the second reader. A diagonal line retains 50% of each. Both choices maximize the average, but only the diagonal achieves the bound on the worse loss. Check the two errors separately.
 
-**Now add a third reader.** Take three unit lines in the plane at $0^\circ,60^\circ,120^\circ$. Every line is within $30^\circ$ of a perpendicular to one of them. It therefore retains at most $1/4$ for its worst reader. An original axis attains that value. The uniform covariance mixture gives $I/2$, and no trace-one mixture can have largest eigenvalue below $1/2$. The mixture bound is now strictly larger than the achievable worst captured fraction.
+**Now add a third reader.** Take three unit lines in the plane at $0^\circ,60^\circ,120^\circ$. Every line is within $30^\circ$ of a perpendicular to one of them. It therefore retains at most $1/4$ for its worst reader. An original axis attains that value. The uniform covariance mixture gives $I/2$, and no trace-one mixture can have largest eigenvalue below $1/2$. The mixture bound is now strictly larger than the achievable worst captured fraction. [Tantipongpipat and colleagues, Lemma 6.2](https://arxiv.org/pdf/1902.11281v3#page=20), give an earlier three-group example with different matrices.
 
 #### How much did the two fitted readers share?
 
@@ -5930,6 +5938,8 @@ $$
 $$
 
 Solving the inequality gives $c_i\ge q_i$. Each reader therefore allows an angular error of $\arccos q_i$. The triangle inequality gives necessity. For sufficiency, choose signs so the target directions make the smaller angle and travel along their shortest arc until the second reader's tolerance is met. The first reader still meets its tolerance. Coincident lines use the common direction. $\square$
+
+**A connection to beamforming.** Imagine aiming a transmitter at two receivers. Each needs a minimum signal. [Cheng and colleagues, equations (9) and (10)](https://arxiv.org/pdf/2405.07281v2#page=3), maximize the weaker of two signals. With real channel rows $h_i=t_i/(q_i\|t_i\|)$ and unit power, we need $\min_i \lvert h_i u^\top\rvert^2\ge1$. That is exactly the angular part of our test. The bounded fit tells us which $q_i$ the reader limits require.
 
 Take unit targets $(1,0)$ and $(3/5,4/5)$, both gains at most 1 and both error limits $1/4$. Is energy $9/25$ enough?
 
@@ -6110,7 +6120,7 @@ $$
         \underbrace{(u^\top\nabla_{y_{si}}F)}_{\text{response at the end}}.
 $$
 
-This is a use of **J-space**. A Jacobian tells us how a change here affects a specified reading there. Keep the signs of the two factors. A length alone cannot tell us which letter the change favors. With a shared knob, add the four row sums. In this example the derivative of the final A minus B score is $+0.65069$.
+Each cell is a **directional derivative** for this particular run. [Gurnee and colleagues](https://arxiv.org/pdf/2607.15495v1#page=7) average Jacobians to build a lens and define [J-space](https://arxiv.org/pdf/2607.15495v1#page=9) using sparse combinations of its vectors. Here we follow one write through the actual later passes to one final score. Keep the signs of the two factors. A length alone cannot tell us which letter the change favors. With a shared knob, add the four row sums. In this example the derivative of the final A minus B score is $+0.65069$.
 
 That derivative already follows the change through later reads. As a check, we held all 72 writes fixed, measured the response of each later read to each earlier write, then put the feedback back in time order. The slopes agreed within $0.000001$. Adding the two calculations would count the same paths twice.
 
@@ -6143,11 +6153,11 @@ $$
 \ell_{\rm full}=\ell_{\rm pair}-\log M.
 $$
 
-The first is the negative log probability of the right letter **given** that a letter in the pair was chosen. The second uses its probability among all tokens.
+The first is the negative log probability of the right letter **given** that a letter in the pair was chosen. The second uses its probability among all tokens. In both, the only term that depends on the answer is $-ym/2$. This is the logistic loss identity in [Patrini and colleagues, Table 1](https://proceedings.mlr.press/v48/patrini16.pdf#page=3). We can now follow that same sign across every run.
 
 <a id="theorem-18-5"></a>
 
-> **Theorem 18.5 · One key across passes.** Use $G$ equally weighted groups. Within group $g$, the correct signs are $y_{gi}=\tau_g\chi_i$ with one unknown $\tau_g\in\{-1,1\}$ for every run. Each group may choose its orientation independently. Let $d_{jg}$ be the change at step $j$ in the group's mean aligned final margin. Let $C$ be the change in the mean of $\phi(m)$ for pair loss or of $\phi(m)-\log M$ for full loss. The largest possible change in mean loss is
+> **Theorem 18.5 · One key across passes.** Use $G$ equally weighted groups. Within group $g$, the correct signs are $y_{gi}=\tau_g\chi_i$. Each view has a known sign $\chi_i\in\{-1,1\}$. The unknown sign $\tau_g\in\{-1,1\}$ stays fixed across runs. Each group may choose its orientation independently. Let $d_{jg}$ be the change from run $j-1$ to run $j$ in the group's mean aligned final margin $\operatorname{mean}_i(\chi_i m_{gi})$. Let $C$ be the change from the first run to the last in the equally weighted average of the group means of $\phi(m)$ for pair loss or of $\phi(m)-\log M$ for full loss. The largest possible change in mean loss is
 >
 > $$
 > W=C+\frac{1}{2G}\sum_{g=1}^G\left|\sum_j d_{jg}\right|.
@@ -6164,7 +6174,7 @@ $$
 C-\frac{1}{2G}\sum_g\tau_g\sum_j d_{jg}.
 $$
 
-The intermediate margins cancel. For each group choose the sign opposite to its total, with either choice at zero. This attains the displayed maximum. If a single answer ties two groups together, combine their signed contributions before taking the absolute value.
+The intermediate margins cancel. The first and last runs suffice for this comparison. The runs between them tell us where the changes occurred. For each group choose the sign opposite to its total, with either choice at zero. This attains the displayed maximum. If two groups must share a sign, add their signed contributions before taking the absolute value. With other restrictions on the keys, maximize over the allowed signs in the preceding line. The displayed sum of absolute values is then an upper bound.
 
 </details>
 
@@ -6261,33 +6271,47 @@ $$
 (q,H)=(1-t)(q_0,H_0)+t(q_1,H_1).
 $$
 
-That is a straight line. Aiming for an intermediate share, use $t=(q-q_0)/(q_1-q_0)$, then set $\lambda=tM_0/((1-t)M_1+tM_0)$. In the example the weight is about 49.82%. We mixed probabilities before taking logarithms.
+That is a straight line. The change of coordinates from $(P_A,P_B)$ to $(P_A/M,1/M)$ is an example of a [linear-fractional map](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=53). It keeps line segments straight but changes the spacing of points along them.
+
+Aiming for an intermediate share, use $t=(q-q_0)/(q_1-q_0)$, then set $\lambda=tM_0/((1-t)M_1+tM_0)$. In the example the weight is about 49.82%. We mixed probabilities before taking logarithms.
 
 <a id="theorem-18-6"></a>
 
-> **Theorem 18.6 · When the endpoint mixture wins.** On one fixed incoming state, let the logits vary twice continuously differentiably with the last strength on $[0,1]$, with nonzero margin derivative throughout. Set $r_j=z_j-(z_A+z_B)/2$. Regard each $r_j$ as a function of $m$. If
+> **Theorem 18.6 · When the endpoint mixture wins.** Fix the incoming state. Suppose the logits are twice continuously differentiable in the strength of the last write on $[0,1]$ and the derivative of $m=z_A-z_B$ never vanishes. Set $r_j=z_j-(z_A+z_B)/2$. Regard each $r_j$ as a function of $m$. If
 >
 > $$
 > \sum_j P_j\left(r_{j,mm}+r_{j,m}^2-\frac14\right)<0
 > $$
 >
-> throughout, every interior strength has an endpoint mixture with the same A/B odds and strictly more probability on each answer.
+> at every strength, then for each interior strength we can mix the two endpoints to keep the A/B odds and strictly increase both answer probabilities.
 
 <details>
-<summary><strong>Differentiate the curve twice</strong></summary>
+<summary><strong>How the curvature depends on the other tokens</strong></summary>
 
-Put $L=\log\sum_j e^{r_j}$. Then $\log H=L-\phi(m)$ and $q=1/(1+e^{-m})$. We have $\phi_m=q-1/2$, $\phi_{mm}=q_m$ and $q_{mm}/q_m=1-2q$. Differentiation gives
+Parameterize the curve by the odds $x=e^m=P_A/P_B$. The nonzero derivative makes this change of variable possible. Write $U(x)=1/P_B$. Then
 
 $$
-\frac{H_{qq}q_m^2}{H}=L_{mm}+L_m^2-\frac14
-=\sum_j P_j\left(r_{j,mm}+r_{j,m}^2-\frac14\right).
+H(q)=(1-q)U\left(\frac{q}{1-q}\right),\qquad H_{qq}=\frac{U''(x)}{(1-q)^3}.
 $$
 
-The last equality follows by differentiating $e^L=\sum_j e^{r_j}$ twice. The answer terms vanish because their relative logits are $m/2$ and $-m/2$. The hypothesis makes $H$ strictly concave in $q$. Its chord lies strictly below it between the endpoints. At the same $q$, a lower $H$ increases both $q/H$ and $(1-q)/H$.
+This is the [perspective of a function](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=103) evaluated at $(q,1-q)$. We can read the sign of the curvature from $U''$.
+
+Which logits decide its sign? Expand $U=\sum_j e^{z_j-z_B}=\sum_j \sqrt{x}\,e^{r_j(\log x)}$. Since $x\,d/dx=d/dm$, applying $x^2 d^2/dx^2$ amounts to differentiating twice in $m$ and subtracting the first derivative. For one term this gives
+
+$$
+x^2\frac{d^2}{dx^2}\left(\sqrt{x}\,e^{r_j}\right)
+=\sqrt{x}\,e^{r_j}\left(r_{j,mm}+r_{j,m}^2-\frac14\right).
+$$
+
+Sum and divide by $U$. The weights become $P_j$, so the expression in the theorem is $x^2U''(x)/U(x)$. The two answer terms in $U$ are $x$ and $1$. Both have zero second derivative.
+
+The hypothesis makes $H$ strictly concave in $q$. Its chord lies strictly below it between the endpoints. At the same $q$, a lower $H$ increases both $q/H$ and $(1-q)/H$.
 
 Try the three relative logits $(m/2,-m/2,m)$. The third term makes the curvature positive. Here the straight line lies above the curve. Rank one by itself gives no guarantee.
 
 </details>
+
+The test is sufficient. A single chord can lie below a curve that bends both ways. Also, each input can require its own mixing weight.
 
 For the 8,448 recorded inputs to this last write, we bounded $|r_{j,mm}|+r_{j,m}^2$ by less than $0.207901$ for every one of the 49,150 outside tokens. That is below $1/4$ on the whole final interval. The calculation starts from coefficients derived from rounded states. Varying the earlier writes continuously would change those states. A bound over that larger set remains open.
 
@@ -6323,9 +6347,11 @@ by convexity. There is no guarantee that $\bar x$ has the right sign. Here it di
 
 Imagine that after aligning two views, A has probability 0.80 in the first and 0.45 in the second. You want to use one prediction on both. If A is correct, matching the old mean log loss requires giving A at least $\sqrt{0.80\cdot0.45}=0.60$. If B is correct, it needs at least $\sqrt{0.20\cdot0.55}\approx0.332$. You can split the remaining 0.068 as you please. Even if B gets all of it, A still wins.
 
+Divide the geometric means by their sum and you get the familiar **logarithmic pool**. [Chun and Shachter, Example 2](https://arxiv.org/pdf/1202.3710v1#page=5), show that this choice saves the same amount on every answer. [Neyman and Roughgarden, Theorem 4.1](https://arxiv.org/pdf/2102.07081v2#page=15), show that it maximizes the smallest saving. What if we only require the saving to be nonnegative and want to know who can win?
+
 <a id="theorem-18-7"></a>
 
-> **Theorem 18.7 · Room to change the winner.** Let $p_i(k)>0$ be the aligned conditional probabilities of $K$ possible answers in view $i$. Set $g_k=\exp(\operatorname{mean}_i\log p_i(k))$ and $R=1-\sum_k g_k$. A common prediction $s$ protects the old mean log loss for every answer exactly when $s_k\ge g_k$ for all $k$. If $a$ is the unique largest component of $g$, another answer $b$ can win outright exactly when
+> **Theorem 18.7 · Room to change the winner.** Let $p_i(k)>0$ be the aligned conditional probabilities of $K\ge 2$ possible answers in view $i$. Set $g_k=\exp(\operatorname{mean}_i\log p_i(k))$ and $R=1-\sum_k g_k$. One probability vector $s$ used in all views protects the old mean log loss for every answer exactly when $s_k\ge g_k$ for all $k$. If $a$ is the unique largest component of $g$, another answer $b$ can win outright exactly when
 >
 > $$
 > g_a-g_b<R.
@@ -6336,9 +6362,11 @@ Imagine that after aligning two views, A has probability 0.80 in the first and 0
 
 For answer $k$ the old mean loss is $-\log g_k$. The new loss is $-\log s_k$. The geometric mean is at most the arithmetic mean, so $\sum_k g_k\le1$. Each allowed prediction therefore has the form $s=g+R u$ for some probability vector $u$. Give all the remaining probability to $b$ to maximize its advantage. Equality in the displayed test only permits a tie.
 
-The normalized geometric mean $g/\sum_k g_k$ gives the same change $\log\sum_k g_k$ in mean loss for every key. To improve on that for all keys would require more than one unit of probability. For two answers, normalizing the geometric means gives exactly the average of the aligned log odds, converted back to a probability. Keeping each view's answer mass fixed gives the same changes in full loss.
+The normalized geometric mean $g/\sum_k g_k$ gives the same change $\log\sum_k g_k$ in mean loss for every key. Any different prediction puts less than that share on at least one key, so its worst saving is smaller. For two answers, normalizing the geometric means gives exactly the average of the aligned log odds, converted back to a probability. Keeping each view's answer mass fixed gives the same changes in full loss.
 
 </details>
+
+**Can the intervals decide it?** The smallest allowed share of A is $g_A$. The largest share of B is $g_B+R$. Comparing one lower limit with another upper limit is called [interval dominance](https://arxiv.org/pdf/1807.01846v3#page=5). Here both limits can be reached at once. Giving all the spare mass to B leaves *every* other answer at its minimum. This is why the comparison decides whether B can win outright.
 
 There is a quick test for two answers. If the winner's geometric mean exceeds $1/2$, the other answer can never catch up. This happened on **all 64** main pairs. We could have ruled out a different common choice under that guarantee before checking which number was larger. On **7 of 32** fitting pairs there was room to change the choice. Only one of those seven needed a correction.
 
@@ -6437,7 +6465,7 @@ Each square is one pair. Stripes mean that even the best common prediction would
 
 </details>
 
-The same test works when every view loses a different amount. Write $M_i$ for the old mass of the answer set and $M'_i$ for the new mass. Let $\rho$ be the geometric mean of $M'_i/M_i$, capped at one, and set $Z=\sum_k g_k$. To protect both mean losses on every possible answer we need
+The same test works when every view loses a different amount. Fix the old and new masses $M_i,M'_i>0$ of the answer set in each view before choosing $s$. Let $\rho$ be the geometric mean of $M'_i/M_i$, capped at one, and set $Z=\sum_k g_k$. To protect both mean losses on every possible answer we need
 
 $$
 \rho s_k\ge g_k\quad\text{for every }k.
@@ -6448,7 +6476,13 @@ $$
 
 On answer $k$ the change in mean full loss is $\log g_k-\log s_k-\operatorname{mean}_i\log(M'_i/M_i)$. The conditional change leaves out the last term. If mass rises on the geometric average, the conditional comparison is stricter. If it falls, the full comparison is stricter. Taking the smaller of one and the geometric mean ratio enforces both.
 
-Summing gives $Z\le\rho$. This is sufficient too. Allocate $g_k/\rho$ to each answer and distribute the rest freely. To make $b$ beat the original winner $a$, give the rest to $b$. The sharp condition is $g_a-g_b<\rho-Z$.
+Summing gives $Z\le\rho$. This is sufficient too. All feasible predictions have the form
+
+$$
+s=\frac{g}{\rho}+\left(1-\frac{Z}{\rho}\right)u
+$$
+
+for a probability vector $u$. At $\rho=Z$ only the logarithmic pool remains. To make $b$ beat the original winner $a$, give the rest to $b$. The sharp condition is $g_a-g_b<\rho-Z$.
 
 </details>
 
@@ -6467,7 +6501,21 @@ The two resets give us a question to carry into the next chapter. Two states agr
 
 #### Sources and contributions for Chapter 18
 
-**What we contribute.** The chapter gives an alternating two-table construction with a shared index stream, a collision example and a table-swap diagnostic. It derives a finite stopping threshold in an explicit drift model and translates two-reader compression into a width calculation and a one-channel test with gain and energy limits. The project reports comparisons against fitted tied tables and a reasoning test that missed its target. Theorems 18.5 through 18.7 derive a signed comparison across runs, a curvature test for mixing two outputs and a criterion for changing the common choice.
+**What we contribute.** The two-reader width formula is an application of published fair PCA. The alternating-table example uses partial regression. We work out a stopping rule for a particular drift cost and convert two readers' gain and energy limits into angular tolerances. For the four-pass experiment, we keep one answer key across runs, test whether the last write can be replaced by a mixture and calculate how much answer mass a new choice needs.
+
+A theorem number marks an argument you can check here. We make no claim to be first to prove any of the seven statements.
+
+| Result | Earlier mathematics | What we work out here |
+|---|---|---|
+| [18.1](#theorem-18-1) | [Partial regression](https://arxiv.org/pdf/2307.00369v1#page=8) and Pythagoras | A collision between 17 weights and 16 indices, and a test that swaps the tables |
+| [18.2](#theorem-18-2) | [Least squares](https://web.stanford.edu/class/ee363/lectures/011_observ.pdf#page=20) and [variance propagation](https://web.stanford.edu/class/ee363/lectures/021_kf.pdf#page=4) | The first depth at which another reading costs at least as much as it saves |
+| [18.3](#theorem-18-3) | [Two-group fair PCA](https://papers.nips.cc/paper_files/paper/2019/file/2201611d7a08ffda97e3e8c6b667a1bc-Paper.pdf#page=3) | How much of each fitted map a shared bank can retain |
+| [18.4](#theorem-18-4) | A bounded scalar fit and [two simultaneous signal requirements](https://arxiv.org/pdf/2405.07281v2#page=3) | The required cosines for unequal gains and error limits under one energy budget |
+| [18.5](#theorem-18-5) | [Logistic loss factorization](https://proceedings.mlr.press/v48/patrini16.pdf#page=3) and a [worst case over labels](https://arxiv.org/pdf/1503.00269v2#page=10) | The order of summation when each group keeps one unknown sign across runs |
+| [18.6](#theorem-18-6) | [Perspective and concavity](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=103) | A sufficient test on the relative logits and a check on 8,448 recorded inputs |
+| [18.7](#theorem-18-7) | [Logarithmic pooling](https://arxiv.org/pdf/1202.3710v1#page=5) and [interval dominance](https://arxiv.org/pdf/1807.01846v3#page=5) | Which answer can win when the edit also changes total answer mass |
+
+[Follow the derivations and run seven checks](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/chapter18). The notes link the dated book revisions to the equations in the earlier papers.
 
 ##### Earlier and related work
 
@@ -6475,18 +6523,17 @@ The two resets give us a question to carry into the next chapter. Two states agr
 - [Imanol Schlag, Kazuki Irie and Jürgen Schmidhuber (2021), Linear Transformers Are Secretly Fast Weight Programmers](https://proceedings.mlr.press/v139/schlag21a.html). The delta-rule update in fast-weight linear attention supplies the architectural precedent for the DeltaNet side channel. The transfer and ablation results belong to the project.
 - [Nux Li (2026), Quantizing Looped Transformers: Feedback Exposure and Calibration Blindness](https://arxiv.org/abs/2609.30820). The preprint examines propagation of quantization errors under feedback and calibration on states that miss later recurrent inputs. The alternating table construction asks a narrower question.
 - [Zhixiong Zhao et al. (2026), LoopQuant: Accurate and Efficient Post-Training Quantization for Looped Transformers](https://arxiv.org/abs/2610.16368). LoopQuant studies how activation distributions and quantization sensitivity vary across uses of shared weights. This is close prior work on quantization across passes.
-- [Ragnar Frisch and Frederick V. Waugh (1933), Partial Time Regressions as Compared with Individual Trends](https://doi.org/10.2307/1907330). Theorem 18.1 uses the Frisch–Waugh–Lovell residualization principle. Projecting off the tied design before fitting the extra columns gives the reduction in squared error.
-- [Uthaipon Tantipongpipat, Samira Samadi, Mohit Singh, Jamie H. Morgenstern and Santosh Vempala (2019), Multi-Criteria Dimensionality Reduction with Applications to Fairness](https://papers.nips.cc/paper_files/paper/2019/hash/2201611d7a08ffda97e3e8c6b667a1bc-Abstract.html). The exact two-group fair PCA result precedes 18.3. The normalized reader objectives are captured-variance criteria on two positive semidefinite matrices.
-- [Junhui Shen, Aaron Davis, Ding Lu and Zhaojun Bai (2026), Fair principal component analysis via eigenvalue optimization](https://doi.org/10.1007/s10543-026-01109-9). The published version of the linked 2025 preprint gives the eigenvalue optimization approach to two-group fair PCA. Chapter 18 applies the two-criterion method to squared relative map errors.
-
-- [Eric Neyman and Tim Roughgarden, From Proper Scoring Rules to Max-Min Optimal Forecast Aggregation](https://doi.org/10.1287/opre.2022.2414) give the optimal aggregation rule for logarithmic scores. Theorem 18.7 asks which choices are still possible when every answer must be protected.
-- [Hu et al. (2021)](https://arxiv.org/abs/2106.09685) introduced low-rank adaptation. [Gurnee et al. (2026)](https://arxiv.org/abs/2607.15495) develop J-space. [Wang et al. (2026)](https://arxiv.org/abs/2610.10623) study cross-loop interactions. [Gahlot (2026)](https://doi.org/10.5281/zenodo.24660822) compares looped adapters with strong alternatives. Here we ask what measurements suffice for two loss guarantees.
+- [Jiacheng Liu et al. (2026), Figure 1](https://arxiv.org/pdf/2610.31309v1#page=3), share a token code across layer decoders. Here one index per weight selects entries in two tables on alternating passes.
+- [Deepankar Basu (2023)](https://arxiv.org/pdf/2307.00369v1#page=5) traces partial regression from Yule through Frisch, Waugh and Lovell. [Sanjay Lall, slides 11 and 12](https://web.stanford.edu/class/ee363/lectures/011_observ.pdf#page=11), explains the unobservable subspace used in the stopping example.
+- [Tantipongpipat, Samadi, Singh, Morgenstern and Vempala (2019), Theorems 1.1 and 1.2](https://papers.nips.cc/paper_files/paper/2019/file/2201611d7a08ffda97e3e8c6b667a1bc-Paper.pdf#page=3), give the two-group result. [Shen, Davis, Lu and Bai (2026)](https://doi.org/10.1007/s10543-026-01109-9) give the eigenvalue method. A tie among eigenvalues can require a choice within an eigenspace.
+- [Marco Loog, equations (9) and (10)](https://arxiv.org/pdf/1503.00269v2#page=10), compares two fits under the same unknown labels. In our experiment one sign determines the labels of all views in a group. Maximizing over all sign choices gives the sum of absolute values by [norm duality](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=651).
+- [Neyman and Roughgarden](https://doi.org/10.1287/opre.2022.2414) give the optimal guaranteed gain from pooling. [Thierry Denœux, §2.1.7](https://arxiv.org/pdf/1807.01846v3#page=5), explains how lower and upper probabilities compare possible classes. The log loss requirement in this chapter determines those probabilities.
+- [Hu et al. (2021)](https://arxiv.org/abs/2106.09685) introduced low-rank adaptation. [Gurnee et al. (2026)](https://arxiv.org/abs/2607.15495) develop the Jacobian lens and J-space. [Wang et al. (2026)](https://arxiv.org/pdf/2610.10623v2#page=6) study how shared updates act across loops. [Gahlot (2026)](https://doi.org/10.5281/zenodo.24660822) compares looped adapters with strong alternatives.
 
 ##### Project records
 
 - [LocalSymmetry, What comes back on the next pass?](https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition) gives the signed measurements, the stored response tables and checks of the finite comparisons. [Ouro in four passes](../docs/records.html#ouro-in-four-passes) has a short replay.
 - [Glimmer with a delayed sign](../docs/records.html#glimmer-before-the-sign). The 144 paired outputs cover 24 related families. The edit uses a second expression supplied by the experimenter.
-
 - [LocalSymmetry / Gnomon Research Series (2026), Hidden Information, public evidence register](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/docs/evidence.json). LOOP-PQ4-27B-006 records file sizes, the 64-page packing audit, KL ratios against tied rounding, and the held-out loss comparison with a fitted tied table over 24 blocks. The 17-weight witness is a separate calculation.
 - [LocalSymmetry / Gnomon (2026), One-channel feasibility](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/labs/one_channel.py). Computes the joint width, error and energy constraint for two scalar readers.
 
@@ -7645,7 +7692,7 @@ The book’s [Lean source](https://github.com/LocalSymmetry/hidden-information-b
 ### Quantization, recurrence and attention
 
 - **Chapters 15–17.** [`OperatorQuotientV2.lean` · `asymmetric_pa_kronecker_gptq_2d_exact_loss`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/lean/OperatorQuotientV2.lean#L199) addresses the quadratic identity. The same file gives a compensated risk bound, a **two-dimensional** orthogonal GMD construction and a ridge balancing identity. Global codebook behavior and end-to-end losses need empirical checks.
-- **Chapter 18.** For the recurrent-depth and paired-codebook claims we rely on the printed arguments and Labs G–H. The reviewed public trees did not supply the cited recurrent-depth modules.
+- **Chapter 18.** The seven arguments are on the page. Labs G and H and the [worked checks](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/chapter18) test examples. The [Ouro Lean files](https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition/proofs) verify individual algebraic steps. The curvature argument uses calculus and the recorded bounds use interval arithmetic. The [22 December proof](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/chapter18/Collision.lean) checks the 17-weight example over an ordered field. The general projection identity has a separate proof on the page.
 - **Chapters 19–21.** [`MomentMatchedAttention.lean` · `mma_virtual_slot_lower_bound`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/gauge-calibrated-kv-compaction/lean/MomentMatchedAttention.lean#L142) bounds the slot count. The subsequent simplex identities assume specified moment conditions. [`OperatorQuotientV2.lean` · `coupled_eb_gqa_elimination`](https://github.com/LocalSymmetry/gnomon-public/blob/fa26a770c4b25761c561d2c8bf87c1fa0592734d/preprints/operator-quotient-gauge-quantization/lean/OperatorQuotientV2.lean#L917) treats a calibration step. The book file includes `tv_chord_bound`, `cubic_peak`, `calibration_nullspace_minimax` and `four_axis_error_composition`. The last of these is a four-step triangle inequality in a pseudometric. Applying it to a cache requires a bound for each step in that same distance. Real-model outcomes remain empirical.
 
 ---
@@ -7802,9 +7849,9 @@ The project isolates a key-projection failure and tests a three-stratum, trace-n
 
 #### [18. When a Transformer Thinks Twice](#section-sources-and-contributions-for-chapter-18)
 
-The chapter gives an alternating two-table construction with a shared index stream, a collision example and a table-swap diagnostic. It derives a finite stopping threshold in an explicit drift model and translates two-reader compression into a width calculation and a one-channel test with gain and energy limits. The project reports comparisons against fitted tied tables and a reasoning test that missed its target. Theorems 18.5 through 18.7 derive a signed comparison across runs, a curvature test for mixing two outputs and a criterion for changing the common choice.
+The two-reader width formula is an application of published fair PCA. The alternating-table example uses partial regression. We work out a stopping rule for a particular drift cost and convert two readers' gain and energy limits into angular tolerances. For the four-pass experiment, we keep one answer key across runs, test whether the last write can be replaced by a mixture and calculate how much answer mass a new choice needs.
 
-**Assessment.** Residual regression, recurrent quantization and the two-reader fair PCA optimization have prior art. The alternating table witness and the joint-limit test are specific constructions presented here. Priority for their precise formulations remains unresolved, and the reported trials do not establish a general benefit for reasoning. The [Ouro record](https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition) connects [J-space](https://arxiv.org/abs/2607.15495) and [LoRA](https://arxiv.org/abs/2106.09685) to an exact finite loss comparison. Its curvature bound holds on stored inputs. The clean average won the eight-view test. The common choice calculation uses [logarithmic pooling](https://doi.org/10.1287/opre.2022.2414).
+**Assessment.** We credit the [published two-group optimization](https://papers.nips.cc/paper_files/paper/2019/file/2201611d7a08ffda97e3e8c6b667a1bc-Paper.pdf#page=3) in 18.3 and the [known two-signal geometry](https://arxiv.org/pdf/2405.07281v2#page=3) in 18.4. The last three arguments use [logistic loss factorization](https://proceedings.mlr.press/v48/patrini16.pdf#page=3), [perspective](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=103), [logarithmic pooling](https://arxiv.org/pdf/1202.3710v1#page=5) and [interval dominance](https://arxiv.org/pdf/1807.01846v3#page=5). The [seven comparisons](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/chapter18) trace the reductions and the dated examples. We leave priority for the particular formulations open. The [Ouro record](https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition) checks the last write on stored inputs. The clean average won the eight-view test.
 
 ### VI · KV-cache reduction
 
@@ -7918,13 +7965,13 @@ Select a theorem number to read the statement and its assumptions. The short ide
 | [Theorem 17.2](#theorem-17-2) `Q.MARGIN / Q.KL-FLIP` | Moving the winning probability to a tie with the closest rival has an exact KL cost. `verify_edition2_labs.py` checks the three-option example. |
 | [Theorem 17.3](#theorem-17-3) `Q.RD` | Uniform loss error at most $\epsilon$ over the same feasible set bounds allocation regret by $2\epsilon$. The observed regressions alone do not identify their cause. |
 | [Chapter 18](#chapter-18) `L.1 / L.2 / L.4 / Q.10` | The chapter gives a spherical step, a rank obstruction and a coherence ratio between 0 and $T$ for nonzero total step energy. A ratio above one indicates positive net cross terms. |
-| [Theorem 18.1](#theorem-18-1) `U.L3` | The two real tables have the same index. Lab G constructs 17 weights in nine bytes of indices. Table metadata is a separate cost. |
-| [Theorem 18.2](#theorem-18-2) `U.L4` | The chapter compares the information in an extra observation with the cost of another step. The four optimal depths in Lab H apply to its specified risk and finite horizon. |
-| [Theorem 18.3](#theorem-18-3) `READ.3` | **Best worst-reader relative error at fixed width.** Two readers, no simultaneous power cap. Two-criterion fair PCA. |
-| [Theorem 18.4](#theorem-18-4) `READ.4` | **Exact one-channel feasibility with two error tolerances.** Two scalar score rows with a common energy budget. Angular intervals and a bounded scalar fit. |
-| [Theorem 18.5](#theorem-18-5) `LOOP.5` | **One key across passes.** Add the changes in mean aligned margin before taking the absolute value. One independently reversible key per group, fixed across the runs. |
-| [Theorem 18.6](#theorem-18-6) `LOOP.6` | **When the endpoint mixture wins.** On a fixed incoming state, negative curvature of reciprocal answer mass in the conditional share lets a probability mixture improve both full losses at fixed odds. |
-| [Theorem 18.7](#theorem-18-7) `LOOP.7` | **Room to change the winner.** A common distribution must cover the geometric mean for each answer. The remaining mass gives a sharp test for a different winner. |
+| [Theorem 18.1](#theorem-18-1) `U.L3` | **Partial regression for alternating tables.** The Frisch–Waugh–Lovell calculation holds the index stream fixed. Lab G packs 17 indices in nine bytes. [Collision.lean](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/chapter18/Collision.lean) checks the example over all tied assignments. |
+| [Theorem 18.2](#theorem-18-2) `U.L4` | **A stopping rule for the stated drift model.** Least-squares variance and compulsory drift have separate costs. Their sum gives the threshold. Lab H searches a finite grid. |
+| [Theorem 18.3](#theorem-18-3) `READ.3` | **Two-group fair PCA.** Apply the published result of Tantipongpipat and colleagues to two normalized maps. The proof covers tied eigenvalues. No power cap is imposed. |
+| [Theorem 18.4](#theorem-18-4) `READ.4` | **One channel under joint limits.** Convert each bounded fit to a required cosine, then use the two-signal geometry of multicast beamforming. The lab checks unequal gains and error budgets. |
+| [Theorem 18.5](#theorem-18-5) `LOOP.5` | **One key across passes.** Use the logistic loss identity in Patrini and colleagues. Add the signed changes before maximizing over one fixed sign per group. Independent signs across groups make the bound exact. |
+| [Theorem 18.6](#theorem-18-6) `LOOP.6` | **When the endpoint mixture wins.** The perspective construction gives a sufficient curvature test in the relative logits. The check covers each stored incoming state separately. A common mixing weight need not work. |
+| [Theorem 18.7](#theorem-18-7) `LOOP.7` | **Room to change the winner.** Logarithmic pooling and interval dominance give the choice test. With fixed positive answer masses the proof also gives the exact cost of protecting full loss. Equality in the winner test allows only a tie. |
 
 ## VI · What a cache must keep
 

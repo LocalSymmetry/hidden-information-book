@@ -1629,7 +1629,7 @@ BOOK_JS = """// Hidden Information · Gnomon Static Book UX (KaTeX, Theme/Font, 
 BIBTEX = """@book{localsymmetry2026hiddeninfo,
   title     = {Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See},
   author    = {{LocalSymmetry / Gnomon Research Series}},
-  edition   = {2nd, revision 2.1.15},
+  edition   = {2nd, revision 2.1.16},
   year      = {2026},
   month     = {December},
   url       = {https://localsymmetry.github.io/hidden-information-book/}
@@ -1640,7 +1640,7 @@ message: "If you cite this open-web book or its accompanying laboratories, pleas
 title: "Hidden Information: What Data, Neural Networks, and Transformers Can and Cannot See"
 authors:
   - name: "LocalSymmetry / Gnomon Research Series"
-version: "2.1.15"
+version: "2.1.16"
 date-released: "2026-12-22"
 url: "https://localsymmetry.github.io/hidden-information-book/"
 keywords:
@@ -2032,7 +2032,7 @@ def main() -> None:
     (SITE_DIR / "feature-roles.html").write_bytes(role_page.encode())
     search_docs.extend([
         dict(slug="feature-roles.html", title="Which part of the answer?", subtitle="Qwen · full study", text=strip_plain_text(detail)),
-        dict(slug="labs/loop-returns.html", title="What comes back on the next pass?", subtitle="Ouro · four recorded passes", text="J-space, shared LoRA, signed responses, resets, one answer key, endpoint mixtures and the aligned clean average."),
+        dict(slug="labs/loop-returns.html", title="What comes back on the next pass?", subtitle="Ouro · four recorded passes", text="Directional derivatives, shared LoRA, signed responses, resets, one answer key, endpoint mixtures and the aligned clean average."),
         dict(slug="labs/feature-role.html", title="What did the neuron change?", subtitle="Recorded drawer experiment", text="Qwen whitespace, spelling, letter identity and a four-row matching exercise.")
     ])
 

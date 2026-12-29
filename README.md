@@ -8,7 +8,31 @@ Two sets of transactions have the same total. Two triangles give the same answer
 
 [Practitioner book](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md) · [Research companion](book/RESEARCH_COMPANION.md) · [Open the published site](https://localsymmetry.github.io/hidden-information-book/) · [Browse the labs](labs/README.md)
 
-Use the [four reading tracks](book/00_PREFACE_AND_TOC.md#four-reading-tracks) to find a check for your own work. The [river gauge](book/00_PREFACE_AND_TOC.md#what-can-you-afford-to-forget) shows how one extra bit changes what you can answer. The [research companion](https://localsymmetry.github.io/hidden-information-book/companion.html) has 14 studies. Each opens with a problem from the book. Both volumes share the same numbering and search.
+Use the [four reading tracks](book/00_PREFACE_AND_TOC.md#four-reading-tracks) to find a check for your own work. The [river gauge](book/00_PREFACE_AND_TOC.md#what-can-you-afford-to-forget) shows how one extra bit changes what you can answer.
+
+**[Want to join us in open source research?](https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/researcher-guide.md)** The Gnomon researcher guide has a five-minute check, a brief for your AI agent and experiments you can do on a laptop.
+
+## Research companion · 14 studies
+
+The [second volume of *Hidden Information*](https://localsymmetry.github.io/hidden-information-book/companion.html) is a research compendium for mathematicians and other STEM researchers. Start with a question, follow a proof or inspect a recorded experiment. Each study links back to its starting chapter.
+
+| Try a question | Open the study |
+|---|---|
+| How many noisy sensors keep the expected squared error finite? | [Study 1 · Sensor budgets](https://localsymmetry.github.io/hidden-information-book/study01.html#sensors-with-different-fields-of-view) |
+| Do six people give fifteen independent comparisons? | [Study 2 · Testing a ranking](https://localsymmetry.github.io/hidden-information-book/study02.html#are-fifteen-pairs-fifteen-trials) |
+| Can reordering layers change how much noise they amplify? | [Study 8 · A stack or a tree](https://localsymmetry.github.io/hidden-information-book/study08.html#same-blocks-different-order) |
+| Does a learned edit beat a simple average? | [Study 14 · The control that won](https://localsymmetry.github.io/hidden-information-book/study14.html#the-control-that-won) |
+
+[Browse the 14 studies](book/RESEARCH_COMPANION.md) · [Check an experiment](https://localsymmetry.github.io/hidden-information-book/records.html) · [See which predictions failed](https://localsymmetry.github.io/hidden-information-book/negative-results.html) · [Start with ordinary hardware](https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/consumer-compute-guide.md)
+
+### Four parts of the research companion
+
+- [Study 1](book/RESEARCH_COMPANION.md#study-1) counts how many noisy sensors each family must supply.
+- [Studies 2–4](book/RESEARCH_COMPANION.md#study-2) test changes in rank, messages and neuron activity.
+- [Studies 5–10](book/RESEARCH_COMPANION.md#study-5) ask what a network has to store to support edits, noisy computation and later reads.
+- [Studies 11–14](book/RESEARCH_COMPANION.md#study-11) follow a correction through repeated passes.
+
+Chapter 6 gives the linear recovery rule. Chapters 14, 15 and 18 each keep one main result. The [shared theorem index](book/reference/THEOREMS.md) points to the remaining results in the companion. The [appendix](book/APPENDIX_TOOLKIT_AND_GLOSSARY.md) collects notation, worked calculations, nine Python labs and the scope of the formal proofs.
 
 ## What comes back on the next pass?
 
@@ -70,15 +94,6 @@ Each web chapter has an outline and an illustrated glossary. Select a dotted ter
 - [21. The Limit: What No Compression Method Can Remove](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-21)
 
 Each part ends with four problems and worked solutions.
-
-### Four parts of the research companion
-
-- [Study 1](book/RESEARCH_COMPANION.md#study-1) counts how many noisy sensors each family must supply.
-- [Studies 2–4](book/RESEARCH_COMPANION.md#study-2) test changes in rank, messages and neuron activity.
-- [Studies 5–10](book/RESEARCH_COMPANION.md#study-5) ask what a network has to store to support edits, noisy computation and later reads.
-- [Studies 11–14](book/RESEARCH_COMPANION.md#study-11) follow a correction through repeated passes.
-
-Chapter 6 gives the linear recovery rule. Chapters 14, 15 and 18 each keep one main result. The [shared theorem index](book/reference/THEOREMS.md) points to the remaining results in the companion. The [appendix](book/APPENDIX_TOOLKIT_AND_GLOSSARY.md) collects notation, worked calculations, nine Python labs and the scope of the formal proofs.
 
 ## Checking the claims
 

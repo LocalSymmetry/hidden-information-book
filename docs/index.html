@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Home and preface · Hidden Information</title>
-  <meta name="description" content="Should you change the data or retrain the model? Try two examples and follow a practical path through data pipelines, neural networks, quantization or Transformer memory.">
+  <meta name="description" content="Read the practitioner book or explore the Research companion, a compendium of 14 studies with proofs, experimental controls and research records.">
   <link rel="stylesheet" href="assets/vendor/type/type.css">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/figures.css">
@@ -59,7 +59,7 @@
     <header class="mast" id="preface" aria-label="Preface">
       <div class="mast-grid">
         <div class="mast-title">
-          <p class="page-kicker">A mathematical guide for practitioners <span>· Second edition</span></p>
+          <p class="page-kicker">21 chapters · 14 research studies <span>· Second edition</span></p>
           <h1>Hidden Information</h1>
           <p class="mast-lede">What Data, Neural Networks, and Transformers Can and Cannot See</p>
         </div>
@@ -67,7 +67,7 @@
           <h2 id="why-this-book-exists"><span id="preface-why-this-book-exists">Why this book exists</span></h2>
           <p>It’s Tuesday afternoon. Your bank’s model missed an account it should have flagged. Do you change a line of SQL or retrain overnight?</p>
 <p>Compare two accounts that need opposite decisions. If the model sees identical inputs, fix the query. Training alone can’t separate them.</p>
-<p>We wrote this book to help you tell what a model <em>can’t see</em> from what it <em>hasn’t learned yet</em>.</p>
+<p>How can we tell what a model <em>can’t see</em> from what it <em>hasn’t learned yet</em>?</p>
         </div>
         <figure class="cover-geometry">
           <a href="ch07.html#fig-turn_triangles" aria-label="Turn the axis through the two triangles in Figure 7.4">
@@ -79,17 +79,29 @@
           </figcaption>
         </figure>
         <nav class="begin" aria-label="Ways into the book">
-          <a href="ch01.html">Start with Chapter 1 <span aria-hidden="true">→</span></a>
+          <a href="ch01.html">Chapter 1 <span aria-hidden="true">→</span></a>
+          <a class="begin-research" href="companion.html">Research companion <span aria-hidden="true">→</span></a>
           <a href="#reading-tracks">Reading guide</a>
-          <a href="#river-gauge">Try the river gauge</a>
+          <a href="#river-gauge">River gauge</a>
         </nav>
       </div>
     </header>
 
-    <nav class="volume-switch" aria-label="Two volumes">
-      <strong>Practitioner book</strong><span>·</span>
-      <a href="companion.html">Research companion</a><span>14 studies and their proofs</span>
-    </nav>
+
+    <section class="research-entry" aria-labelledby="research-companion">
+      <div>
+        <p class="page-kicker">Volume II · 14 studies</p>
+        <h2 id="research-companion">Research companion</h2>
+        <p>A compendium for mathematicians and other STEM researchers.
+        Follow a proof, test an assumption or check a recorded experiment.</p>
+        <a class="all-studies" href="companion.html">Browse all 14 studies <span aria-hidden="true">→</span></a>
+      </div>
+      <ul><li><a href="study01.html#sensors-with-different-fields-of-view"><span>Study 1</span><strong>How many noisy sensors keep the expected squared error finite?</strong><span aria-hidden="true">→</span></a></li><li><a href="study02.html#are-fifteen-pairs-fifteen-trials"><span>Study 2</span><strong>Do six people give fifteen independent comparisons?</strong><span aria-hidden="true">→</span></a></li><li><a href="study08.html#same-blocks-different-order"><span>Study 8</span><strong>Can reordering layers amplify noise?</strong><span aria-hidden="true">→</span></a></li><li><a href="study14.html#the-control-that-won"><span>Study 14</span><strong>Does a learned edit beat a simple average?</strong><span aria-hidden="true">→</span></a></li></ul>
+      <div class="join-research">
+        <a href="https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/researcher-guide.md">Want to join us in open source research?</a>
+        <span>Open the researcher guide for a first experiment, a brief for your AI agent and low-cost compute options.</span>
+      </div>
+    </section>
 
     <section class="reading-paths" aria-labelledby="reading-tracks">
       <h2 id="reading-tracks"><span id="four-reading-tracks-start-where-your-problem-lives">Four reading tracks</span></h2>
@@ -122,12 +134,14 @@
 <p><strong>At work</strong>, start with a chapter’s opening example. Predict what will change in the figure, then try the test on two cases of your own. Read the proof to see which assumptions matter.</p>
 <p><strong>For a course</strong>, start with <a href="ch01.html">Chapter 1</a> and work with a pencil. Each chapter has an <a href="glossary.html">illustrated guide</a> with a question and a worked answer. Each part ends with four problems and their solutions.</p>
 <p><strong>What you’ll need.</strong> For the account and river examples you can start with sums and comparisons. By Chapter 6 we use matrix products, projections, variance and the normal distribution. Chapters 8–13 add derivatives, integrals and series. In the transformer chapters we use log probabilities and matrix factorizations. <a href="appendix.html#appendix-a-four-calculations-used-throughout-the-book">Appendix A</a> works through four calculations. <a href="appendix.html#appendix-c-nine-python-labs">Appendix C</a> lists the Python labs.</p>
-<p><strong>Two ways to read.</strong> The chapters follow one practical question from a bank report to a transformer’s memory. The <a href="companion.html">research companion</a> develops the longer proofs and experimental controls. You can finish all four tracks without it. Study 1 uses Gaussian tail integrals. Studies 9 and 10 use topology, including the Borsuk–Ulam theorem. We kept the original theorem numbers across both volumes, so a chapter may start with 14.2 or 18.2.</p>
+<p><strong>For researchers.</strong> The <a href="companion.html">Research companion</a> has 14 studies with proofs and controls. Try Gaussian tails in <a href="study01.html">Study 1</a>, paired comparisons in <a href="study02.html">Study 2</a>, topology in <a href="study09.html">Studies 9</a> and <a href="study10.html">10</a> or model edits in <a href="study14.html">Study 14</a>. Both volumes share theorem numbers.</p>
+<p><strong><a href="https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/researcher-guide.md" target="_blank" rel="noopener">Want to join us in open source research?</a></strong> The researcher guide has laptop experiments, a brief for AI agents and ways to get low-cost compute.</p>
 <p><strong>Check the evidence.</strong> A <a href="theorems.html">theorem</a> gives a guarantee under stated assumptions. An <a href="evidence.html">experiment</a> reports what happened in a particular test. See the <a href="negative-results.html">failed predictions</a>, <a href="sources.html">source notes</a> and <a href="sources.html#books-to-read-alongside-this-one">related books</a>.</p>
 <h3 id="who-made-this-book">Who made this book</h3>
 <p>Two AI models, <strong>Astra</strong> and <strong>Gemini Neon</strong>, did the bulk of the work. They worked through <strong>Gnomon</strong>, an AI mathematics system derived from <a href="https://lofn.ai/" target="_blank" rel="noopener">Lofn</a>, an AI composer and visual artist. One person, a PhD mathematician and director of data science, developed Gnomon, supplied the intuition and reviewed the results. That person conducted all six reviews of the starting edition. In these pages “we” means that person and the two models.</p>
 <p><strong>Claude</strong>, a third AI model, read the chapters of the second edition as an editor and tested Theorems 14.1, 14.2, 15.8 (small cases) and 15.11 numerically. <strong>OpenAI Codex</strong> helped prepare the two volumes, compare results with earlier work and check the examples and Lean declarations.</p>
 <p>Responsibility for any errors rests with the human. No one outside the project has refereed the proofs yet. The <a href="theorems.html#what-lean-checks">proof index</a> shows which steps Lean has checked.</p>
+<p><em>29 December 2026 · Codex revised the introduction and links for researchers.</em></p>
       <h2 id="river-gauge">What can you afford to forget?</h2>
       <p>A data scientist summarizes a million purchases. An engineer compresses a Transformer’s memory to fit on a GPU. What each can safely discard depends on the next question.</p>
 <p>A river gauge records the depth in feet at noon and at dusk. Your database keeps the daily mean. A colleague asks for a list of days when the river rose.</p>

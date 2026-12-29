@@ -6,13 +6,24 @@ html:has(.moved-heading:target) { scroll-behavior: auto; }
   display: block; scroll-margin-top: 76px; padding: 1em; background: var(--raised);
 }
 .nav-link.volume { color: var(--violet); }
-.study-bridge, .volume-switch {
+.study-bridge {
   display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .6rem;
   font: 500 .875rem/1.5 var(--font-sans); color: var(--slate);
 }
 .prose .study-bridge { margin: 1.1rem 0 .5rem; }
-.prose .study-bridge a:first-child, .volume-switch a { color: var(--violet); }
-.volume-switch { margin: 1.2rem 0; border-block-start: 1px solid var(--rule); padding-top: .8rem; }
+.prose .study-bridge a:first-child { color: var(--violet); }
+.prose .chapter-studies {
+  align-items: baseline; column-gap: 1rem; padding: .8rem 0;
+  border-block: 1px solid var(--rule);
+}
+.chapter-studies > a:first-child { font-weight: 600; }
+.chapter-studies details { flex: 1 1 12rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.chapter-studies summary { color: var(--ink); font-weight: 500; cursor: pointer; }
+.chapter-studies summary:hover { color: var(--violet); }
+.chapter-studies ul { list-style: none; padding: 0; margin: .5rem 0 0; }
+.chapter-studies li { padding: 0; margin: 0; }
+.chapter-studies li a { display: block; padding: .33rem 0; }
+.chapter-studies summary:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
 .prose p.study-deck { color: var(--slate); font-size: 1.22em; line-height: 1.25; margin: .1em 0 1.8em; }
 .prose .box-comparison { margin: 1.35rem auto 1.65rem; max-width: 28rem; }
 .prose .box-comparison a {
@@ -30,7 +41,7 @@ html:has(.moved-heading:target) { scroll-behavior: auto; }
 .box-comparison .changed { background: var(--violet-tint); color: var(--violet); border-color: var(--violet); }
 .box-comparison .unexpected { color: var(--red-orange); border-bottom: .17em solid var(--red-orange); }
 .box-comparison a:hover b { border-color: var(--ink); }
-@media print { .study-bridge, .volume-switch, .box-comparison, .moved-heading:target { display:none; } }
+@media print { .study-bridge, .research-entry, .box-comparison, .moved-heading:target { display:none; } }
 
 .prose .proof-status {
   display: inline-block;

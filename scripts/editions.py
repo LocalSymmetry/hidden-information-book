@@ -9,6 +9,7 @@ from pathlib import Path
 BOOK = Path(__file__).resolve().parents[1] / "book"
 FRONT = BOOK / "companion" / "00.md"
 CONTENTS = "companion.html"
+RESEARCHER_GUIDE = "https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/researcher-guide.md"
 # A study keeps the number of its source chapter for figures and citations.
 # Within the second volume, studies have their own order, contents and dial.
 GROUPS = (
@@ -75,8 +76,38 @@ def study_nav(slug):
     return "\n".join(rows)
 
 
+def research_entry():
+    """Four direct starting points, one per part of the companion."""
+    questions = (
+        (1, "sensors-with-different-fields-of-view", "How many noisy sensors keep the expected squared error finite?"),
+        (2, "are-fifteen-pairs-fifteen-trials", "Do six people give fifteen independent comparisons?"),
+        (8, "same-blocks-different-order", "Can reordering layers amplify noise?"),
+        (14, "the-control-that-won", "Does a learned edit beat a simple average?"),
+    )
+    links = "".join(
+        f'<li><a href="study{n:02}.html#{fragment}"><span>Study {n}</span>'
+        f'<strong>{escape(question)}</strong><span aria-hidden="true">→</span></a></li>'
+        for n, fragment, question in questions
+    )
+    return f"""
+    <section class="research-entry" aria-labelledby="research-companion">
+      <div>
+        <p class="page-kicker">Volume II · {len(studies())} studies</p>
+        <h2 id="research-companion">Research companion</h2>
+        <p>A compendium for mathematicians and other STEM researchers.
+        Follow a proof, test an assumption or check a recorded experiment.</p>
+        <a class="all-studies" href="{CONTENTS}">Browse all {len(studies())} studies <span aria-hidden="true">→</span></a>
+      </div>
+      <ul>{links}</ul>
+      <div class="join-research">
+        <a href="{RESEARCHER_GUIDE}">Want to join us in open source research?</a>
+        <span>Open the researcher guide for a first experiment, a brief for your AI agent and low-cost compute options.</span>
+      </div>
+    </section>"""
+
+
 def bridge(unit):
-    """One plain link near the opening leaves the Next button in the same volume."""
+    """Show the related studies without changing the chapter paging order."""
     n = unit["num"]
     if unit.get("study"):
         return (f'<nav class="study-bridge" aria-label="Related chapter">'
@@ -85,9 +116,15 @@ def bridge(unit):
     for source, _, _, nums in GROUPS:
         if source == n:
             label = f"Studies {nums[0]}–{nums[-1]}" if len(nums) > 1 else f"Study {nums[0]}"
-            return (f'<nav class="study-bridge" aria-label="Related research">'
-                    f'<a href="companion.html">Research companion</a><span>·</span>'
-                    f'<a href="study{nums[0]:02}.html">{label}</a></nav>')
+            related = [f'<a href="{s["slug"]}">Study {s["study"]} · {escape(s["title"])}</a>'
+                       for s in studies() if s["study"] in nums]
+            if len(related) == 1:
+                choices = related[0]
+            else:
+                items = "".join(f"<li>{link}</li>" for link in related)
+                choices = f'<details><summary>{label}</summary><ul>{items}</ul></details>'
+            return (f'<nav class="study-bridge chapter-studies" aria-label="Related research">'
+                    f'<a href="{CONTENTS}">Research companion</a>{choices}</nav>')
     return ""
 
 

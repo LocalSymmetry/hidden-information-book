@@ -1,6 +1,6 @@
 """Exercise the generated book with Playwright, Chromium and no external requests."""
 
-from editions import BOOKMARKS, studies
+from editions import BOOKMARKS, GROUPS, RESEARCHER_GUIDE, studies
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from math import exp, isclose, sqrt, tanh
@@ -318,6 +318,12 @@ def check_preface(page: Page, origin: str, js: bool):
         "ch17.html#fig-fig06_attention_sink", "ch20.html#fig-cache_swap",
     ]
     assert page.locator(".practice-intro ol li").count() == 5
+    entry = page.locator('.begin a[href="companion.html"]')
+    assert page.locator('.research-entry a[href="companion.html"]').is_visible()
+    assert page.locator('.research-entry li a').count() == len(GROUPS)
+    invite = page.locator(".join-research a")
+    assert invite.get_attribute("href") == RESEARCHER_GUIDE
+    assert invite.inner_text() == "Want to join us in open source research?"
     for w, h, font in [(320, 660, "sans"), (390, 810, "serif"), (608, 780, "sans"), (1280, 800, "serif")]:
         page.set_viewport_size(dict(width=w, height=h))
         page.evaluate("""async font => {
@@ -326,11 +332,13 @@ def check_preface(page: Page, origin: str, js: bool):
             await document.fonts.ready;
             window.scrollTo(0, 0);
         }""", font)
-        box = page.locator('.begin a[href="#reading-tracks"]').bounding_box()
-        assert box and box["y"] + box["height"] <= h, (w, h, box)
+        for link in (entry, page.locator('.begin a[href="#reading-tracks"]')):
+            box = link.bounding_box()
+            assert box and box["y"] + box["height"] <= h, (w, h, box)
         assert page.locator('.mast a[href="ch08.html#fig-activation_atlas"]').is_visible()
         overflow = page.locator(
-            ".topbar-left,.topbar-right,.mast h1,.begin,.track-list,.track-list td,.river-view,.river-log"
+            ".topbar-left,.topbar-right,.mast h1,.begin,.research-entry,.research-entry li a,"
+            ".track-list,.track-list td,.river-view,.river-log"
         ).evaluate_all("items => items.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.outerHTML.slice(0,60))")
         assert not overflow, (w, font, overflow)
         menu = page.locator("#menu-toggle")
@@ -358,6 +366,17 @@ def check_preface(page: Page, origin: str, js: bool):
     assert bit.first.is_visible() and chart.first.is_visible()
     page.emulate_media(media="screen")
     print("PASS reading tracks, contents and river exercise", "with scripts" if js else "without scripts")
+    entry.press("Enter")
+    page.wait_for_url(origin + "companion.html")
+    assert page.locator(f'article a[href="{RESEARCHER_GUIDE}"]').is_visible()
+    for chapter, _, _, numbers in GROUPS:
+        page.goto(origin + f"ch{chapter:02}.html")
+        links = page.locator(".chapter-studies")
+        if len(numbers) > 1:
+            links.locator("summary").press("Enter")
+        for n in numbers:
+            assert links.locator(f'a[href="study{n:02}.html"]').is_visible(), (chapter, n)
+    print("PASS companion and chapter links", "with scripts" if js else "without scripts")
 
 
 def check_site(browser, origin):
@@ -385,6 +404,10 @@ def check_site(browser, origin):
     check_preface(plain, origin, False)
     page.set_viewport_size(dict(width=1280, height=820))
     page.goto(origin)
+    for query in ("research companion", "researcher compendium", "14 studies"):
+        page.locator("#search-input").fill(query)
+        page.locator('.search-item[href="companion.html"]:first-child').wait_for()
+        page.locator("#search-input").clear()
     links = page.locator('.roadmap a[href*="#fig-"]').evaluate_all("links => links.map(a => a.getAttribute('href'))")
     assert links == [f"ch{x.chapter:02d}.html#fig-{key}" for key, x in PART_FIGURES.items()]
     for key, figure in {**DIAGRAMS, **EXPERIMENTS}.items():

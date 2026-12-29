@@ -31,14 +31,14 @@
     max-width: var(--text-col); margin-inline: auto; padding-inline: 0;
   }
   .home .prose { max-width: var(--spread); }
-  .home .prose > :not(.mast, .reading-paths) {
+  .home .prose > :not(.mast, .reading-paths, .research-entry) {
     max-width: var(--text-col); margin-inline: auto;
   }
   .home .prose :is(p, li, td) { text-wrap: pretty; }
   .home .prose :is(h1,h2,h3,h4) { text-wrap: balance; }
   .home :is(a, button, summary, input):focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
   .home .prose :is(h2, h3) { font-size: 1.8rem; letter-spacing: -.015em; }
-  .home .prose a:not(.begin a, .cover-geometry a, .roadmap a) { color: var(--green); }
+  .home .prose a:not(.begin a, .cover-geometry a, .roadmap a, .research-entry a) { color: var(--green); }
   .home .prose :is([id], .track-list) { scroll-margin-top: 4.8rem; }
   .home .mast {
     --paper: var(--cover);
@@ -74,11 +74,45 @@
   .cover-geometry figcaption { display: flex; flex-direction: column; align-items: center; line-height: 1.35; margin: 1.25rem 0 0; gap: .35rem; }
   .cover-geometry figcaption span { font-size: 1.07rem; font-style: italic; }
   .cover-geometry figcaption a { font-size: 1rem; color: var(--green); }
-  .home .begin { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1.5rem; margin-top: 1.5rem; line-height: 1.35; }
+  .home .begin { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .85rem; margin-top: 1.5rem; line-height: 1.35; }
   .home .begin a { color: var(--green); font-size: 1.02rem; padding: .5rem 0; }
-  .home .begin a:first-child { padding: .73rem 1.05rem; color: var(--cover); background: var(--green); font-weight: 600; text-decoration: none; }
+  .home .begin .begin-research {
+    color: var(--violet); box-shadow: inset 0 0 0 1px currentColor;
+    font-weight: 600; text-decoration: none; padding: .73rem .9rem;
+  }
+  .home .begin .begin-research:hover { background: var(--violet-tint); }
+  .home .begin a:first-child { padding: .73rem .9rem; color: var(--cover); background: var(--green); font-weight: 600; text-decoration: none; }
   .home .begin a:first-child:hover { background: var(--ink); }
-  .home .begin a:first-child span { margin-inline-start: .65rem; }
+  .home .begin a span { margin-inline-start: .25rem; }
+  .research-entry {
+    display: grid; grid-template-columns: 2fr 3fr; column-gap: clamp(2rem, 5vw, 5.5rem);
+    align-items: center; padding: 2.25rem 0; border-bottom: 1px solid var(--rule);
+  }
+  .home .research-entry .page-kicker {
+    color: var(--violet); letter-spacing: .08em; font-size: .95rem; line-height: 1.3; margin: 0;
+  }
+  .home .research-entry h2 { font-size: 2rem; margin: .3rem 0 .6rem; }
+  .research-entry p { font-size: 1.08rem; line-height: 1.45; margin: 0 0 .7rem; }
+  .home .research-entry a { color: var(--violet); }
+  .research-entry .all-studies { font-weight: 600; font-size: 1.06rem; }
+  .research-entry .join-research {
+    grid-column: 1 / -1; border-left: 3px solid var(--green);
+    padding: .85rem 1.15rem; background: var(--mist); margin-top: 1.5rem;
+  }
+  .home .join-research a { color: var(--green); font-size: 1.23rem; font-weight: 600; line-height: 1.25; }
+  .join-research span { display: block; margin-top: .24rem; line-height: 1.4; font-size: 1.05rem; }
+  .research-entry ul { margin: 0; padding: 0; list-style: none; }
+  .research-entry li { padding: 0; margin: 0; }
+  .research-entry li + li { border-top: 1px solid var(--rule); }
+  .research-entry li a {
+    display: grid; grid-template-columns: 4.5rem 1fr auto; gap: .5rem; align-items: baseline;
+    text-decoration: none; padding: .8rem 0; font-size: 1.09rem; line-height: 1.35;
+  }
+  .research-entry li strong { font-weight: 400; color: var(--ink); }
+  .research-entry li span:first-child { font: 600 .85rem/1.4 var(--font-sans); }
+  .research-entry li a:is(:hover,:focus-visible) strong {
+    text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--violet);
+  }
   .home .prose .reading-paths { margin-block: 2.4rem 4.5rem; }
   .home #reading-tracks { margin: 0; font-size: 2rem; }
   .reading-paths > p { margin: .6rem 0 1.2rem; color: var(--slate); line-height: 1.45; }
@@ -101,10 +135,13 @@
 
 @media screen and (max-width: 1060px) {
   .home { --gutter: 3.8vw; }
-  .home .begin { gap: .5rem 1.1rem; }
+  .home .begin { gap: .35rem 1.1rem; }
   .home .track-list tbody th { width: 27%; }
   .track-list svg { width: 3.5rem; }
   .track-list tbody th span { gap: .85rem; }
+}
+@media screen and (min-width: 565px) and (max-width: 1190px) {
+  .home .mast .begin { display: grid; grid-template-columns: repeat(2, max-content); gap: .35rem 1rem; text-align: center; }
 }
 @media screen and (max-width: 960px) {
   .home .begin a { font-size: .98rem; }
@@ -142,6 +179,10 @@
   .home .mast-copy p:first-of-type { font-size: 1.17rem; line-height: 1.38; }
   .home .begin { margin-top: 1.25rem; column-gap: 1.2rem; }
   .home .begin a:first-child { padding: .74rem .9rem; }
+  .research-entry { grid-template-columns: 1fr; gap: 1rem; padding: 1.6rem 0 1.1rem; }
+  .home .research-entry h2 { font-size: 1.65rem; }
+  .research-entry li a { grid-template-columns: 4rem 1fr auto; font-size: 1.03rem; }
+  .research-entry li:first-child { border-top: 1px solid var(--rule); }
   .home .prose .reading-paths { margin: 1.8rem 0 3rem; }
   .home #reading-tracks { font-size: 1.65rem; }
   .home .track-list thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
@@ -177,13 +218,15 @@
 }
 @media screen and (max-width: 564px) {
   .home .begin { display: grid; grid-template-columns: auto 1fr; gap: .45rem 1rem; }
-  .home .begin a:last-child { display: none; }
+  .home .begin a span { display: none; }
+  .home .begin .begin-research { padding-inline: .45rem; }
+  .home .begin a:nth-child(n+3) { font-size: .95rem; padding-block: .35rem; }
   .home .begin a { text-align: center; }
 }
 @media screen and (max-width: 375px) {
   .home .begin { gap: .18rem .55rem; }
   .home .begin a:first-child { padding-inline: .65rem; }
-  .home .begin a:first-child span { display: none; }
+  .home .begin a:nth-child(n+3) { padding-block: .25rem; }
   .home .mast-title .page-kicker { font-size: .875rem; letter-spacing: .04em; }
   .home .mast-title h1 { font-size: 11.3vw; }
   .home .mast-copy { font-size: 1rem; line-height: 1.42; }

@@ -1757,7 +1757,7 @@ def main() -> None:
     <header class="mast" id="preface" aria-label="Preface">
       <div class="mast-grid">
         <div class="mast-title">
-          <p class="page-kicker">A mathematical guide for practitioners <span>· Second edition</span></p>
+          <p class="page-kicker">{len(chapters)} chapters · {len(editions.studies())} research studies <span>· Second edition</span></p>
           <h1>{html.escape(title.removeprefix("# "))}</h1>
           <p class="mast-lede">{html.escape(subtitle.removeprefix("## "))}</p>
         </div>
@@ -1775,17 +1775,15 @@ def main() -> None:
           </figcaption>
         </figure>
         <nav class="begin" aria-label="Ways into the book">
-          <a href="ch01.html">Start with Chapter 1 <span aria-hidden="true">→</span></a>
+          <a href="ch01.html">Chapter 1 <span aria-hidden="true">→</span></a>
+          <a class="begin-research" href="companion.html">Research companion <span aria-hidden="true">→</span></a>
           <a href="#reading-tracks">Reading guide</a>
-          <a href="#river-gauge">Try the river gauge</a>
+          <a href="#river-gauge">River gauge</a>
         </nav>
       </div>
     </header>
 
-    <nav class="volume-switch" aria-label="Two volumes">
-      <strong>Practitioner book</strong><span>·</span>
-      <a href="companion.html">Research companion</a><span>14 studies and their proofs</span>
-    </nav>
+{editions.research_entry()}
 
     <section class="reading-paths" aria-labelledby="reading-tracks">
       <h2 id="reading-tracks"><span id="four-reading-tracks-start-where-your-problem-lives">{html.escape(tracks_title)}</span></h2>
@@ -1840,7 +1838,7 @@ def main() -> None:
     pv, nx = prev_next("index.html")
     index_html = render_page(
         title="Home and preface",
-        meta_desc="Should you change the data or retrain the model? Try two examples and follow a practical path through data pipelines, neural networks, quantization or Transformer memory.",
+        meta_desc="Read the practitioner book or explore the Research companion, a compendium of 14 studies with proofs, experimental controls and research records.",
         active_slug="index.html",
         chapters=chapters,
         problem_sets=problem_sets,
@@ -1852,7 +1850,7 @@ def main() -> None:
     search_docs.append({
         "slug": "index.html",
         "title": "Preface and reading tracks",
-        "subtitle": "Why this book exists, four reading tracks and five questions for practitioners",
+        "subtitle": "Four reading tracks for practitioners and a research companion with 14 studies",
         "text": strip_plain_text(preface_part),
     })
 
@@ -1913,7 +1911,10 @@ def main() -> None:
     )
     (SITE_DIR / editions.CONTENTS).write_text(front, encoding="utf8")
     search_docs.append(dict(slug=editions.CONTENTS, title="Research companion",
-                            subtitle="Fourteen studies", text=strip_plain_text(editions.FRONT.read_text(encoding="utf8"))))
+                            subtitle="A compendium of 14 studies for researchers",
+                            aliases=["compendium", "research compendium", "researcher compendium",
+                                     "compendium for researchers", "researchers", "14 studies", "volume II"],
+                            text=strip_plain_text(editions.FRONT.read_text(encoding="utf8"))))
 
     # The two reading orders share one search, glossary and figure directory.
     for ch in editions.reading_units(chapters):

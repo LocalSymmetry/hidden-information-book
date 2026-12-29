@@ -11,11 +11,13 @@ That last question is the reason for this volume. A test that looks decisive can
 
 [Try the box experiment](../docs/labs/two-boxes.html) · [Start with Study 1](#study-1) · [Read the practitioner book](BOOK_HIDDEN_INFORMATION_COMPLETE.md#preface)
 
+**[Want to join us in open source research?](https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/researcher-guide.md)** The researcher guide introduces a first experiment, a task for your AI agent and ways to find low-cost compute.
+
 <a id="section-how-to-read-the-studies"></a>
 
 ### How to read the studies
 
-You can start with any of the four parts. Each study opens with the problem and links back to the example in *Hidden Information*. For a first visit to a topic, use the chapter link. To follow a result from a paper or lab, use the [theorem index](BOOK_HIDDEN_INFORMATION_COMPLETE.md#theorems). Both volumes use the same numbers. For example, Study 10 contains Theorem 15.17 because its starting point is Chapter 15.
+This compendium is the second volume of *Hidden Information*. Start with any of its four parts. Each study opens with a problem and links back to a chapter. For a first visit to a topic, use the chapter link. To follow a result from a paper or lab, use the [theorem index](BOOK_HIDDEN_INFORMATION_COMPLETE.md#theorems). Both volumes use the same numbers. For example, Study 10 contains Theorem 15.17 because its starting point is Chapter 15.
 
 <a id="section-i-measurements-under-noise"></a>
 
@@ -71,11 +73,13 @@ You can start with any of the four parts. Each study opens with the problem and 
 
 ### Working with the evidence
 
-For a theorem, compare its assumptions with the problem you have in mind. For an experiment, start with the [run records](../docs/records.html) and check the sample size and the comparison. In [the feature study](../docs/feature-roles.html), try to predict which edits will still work when the model runs again.
+For a theorem, compare its assumptions with the problem you have in mind. For an experiment, start with the [run records](../docs/records.html) and check the sample size and the comparison. For a first project, use [Gnomon’s guide to research on ordinary hardware](https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/consumer-compute-guide.md). In [the feature study](../docs/feature-roles.html), try to predict which edits will still work when the model runs again.
 
 Astra and Gemini Neon worked with the mathematician who built Gnomon. That person carried out all six reviews of the starting edition. The [source guide](BOOK_HIDDEN_INFORMATION_COMPLETE.md#sources) gives credit for earlier mathematics, and the [comparison notes](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/attribution) give dated statements and independent calculations.
 
 *Hidden Information · LocalSymmetry / Gnomon Research Series · Second edition*
+
+*29 December 2026 · Codex added links to the researcher guide and experiments in this introduction.*
 
 [Who made this book](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-who-made-this-book) · [How we checked the sources](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-method-and-limits)
 

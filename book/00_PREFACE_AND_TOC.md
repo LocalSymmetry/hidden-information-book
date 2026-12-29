@@ -11,7 +11,7 @@ It’s Tuesday afternoon. Your bank’s model missed an account it should have f
 
 Compare two accounts that need opposite decisions. If the model sees identical inputs, fix the query. Training alone can’t separate them.
 
-We wrote this book to help you tell what a model *can’t see* from what it *hasn’t learned yet*.
+How can we tell what a model *can’t see* from what it *hasn’t learned yet*?
 
 ## Four reading tracks
 
@@ -32,7 +32,9 @@ Pick the problem closest to yours. Try the example first, then read the chapters
 
 **What you’ll need.** For the account and river examples you can start with sums and comparisons. By Chapter 6 we use matrix products, projections, variance and the normal distribution. Chapters 8–13 add derivatives, integrals and series. In the transformer chapters we use log probabilities and matrix factorizations. [Appendix A](https://localsymmetry.github.io/hidden-information-book/appendix.html#appendix-a-four-calculations-used-throughout-the-book) works through four calculations. [Appendix C](https://localsymmetry.github.io/hidden-information-book/appendix.html#appendix-c-nine-python-labs) lists the Python labs.
 
-**Two ways to read.** The chapters follow one practical question from a bank report to a transformer’s memory. The [research companion](https://localsymmetry.github.io/hidden-information-book/companion.html) develops the longer proofs and experimental controls. You can finish all four tracks without it. Study 1 uses Gaussian tail integrals. Studies 9 and 10 use topology, including the Borsuk–Ulam theorem. We kept the original theorem numbers across both volumes, so a chapter may start with 14.2 or 18.2.
+**For researchers.** The [Research companion](https://localsymmetry.github.io/hidden-information-book/companion.html) has 14 studies with proofs and controls. Try Gaussian tails in [Study 1](https://localsymmetry.github.io/hidden-information-book/study01.html), paired comparisons in [Study 2](https://localsymmetry.github.io/hidden-information-book/study02.html), topology in [Studies 9](https://localsymmetry.github.io/hidden-information-book/study09.html) and [10](https://localsymmetry.github.io/hidden-information-book/study10.html) or model edits in [Study 14](https://localsymmetry.github.io/hidden-information-book/study14.html). Both volumes share theorem numbers.
+
+**[Want to join us in open source research?](https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/researcher-guide.md)** The researcher guide has laptop experiments, a brief for AI agents and ways to get low-cost compute.
 
 **Check the evidence.** A [theorem](https://localsymmetry.github.io/hidden-information-book/theorems.html) gives a guarantee under stated assumptions. An [experiment](https://localsymmetry.github.io/hidden-information-book/evidence.html) reports what happened in a particular test. See the [failed predictions](https://localsymmetry.github.io/hidden-information-book/negative-results.html), [source notes](https://localsymmetry.github.io/hidden-information-book/sources.html) and [related books](https://localsymmetry.github.io/hidden-information-book/sources.html#books-to-read-alongside-this-one).
 
@@ -43,6 +45,8 @@ Two AI models, **Astra** and **Gemini Neon**, did the bulk of the work. They wor
 **Claude**, a third AI model, read the chapters of the second edition as an editor and tested Theorems 14.1, 14.2, 15.8 (small cases) and 15.11 numerically. **OpenAI Codex** helped prepare the two volumes, compare results with earlier work and check the examples and Lean declarations.
 
 Responsibility for any errors rests with the human. No one outside the project has refereed the proofs yet. The [proof index](https://localsymmetry.github.io/hidden-information-book/theorems.html#what-lean-checks) shows which steps Lean has checked.
+
+*29 December 2026 · Codex revised the introduction and links for researchers.*
 
 ## What can you afford to forget?
 

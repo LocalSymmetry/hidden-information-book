@@ -44,7 +44,7 @@ Pick the problem closest to yours. Try the example first, then read the chapters
 
 **What you’ll need.** For the account and river examples you can start with sums and comparisons. By Chapter 6 we use matrix products, projections, variance and the normal distribution. Chapters 8–13 add derivatives, integrals and series. In the transformer chapters we use log probabilities and matrix factorizations. [Appendix A](#section-appendix-a-four-calculations-used-throughout-the-book) works through four calculations. [Appendix C](#section-appendix-c-nine-python-labs) lists the Python labs.
 
-**For researchers.** The [Research companion](RESEARCH_COMPANION.md#companion) has 14 studies with proofs and controls. Try Gaussian tails in [Study 1](RESEARCH_COMPANION.md#study-1), paired comparisons in [Study 2](RESEARCH_COMPANION.md#study-2), topology in [Studies 9](RESEARCH_COMPANION.md#study-9) and [10](RESEARCH_COMPANION.md#study-10) or model edits in [Study 14](RESEARCH_COMPANION.md#study-14). Both volumes share theorem numbers.
+**For researchers.** The [Research companion](RESEARCH_COMPANION.md) has 14 studies with proofs and controls. Try Gaussian tails in [Study 1](companion/01.md), paired comparisons in [Study 2](companion/02.md), topology in [Studies 9](companion/09.md) and [10](companion/10.md) or model edits in [Study 14](companion/14.md). Both volumes share theorem numbers.
 
 **[Want to join us in open source research?](https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/researcher-guide.md)** The researcher guide has laptop experiments, a brief for AI agents and ways to get low-cost compute.
 
@@ -101,7 +101,7 @@ One pair with identical inputs and different required answers rules out exact re
 
 ## Table of Contents
 
-[Research companion · Fourteen studies and their proofs](RESEARCH_COMPANION.md#companion)
+[Research companion · Fourteen studies and their proofs](RESEARCH_COMPANION.md)
 
 
 <a id="section-part-i-when-your-data-contains-an-answer-your-model-cannot-s"></a>

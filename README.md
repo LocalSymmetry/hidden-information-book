@@ -27,10 +27,10 @@ The [second volume of *Hidden Information*](https://localsymmetry.github.io/hidd
 
 ### Four parts of the research companion
 
-- [Study 1](book/RESEARCH_COMPANION.md#study-1) counts how many noisy sensors each family must supply.
-- [Studies 2–4](book/RESEARCH_COMPANION.md#study-2) test changes in rank, messages and neuron activity.
-- [Studies 5–10](book/RESEARCH_COMPANION.md#study-5) ask what a network has to store to support edits, noisy computation and later reads.
-- [Studies 11–14](book/RESEARCH_COMPANION.md#study-11) follow a correction through repeated passes.
+- [Study 1](https://localsymmetry.github.io/hidden-information-book/companion.html#i-measurements-under-noise) counts how many noisy sensors each family must supply.
+- [Studies 2–4](https://localsymmetry.github.io/hidden-information-book/companion.html#ii-evidence-for-a-hidden-signal) test changes in rank, messages and neuron activity.
+- [Studies 5–10](https://localsymmetry.github.io/hidden-information-book/companion.html#iii-what-a-task-forces-a-network-to-store) ask what a network has to store to support edits, noisy computation and later reads.
+- [Studies 11–14](https://localsymmetry.github.io/hidden-information-book/companion.html#iv-repeated-computation) follow a correction through repeated passes.
 
 Chapter 6 gives the linear recovery rule. Chapters 14, 15 and 18 each keep one main result. The [shared theorem index](book/reference/THEOREMS.md) points to the remaining results in the companion. The [appendix](book/APPENDIX_TOOLKIT_AND_GLOSSARY.md) collects notation, worked calculations, nine Python labs and the scope of the formal proofs.
 

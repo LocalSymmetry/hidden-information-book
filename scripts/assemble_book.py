@@ -100,6 +100,15 @@ def volume(files, *, research):
     chunks = []
     for f in files:
         text = f.read_text(encoding="utf8").strip()
+        if f.name == "00_PREFACE_AND_TOC.md":
+            # GitHub scrolls to a fragment before equations in the long companion
+            # finish rendering. Open the individual study at its top instead.
+            text = text.replace(f"]({BASE}companion.html)", f"]({RESEARCH})")
+            text = re.sub(
+                r"\]\(" + re.escape(BASE) + r"study(\d{2})\.html\)",
+                r"](companion/\1.md)",
+                text,
+            )
         chunks.append(render_markdown_directives(text))
     full = "\n\n---\n\n".join(chunks)
     full = re.sub(r"^(## Chapter (\d+) · .*)$", r'<a id="chapter-\2"></a>\n\n\1', full, flags=re.M)

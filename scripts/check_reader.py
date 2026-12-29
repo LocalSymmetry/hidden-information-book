@@ -52,6 +52,19 @@ def check_manuscript(full, pages, idx):
         assert "](https://localsymmetry.github.io/hidden-information-book/" not in md
     assert all("chapter-" + str(i) in anchors[main] for i in range(1, 22))
     assert all("study-" + str(i) in anchors[research] for i in range(1, 15))
+    # Preface shortcuts open the requested study at the top even if the browser
+    # is still typesetting the rest of the continuous manuscript.
+    preface = (BOOK / "00_PREFACE_AND_TOC.md").read_text(encoding="utf8")
+    studies = re.findall(
+        r"\]\(https://localsymmetry\.github\.io/hidden-information-book/study(\d\d)\.html\)",
+        preface,
+    )
+    opening = full.partition("\n---\n")[0]
+    assert studies and re.findall(r"\]\(companion/(\d\d)\.md\)", opening) == studies
+    assert f"]({research})" in opening
+    for n in studies:
+        study = (BOOK / "companion" / f"{n}.md").read_text(encoding="utf8")
+        assert study.startswith(f"# Study {int(n)} · "), n
     assert all("practice-" + p in anchors[main] for p in ("i", "ii", "iii", "iv", "v", "vi"))
     assert len([k for k in anchors[main] if k.startswith("problem-")]) == 24
     sources = [*(BOOK / name for name in volumes), ROOT / "README.md",

@@ -10,6 +10,7 @@ BOOK = Path(__file__).resolve().parents[1] / "book"
 FRONT = BOOK / "companion" / "00.md"
 CONTENTS = "companion.html"
 RESEARCHER_GUIDE = "https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/researcher-guide.md"
+COMPUTE_ACCESS = "https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/research-compute-access.md"
 # A study keeps the number of its source chapter for figures and citations.
 # Within the second volume, studies have their own order, contents and dial.
 GROUPS = (
@@ -91,6 +92,12 @@ def research_entry():
     )
     return f"""
     <section class="research-entry" aria-labelledby="research-companion">
+      <aside class="compute-access" aria-labelledby="compute-access-title">
+        <a id="compute-access-title" href="{COMPUTE_ACCESS}">Research compute access directory</a>
+        <p>Returning to research? Find grants, open-source programs, accelerators and allocations.
+        Check the directory's prominent last-updated and last-checked dates before applying.</p>
+        <a class="compute-companion" href="companion.html#research-access-and-funding">Read the companion's research access guide</a>
+      </aside>
       <div>
         <p class="page-kicker">Volume II · {len(studies())} studies</p>
         <h2 id="research-companion">Research companion</h2>

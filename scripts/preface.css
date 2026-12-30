@@ -95,6 +95,13 @@
   .research-entry p { font-size: 1.08rem; line-height: 1.45; margin: 0 0 .7rem; }
   .home .research-entry a { color: var(--violet); }
   .research-entry .all-studies { font-weight: 600; font-size: 1.06rem; }
+  .research-entry .compute-access {
+    grid-column: 1 / -1; border-left: 3px solid var(--violet);
+    padding: 1rem 1.15rem; background: var(--mist); margin-bottom: 1.5rem;
+  }
+  .home .compute-access > a:first-child { font-size: 1.3rem; font-weight: 600; line-height: 1.3; }
+  .research-entry .compute-access p { margin: .3rem 0 .55rem; }
+  .research-entry .compute-access .compute-companion { font-size: 1rem; }
   .research-entry .join-research {
     grid-column: 1 / -1; border-left: 3px solid var(--green);
     padding: .85rem 1.15rem; background: var(--mist); margin-top: 1.5rem;

@@ -201,6 +201,14 @@ def check():
     assert full.count("#### Problem ") == 24
     assert sum(1 for _ in SITE.glob("guide[0-9][0-9].html")) == 21
     check_manuscript(full, pages, idx)
+    # Keep the living compute directory discoverable in both editions.
+    assert editions.COMPUTE_ACCESS in pages[SITE / "index.html"].paths
+    assert "companion.html#research-access-and-funding" in pages[SITE / "index.html"].paths
+    assert "research-access-and-funding" in pages[SITE / "companion.html"].ids
+    assert editions.COMPUTE_ACCESS in pages[SITE / "companion.html"].paths
+    assert editions.COMPUTE_ACCESS in full
+    assert editions.COMPUTE_ACCESS in (BOOK / "RESEARCH_COMPANION.md").read_text(encoding="utf8")
+    assert editions.COMPUTE_ACCESS in (ROOT / "README.md").read_text(encoding="utf8")
     claims = json.loads((SITE / "evidence.json").read_bytes())["claims"]
     assert len(claims) == len({c["claim_id"] for c in claims}) == 22
     for c in claims:

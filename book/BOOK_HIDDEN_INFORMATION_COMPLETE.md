@@ -46,7 +46,7 @@ Pick the problem closest to yours. Try the example first, then read the chapters
 
 **For researchers.** The [Research companion](RESEARCH_COMPANION.md) has 14 studies with proofs and controls. Try Gaussian tails in [Study 1](companion/01.md), paired comparisons in [Study 2](companion/02.md), topology in [Studies 9](companion/09.md) and [10](companion/10.md) or model edits in [Study 14](companion/14.md). Both volumes share theorem numbers.
 
-**[Want to join us in open source research?](https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/researcher-guide.md)** The researcher guide has laptop experiments, a brief for AI agents and ways to get low-cost compute.
+**[Research compute access directory](https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/research-compute-access.md)**. Returning to academic work, doing independent research or maintaining open source? Find routes to hardware, allocations, API credits, general cloud credits and coding tools. The living directory gives its last-updated and last-checked dates at the top. Read [research access and funding](RESEARCH_COMPANION.md#section-research-access-and-funding) in the companion, or [pick a first experiment](https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/researcher-guide.md). You can start without a GPU.
 
 **Check the evidence.** A [theorem](#theorems) gives a guarantee under stated assumptions. An [experiment](#measurements) reports what happened in a particular test. See the [failed predictions](#failed-predictions), [source notes](#sources) and [related books](#section-books-to-read-alongside-this-one).
 

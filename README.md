@@ -10,7 +10,11 @@ Two sets of transactions have the same total. Two triangles give the same answer
 
 Use the [four reading tracks](book/00_PREFACE_AND_TOC.md#four-reading-tracks) to find a check for your own work. The [river gauge](book/00_PREFACE_AND_TOC.md#what-can-you-afford-to-forget) shows how one extra bit changes what you can answer.
 
-**[Want to join us in open source research?](https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/researcher-guide.md)** The Gnomon researcher guide has a five-minute check, a brief for your AI agent and experiments you can do on a laptop.
+## Returning to research
+
+**[Research compute access directory](https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/research-compute-access.md)** is a living resource for academics returning to research, unaffiliated researchers and open-source maintainers. Compare accelerators, allocations, API credits, cloud programs and coding tools. Read the prominent **Last updated** and **Provider terms last checked** dates at the top of the directory before applying.
+
+[Read the companion's research access guide](https://localsymmetry.github.io/hidden-information-book/companion.html#research-access-and-funding) or [start a five-minute experiment](https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/researcher-guide.md). You can contribute with a pencil or laptop before you receive any funding.
 
 ## Research companion · 14 studies
 

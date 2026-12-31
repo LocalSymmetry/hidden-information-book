@@ -53,8 +53,8 @@ Follow a term for a worked example. The [illustrated glossary](https://localsymm
 | 2 | [Double centering](https://localsymmetry.github.io/hidden-information-book/guide02.html#double-centering) | Subtract the row and column means and add the grand mean back once. |
 | 3 | [Positional binding](https://localsymmetry.github.io/hidden-information-book/guide03.html#positional-binding) | Store which event occurred in which position before pooling the events. |
 | 4 | [Walsh basis](https://localsymmetry.github.io/hidden-information-book/guide04.html#walsh-basis) | Multiply selected signs together. Under the uniform law on a sign cube, products for different subsets are orthogonal. |
-| 5 | [Proximity gap](https://localsymmetry.github.io/hidden-information-book/guide05.html#proximity-gap) | Distinguish agreement with a common structured explanation from a low chance of passing a specified random test. |
-| 5 | [Hasse derivative](https://localsymmetry.github.io/hidden-information-book/guide05.html#hasse-derivative) | Read off the coefficient of $T^j$ in $f(X+T)$. Over the reals it equals $f^{(j)}(X)/j!$. |
+| 5 | [Syndrome](https://localsymmetry.github.io/hidden-information-book/guide05.html#syndrome) | Compute every check on the received word. A single error produces the same pattern whatever message was sent. |
+| 5 | [Erasure](https://localsymmetry.github.io/hidden-information-book/guide05.html#erasure) | Mark the missing positions first. Each one costs one unit of distance, while an unknown error costs two. |
 | 6 | [Saturated core](https://localsymmetry.github.io/hidden-information-book/guide06.html#saturated-core) | Find the largest collection maximizing the number of rows minus the dimension its families span. |
 | 7 | [Antipodal pair](https://localsymmetry.github.io/hidden-information-book/guide07.html#antipodal-pair) | Compare a point with its reflection through the origin. Keep track of distance as well as direction. |
 | 8 | [DIP](https://localsymmetry.github.io/hidden-information-book/guide08.html#dip) | At distinct positive scales, no nontrivial finite linear combination of the stretched profiles is a polynomial. |
@@ -94,13 +94,13 @@ Run `python labs/run_all_book_labs.py` from the repository root with NumPy insta
 
 ## Appendix D · How to read a claim
 
-At a chapter opening, each label applies to at least one result in that chapter. Follow the named result to see its assumptions.
+A label describes the theorem, table or paragraph **right below it**. If that paragraph introduces a table, the label covers the table too. Two labels together mean that both apply. For example, `EMPIRICAL` with `FAILED GATE` marks a measurement that missed its target. Text without a label explains, defines or works through an example.
 
 | Label | Evidence to look for |
 |---|---|
 | `PROVED` | A derivation under explicit assumptions. |
 | `NUMERICALLY CHECKED` | A calculation on specified inputs, with a tolerance when rounding matters. |
-| `PREREGISTERED` | A protocol or threshold recorded before scoring. |
+| `PREREGISTERED` | A protocol or threshold recorded before scoring. We use this label only where the written plan is public. |
 | `EMPIRICAL` | An observation on the data, models and settings tested. |
 | `COUNTEREXAMPLE` | An allowed case where a proposed general statement fails. |
 | `FAILED GATE` | A prespecified acceptance condition was missed. Other measures may have improved. |

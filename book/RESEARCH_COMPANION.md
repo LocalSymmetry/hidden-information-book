@@ -79,7 +79,7 @@ This compendium is the second volume of *Hidden Information*. Start with any of 
 
 ### IV · Repeated computation
 
-[Chapter 18](BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-18) asks when a further pass is worth its cost. These studies use projections, Jacobians, log odds and convexity. The last two follow the same four passes through a transformer.
+[Chapter 18](BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-18) works through one stored error, a toy model of when to stop and two tests of a loop. These studies use projections, Jacobians, log odds and convexity. The last two follow the same four passes through a transformer.
 
 | Study | What to look for |
 |---|---|
@@ -287,6 +287,48 @@ For a target in the core, steps 1 and 2 on $H_*$ give $1+r=q_*(b;\ell)$. With er
 
 A related effect appears in ridgeless regression, which uses the minimum-norm least-squares fit. With two independent orthogonal Gaussian blocks, isotropic test inputs and independent noise of positive variance, prediction variances add. Suppose one block has 100 samples and 100,000 features, the other four samples and four features. The square block alone makes the expected prediction variance infinite. Each block can reach its own interpolation threshold, a source of multiple peaks in a double descent curve.
 
+<a id="section-checks-on-a-random-combination"></a>
+
+#### Checks on a random combination
+
+The rest of this study leaves Gaussian noise behind. It collects two algebraic checks that [Chapter 5](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-the-records-that-pass-every-check) leaves out, for readers who work with codes.
+
+Sometimes a test examines a random combination $u_0+\gamma u_1$ of two tables. For example, it might check the distance to a table of low-degree polynomial values, as in a Reed–Solomon code. A **proximity gap** bounds the chance of passing when the tables lack a common structured explanation on enough of the same positions. To interpret such a claim, we need the code, the distribution of $\gamma$, the acceptance rule and the probability bound. The intersection count above alone gives no such probability.
+
+<a id="section-polynomial-values-and-multiplicities"></a>
+
+#### Polynomial values and multiplicities
+
+Over the two-element field $\mathbb F_2$, the polynomials $X$ and $X^2$ give the same values at both available inputs, 0 and 1. To distinguish formal polynomials one can also record coefficients after a shift. The binomial theorem gives, for $f(X)=\sum_{i=0}^n a_i X^i$,
+$$f(X+T)=\sum_{j=0}^n D^{[j]}f(X)\,T^j,\qquad D^{[j]}f(X)=\sum_{i=j}^n\binom ij a_i X^{i-j}.$$
+The coefficient $D^{[j]}f$ is the order-$j$ [Hasse derivative](https://www.ias.edu/sites/default/files/math/csdm/10-11/skopparty_high_rate_codes_2ith_sublinear_time_decoding.pdf#page=5). Over the reals it equals $f^{(j)}/j!$. In arithmetic modulo two, division by $2!$ is impossible, but the binomial expansion still gives
+$$(X+T)^2=X^2+T^2\pmod 2.$$
+
+| Polynomial | Values at 0 and 1 | First derivative | Second ordinary derivative | Coefficient of $T^2$ |
+|---|---|---|---|---|
+| $X$ | 0, 1 | 1 | 0 | 0 |
+| $X^2$ | 0, 1 | 0 | 0 | 1 |
+
+The first derivative already distinguishes these two polynomials. The last column explains why a second derivative taken in the usual way loses the quadratic coefficient. Even the zero polynomial has the same ordinary derivatives of every positive order as $X^2$.
+
+<details>
+<summary><strong>How a list of coefficients records multiplicity</strong></summary>
+
+At a point $a$, expand $f(a+T)$. The first $r$ coefficients, starting at order zero, vanish exactly when $T^r$ divides $f(a+T)$. Replacing $T$ by $X-a$ shows that $(X-a)^r$ divides $f(X)$. This is what it means for $a$ to be a root of multiplicity at least $r$. The list of coefficients through order $r-1$ is sometimes called a jet. This calculation by itself gives no probability bound for a randomized test.
+
+</details>
+
+**Try a longer polynomial.** Over $\mathbb F_2$, take $f(X)=X^4+X^3+X^2+X$. Find $f'$ and $f''$, then the Hasse derivatives $D^{[1]}f$ through $D^{[4]}f$. Which term contributes to the fourth but to none of the first three?
+
+<details>
+<summary><strong>Expand the shift</strong></summary>
+
+Ordinary differentiation gives $f'=X^2+1$ and $f''=0$. Collect the positive powers of $T$ in $f(X+T)-f(X)$, reducing the coefficients modulo two,
+$$f(X+T)-f(X)=(X^2+1)T+(X+1)T^2+T^3+T^4.$$
+The four Hasse derivatives are $X^2+1$, $X+1$, $1$ and $1$ in that order. The term $X^4$ contributes only to the last of these. Its three intermediate binomial coefficients are $4,6,4$, all even.
+
+</details>
+
 <a id="section-sources-and-contributions-for-chapter-6"></a>
 
 #### Sources and contributions for Chapter 6
@@ -299,6 +341,7 @@ A related effect appears in ridgeless regression, which uses the minimum-norm le
 | One family | [Inverse Wishart calculation](https://arxiv.org/pdf/1903.07571#page=5) and [Gaussian inverse moments](https://arxiv.org/pdf/2602.21487v2#page=9) | Read the threshold for a single preselected direction from the row surplus |
 | Overlapping families | [Partition bound](https://tkiraly.web.elte.hu/pub/tkiraly_thesis.pdf#page=35) for intersecting supermodular demands | Identify the cuts to charge and prove necessity at the moment threshold |
 | One target | Minimum-norm estimation and independence of projected rows | Find the largest surplus maximizer and repeat after each allowed deletion |
+| Algebraic checks | [Hasse derivatives](https://www.ias.edu/sites/default/files/math/csdm/10-11/skopparty_high_rate_codes_2ith_sublinear_time_decoding.pdf#page=5) | Distinguish two binary polynomials with the same values |
 
 [Derivations and checks for Chapter 6](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/06.md)
 
@@ -309,6 +352,8 @@ A related effect appears in ridgeless regression, which uses the minimum-norm le
 - [John I. Marden (2015), Multivariate Statistics: Old School](https://sites.stat.washington.edu/people/mdperlma/542%20Multivariate%20Analysis%20Material/Marden%20Multivariate%20book.pdf). Proposition 8.1 gives the Schur complement of a partitioned Wishart matrix. Rotate a fixed unit target to the first axis. Removing the other m − 1 columns leaves a chi-square variable with n − m + 1 degrees of freedom whose reciprocal is squared amplification.
 - [Mikhail Belkin, Daniel Hsu and Ji Xu (2019 preprint), Two models of double descent for weak features](https://arxiv.org/abs/1903.07571). Theorem 1 gives the Gaussian regression risk singularity near interpolation. The example of independent orthogonal blocks adds the separate variance contributions.
 - [Tamás Király (2003), Edge-connectivity of undirected and directed hypergraphs](https://tkiraly.web.elte.hu/pub/tkiraly_thesis.pdf). Equation (2.10) defines upper Dilworth truncation by a maximum over partitions. Proposition 2.14 credits Lovász for its supermodularity properties. This accounts for the combinatorial operation once the cut demands are known.
+- [Irving S. Reed and Gustave Solomon (1960), Polynomial Codes Over Certain Finite Fields](https://epubs.siam.org/doi/abs/10.1137/0108018). Source of the polynomial evaluation code in the note on random combinations. A randomized test needs its own probability bound.
+- [Swastik Kopparty, Shubhangi Saraf and Sergey Yekhanin (2011), High-Rate Codes with Sublinear-Time Decoding](https://www.ias.edu/sites/default/files/math/csdm/10-11/skopparty_high_rate_codes_2ith_sublinear_time_decoding.pdf). Section 3, Definition 5 gives the Hasse derivative by coefficient extraction in a formal shift. The example uses the univariate version in characteristic two.
 
 ##### Project records
 
@@ -2213,7 +2258,7 @@ For instance, with equal lengths the second term accounts for the entire step. T
 
 Our `EXT-5` scan grouped the 64 layers of `Qwen/Qwen3.8-27B` into 16 consecutive blocks of four. For middle blocks `M04` through `M11` we measured angular shares from 88.8% to 98.2%. Block `M_9` had a share of 98.20% and a turn of $24.18^\circ$. Early and late blocks showed larger changes in length or in vocabulary scores. The scan motivates looking at middle blocks. The summary does not specify how the shares were averaged. Nor does the scan test whether two such blocks implement interchangeable maps.
 
-For a simple version of the storage obstruction (`L.2`), suppose one reader needs $r$ independent scores and a second needs $r$ more in a disjoint row space. A shared linear bank must have width at least $2r$ by the stacked rank in Theorem 15.3. An angle measured on one trajectory cannot tell us that rank. We will return to this question using saved reader matrices.
+For a simple version of the storage obstruction, suppose one reader needs $r$ independent scores and a second needs $r$ more in a disjoint row space. A shared linear bank must have width at least $2r$ by the stacked rank in Theorem 15.3. An angle measured on one trajectory cannot tell us that rank. We will return to this question using saved reader matrices.
 
 <a id="section-errors-from-the-same-weights"></a>
 
@@ -2221,9 +2266,9 @@ For a simple version of the storage obstruction (`L.2`), suppose one reader need
 
 Let $e$ be a shared weight perturbation. The Jacobian $J_s$ describes the effect at the final output of changing just the copy used at pass $s$. The chain rule includes all later passes in $J_s$. To first order, the total change is $\sum_{s=1}^T J_s e$. Write $v_s=J_s e$ and assume at least one $v_s$ is nonzero.
 
-When the contributions consistently reinforce one another, we see **coherent error**. The **coherence ratio** (`L.4` and `Q.10`) compares the actual squared length of this sum with the sum of squares.
+When the contributions consistently reinforce one another, we see **coherent error**. The **coherence ratio** compares the actual squared length of this sum with the sum of squares.
 $$\mathcal R_T=\frac{\|\sum_s v_s\|^2}{\sum_s\|v_s\|^2}=1+\frac{2\sum_{s<t}\langle v_s,v_t\rangle}{\sum_s\|v_s\|^2}.$$
-The ratio lies in $[0,T]$ by Cauchy–Schwarz. The lower endpoint means complete cancellation. At the upper endpoint every $v_s$ is the same vector. A value of one means the cross terms sum to zero, even if individual terms are large. This is the shared-use calculation of Chapter 17 (`Q.JOINT`) with a pass index in place of a tensor index.
+The ratio lies in $[0,T]$ by Cauchy–Schwarz. The lower endpoint means complete cancellation. At the upper endpoint every $v_s$ is the same vector. A value of one means the cross terms sum to zero, even if individual terms are large. This is the shared-use calculation of Chapter 17 with a pass index in place of a tensor index.
 
 For four uses of `M_9` at 3 bits, we measured $\mathcal R_4=2.548$ for tied errors and $1.023$ for independent passes. The ratio of these two statistics is 2.49. Comparing absolute losses also requires the denominator in each experiment.
 
@@ -3026,14 +3071,14 @@ The two resets give us a question to carry into [Chapter 19](BOOK_HIDDEN_INFORMA
 
 #### Sources and contributions for Chapter 18
 
-**What we contribute.** The two-reader width formula is an application of published fair PCA. The alternating-table example uses partial regression. We work out a stopping rule for a particular drift cost and convert two readers' gain and energy limits into angular tolerances. For the four-pass experiment, we keep one answer key across runs, test whether the last write can be replaced by a mixture and calculate how much answer mass a new choice needs.
+**What we contribute.** The two-reader width formula is an application of published fair PCA. The alternating-table example uses partial regression. We work out a stopping rule for a toy model with independent drift and convert two readers' gain and energy limits into angular tolerances. For the four-pass experiment, we keep one answer key across runs, test whether the last write can be replaced by a mixture and calculate how much answer mass a new choice needs.
 
 A theorem number marks an argument you can check here. We make no claim to be first to prove any of the seven statements.
 
 | Result | Earlier mathematics | What we work out here |
 |---|---|---|
 | [18.1](#theorem-18-1) | [Partial regression](https://arxiv.org/pdf/2307.00369v1#page=8) and Pythagoras | A collision between 17 weights and 16 indices, and a test that swaps the tables |
-| [18.2](BOOK_HIDDEN_INFORMATION_COMPLETE.md#theorem-18-2) | [Least squares](https://web.stanford.edu/class/ee363/lectures/011_observ.pdf#page=20) and [variance propagation](https://web.stanford.edu/class/ee363/lectures/021_kf.pdf#page=4) | The first depth at which another reading costs at least as much as it saves |
+| [18.2](BOOK_HIDDEN_INFORMATION_COMPLETE.md#theorem-18-2) | [Least squares](https://web.stanford.edu/class/ee363/lectures/011_observ.pdf#page=20) and [variance propagation](https://web.stanford.edu/class/ee363/lectures/021_kf.pdf#page=4) | In a toy model with independent drift, the first depth at which another reading costs at least as much as it saves |
 | [18.3](#theorem-18-3) | [Two-group fair PCA](https://papers.nips.cc/paper_files/paper/2019/file/2201611d7a08ffda97e3e8c6b667a1bc-Paper.pdf#page=3) | How much of each fitted map a shared bank can retain |
 | [18.4](#theorem-18-4) | A bounded scalar fit and [two simultaneous signal requirements](https://arxiv.org/pdf/2405.07281v2#page=3) | The required cosines for unequal gains and error limits under one energy budget |
 | [18.5](#theorem-18-5) | [Logistic loss factorization](https://proceedings.mlr.press/v48/patrini16.pdf#page=3) and a [worst case over labels](https://arxiv.org/pdf/1503.00269v2#page=10) | The order of summation when each group keeps one unknown sign across runs |

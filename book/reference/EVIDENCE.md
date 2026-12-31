@@ -6,11 +6,15 @@ What was changed, what stayed fixed and what counted as a success? The compariso
 
 [Chapter 6](https://localsymmetry.github.io/hidden-information-book/study01.html#five-extra-rows) distinguishes the worst amplification across all targets from the value for one interaction. In `STABLE-CUT-04-C` the median across five seeds for that interaction fell from 61.95 at 35 rows to 21.61 at 38 rows. A target private to the first family gave a different ordering. Two stronger predictions about that target [failed](https://localsymmetry.github.io/hidden-information-book/negative-results.html#n12-one-target-and-five-seeds).
 
+## When does a hidden layer add nothing?
+
+[Chapter 9](https://localsymmetry.github.io/hidden-information-book/ch09.html#a-trained-network-with-a-blind-spot) reports `COMPARE-DIGITS-013`. Nine small models compared two handwritten digits from the difference of their images, with every pair shown in both orders. Over ten starts, one bias-free hidden layer of ReLU, SiLU or GELU units had a median test log loss between 0.429 and 0.430. Logistic regression had 0.427. Biases, a second layer, tanh or a gate brought it to between 0.182 and 0.227. The proof predicts the tie. The size of the gains belongs to this dataset. The [script and all ninety fits](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/comparison) are in the repository.
+
 ## What remains readable after a model changes?
 
 | Record | Design and result | Limit |
 |---|---|---|
-| `READ-DIGITS-009` | Ten runs on one digit split. After full adaptation the original reader scored 36.35% and a refit reached 78.64%. A frozen-trunk refit reached 97.82%. | The 80% recovery prediction for full adaptation failed. Grouping the original probabilities won on parity. |
+| `READ-DIGITS-009` | Ten runs on one digit split. After full adaptation the adapted model’s own digit score was 36.35% and a refit reached 78.64%, against 97.82% originally. A frozen-trunk refit also reached 97.82%. That is a sanity check, because the frozen layer never changed. | The 80% recovery prediction for full adaptation failed. Grouping the original probabilities won on parity. |
 | `READ-PAIR-010` | For two pairs of fitted linear corrections, a shared width of 32 gave worst relative squared errors of 1.55024% and 0.00314%. | Isotropic inputs and a matrix calculation. No language task was scored. |
 
 [Inspect the digit experiment](https://localsymmetry.github.io/hidden-information-book/ch14.html#fig-readers) and [the two-reader calculation](https://localsymmetry.github.io/hidden-information-book/study11.html#theorem-18-3). The [reproduction scripts and per-seed results](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs) are in the book repository.
@@ -38,25 +42,35 @@ Positive reductions mean lower KL. Brackets give the reported 95% intervals in p
 | 2 | 25.00% [23.4, 26.7] | 12.61% | −6.90% |
 | 3 | 21.47% [19.0, 23.9] | 18.32% | −4.00% |
 | 4 | 25.10% [23.6, 26.6] | 19.65% | −3.71% |
-| 5 | −9.16% [−10.7, −7.6] | −5.88% | −5.09% |
+| 5 | −9.16% [−10.7, −7.6] | −5.88% | −5.09% (sign unconfirmed) |
 | 6 | 40.11% [34.8, 45.3] | 29.78% | −25.92% |
 | 7 | 30.83% [29.5, 32.2] | 25.78% | −8.96% |
 | 8 | 16.01% [13.3, 18.7] | 15.54% | −1.83% |
 
+Row 5 is mixed. Token KL and its tail favor the uniform encoder. The recorded perplexity favors the allocator. We found no run log that confirms the sign of that perplexity figure. In the two KL columns a minus sign means worse, so the value may have been entered under the wrong convention.
+
 Which two rows missed the study’s decision criteria? Check the changes in correct answers. One net answer on this test is 0.2 percentage points.
 
-| Row | Gains / losses | Accuracy | Mean margin change in nats | Decision |
-|---:|---:|---:|---:|---|
-| 1 | 43 / 21 | +4.4 pp | +7.18 | Pass |
-| 2 | 49 / 16 | +6.6 pp | +5.30 | Pass |
-| 3 | 25 / 6 | +3.8 pp | +0.75 | Pass |
-| 4 | 30 / 48 | −3.6 pp | −1.17 | Fail |
-| 5 | 41 / 47 | −1.2 pp | −4.15 | Fail |
-| 6 | 55 / 39 | +3.2 pp | +10.73 | Pass |
-| 7 | 29 / 23 | +1.2 pp | +0.71 | Pass |
-| 8 | 18 / 13 | +1.0 pp | +0.52 | Pass |
+| Row | Gains / losses | Accuracy, points | Two-sided $p$ | Mean margin change in nats | Recorded decision |
+|---:|---:|---:|---:|---:|---|
+| 1 | 43 / 21 | +4.4 [1.1, 7.3] | 0.0081 | +7.18 | Pass |
+| 2 | 49 / 16 | +6.6 [3.4, 9.2] | 0.00005 | +5.30 | Pass |
+| 3 | 25 / 6 | +3.8 [1.6, 5.3] | 0.0009 | +0.75 | Pass |
+| 4 | 30 / 48 | −3.6 [−7.0, 0.1] | 0.054 | −1.17 | Fail |
+| 5 | 41 / 47 | −1.2 [−5.0, 2.7] | 0.59 | −4.15 | Fail |
+| 6 | 55 / 39 | +3.2 [−0.8, 7.0] | 0.12 | +10.73 | Pass |
+| 7 | 29 / 23 | +1.2 [−1.8, 4.1] | 0.49 | +0.71 | Pass |
+| 8 | 18 / 13 | +1.0 [−1.4, 3.2] | 0.47 | +0.52 | Pass |
+
+The intervals and $p$ values come from an exact sign test on the changed answers. We [added them](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount) after the study. Two things are missing from the public records. One is the absolute accuracy of each model. The other is the wording of the decision rule. Rows 6 to 8 passed that rule, and their intervals allow no change or a small loss.
 
 [Compare rows 4 and 5](https://localsymmetry.github.io/hidden-information-book/negative-results.html#n1-a-lower-loss-and-fewer-correct-answers). Both lost answers. Only row 5 increased mean KL.
+
+## A control that scored below guessing
+
+[Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#a-test-on-five-registers) reports `LOOP-018A`. On the five-register task the recurrent model `G3` scored 21.1%, 23.4% and 21.1%. The control `B3` scored 15.2%, 12.1% and 9.8%. Guessing gives 20%. The reported $p$ values of 0.0314, $7.69\times10^{-5}$ and $1.92\times10^{-5}$ were one-sided.
+
+The number of questions is missing from the record. [We recovered it](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount) from the percentages and $p$ values as 256 per split. At that size `B3` is below 20% with $p=0.0013$ on new depths and $p=0.000015$ on the new format. The comparison shows a poor control. It gives no evidence that `G3` follows the swaps. The answers and the loss for `B3` were not saved.
 
 ## Two passes at the same file size
 
@@ -68,7 +82,7 @@ We withdrew the model comparison `LOOP-PQ4-27B-006` from the results in this edi
 
 The two-sided paired Wilcoxon tests use 24 document losses. A baseline check recorded an absolute difference of 0.002723 nats, above the planned tolerance of 0.001 and below the implemented tolerance of 0.01. The combined method used another injection path. These panels had already been inspected.
 
-**`KV-QUALITY-007b`.** Full attention answered 121 of 179 questions correctly. At 10× with passage queries, the project’s PG2 run answered 63 correctly, TopK-RMS 100, PA-AM 103 and the combined method 106. With recent queries the counts were 75, 94, 96 and 91. The 20 records contain only 12 distinct articles. The reported question-level test for PA-AM against PG2 with passage queries ($p=4.71\times10^{-6}$) is descriptive. Resample whole articles for uncertainty.
+**`KV-QUALITY-007b`.** Full attention answered 121 of 179 questions correctly. At 10× with passage queries, the project’s PG2 run answered 63 correctly, TopK-RMS 100, PA-AM 103 and the combined method 106. With recent queries the counts were 75, 94, 96 and 91. The 20 records contain only 12 distinct articles. The PG2 run is a failed reproduction and a poor baseline. On Pythia-160M at 4× it reached a perplexity of 228.9 million, where keeping the most recent slots gave 29.00. The reported question-level test for PA-AM against PG2 with passage queries ($p=4.71\times10^{-6}$) therefore says little. Against TopK-RMS the combined method’s differences were +6, +6, −3 and +3 correct answers out of 179. The [95% intervals](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount) all include zero, and the widest run from −22 to 24.
 
 **`KV-HYBRID-CUT-008`.** At cut 24 in the FP32 core of the hybrid Qwen3.8-27B model, the single-pass attributions to recurrent and cache paths were 83.9% and 16.1% in `M_9`. In `M_8` they were 78.3% and 21.5%. The recurrent path had the larger share on 20 and 22 of 24 blocks, respectively. With the cache frozen in pass two of `M_9`, the shares were 99.99% and 0.00%. Across three passes the cost was 0.00247 nats. [Chapter 20](https://localsymmetry.github.io/hidden-information-book/ch20.html) gives the scoring window and the limits of this intervention.
 

@@ -135,6 +135,7 @@ def _inline_md(text: str) -> str:
 
 
 def _render_badges_from_line(line: str) -> str:
+    """Evidence labels for the block that follows them."""
     found = re.findall(r"`\[([^\]]+)\]`", line)
     if not found:
         return ""
@@ -142,7 +143,7 @@ def _render_badges_from_line(line: str) -> str:
     for b in found:
         cls, lbl = BADGE_META.get(b.upper(), (NOTE_BADGE, b.upper()))
         pills.append(f'<span class="badge {cls}">{html.escape(lbl)}</span>')
-    return '<div class="badge-bar" aria-label="Evidence status">' + "".join(pills) + "</div>"
+    return '<div class="badge-bar" role="group" aria-label="Evidence for the next item">' + "".join(pills) + "</div>"
 
 
 _THEOREM_NO_RE = re.compile(r"^(<p><strong>)((?:Theorem|Lemma|Proposition|Corollary|Definition) [0-9.]+)")
@@ -241,24 +242,6 @@ def dial_html(chapters: list[dict], *, chapter: int | None = None, part: int | N
         label = f"Practice for Part {romans[part]}, chapters {a} to {b} of {n_total}"
     return (f'<div class="dial" role="img" aria-label="{label}">'
             + dial_svg(spans, romans, n_total, chapter=chapter, part=part) + "</div>")
-
-
-def split_leading_badges(md: str) -> tuple[str, str]:
-    """Split a leading '> **Badges:**' blockquote off a chapter body.
-
-    Returns (badges_md, rest_md); badges_md is "" when the body does not open with one.
-    md_to_html(badges_md) + "\\n" + md_to_html(rest_md) equals md_to_html(md).
-    """
-    lines = md.splitlines()
-    i = 0
-    while i < len(lines) and not lines[i].strip():
-        i += 1
-    j = i
-    while j < len(lines) and lines[j].strip().startswith(">"):
-        j += 1
-    if j == i or not re.sub(r"^>\s?", "", lines[i].strip()).startswith("**Badges:**"):
-        return "", md
-    return "\n".join(lines[i:j]), "\n".join(lines[j:])
 
 
 def recorded_data(key: str) -> list | None:
@@ -759,7 +742,7 @@ def render_page(
     opening_html: str = "",
 ) -> str:
     """dial: the chapter-opening dial block (chapter and practice pages only). When given,
-    the kicker, reading meta and opening_html (title, subtitle, badge row) are wrapped in
+    the kicker, reading meta and opening_html (title, subtitle) are wrapped in
     header.ch-open with the dial first; body_html follows the header."""
     sidebar = build_sidebar_html(chapters, problem_sets, active_slug)
     body_html = editions.legacy_links(active_slug) + body_html
@@ -1078,7 +1061,7 @@ p, li { overflow-wrap: break-word; }
 .ch-open > .read-meta { margin-bottom: 0; }
 .ch-open > h1, .page-kicker + h1, .read-meta + h1 { margin-top: 14px; }
 .ch-open > h3 { font-weight: 400; font-size: 1.125rem; color: var(--slate); margin: 0 0 4px; }
-.ch-open > .badge-bar { margin-bottom: 0; }
+.ch-open > .badge-bar { margin: 14px 0 0; }
 .dial { grid-column: 2; grid-row: 1 / span 2; width: 124px; align-self: start; color: var(--ink); }
 .dial-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .dial-svg line, .dial-svg path, .dial-svg circle { vector-effect: non-scaling-stroke; fill: none; }
@@ -1095,8 +1078,10 @@ p, li { overflow-wrap: break-word; }
 .d-part-cur { fill: var(--green); font-size: 15px; font-weight: 600; }
 .d-ch { fill: var(--green); font-family: var(--font-serif); font-size: 15px; font-weight: 600; font-variant-numeric: lining-nums; }
 
-/* Status badges: the fill and the word travel together; no slab of letterspaced capitals */
-.badge-bar { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 14px 0 20px; }
+/* Status badges: the fill and the word travel together; no slab of letterspaced capitals.
+   Each row labels the theorem, table or paragraph right below it, so it sits close to that block. */
+.badge-bar { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 26px 0 8px; }
+.badge-bar + :is(p, .theorem-box, .table-wrap) { margin-top: 0; }
 .badge {
   display: inline-block; font-size: 16px; line-height: 1.3;
   padding: 1px 8px 2px; border-radius: 0; white-space: nowrap;
@@ -1928,12 +1913,9 @@ def main() -> None:
             if any(l.strip() for l in intro_lines):
                 part_banner = f'<aside class="part-intro">{md_to_html(chr(10).join(intro_lines))}</aside>'
 
-        # The opening block (part banner, title, subtitle, leading badge row) goes in the
-        # chapter-opening header; the rest of the chapter follows it.
-        badges_md, rest_md = split_leading_badges(ch["body_md"])
-        badges_html = md_to_html(badges_md) if badges_md else ""
-        # The outline also links to the source notes.
-        rest_md = rest_md.lstrip()
+        # The opening block (part banner, title, subtitle) goes in the chapter-opening
+        # header; the rest of the chapter follows it. The outline also links to the source notes.
+        rest_md = ch["body_md"].lstrip()
         rest_md = re.sub(r"^\[Sources and contributions\]\(#sources-and-contributions-for-chapter-\d+\)\s*", "", rest_md)
         rest_html = md_to_html(rest_md)
         rest_html = re.sub('<div class="code-wrap"><div class="code-head">'
@@ -1957,7 +1939,6 @@ def main() -> None:
         ch_opening = (
             f"<h1>{heading} · {html.escape(ch['title'])}</h1>"
             f"<h3>{_inline_md(ch['subtitle'])}</h3>"
-            f"{badges_html}"
             f"{part_banner}"
         )
         guide = editions.local_guide(guides[ch["num"]], study)

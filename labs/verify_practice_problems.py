@@ -156,7 +156,7 @@ def main() -> None:
         "pass": True,
     }
 
-    # Problem 2.2: [7,4,3]_2 Syndrome Decoding & Mod-2 Hasse Derivatives
+    # Problem 2.2: [7,4,3]_2 Syndrome Decoding
     # Column j (1..7) = 3-bit binary of j (LSB top: row 0 = bit 0, row 1 = bit 1, row 2 = bit 2)
     H7 = np.array([[(j >> r) & 1 for j in range(1, 8)] for r in range(3)], dtype=int)
     # Valid codeword: pick c = (1, 0, 1, 0, 1, 0, 1)? Check H7 @ c % 2:
@@ -173,7 +173,7 @@ def main() -> None:
     syn = (H7 @ y_rec) % 2  # [0, 1, 1] -> 0*1 + 1*2 + 1*4 = 6!
     pos = int(syn[0] + 2 * syn[1] + 4 * syn[2])
     assert pos == 6
-    # Mod-2 Hasse derivatives of f(X) = X^4 + X^3 + X^2 + X
+    # Study 1: mod-2 Hasse derivatives of f(X) = X^4 + X^3 + X^2 + X
     # D^[j] f(X) = sum_{i=j}^4 binom(i,j) a_i X^{i-j} mod 2
     coeffs = {1: 1, 2: 1, 3: 1, 4: 1}
     hasse = {}

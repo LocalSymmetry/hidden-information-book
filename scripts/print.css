@@ -54,12 +54,13 @@ body {
 .leaf .folio-title h3 { font-size: 1.16rem; margin-top: 9px; font-weight: 400; color: var(--slate); }
 .leaf .folio-title .page-kicker { margin: 0 0 11px; font-size: 1rem; }
 .leaf .folio-title .chapter-label { color: var(--green); font-weight: 600; }
-.leaf .folio-title .badge-bar { margin: 12px 0 0; gap: 7px; }
-.leaf .folio-title .badge {
+.leaf .badge-bar { margin: 0; gap: 7px; }
+.leaf .folio-title .badge-bar { margin-top: 12px; }
+.leaf .badge {
   display: inline-block; color: var(--slate); padding: 0; font-weight: 400; font-size: .9rem;
   border: none; background: transparent; box-shadow: none; min-height: auto; line-height: 1.2;
 }
-.leaf .folio-title .badge + .badge::before { content: "·"; padding-right: 7px; }
+.leaf .badge + .badge::before { content: "·"; padding-right: 7px; }
 .leaf .math-block, .leaf .katex-display, .leaf .math-display {
   overflow: visible !important; margin: 0 !important; max-width: 100%; padding: 0;
   line-height: 1.25;

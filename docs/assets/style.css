@@ -206,7 +206,7 @@ p, li { overflow-wrap: break-word; }
 .ch-open > .read-meta { margin-bottom: 0; }
 .ch-open > h1, .page-kicker + h1, .read-meta + h1 { margin-top: 14px; }
 .ch-open > h3 { font-weight: 400; font-size: 1.125rem; color: var(--slate); margin: 0 0 4px; }
-.ch-open > .badge-bar { margin-bottom: 0; }
+.ch-open > .badge-bar { margin: 14px 0 0; }
 .dial { grid-column: 2; grid-row: 1 / span 2; width: 124px; align-self: start; color: var(--ink); }
 .dial-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .dial-svg line, .dial-svg path, .dial-svg circle { vector-effect: non-scaling-stroke; fill: none; }
@@ -223,8 +223,10 @@ p, li { overflow-wrap: break-word; }
 .d-part-cur { fill: var(--green); font-size: 15px; font-weight: 600; }
 .d-ch { fill: var(--green); font-family: var(--font-serif); font-size: 15px; font-weight: 600; font-variant-numeric: lining-nums; }
 
-/* Status badges: the fill and the word travel together; no slab of letterspaced capitals */
-.badge-bar { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 14px 0 20px; }
+/* Status badges: the fill and the word travel together; no slab of letterspaced capitals.
+   Each row labels the theorem, table or paragraph right below it, so it sits close to that block. */
+.badge-bar { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 26px 0 8px; }
+.badge-bar + :is(p, .theorem-box, .table-wrap) { margin-top: 0; }
 .badge {
   display: inline-block; font-size: 16px; line-height: 1.3;
   padding: 1px 8px 2px; border-radius: 0; white-space: nowrap;

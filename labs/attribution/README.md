@@ -15,7 +15,7 @@ Start with a chapter below. The first link in each note goes to the current text
 | [7. ReLU, Sigmoid, and the Shapes They Can Detect](07.md) | Worked examples |
 | [8. A General Theory of What an Activation Can See](08.md) | 8.1, 8.2 |
 | [9. What Biases and Gates Change](09.md) | Worked examples |
-| [10. Why a Tiny Direction Can Dominate a Network](10.md) | Worked examples |
+| [10. Why a Weak Signal Is Easy to Miss](10.md) | Worked examples |
 | [11. Curvature, Frequencies, and Hidden Interactions](11.md) | Worked examples |
 | [12. What Neural Networks Learn First](12.md) | Worked examples |
 | [13. When Learning One Pattern Prevents Learning Another](13.md) | Worked examples |

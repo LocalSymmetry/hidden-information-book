@@ -88,11 +88,11 @@ We organize the finite-set kernel by parity, radius and the tensor moments that 
 
 #### [9. What Biases and Gates Change](https://localsymmetry.github.io/hidden-information-book/ch09.html#sources-and-contributions-for-chapter-9)
 
-We use signed masses to compare a fixed shift with variable bias and a fixed gate with an entire family of linear gates. Pairing a first-layer feature with its reflected feature also gives a short separation proof for two bias-free SiLU or GELU layers.
+We use signed masses to compare a fixed shift with variable bias and a fixed gate with an entire family of linear gates. Pairing a first-layer feature with its reflected feature also gives a short separation proof for two bias-free SiLU or GELU layers. A comparison of two handwritten digits shows the restriction at work in trained networks.
 
-**Assessment.** The variable-bias result belongs to classical approximation theory. Our finite tests distinguish one fixed shift from a variable shift, and one gate from a family of gates. We also give an explicit two-layer construction on finitely many rays.
+**Assessment.** The variable-bias result belongs to classical approximation theory. Our finite tests distinguish one fixed shift from a variable shift, and one gate from a family of gates. We also give an explicit two-layer construction on finitely many rays. The linear limit for bias-free ReLU networks on symmetric data belongs to [Zhang, Saxe and Latham](https://arxiv.org/abs/2406.12615).
 
-#### [10. Why a Tiny Direction Can Dominate a Network](https://localsymmetry.github.io/hidden-information-book/ch10.html#sources-and-contributions-for-chapter-10)
+#### [10. Why a Weak Signal Is Easy to Miss](https://localsymmetry.github.io/hidden-information-book/ch10.html#sources-and-contributions-for-chapter-10)
 
 We compare the same probes on three-point targets and a symmetric outlier mixture, then contrast continuous weights with a finite grid in a seven-point ReLU example. These calculations distinguish a weak but visible contrast from a contrast lost by discretization.
 
@@ -140,15 +140,15 @@ The chapter uses a codebook transport test to diagnose why an exact real change 
 
 #### [17. The Token That Was Almost Invisible](https://localsymmetry.github.io/hidden-information-book/ch17.html#sources-and-contributions-for-chapter-17)
 
-The project isolates a key-projection failure and tests a three-stratum, trace-normalized calibration rule with diagonal shrinkage. The chapter reports matched-byte comparisons alongside a decision guardrail that failed despite lower KL and a separate allocation experiment that regressed.
+The project isolates a key-projection failure and tests a three-stratum, trace-normalized calibration rule together with diagonal shrinkage. No run separates the two changes, and the three weights were chosen by hand. The chapter reports matched-byte comparisons alongside a decision guardrail that failed despite lower KL. In a separate allocation experiment KL rose while the recorded perplexity fell.
 
-**Assessment.** The allocation inequality is weighted Cauchy–Schwarz, the first tie is a known KL boundary, and the surrogate comparison is a standard uniform-error argument. Our contribution here is the calibration design and its paired evaluation, including the result that lost 18 correct answers on balance.
+**Assessment.** The allocation inequality is weighted Cauchy–Schwarz, the first tie is a known KL boundary, and the surrogate comparison is a standard uniform-error argument. Our contribution here is the calibration design and its paired evaluation, including the result that lost 18 correct answers on balance. The public records omit the absolute MMLU-Pro accuracies and the wording of the pass rule. We added the [sign tests and intervals](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount) afterward.
 
 #### [18. When a Transformer Thinks Twice](https://localsymmetry.github.io/hidden-information-book/ch18.html#sources-and-contributions-for-chapter-18)
 
-The two-reader width formula is an application of published fair PCA. The alternating-table example uses partial regression. We work out a stopping rule for a particular drift cost and convert two readers' gain and energy limits into angular tolerances. For the four-pass experiment, we keep one answer key across runs, test whether the last write can be replaced by a mixture and calculate how much answer mass a new choice needs.
+The two-reader width formula is an application of published fair PCA. The alternating-table example uses partial regression. We work out a stopping rule for a toy model with independent drift and convert two readers' gain and energy limits into angular tolerances. For the four-pass experiment, we keep one answer key across runs, test whether the last write can be replaced by a mixture and calculate how much answer mass a new choice needs.
 
-**Assessment.** We credit the [published two-group optimization](https://papers.nips.cc/paper_files/paper/2019/file/2201611d7a08ffda97e3e8c6b667a1bc-Paper.pdf#page=3) in 18.3 and the [known two-signal geometry](https://arxiv.org/pdf/2405.07281v2#page=3) in 18.4. The last three arguments use [logistic loss factorization](https://proceedings.mlr.press/v48/patrini16.pdf#page=3), [perspective](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=103), [logarithmic pooling](https://arxiv.org/pdf/1202.3710v1#page=5) and [interval dominance](https://arxiv.org/pdf/1807.01846v3#page=5). The [seven comparisons](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/chapter18) trace the reductions and the dated examples. We leave priority for the particular formulations open. The [Ouro record](https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition) checks the last write on stored inputs. The clean average won the eight-view test.
+**Assessment.** We credit the [published two-group optimization](https://papers.nips.cc/paper_files/paper/2019/file/2201611d7a08ffda97e3e8c6b667a1bc-Paper.pdf#page=3) in 18.3 and the [known two-signal geometry](https://arxiv.org/pdf/2405.07281v2#page=3) in 18.4. The last three arguments use [logistic loss factorization](https://proceedings.mlr.press/v48/patrini16.pdf#page=3), [perspective](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=103), [logarithmic pooling](https://arxiv.org/pdf/1202.3710v1#page=5) and [interval dominance](https://arxiv.org/pdf/1807.01846v3#page=5). The [seven comparisons](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/chapter18) trace the reductions and the dated examples. We leave priority for the particular formulations open. The [Ouro record](https://github.com/LocalSymmetry/gnomon-public/tree/main/results/loop-composition) checks the last write on stored inputs. The clean average won the eight-view test. In the register test the control scored below guessing, so that comparison is no evidence for the recurrent path.
 
 ### VI · KV-cache reduction
 
@@ -160,7 +160,7 @@ The chapter characterizes equality by projected sums of key pairs and separates 
 
 #### [20. What a Transformer Actually Needs to Remember](https://localsymmetry.github.io/hidden-information-book/ch20.html#sources-and-contributions-for-chapter-20)
 
-Gnomon uses retained masses and values as the center for two calibration fits, then tests a coupled per-query-head bias estimate with deletion-based selection and frozen values. The book connects these specific choices to a projection identity and records where a simple selector is competitive.
+Gnomon uses retained masses and values as the center for two calibration fits, then tests a coupled per-query-head bias estimate with deletion-based selection and frozen values. The book connects these specific choices to a projection identity and records where a simple selector is competitive. Our run of the published attention matching recipe failed on Pythia-160M, where keeping recent slots beat it by a factor of about eight million. We do not use it as a baseline. On QuALITY the intervals do not separate the combined method from TopK-RMS.
 
 **Assessment.** Nonnegative least squares for masses and least squares for values were published before our calibration studies. We compare fits centered on the retained cache, share value rows across query heads and report the full-attention baseline. The choice of calibration queries changes which compressed method wins.
 

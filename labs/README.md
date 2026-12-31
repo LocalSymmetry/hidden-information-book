@@ -11,6 +11,17 @@ python one_channel.py
 python digits_readouts.py /path/to/digits.csv.gz --json results.json
 ```
 
+## Two checks on the reported numbers
+
+[recount](recount/README.md) recomputes the intervals and $p$ values in Chapters 17, 18 and 20 from the recorded counts. It also shows how we recovered the number of register questions in Chapter 18. It runs in under a second.
+
+[comparison](comparison/README.md) trains nine small models on pairs of handwritten digits. Four of them have a hidden layer that adds nothing. Chapter 9 explains why.
+
+```sh
+python recount/check.py
+python comparison/compare.py /path/to/digits.csv.gz --json comparison/results.json
+```
+
 ## The handwriting exercise
 
 Download [digits.csv.gz](https://github.com/scikit-learn/scikit-learn/raw/refs/heads/main/sklearn/datasets/data/digits.csv.gz) without unpacking it. The script checks the compressed SHA-256 hash. The expected Git blob is `e191a13019b607d4477d1031503ab46218e21040`. The measurements for ten seeds are in [digits_results.json](digits_results.json).

@@ -8,13 +8,13 @@ A failed gate is a missed acceptance condition. An exploratory comparison may al
 
 ### N1 · A lower loss and fewer correct answers
 
-The `IQ3_XXS` encoder for Qwen3-4B used the same number of bytes as the stock encoder. It reduced mean token KL by 25.10% and WikiText-103 perplexity by 3.71%. On 500 MMLU-Pro questions it gained 30 answers and lost 48, a drop of 3.6 percentage points. The mean margin fell by 1.17 nats. The prespecified accuracy check failed. The two-sided paired sign test gave $p=0.0535$.
+The `IQ3_XXS` encoder for Qwen3-4B used the same number of bytes as the stock encoder. It reduced mean token KL by 25.10% and WikiText-103 perplexity by 3.71%. On 500 MMLU-Pro questions it gained 30 answers and lost 48, a drop of 3.6 percentage points. The mean margin fell by 1.17 nats. The study recorded a failure of its prespecified accuracy check. The wording of that check is missing from the public records. The two-sided paired sign test gave $p=0.0535$.
 
 [Chapter 17](https://localsymmetry.github.io/hidden-information-book/ch17.html#theorem-17-2) calculates exactly how little KL divergence can suffice to change a winner. For probabilities $(0.52,0.45,0.03)$, moving just the first two to a tie takes about 0.00253 nats.
 
 ### N2 · The allocation that won on a surrogate
 
-At the same byte budget, `Gnomon-RD` raised held-out KL from 0.45781 to 0.49972 against uniform `Gnomon v2.1 IQ2_XS` on Qwen3-4B. The reported increase was 9.16%. MMLU-Pro accuracy fell by 1.2 points. The `RD_at_U_UD_IQ3_XXS` comparison lost 5.6 points. The two 27B three-tier reallocations raised validation KL by 16.87% and 12.92%.
+At the same byte budget, `Gnomon-RD` raised held-out KL from 0.45781 to 0.49972 against uniform `Gnomon v2.1 IQ2_XS` on Qwen3-4B. The reported increase was 9.16%. On MMLU-Pro it gained 41 answers and lost 47, a drop of 1.2 points that a sign test cannot distinguish from no change ($p=0.59$). Its recorded WikiText-103 perplexity was 5.09% **lower**, which favors the allocator. We left that figure out of earlier versions of this page. We also found no run log that confirms its sign, so read the result as mixed. The `RD_at_U_UD_IQ3_XXS` comparison lost 5.6 points. The two 27B three-tier reallocations raised validation KL by 16.87% and 12.92%.
 
 [Theorem 17.3](https://localsymmetry.github.io/hidden-information-book/ch17.html#theorem-17-3) needs a uniform bound on the surrogate error. Two things to check are errors in the per-tensor estimates and interactions between tensors. A rise in KL alone cannot tell us how much each contributed.
 
@@ -32,9 +32,9 @@ Alternating two stochastic three-bit approximations reduced excess negative log 
 
 ### N6 · A new path through the model
 
-On the revised five-register problem, a DeltaNet side channel raised the suffix-transfer score from zero to 0.496 under the freezing protocol. The model outscored its matched control on three splits. Disabling that channel at test time caused no reported drop in accuracy. The two reported scores were 23.4% and 21.1%. Two passes reached 22.7%, compared with 21.1% at four. The loss remained close to $\ln 5$.
+On the revised five-register problem, a DeltaNet side channel raised the suffix-transfer score from zero to 0.496 under the freezing protocol. The model outscored its matched control on three splits, with 21.1% to 23.4% against 9.8% to 15.2%. Guessing gives 20%. The control fell clearly below that level on two of the splits. The gap therefore shows a weak control and gives no evidence for the new path. Disabling that channel at test time caused no reported drop in accuracy. The two reported scores were 23.4% and 21.1%. Two passes reached 22.7%, compared with 21.1% at four. The loss remained close to $\ln 5$.
 
-[Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#a-test-on-five-registers) separates transmitting a signal from showing that the predictor uses it to compose register swaps. The older project summary supplies no run-level traces for this comparison.
+[Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#a-test-on-five-registers) separates transmitting a signal from showing that the predictor uses it to compose register swaps. The older project summary supplies no run-level traces for this comparison. We [recovered the number of questions](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount), 256 per split, from the printed percentages and $p$ values.
 
 ### N7 · A shortcut in the register generator
 
@@ -89,5 +89,5 @@ On the [64 two-digit pairs in Chapter 18](https://localsymmetry.github.io/hidden
 | Enough ReLU layers can distinguish every pair of radii. | On a ray, $2F(v)-F(2v)=0$ for every bias-free ReLU network. [Figure 9.1](https://localsymmetry.github.io/hidden-information-book/ch09.html#fig-ray_wall) shows what a second layer does change. |
 | A full-rank continuum guarantees a full-rank grid. | On the seven points in [Chapter 10](https://localsymmetry.github.io/hidden-information-book/ch10.html#the-width-of-the-useful-interval), a symmetric grid containing zero with step $\Delta$ and at least two positive samples gives rank 5 for $0<b\le\Delta$. The continuous family has rank 7. |
 | Doubling a weight before rounding makes no difference. | With codewords $-1,0,1$, [Figure 16.1](https://localsymmetry.github.io/hidden-information-book/ch16.html#fig-quantizer_grid) gives $Q(0.4)=0$ and $Q(0.8)/2=0.5$. |
-| The ordinary derivative detects every nonconstant polynomial. | Over $\mathbb F_2$, $X^2$ has zero derivative and second Hasse coefficient one. [Chapter 5](https://localsymmetry.github.io/hidden-information-book/ch05.html#polynomial-values-and-multiplicities) expands the shift. |
+| The ordinary derivative detects every nonconstant polynomial. | Over $\mathbb F_2$, $X^2$ has zero derivative and second Hasse coefficient one. [Study 1](https://localsymmetry.github.io/hidden-information-book/study01.html#polynomial-values-and-multiplicities) expands the shift. |
 | Eight shared value rows suffice for any 32 retrievals. | With orthonormal values and score 10 on each matching key, the RMS error is at least 0.8648 to four decimal places. [Chapter 21](https://localsymmetry.github.io/hidden-information-book/ch21.html#fig-needles) constructs a softmax cache attaining the bound. An arbitrary nonlinear decoder lies outside this argument. |

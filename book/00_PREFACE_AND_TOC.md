@@ -103,7 +103,7 @@ One pair with identical inputs and different required answers rules out exact re
 - [7. ReLU, Sigmoid, and the Shapes They Can Detect](https://localsymmetry.github.io/hidden-information-book/ch07.html)
 - [8. A General Theory of What an Activation Can See](https://localsymmetry.github.io/hidden-information-book/ch08.html)
 - [9. What Biases and Gates Change](https://localsymmetry.github.io/hidden-information-book/ch09.html)
-- [10. Why a Tiny Direction Can Dominate a Network](https://localsymmetry.github.io/hidden-information-book/ch10.html)
+- [10. Why a Weak Signal Is Easy to Miss](https://localsymmetry.github.io/hidden-information-book/ch10.html)
 - [11. Curvature, Frequencies, and Hidden Interactions](https://localsymmetry.github.io/hidden-information-book/ch11.html)
 - [Practice problems and worked solutions](https://localsymmetry.github.io/hidden-information-book/part3-problems.html)
 

@@ -29,7 +29,16 @@
       "tg128_ratio": 1.0014,
       "guardrails_pass": true,
       "status": "PREREGISTERED / PASS",
-      "section": "ch17.html#the-answers-we-gained-and-lost"
+      "section": "ch17.html#the-answers-we-gained-and-lost",
+      "mmlu_pro_dacc_exact_ci95_pp": [
+        1.1,
+        7.27
+      ],
+      "mmlu_pro_sign_test_two_sided_p": 0.008147,
+      "not_in_public_records": [
+        "absolute MMLU-Pro accuracies",
+        "wording of the decision rule"
+      ]
     },
     {
       "claim_id": "Q-SINK-IQ2XS-002",
@@ -57,7 +66,16 @@
       "tg128_ratio": 1.001,
       "guardrails_pass": true,
       "status": "PREREGISTERED / PASS",
-      "section": "ch17.html#the-answers-we-gained-and-lost"
+      "section": "ch17.html#the-answers-we-gained-and-lost",
+      "mmlu_pro_dacc_exact_ci95_pp": [
+        3.41,
+        9.16
+      ],
+      "mmlu_pro_sign_test_two_sided_p": 5.085e-05,
+      "not_in_public_records": [
+        "absolute MMLU-Pro accuracies",
+        "wording of the decision rule"
+      ]
     },
     {
       "claim_id": "Q-SINK-Q4KM-003",
@@ -85,7 +103,16 @@
       "tg128_ratio": 0.9904,
       "guardrails_pass": true,
       "status": "PREREGISTERED / PASS",
-      "section": "ch17.html#the-answers-we-gained-and-lost"
+      "section": "ch17.html#the-answers-we-gained-and-lost",
+      "mmlu_pro_dacc_exact_ci95_pp": [
+        1.55,
+        5.28
+      ],
+      "mmlu_pro_sign_test_two_sided_p": 0.0008779,
+      "not_in_public_records": [
+        "absolute MMLU-Pro accuracies",
+        "wording of the decision rule"
+      ]
     },
     {
       "claim_id": "Q-SINK-IQ3XXS-004-FAIL",
@@ -113,7 +140,15 @@
       "mmlu_pro_mean_margin_delta_nats": -1.16957,
       "guardrails_pass": false,
       "status": "PREREGISTERED / FAILED GATE (MMLU-Pro guardrail)",
-      "section": "ch17.html#the-answers-we-gained-and-lost"
+      "section": "ch17.html#the-answers-we-gained-and-lost",
+      "mmlu_pro_dacc_exact_ci95_pp": [
+        -6.97,
+        0.05
+      ],
+      "not_in_public_records": [
+        "absolute MMLU-Pro accuracies",
+        "wording of the decision rule"
+      ]
     },
     {
       "claim_id": "Q-RD-MILP-005-FAIL",
@@ -140,7 +175,18 @@
         47
       ],
       "mmlu_pro_mean_margin_delta_nats": -4.15,
-      "section": "ch17.html#a-choice-under-a-byte-budget"
+      "section": "ch17.html#a-choice-under-a-byte-budget",
+      "mmlu_pro_dacc_exact_ci95_pp": [
+        -4.97,
+        2.65
+      ],
+      "mmlu_pro_sign_test_two_sided_p": 0.5943,
+      "not_in_public_records": [
+        "absolute MMLU-Pro accuracies",
+        "wording of the decision rule"
+      ],
+      "wt103_ppl_sign": "Negative means lower perplexity. No run log found that confirms this sign.",
+      "reading": "Mixed. Mean and tail KL favor the uniform encoder. The recorded perplexity favors MILP."
     },
     {
       "claim_id": "KV-EB-VFREEZE-007",
@@ -202,6 +248,37 @@
       "guardrails_pass": true,
       "status": "PREREGISTERED / PASS (Gate 3 FP32 max=0.0030)",
       "section": "ch20.html#what-a-recurrent-layer-kept"
+    },
+    {
+      "claim_id": "COMPARE-DIGITS-013",
+      "chapter": 9,
+      "model": "Nine small models on image differences",
+      "split": "Pairs from 1,200 training images and 597 test images, both orders, ten starts, 5,000 test pairs",
+      "median_test_log_loss": {
+        "Logistic regression": 0.4265,
+        "ReLU, no bias": 0.4292,
+        "ReLU, no bias, 256 units": 0.43,
+        "SiLU, no bias": 0.429,
+        "GELU, no bias": 0.429,
+        "ReLU with biases": 0.2272,
+        "ReLU, no bias, two layers": 0.1858,
+        "tanh, no bias": 0.1903,
+        "SwiGLU, no bias": 0.1824
+      },
+      "median_test_accuracy_pct": {
+        "Logistic regression": 80.4,
+        "ReLU, no bias": 80.22,
+        "ReLU, no bias, 256 units": 80.16,
+        "SiLU, no bias": 80.16,
+        "GELU, no bias": 80.17,
+        "ReLU with biases": 90.85,
+        "ReLU, no bias, two layers": 93.07,
+        "tanh, no bias": 92.78,
+        "SwiGLU, no bias": 93.65
+      },
+      "status": "NUMERICALLY CHECKED",
+      "source": "labs/comparison/results.json",
+      "section": "ch09.html#a-trained-network-with-a-blind-spot"
     },
     {
       "claim_id": "READ-DIGITS-009",
@@ -303,7 +380,16 @@
       "mmlu_pro_mean_margin_delta_nats": 10.73,
       "guardrails_pass": true,
       "status": "REPORTED / PASS",
-      "section": "ch17.html#the-answers-we-gained-and-lost"
+      "section": "ch17.html#the-answers-we-gained-and-lost",
+      "mmlu_pro_dacc_exact_ci95_pp": [
+        -0.8,
+        6.99
+      ],
+      "mmlu_pro_sign_test_two_sided_p": 0.1214,
+      "not_in_public_records": [
+        "absolute MMLU-Pro accuracies",
+        "wording of the decision rule"
+      ]
     },
     {
       "claim_id": "Q-SINK-U-IQ3XXS",
@@ -328,7 +414,16 @@
       "mmlu_pro_mean_margin_delta_nats": 0.71,
       "guardrails_pass": true,
       "status": "REPORTED / PASS",
-      "section": "ch17.html#the-answers-we-gained-and-lost"
+      "section": "ch17.html#the-answers-we-gained-and-lost",
+      "mmlu_pro_dacc_exact_ci95_pp": [
+        -1.8,
+        4.06
+      ],
+      "mmlu_pro_sign_test_two_sided_p": 0.4885,
+      "not_in_public_records": [
+        "absolute MMLU-Pro accuracies",
+        "wording of the decision rule"
+      ]
     },
     {
       "claim_id": "Q-SINK-U-Q4KM",
@@ -353,7 +448,16 @@
       "mmlu_pro_mean_margin_delta_nats": 0.52,
       "guardrails_pass": true,
       "status": "REPORTED / PASS",
-      "section": "ch17.html#the-answers-we-gained-and-lost"
+      "section": "ch17.html#the-answers-we-gained-and-lost",
+      "mmlu_pro_dacc_exact_ci95_pp": [
+        -1.35,
+        3.16
+      ],
+      "mmlu_pro_sign_test_two_sided_p": 0.4731,
+      "not_in_public_records": [
+        "absolute MMLU-Pro accuracies",
+        "wording of the decision rule"
+      ]
     },
     {
       "claim_id": "KV-QUALITY-007b",
@@ -396,7 +500,69 @@
           81,
           84
         ]
-      }
+      },
+      "zero_centered_ridge_correct": [
+        95,
+        88,
+        75,
+        77
+      ],
+      "combined_minus_topk_rms": {
+        "difference": [
+          6,
+          6,
+          -3,
+          3
+        ],
+        "ci95": [
+          [
+            -12,
+            24
+          ],
+          [
+            -12,
+            24
+          ],
+          [
+            -22,
+            16
+          ],
+          [
+            -15,
+            21
+          ]
+        ],
+        "method": "Separate-samples interval. TopK-RMS was saved as totals only."
+      },
+      "combined_minus_frozen_rms": {
+        "difference": [
+          6,
+          0,
+          -1,
+          1
+        ],
+        "ci95": [
+          [
+            0,
+            12
+          ],
+          [
+            -11,
+            9
+          ],
+          [
+            -5,
+            2
+          ],
+          [
+            -4,
+            6
+          ]
+        ],
+        "method": "Bootstrap over 12 articles, 20,000 draws"
+      },
+      "pg2_reading": "Failed reproduction. On Pythia-160M at 4x it reached perplexity 228,942,631. Keeping recent slots gave 29.00.",
+      "source": "labs/recount/quality.json"
     },
     {
       "claim_id": "STABLE-CUT-04-C",
@@ -423,6 +589,75 @@
         "median_paired_ratio_38_to_35": 1.458,
         "ratios_above_one": 3
       }
+    },
+    {
+      "claim_id": "LOOP-018A",
+      "chapter": 18,
+      "model": "Qwen/Qwen3-4B, layers [15:17]",
+      "candidate": "G3 (recurrent path)",
+      "comparator": "B3 (equal parameter count)",
+      "split": "Five-register swaps: same distribution, new depth, new format",
+      "chance_pct": 20,
+      "candidate_accuracy_pct": [
+        21.1,
+        23.4,
+        21.1
+      ],
+      "comparator_accuracy_pct": [
+        15.2,
+        12.1,
+        9.8
+      ],
+      "reported_one_sided_p": [
+        0.0314,
+        7.69e-05,
+        1.92e-05
+      ],
+      "inferred": {
+        "questions_per_split": 256,
+        "candidate_correct": [
+          54,
+          60,
+          54
+        ],
+        "comparator_correct": [
+          39,
+          31,
+          25
+        ],
+        "candidate_only_comparator_only": [
+          [
+            36,
+            21
+          ],
+          [
+            43,
+            14
+          ],
+          [
+            39,
+            10
+          ]
+        ],
+        "two_sided_p": [
+          0.063,
+          0.00015,
+          3.8e-05
+        ],
+        "comparator_against_chance_two_sided_p": [
+          0.06,
+          0.0013,
+          1.5e-05
+        ]
+      },
+      "not_in_public_records": [
+        "number of questions",
+        "answers",
+        "loss for B3"
+      ],
+      "status": "RECOUNTED FROM PERCENTAGES / CONTROL BELOW CHANCE",
+      "source": "labs/recount/check.py",
+      "section": "ch18.html#a-test-on-five-registers"
     },
     {
       "claim_id": "LOOP-018C",

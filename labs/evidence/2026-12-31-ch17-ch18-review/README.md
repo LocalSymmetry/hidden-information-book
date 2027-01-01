@@ -69,14 +69,16 @@ The 0.55493 validation value is the **stock** `L_IQ2_XS`, not the first encoder'
 | Stock L_IQ2_XS | 0.5549253651679575 | 0.5724631839765532 | 0.53740253411808 |
 | Stock, both changes on keys only | 0.4667011902122987 | 0.5112705847560718 | 0.42216988451748266 |
 
-Both records specify 1,348,143,104 active weight bytes, split V, 16,375 scored positions (8 short sequences and 1 long sequence). The original first encoder's keys alone still need the full V evaluation, not another encoding if the original bytes are available.
+Both records specify 1,348,143,104 active weight bytes, split V, 16,375 scored positions (8 short sequences and 1 long sequence). The first encoder's key-only result on full V was absent from this historical record.
 
 Sources, directly read from the archived JSON:
 - `L_IQ2_XS_V.json`, SHA-256 `fd4e81bd46b503fd11e07f05e23d87669e987e6a6552ab9e0b734b57fa4ccbc3`.
 - `_diag_sink_k_only_V.json`, SHA-256 `fc6304c1dc3da61bccc26bfeaa1d65fa1f39ba924691934463c42ca125c9273d`.
 - Preregistration section 4, source hash above, also identifies the stock and surgical references.
 
-### Requested experiment (pending)
+### Requested experiment and follow-up
+
+**[The completed key-only comparisons](../2026-12-31-ch17-keys/README.md)** include the extra damping control, both requested runs, a replay of the archived encoders and a separate validation sample. The original request below is preserved for provenance. The weight called “body” in the request actually covers **all** original calibration positions. The start and early-prefix terms come from the same tokens after resetting context every 512 tokens.
 
 Keep Qwen3-4B, IQ2_XS, calibration tokens, solver, damping, quantization map, and every non-key tensor fixed to the original surgical run. Only `attn_k` tensors may change.
 
@@ -91,6 +93,6 @@ Keep Qwen3-4B, IQ2_XS, calibration tokens, solver, damping, quantization map, an
 
 Evaluate all four cells on the same V (not T), preserving per-sequence mean KL and paired intervals, plus a matched position-zero key-error measurement. Compare with the recorded combined-keys control before attributing effects. Use the same aggregation across cells; only nine sequences are available, so intervals measure limited validation-sequence uncertainty. Record any failure to match original solver or byte provenance, and do not treat a new run as an original historical observation.
 
-The historical records verify reference labels, not the two new ablation results. These evaluations are pending resource coordination; no new held-out evaluation is required.
+The historical records establish the reference labels. The follow-up reports the new ablation measurements separately.
 
 Additional review evidence: [MMLU scoring audit](mmlu-scoring-audit.md) and [Chapter 18 order-blind baseline](order-blind-baseline.md).

@@ -1,0 +1,101 @@
+{
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "python": "3.12.14",
+  "platform": "win32",
+  "python_packages": {
+    "torch": "2.13.0+cu130",
+    "numpy": "2.5.2",
+    "safetensors": "0.8.0",
+    "tokenizers": "0.22.2"
+  },
+  "hf_sha256": {
+    "config.json": "8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model.safetensors.index.json": "6dc0981b8829fead746441f68f38f24c5ca4a3a66351f652c26c6df0efc43ab2",
+    "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+    "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+    "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1"
+  },
+  "gguf_sha256": {
+    "L_IQ2_XS.gguf": "e5a63de5d60de71ea4611797154f75f903076fe637d65e74154ddc918683378b",
+    "GnomonV2_IQ2_XS_encE_woodbury_r32.gguf": "605e6b4a7eec3409ecaa5f440a028928885cda9fd4f200afb6c49d4b60566701",
+    "GnomonV21_IQ2_XS_encE_woodbury_r32.gguf": "ba01fa155257e361ab6b954b4f34f8f252295defae6b5447fd7b2d762b4b13b6"
+  },
+  "upstream_scripts_sha256": {
+    "gnomon_hq_engine.py": "1eaec0ba46e6f5c28c2e88d08409f62b9e6dc886a72d4d9667f4203bc9574b32",
+    "gnomon_encoder_e_cuda.py": "0da880283914e0b109e795204f6235b06cf5804dcb341111c75036c5223fa0f7",
+    "ggml_bridge.py": "6270710f9c2c1eb361d86956b4246b94adc70dbea01873d6fd235233d0898af2",
+    "qwen3_stream.py": "bca298acb4d5e47b004c86dd21396b24e69e7e48399a1dc84e4a25aef269aea0",
+    "stage1_collect.py": "ea9c47766c52f39a95895d3afbc822c3d17be74cb8932de352d37dcb33ff79ee",
+    "build_multidomain_corpus.py": "ff7a45b243008b27af9d273e59f603b713f4d183c21c3e26338e9a73eb210ff8",
+    "collect_sink_hessians.py": "fa6694f07d97f0fe8aa9cb3df4aa8155e9d6833dac40f15503af7f3611993cbc",
+    "eval_v2_suite.py": "b1201712b0af25bf3383d571b0a9a2cf756f9553ab596be36de563982f13f974"
+  },
+  "ggml_b13494_sha256": "6101e831e01acdc7a85f28fde632290602d1c682fb7b9d407ffc4f32bdd2fefd",
+  "input_sha256": {
+    "C_short_12x2048.npy": "a1190978bea61f5a2b7975f14495328a34d1436c7d37c1ff73c88a77f9f00660",
+    "C_long_1x8192.npy": "bc3daf70d5e2ca059be1c0de9033af648a4e7379cda82ce2cb9207f66713de89",
+    "V_short_8x1024.npy": "190b54fef81b1997ea9923a8dae294269a2e850cda64ddd223906ae873488948",
+    "V_long_1x8192.npy": "34ed59f30d49c6babb5589777a230efa25ad2ce1a0b3c0e9ea9b014f8882c891",
+    "raw_5domain_docs.json": "7e648e65996646f64cfa3e7b72bfa10be81aab04b4666f97f1c117fd1d29e368"
+  },
+  "validation_domains": [
+    "prose",
+    "prose",
+    "scientific",
+    "math",
+    "math",
+    "code",
+    "code",
+    "multilingual",
+    "scientific_long"
+  ],
+  "teacher_cache_sha256": {
+    "h_teacher_V_short.pt": "ad00ee881e72c067dbd34d30ce4adc19aee36e467d1666eebfaee26a257b8bff",
+    "h_teacher_V_long.pt": "8c50855fd2f65a24b0b31b3d0a028cfc71fb9440667818df77623a7caed79678"
+  },
+  "omega_sha256": "b6f2e1c19478274508ad8cd13d5d7e8485e80d35d5f1fdfaecbfafb121bee068",
+  "archived_results_sha256": {
+    "L_IQ2_XS_V.json": "fd4e81bd46b503fd11e07f05e23d87669e987e6a6552ab9e0b734b57fa4ccbc3",
+    "_diag_sink_k_only_V.json": "fc6304c1dc3da61bccc26bfeaa1d65fa1f39ba924691934463c42ca125c9273d"
+  },
+  "fresh_plan_sha256": "f06d30cc7f91db5fe086b9f35e99be740f1e2af7144f37c673a808252326abae",
+  "donor_metadata_sha256": {
+    "GnomonV2_IQ2_XS_encE_woodbury_r32_meta.json": "61f0c3a2f52c3a08916b013088dd54d52b2720ff63d315e83f7a02a6cb56af10",
+    "GnomonV21_IQ2_XS_encE_woodbury_r32_meta.json": "4b04ec34b9b41886623abb7f880fa45929f06fd44b64f756592bc5fd4293f091"
+  },
+  "local_runner_sha256": {
+    "run_v.py": "9ed4dfcdc50b51f659c16a8ecfc3a3fd5fb0e9815fdba7394d7e0d3e9de33e2b",
+    "score_v.py": "4f51d009a64c88d5137c51560decdd068d2155c317f21bee07b929ebeb966815",
+    "fresh_v.py": "2d75eb8c4ee9dba9be2835b8154e1fc2528576ae21f60740fd276e6adb9061d9",
+    "freeze.py": "257f62cb9001996c366f249f0169a13b8088d17b4c60e96cf2abdd814161d326"
+  },
+  "accelerator": "NVIDIA GeForce RTX 3060",
+  "scorer": "BF16 Qwen3-4B teacher, dequantized BF16 GGUF student, FP32 full-vocabulary forward KL, FP64 reduction",
+  "settings": {
+    "encoder": "E",
+    "map": "L_IQ2_XS",
+    "active_bytes": 1348143104,
+    "k_tensors": 36,
+    "key_bytes_each": 757760,
+    "block": 256,
+    "rank": 32,
+    "sketch_width": 64,
+    "seed": 1001,
+    "microbatch_by_length": {
+      "1024": 4,
+      "8192": 1
+    },
+    "alpha": [
+      0.01,
+      0.05
+    ],
+    "mixed_trace_weights": [
+      0.65,
+      0.25,
+      0.1
+    ],
+    "diagonal_shrinkage": 0.2
+  }
+}

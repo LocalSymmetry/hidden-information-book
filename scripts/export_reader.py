@@ -50,10 +50,18 @@ SHELL = r"""<!doctype html>
 <style>
 html,body,iframe {margin:0;width:100%;height:100%;border:0;display:block}
 body {color:#001a20;background:white}
+#atlas-nav {display:flex;gap:1.5rem;background:#063e38;align-items:center;height:2.75rem;padding:0 1rem;font:600 .9rem/1.2 system-ui,sans-serif}
+#atlas-nav a {color:#fff;text-underline-offset:.2em}
+#atlas-page {height:calc(100% - 2.75rem)}
+[hidden],#atlas-nav[hidden] {display:none}
 noscript {display:block;font:1.2rem/1.55 Georgia,serif;margin:8vh auto;max-width:34rem;padding:1rem}
 </style>
 <noscript>This offline edition uses JavaScript for its navigation and typesetting. The continuous Markdown edition is available in the book repository.</noscript>
 <iframe title="Hidden Information · reader"></iframe>
+<nav id="atlas-nav" aria-label="Return from the atlas" hidden>
+  <a href="#/index.html">← Hidden Information</a>
+  <a href="#/companion.html#reconstruction-atlas">Research companion</a>
+</nav>
 <script type="application/json" id="edition">__PACKAGE__</script>
 <script>
 const data=JSON.parse(document.getElementById("edition").textContent);
@@ -62,10 +70,18 @@ const urls={};
 for(const [key,content] of Object.entries(data.assets)){
   urls[key]=URL.createObjectURL(new Blob([content],{type:key.endsWith(".css")?"text/css":"text/javascript"}));
 }
+// The self-contained atlas has its own hash router and uses replaceState.
+// Give it a document URL. An about:srcdoc frame would send its fragment
+// links to the book router and lose the selected paper, release or family.
+const atlas="labs/reconstruction-atlas.html";
+const atlasUrl=Object.hasOwn(data.pages,atlas)?
+  URL.createObjectURL(new Blob([data.pages[atlas]],{type:"text/html;charset=utf-8"})):null;
 const jsonFile=URL.createObjectURL(new Blob([JSON.stringify(data.evidence,null,2)],{type:"application/json"}));
 const licenses=URL.createObjectURL(new Blob([Object.entries(data.licenses).map(([k,v])=>k+"\n\n"+v).join("\n\n")],{type:"text/plain"}));
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 let current=null;
+const atlasNav=document.getElementById("atlas-nav");
+let atlasFrame=null;
 function anchor(dest){
   const doc=frame.contentDocument;
   if (!doc) return;
@@ -81,6 +97,26 @@ function anchor(dest){
 function route(){
   const [requested,id=""]=location.hash.slice(2).split("#");
   const page=own(data.pages,requested)?requested:"index.html";
+  // Give the atlas a fresh browsing context. Converting the reader's existing
+  // srcdoc frame into a blob in place leaves a blank step in Back history.
+  if(atlasFrame){
+    atlasFrame.remove();
+    atlasFrame=null;
+    atlasNav.hidden=true;
+    frame.hidden=false;
+    document.title=frame.contentDocument?.title||"Hidden Information · Gnomon";
+  }
+  if(page===atlas && atlasUrl){
+    frame.hidden=true;
+    atlasNav.hidden=false;
+    document.title="What survives? A reading atlas of reconstruction";
+    atlasFrame=document.createElement("iframe");
+    atlasFrame.id="atlas-page";
+    atlasFrame.title=document.title;
+    atlasFrame.src=atlasUrl+(id?"#"+id:"");
+    atlasNav.after(atlasFrame);
+    return;
+  }
   if(current===page){anchor(id);return}
   current=page;
   const source=data.pages[page].replace(/(src|href)="([^"]+\.(?:js|css))"/g,(m,attr,ref)=>{

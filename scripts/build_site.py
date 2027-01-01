@@ -1679,6 +1679,7 @@ def main() -> None:
         shutil.copyfile(ROOT / "scripts" / filename, ASSETS_DIR / filename)
     lab_dir = SITE_DIR / "labs"
     lab_dir.mkdir(exist_ok=True)
+    shutil.copyfile(ROOT / "labs" / "atlas" / "index.html", SITE_DIR / editions.ATLAS)
     shutil.copyfile(ROOT / "labs" / "recordings" / "loop-returns.html", lab_dir / "loop-returns.html")
     shutil.copyfile(ROOT / "labs" / "recordings" / "feature-role.html", lab_dir / "feature-role.html")
     shutil.copyfile(ROOT / "labs" / "decoder_bridge" / "decoder-bridge.html", lab_dir / "decoder-bridge.html")
@@ -1840,6 +1841,12 @@ def main() -> None:
     })
 
     search_docs.extend([
+        {"slug": editions.ATLAS, "title": "What survives? A reconstruction atlas",
+         "subtitle": "OpenAI mathematics and selected collaborations · 31 December 2026",
+         "aliases": ["reconstruction atlas", "atlas", "OpenAI math", "Anthropic", "Golden Library"],
+         "text": "Which observations separate two explanations? Browse 821 manuscripts in 386 families, "
+                 "arithmetic tensor geometry, the curve series, Jordan and the Golden Library, "
+                 "and the limits of formal verification."},
         {"slug": "labs/probes.html", "title": "What does the signal carry?",
          "subtitle": "Chapter 14 · Switchboard lab",
          "text": "Separating questions, copying, address or answer, switchboard, cross-partner transfer, a shared codebook and dormant paths."},

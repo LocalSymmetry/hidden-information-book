@@ -1,6 +1,7 @@
 """Offline structural regression tests for the book and its recorded examples."""
 
 import json
+from hashlib import sha256
 import re
 from collections import Counter
 from html.parser import HTMLParser
@@ -12,6 +13,26 @@ import editions
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "docs"
 BOOK = ROOT / "book"
+
+
+def atlas_routes(source):
+    """Resolve the atlas's generated links to concrete rows in its pinned data."""
+    assert sha256(source).hexdigest() == "d95c5b2699354d1d90fa00366e454a524d0ea1a6e51df78cfd1fec8ef4a29bf4"
+    assert (ROOT / "labs" / "atlas" / "index.html").read_bytes() == source
+    payload = source.split(b'<script id="data" type="application/json">', 1)[1].split(b'</script>', 1)[0]
+    data = json.loads(payload)
+    assert len(data["books"]) == 386
+    assert sum(len(book["papers"]) for book in data["books"]) == 821
+    assert len(data["series"]) == 39
+    assert sum(paper["pages"] for paper in data["series"]) == 19125
+    leaves = [q["key"] for _, group in data["branches"] for q in group]
+    assert len(leaves) == len(set(leaves)) == 8
+    for key in leaves:
+        yield "question-" + key
+    for name, items, field in (("family", "books", "id"), ("paper", "series", "id"),
+                               ("release", "releases", "key")):
+        for row in data[items]:
+            yield name + "-" + row[field]
 
 
 class Links(HTMLParser):
@@ -158,7 +179,15 @@ def check_manuscript(full, pages, idx):
     assert len(re.findall(r"^!\[", full, re.M)) == len(figures)
     assert not re.search(r"\u2014|&mdash;|&#(?:8212|x2014);", full, re.I)
     for f in pages:
-        assert not re.search(r"\u2014|&mdash;|&#(?:8212|x2014);", f.read_text(encoding="utf8"), re.I), (
+        text = f.read_text(encoding="utf8")
+        if f == SITE / editions.ATLAS:
+            # The pinned atlas uses two literal code points in JavaScript, one
+            # as a table placeholder and one for punctuation normalization.
+            # Every other character still goes through the book's check.
+            for expr in ("r.path||'\u2014'", "replace(/[–\u2014-]/g,' ')"):
+                assert text.count(expr) == 1 and text.rfind("<script", 0, text.index(expr)) > text.rfind("</script>", 0, text.index(expr))
+                text = text.replace(expr, "", 1)
+        assert not re.search(r"\u2014|&mdash;|&#(?:8212|x2014);", text, re.I), (
             f.name
         )
     print("21 illustrated chapters, 14 research studies, 42 figures, 45 theorems, 46 Lean labels, 9 labs and 24 problems checked")
@@ -167,6 +196,10 @@ def check_manuscript(full, pages, idx):
 def check():
     problems = []
     pages = {p.resolve(): Links(p) for p in SITE.rglob("*.html")}
+    atlas = SITE / editions.ATLAS
+    pages[atlas].ids.extend(atlas_routes(atlas.read_bytes()))
+    for start in ("index.html", "companion.html"):
+        assert editions.ATLAS in pages[SITE / start].paths
     count = 0
 
     def route(f, href):
@@ -193,6 +226,7 @@ def check():
         encoding="utf8"
     ) == "window.localBookIndex=" + search + ";\n"
     idx = json.loads(search)
+    assert sum(row["slug"] == editions.ATLAS for row in idx) == 1
     for entry in idx:
         route(SITE / "index.html", entry["slug"])
     full = (BOOK / "BOOK_HIDDEN_INFORMATION_COMPLETE.md").read_text(encoding="utf8")

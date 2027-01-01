@@ -77,6 +77,9 @@ def study_nav(slug):
     return "\n".join(rows)
 
 
+ATLAS = "labs/reconstruction-atlas.html"
+
+
 def research_entry():
     """Four direct starting points, one per part of the companion."""
     questions = (
@@ -103,7 +106,10 @@ def research_entry():
         <h2 id="research-companion">Research companion</h2>
         <p>A compendium for mathematicians and other STEM researchers.
         Follow a proof, test an assumption or check a recorded experiment.</p>
-        <a class="all-studies" href="{CONTENTS}">Browse all {len(studies())} studies <span aria-hidden="true">→</span></a>
+        <p><a class="all-studies" href="{CONTENTS}">Browse all {len(studies())} studies <span aria-hidden="true">→</span></a></p>
+        <p><strong><a href="{ATLAS}">What survives? A reconstruction atlas</a></strong></p>
+        <p>Can every pair agree while the whole picture changes?
+        Explore OpenAI’s mathematics catalogue and the Golden Library collaboration with Anthropic.</p>
       </div>
       <ul>{links}</ul>
       <div class="join-research">
@@ -153,6 +159,34 @@ def canonical_html(text, slug):
     return re.sub(r'href="([^"]+)"', update, text)
 
 
+def atlas_reading():
+    """A short route into the release atlas for people and research agents."""
+    return f"""<section aria-labelledby="reconstruction-atlas">
+<h3 id="reconstruction-atlas"><a href="{ATLAS}">What survives? A reconstruction atlas</a></h3>
+<p>Two worlds agree on the sizes of three sets and every pairwise intersection.
+In one world a point belongs to all three sets. In the other no point does.
+<a href="{ATLAS}#experiment">Change the measurement</a> to see what separates them.</p>
+<p>The <a href="{ATLAS}#catalogue">31 December 2026 OpenAI catalogue</a> groups 821 manuscripts
+in 386 families. The atlas also follows selected collaborations, including
+<a href="{ATLAS}#release-golden">David Jordan’s account of the Golden Library</a>
+and work with Anthropic engineers.
+A comparison that uses just one colour can still require many compatible maps.</p>
+<details><summary><strong>How do I find a useful distinction?</strong></summary>
+<p>Write down two possible answers and the observations they share.
+Ask a research agent to find the smallest example it can in the
+<a href="{ATLAS}#tree">reading tree</a>, give one observation that distinguishes the answers
+and cite the passage that permits it. Check that you can actually make that observation.
+A short interval can hide measurements of every order, as in
+<a href="{ATLAS}#paper-IV">Paper IV</a>.</p></details>
+<details><summary><strong>What did the proof checker verify?</strong></summary>
+<p>Compare the exact statement, definitions, assumptions and revision with the claim you want to use.
+The <a href="{ATLAS}#tworeports">two reports with 88 checks each</a> cover different collections.
+Each checks eleven formal targets. For instance, the proposed recovery from counts in
+<a href="{ATLAS}#paper-XX">Paper XX</a> goes beyond the targets checked for that series.</p></details>
+</section>
+"""
+
+
 def companion_intro(render):
     raw = FRONT.read_text(encoding="utf8")
     title, subtitle, body = raw.strip().split("\n", 2)
@@ -165,8 +199,13 @@ def companion_intro(render):
         <span>Before</span><b>A</b><b>A</b><strong>Yes</strong>
         <span>After edit</span><b class="changed">B</b><b>A</b><strong class="unexpected">Yes</strong>
       </a></nav>"""
+    resources = '<h3 id="research-access-and-funding">'
+    text = render(plots)
+    if text.count(resources) != 1:
+        raise ValueError("Expected one research access section in the companion")
+    text = text.replace(resources, atlas_reading() + resources, 1)
     return (f'<h1>{escape(title[2:])}</h1><p class="study-deck">{escape(subtitle[3:])}</p>'
-            + render(intro) + comparison + render(plots))
+            + render(intro) + comparison + text)
 
 # Each definition appears beside its first use in just one of the volumes.
 # The separate guide pages continue to cover the complete set of terms.

@@ -10,6 +10,12 @@ Two sets of transactions have the same total. Two triangles give the same answer
 
 Use the [four reading tracks](book/00_PREFACE_AND_TOC.md#four-reading-tracks) to find a check for your own work. The [river gauge](book/00_PREFACE_AND_TOC.md#what-can-you-afford-to-forget) shows how one extra bit changes what you can answer.
 
+## What survives? A reconstruction atlas
+
+[Open the atlas](https://localsymmetry.github.io/hidden-information-book/labs/reconstruction-atlas.html) · [Guide for researchers and agents](https://localsymmetry.github.io/hidden-information-book/companion.html#reconstruction-atlas) · [Save the self-contained HTML](labs/atlas/index.html)
+
+Two worlds agree on every pairwise intersection. What extra observation distinguishes them? Try the opening experiment, then follow the same question into [OpenAI’s catalogue](https://localsymmetry.github.io/hidden-information-book/labs/reconstruction-atlas.html#catalogue) and [the Golden Library collaboration described by David Jordan](https://www.anthropic.com/research/tools-for-a-golden-library). The atlas indexes 821 manuscripts in 386 families from the [31 December 2026 OpenAI snapshot](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/CONTENTS.md). Its other release readings are selective. Check each formal result against its precise statement and revision. The catalogue and diagrams use JavaScript. They run locally after you save the HTML. Only source links need a connection.
+
 ## Returning to research
 
 **[Research compute access directory](https://github.com/LocalSymmetry/gnomon-public/blob/main/docs/research-compute-access.md)** is a living resource for academics returning to research, unaffiliated researchers and open-source maintainers. Compare accelerators, allocations, API credits, cloud programs and coding tools. Read the prominent **Last updated** and **Provider terms last checked** dates at the top of the directory before applying.

@@ -17,15 +17,21 @@ BOOK = ROOT / "book"
 
 def atlas_routes(source):
     """Resolve the atlas's generated links to concrete rows in its pinned data."""
-    assert sha256(source).hexdigest() == "0f5829f395d86de2e0fb0174e9b9ce6b06c1d88fb418a4a279d5fbf4c638470c"
+    assert sha256(source).hexdigest() == "84956f3d0bbca95bbcfaefff512859a648c7474d32d39f1fd19f73419db1c3b0"
     assert (ROOT / "labs" / "atlas" / "index.html").read_bytes() == source
     payload = source.split(b'<script id="data" type="application/json">', 1)[1].split(b'</script>', 1)[0]
     data = json.loads(payload)
     assert len(data["books"]) == 386
     assert sum(len(book["papers"]) for book in data["books"]) == 821
-    assert sum(bool(book.get("locator")) for book in data["books"]) == 157
+    assert sum(bool(book.get("locator")) for book in data["books"]) == 380
     by_family = {book["id"]: book for book in data["books"]}
     assert len(by_family) == 386
+    papers = [m for b in data["books"] for m in b["papers"]]
+    passages = [m["passage"] for m in papers if m.get("passage")]
+    assert len(set(passages)) == len(passages) == 803
+    assert len(papers) - len(passages) == 18
+    assert all(bool(m.get("passage")) == (b["role"] != "index") for b in data["books"] for m in b["papers"])
+    assert "invariant prime and radical ideals" in by_family["311"]["note"]
     assert "attain the same minimum" in by_family["354"]["clarification"]
     assert "tensor automorphisms" in by_family["208"]["clarification"]
     assert len(data["series"]) == 39

@@ -167,7 +167,10 @@ def atlas_reading():
 In one world a point belongs to all three sets. In the other no point does.
 <a href="{ATLAS}#experiment">Change the measurement</a> to see what separates them.</p>
 <p>The <a href="{ATLAS}#catalogue">31 December 2026 OpenAI catalogue</a> groups 821 manuscripts
-in 386 families. The atlas also follows selected collaborations, including
+in 386 families across 17 subjects. For 803 manuscripts in 380 families, you can go straight
+to a selected passage in that manuscript’s TeX source. The remaining 18 titles in six families have
+bibliographic entries only. These links help you check the statements. A proof still needs its own review.</p>
+<p>The atlas also follows selected collaborations, including
 <a href="{ATLAS}#release-golden">David Jordan’s account of the Golden Library</a>
 and work with Anthropic engineers.
 A comparison that uses just one colour can still require many compatible maps.</p>

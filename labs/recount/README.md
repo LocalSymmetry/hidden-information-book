@@ -20,7 +20,7 @@ The published summary has rounded percentages and three $p$ values. It leaves ou
 | New depth | 60 | 31 | 43 / 14 | $7.69\times10^{-5}$ | 0.00015 | 0.0013 |
 | New format | 54 | 25 | 39 / 10 | $1.92\times10^{-5}$ | 0.000038 | 0.000015 |
 
-The last column is low because 20% is the wrong yardstick for `B3`. Its mean loss is within 0.013 nats of $\ln9$, the cost of an even guess among nine digits. That guess scores 11.1%. The script also works out what a guesser would score by [ignoring the order of the swaps](../evidence/2026-12-31-ch17-ch18-review/order-blind-baseline.md). No saved model reached it. The counts of candidates behind that number come from the linked note. We cannot regenerate the questions here, because the generator is not public.
+The last column is low because 20% is the wrong yardstick for `B3`. Its mean loss is within 0.013 nats of $\ln9$, the cost of an even guess among nine digits. That guess scores 11.1%. Against this nine-digit baseline, the two-sided binomial tests give $p=0.0458$, $0.618$ and $0.551$ in table order. These comparisons are exploratory, with no adjustment for testing three splits. The script also works out what a guesser would score by [ignoring the order of the swaps](../evidence/2026-12-31-ch17-ch18-review/order-blind-baseline.md). No saved model reached it. The counts of candidates behind that number come from the linked note. We cannot regenerate the questions here, because the generator is not public.
 
 ## Answers in Chapter 17
 

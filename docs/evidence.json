@@ -732,7 +732,7 @@
       "chapter": 18,
       "model": "Qwen/Qwen3-4B, layers [15:17]",
       "candidate": "G3 (recurrent path)",
-      "comparator": "B3 (equal parameter count)",
+      "comparator": "B3 (approximately matched parameter count)",
       "split": "Five-register swaps: same distribution, new depth, new format",
       "candidate_accuracy_pct": [
         21.1,

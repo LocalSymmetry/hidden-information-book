@@ -219,5 +219,8 @@
   "ch21.html#how-much-does-the-score-gap-matter": "ch21.html#the-size-of-the-score-gap",
   "ch21.html#how-much-is-the-order-worth": "ch21.html#the-price-of-preserving-order",
   "ch21.html#what-would-an-85-fold-reduction-buy": "ch21.html#accounting-for-an-85-fold-reduction",
-  "ch21.html#which-errors-can-we-add": "ch21.html#errors-that-add"
+  "ch21.html#which-errors-can-we-add": "ch21.html#errors-that-add",
+  "guide05.html#hasse-derivative": "study01.html#polynomial-values-and-multiplicities",
+  "guide05.html#proximity-gap": "study01.html#checks-on-a-random-combination",
+  "sources.html#10-why-a-tiny-direction-can-dominate-a-network-https-localsy": "sources.html#10-why-a-weak-signal-is-easy-to-miss-https-localsymmetry-git"
 }

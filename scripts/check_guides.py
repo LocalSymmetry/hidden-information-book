@@ -198,7 +198,9 @@ def check_guides(browser, origin):
     # A reader following an older bookmark without JavaScript must see
     # the entire link underneath the sticky toolbar.
     plain.emulate_media(reduced_motion="no-preference")
-    for old, new in [("ch14.html#fig-box_grid", "study03.html#fig-box_grid"),
+    for old, new in [("guide05.html#hasse-derivative", "study01.html#polynomial-values-and-multiplicities"),
+                     ("guide05.html#proximity-gap", "study01.html#checks-on-a-random-combination"),
+                     ("ch14.html#fig-box_grid", "study03.html#fig-box_grid"),
                      ("ch15.html#theorem-15-19", "study10.html#theorem-15-19"),
                      ("ch18.html#lab-g", "study11.html#lab-g")]:
         plain.goto(origin + old)
@@ -211,7 +213,7 @@ def check_guides(browser, origin):
         assert plain.locator("#" + new.split("#")[1]).is_visible()
         page.goto(origin + old, wait_until="commit")
         page.wait_for_url(origin + new)
-    print("PASS older figure, theorem and lab links with and without scripts")
+    print("PASS older glossary, figure, theorem and lab links with and without scripts")
     plain.close()
     page.close()
     assert not failures, failures

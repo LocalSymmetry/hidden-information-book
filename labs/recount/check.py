@@ -83,7 +83,7 @@ def registers():
         print(f"  {name:17} G3 {g} B3 {c} | G3 only {wins} B3 only {losses} | "
               f"one-sided {tail(wins, wins + losses):.3g} two-sided {sign_test(wins, losses):.2g} | "
               f"against 20%: G3 {binomial(g, n, .2):.2g} B3 {binomial(c, n, .2):.2g} | "
-              f"against 10%: B3 {binomial(c, n, .1):.2g}")
+              f"against 1/9: B3 {binomial(c, n, 1 / 9):.3g}")
     assert found == [(54, 39, 36, 21), (60, 31, 43, 14), (54, 25, 39, 10)]
 
     # The saved totals turned up after this calculation. They should agree.

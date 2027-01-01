@@ -56,6 +56,41 @@ The exact one-sided p values were independently recomputed as the upper binomial
 
 **Important reference correction:** uniform guessing among nine evaluator digit candidates gives 1/9; uniform among the five active register values gives 1/5; all three evaluation splits enforce the changed-target condition so an informed uniform guess excluding the initial queried register value gives 1/4. G3 T4's 21.1–23.4% is below this simple informed 25% reference. The paired improvements over B3 remain as recorded; they do not establish learned permutation composition or that the recurrent path improves performance. G1 T4 actually achieved 25.8%, 25.8%, 27.0%; G3 T2 ID 22.7% and G3 no-side T4 ID 23.4% versus G3 T4 21.1%. The favorable G3>B3 comparison and these negative controls should remain together.
 
-## Outstanding runs
+## Outstanding runs — clarified 31 December 2026
 
-No new GPU run was initiated for this audit. The request mentions two Chapter 17 runs without naming the interventions or endpoints. One concrete archival gap is Rung 4a PA-AM SwiGLU and 4b V–O gauge: validation plus external evaluation are saved, but matching T result files were not found. The validation KL means were 0.39048 and 0.35587 compared with the uniform encoder's 0.35524, respectively; their MMLU-Pro accuracies were 68 and 80 out of 500 vs 82/500. Both were rejected at that stage. These may or may not be the requested two runs; confirm the reviewer's exact specifications rather than silently converting a failed development gate into held-out evaluation. Define model/encoder revision, intervention, comparator, held-out split and scoring rule before launching; preserve original failure status and report any new fresh tests separately. GPU coordination belongs to the existing research director; do not interrupt a running frozen study or use new paid resources.
+The reviewer specified a two-factor ablation of the attention-key intervention. PA-AM SwiGLU and V–O gauge were rejected on validation; they are **not** the requested runs.
+
+### Archived reference identity (confirmed)
+
+The 0.55493 validation value is the **stock** `L_IQ2_XS`, not the first encoder's keys.
+
+| Archived model | V mean KL | V short KL | V long KL |
+|---|---:|---:|---:|
+| Stock L_IQ2_XS | 0.5549253651679575 | 0.5724631839765532 | 0.53740253411808 |
+| Stock, both changes on keys only | 0.4667011902122987 | 0.5112705847560718 | 0.42216988451748266 |
+
+Both records specify 1,348,143,104 active weight bytes, split V, 16,375 scored positions (8 short sequences and 1 long sequence). The original first encoder's keys alone still need the full V evaluation, not another encoding if the original bytes are available.
+
+Sources, directly read from the archived JSON:
+- `L_IQ2_XS_V.json`, SHA-256 `fd4e81bd46b503fd11e07f05e23d87669e987e6a6552ab9e0b734b57fa4ccbc3`.
+- `_diag_sink_k_only_V.json`, SHA-256 `fc6304c1dc3da61bccc26bfeaa1d65fa1f39ba924691934463c42ca125c9273d`.
+- Preregistration section 4, source hash above, also identifies the stock and surgical references.
+
+### Requested experiment (pending)
+
+Keep Qwen3-4B, IQ2_XS, calibration tokens, solver, damping, quantization map, and every non-key tensor fixed to the original surgical run. Only `attn_k` tensors may change.
+
+| Cell | Calibration token weights | Off-diagonal shrinkage |
+|---|---|---|
+| Original keys | Original | None |
+| A: reweight only | Body 0.65, start 0.25, early prefix 0.10 (trace-normalized) | None |
+| B: shrinkage only | Original | 20% |
+| Combined keys | Body 0.65, start 0.25, early prefix 0.10 (trace-normalized) | 20% |
+
+**Damping provenance caveat.** The original encoder's saved metadata specifies `alpha = 0.01` (`GnomonV2_IQ2_XS_encE_woodbury_r32_meta.json`, SHA-256 `61f0c3a2f52c3a08916b013088dd54d52b2720ff63d315e83f7a02a6cb56af10`), whereas the v2.1 encoder specifies `alpha = 0.05` (`GnomonV21_IQ2_XS_encE_woodbury_r32_meta.json`, SHA-256 `4b04ec34b9b41886623abb7f880fa45929f06fd44b64f756592bc5fd4293f091`). Both specify E, Woodbury rank 32, and the same active bytes. Verify the actual damping of the surgical combined-keys run; if it is 0.05 as documented in the preregistration, the archived original keys are a historical control, not a pure damping-matched factorial cell. Conditional comparisons to the combined cell can isolate one factor at a time when damping is held fixed. Estimating full factorial main effects and interaction would additionally require the no-reweighting/no-shrinkage cell at the same damping. Keep the original control and label that extra cell separately if run.
+
+Evaluate all four cells on the same V (not T), preserving per-sequence mean KL and paired intervals, plus a matched position-zero key-error measurement. Compare with the recorded combined-keys control before attributing effects. Use the same aggregation across cells; only nine sequences are available, so intervals measure limited validation-sequence uncertainty. Record any failure to match original solver or byte provenance, and do not treat a new run as an original historical observation.
+
+The historical records verify reference labels, not the two new ablation results. These evaluations are pending resource coordination; no new held-out evaluation is required.
+
+Additional review evidence: [MMLU scoring audit](mmlu-scoring-audit.md) and [Chapter 18 order-blind baseline](order-blind-baseline.md).

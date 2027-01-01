@@ -1,0 +1,87 @@
+{
+  "pool_sha256": "7e648e65996646f64cfa3e7b72bfa10be81aab04b4666f97f1c117fd1d29e368",
+  "criterion": "First eligible by SHA256 of UTF-8 source within domain. Select long first. No source reuse.",
+  "long": [
+    {
+      "domain": "scientific",
+      "index": 74,
+      "sha256": "0648ad530779d4cbc7ff452f7f63f443c3a872daa9e6575c16713927cb054808",
+      "tokens_i32le_sha256": "1d29b52d42ccf4f55de199c2b8266b5886f2594186a8a8b65581bd2fba6d1d39"
+    },
+    {
+      "domain": "scientific",
+      "index": 51,
+      "sha256": "0f33db698cb2bc086c0d65eda8c7d765de11f80c42cfa691db2eb7bfd48c5738",
+      "tokens_i32le_sha256": "c5c00a0c68bc267179ba670dd664f18baae4245e53aadd571eca9cc40b3d7a65"
+    },
+    {
+      "domain": "scientific",
+      "index": 44,
+      "sha256": "17a5afb93557327a3040858d30225067c68255498ba1e7923c2733697721536b",
+      "tokens_i32le_sha256": "82625b599b32760fde3626c7e7f7d696b2d2b18c7236b7cea7ddd16e00ef6c8b"
+    }
+  ],
+  "short": [
+    {
+      "domain": "prose",
+      "index": 42,
+      "sha256": "098dffd68d904d0f6317333e762ae83e9854af2e955f573aa61a79f04812fdf8",
+      "tokens_i32le_sha256": "08a09943976413cdffaa85424bab5cd5125bbd8f1d696f6dcfdb71b1e045223a"
+    },
+    {
+      "domain": "prose",
+      "index": 89,
+      "sha256": "0cff154ee0dd972d43310ab19bd6c4b367dfbcc2c981326cd71ec0be8872dddc",
+      "tokens_i32le_sha256": "812608f8e8a950991a469638e0ab8f79004a5d0e41149b23c4ae74680c58955f"
+    },
+    {
+      "domain": "scientific",
+      "index": 86,
+      "sha256": "03aba4e8147b611831687e1c6fb08f47f29c91fe26aba71261a900b1bc7c18f8",
+      "tokens_i32le_sha256": "45f51b7a75cc0ded4e94f287d3607104fa903161e23a08c88b5f497f418a2317"
+    },
+    {
+      "domain": "scientific",
+      "index": 40,
+      "sha256": "046ff9c6d2a211d9bb49e21f6f63592ebf4a92fe66fc7072a81b951c26a413f4",
+      "tokens_i32le_sha256": "01bdde5f427912c0c7a434b9e99e2a295af5d53daa52a94b232de4285f2057bb"
+    },
+    {
+      "domain": "math",
+      "index": 70,
+      "sha256": "02f0b7e277ab372ab477969576ebe83680dc20ce1e2e4dbbbb79a767139de419",
+      "tokens_i32le_sha256": "b9a4bea9c5f6ab09238ef43775c13ecf59d17cd40af1b19809024dc65c032f5b"
+    },
+    {
+      "domain": "math",
+      "index": 45,
+      "sha256": "04e9198e84e6d63d91941d5b59dacee661039894196f22bd49a6c34b0340317d",
+      "tokens_i32le_sha256": "3ade7c702da1a592e62e00cf499bb3719a5decbaa10cd5d6cc7abda82b6eb69a"
+    },
+    {
+      "domain": "code",
+      "index": 50,
+      "sha256": "0c8a6bab218c20a3a9801c81010e1a79a45cd636cefc02147652165962ac076d",
+      "tokens_i32le_sha256": "582828ebf80bd38fbdda9ea36e9b3bac00a5594456b13c37eb8fd786e6aaffe0"
+    },
+    {
+      "domain": "code",
+      "index": 40,
+      "sha256": "1d3a4d39227e56b5462d5013153df6b849a51a21cbfbb991b67e0c8be800e439",
+      "tokens_i32le_sha256": "22af1f93612495fbc7c70e0d99f43bf9a3f5142f3062723872c237bdb65f03c1"
+    },
+    {
+      "domain": "multilingual",
+      "index": 91,
+      "sha256": "001f0207a3edb05609c9e8208c34f43dbd504846c0f438d9c9f9a39b3f1957ee",
+      "tokens_i32le_sha256": "ea853be65fcd859242233c72f19c3a012d11b91031170d39d955a2e7729295b7"
+    },
+    {
+      "domain": "multilingual",
+      "index": 146,
+      "sha256": "062feabfeab689bac81cdd30f08ce9776b05a2044f2b0aed24683e2c1f927206",
+      "tokens_i32le_sha256": "dede92d658dd0967c64e898c9434a02be901ae5588d455c1a37c835deaec9758"
+    }
+  ],
+  "plan": "All 6 models, pooled 10x1023+3x8191 KL primary, separate short/long and equal sequence secondary. Fixed model order stock combined original control A B. No selection, no T."
+}

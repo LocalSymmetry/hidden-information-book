@@ -101,7 +101,9 @@ Each part ends with four problems and worked solutions.
 
 ## Checking the claims
 
-The [proof index](book/reference/THEOREMS.md#what-lean-checks) identifies each of the 45 numbered statements and the Gaussian rule U.5. The [comparison notes](labs/attribution/README.md) give references, dated statements, search queries and small checks. The [Lean handoff](formal/NEON.md) explains how to compare statements and run the [axiom audit](formal/check.py).
+Lean has checked steps for **all 45 numbered theorems and the Gaussian rule U.5**. The author is still comparing the formal statements with the text. The [proof index](book/reference/THEOREMS.md#what-lean-checks) describes each check and links the public sources for 15 numbered results and U.5. The [Lean notes](formal/NEON.md) explain the separate runs, the pending combined build and how to rerun the [public audit](formal/check.py).
+
+The [comparison notes](labs/attribution/README.md) give references, dated statements, search queries and small checks.
 
 Read the [measurements](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#measurements) alongside the [failed predictions](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#failed-predictions). In Chapter 17, for example, one encoder reduced mean token KL by 25.10% at the same byte count. On 500 multiple-choice questions it gained 30 correct answers and lost 48. The [source notes](book/SOURCES.md) and [data file](docs/evidence.json) identify the experiments and their limits.
 

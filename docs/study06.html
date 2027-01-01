@@ -121,7 +121,7 @@ $$</div>
 \min_{P^2=P,\ \operatorname{rank}P\le r}\dim D(P)
 =\max\{b_0,u-r\}.
 $$</div>
-<p>Allowing any fixed linear map of rank at most <span class="math-inline">$r$</span> gives the same minimum. In particular, exact replacement is possible precisely when <span class="math-inline">$M(U\cap V)=0$</span> and <span class="math-inline">$r\ge u$</span>.</p><a class="proof-status" href="theorems.html#coordinates-and-memory" data-result="15.4">Lean · On paper</a></div>
+<p>Allowing any fixed linear map of rank at most <span class="math-inline">$r$</span> gives the same minimum. In particular, exact replacement is possible precisely when <span class="math-inline">$M(U\cap V)=0$</span> and <span class="math-inline">$r\ge u$</span>.</p><a class="proof-status" href="theorems.html#coordinates-and-memory" data-result="15.4">Lean · Partly verified</a></div>
 <details class="proof-drawer"><summary>The obstruction and the editor that attains it</summary><div class="proof-body"><p>Subtract the desired vector. In the donor difference, first move from <span class="math-inline">$(a,b)$</span> to <span class="math-inline">$(c,b)$</span> and then to <span class="math-inline">$(c,d)$</span>. The measured errors span exactly</p>
 <div class="math-block">$$
 D(P)=M(P-I)U+MPV.
@@ -158,7 +158,7 @@ $$</div>
 <div class="math-block">$$
 (X_i\otimes I-I\otimes X_j)G_{ij}=0
 $$</div>
-<p>is the number of finest simultaneous orthogonal blocks. Even a path of pairs suffices.</p><a class="proof-status" href="theorems.html#coordinates-and-memory" data-result="15.5">Lean · On paper</a></div>
+<p>is the number of finest simultaneous orthogonal blocks. Even a path of pairs suffices.</p><a class="proof-status" href="theorems.html#coordinates-and-memory" data-result="15.5">Lean · Partly verified</a></div>
 <details class="proof-drawer"><summary>How pairs detect a global block</summary><div class="proof-body"><p>The column spaces of <span class="math-inline">$F$</span> and <span class="math-inline">$FF^\top$</span> agree over the reals, since <span class="math-inline">$\|F^\top z\|^2=z^\top FF^\top z$</span>. Each equation therefore tests equality of two actions on the full tensor. Equality propagates along the comparison graph.</p>
 <p>Why do we need a third axis? Write <span class="math-inline">$X_i,Y_i$</span> for two solutions acting on axis <span class="math-inline">$i$</span>, suppressing the action superscripts. On <span class="math-inline">$T$</span> we can move each action to a different axis. Operators on distinct axes commute. Choose <span class="math-inline">$i,j,k$</span> distinct. Then</p>
 <div class="math-block">$$X_iY_iT=X_iY_jT=Y_jX_iT=Y_jX_kT=X_kY_jT=X_kY_iT=Y_iX_kT=Y_iX_iT.$$</div>

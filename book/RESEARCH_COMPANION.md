@@ -686,7 +686,7 @@ With zero error and a square alphabet, [the stochastic inverse theorem](https://
 >
 > The encoder bound is sharp for every $n\ge2$.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-activations-and-readers)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-activations-and-readers)
 
 <details>
 <summary><strong>Why near-perfect answers force a code</strong></summary>
@@ -860,7 +860,7 @@ For a middle site, the code used as the second input to one question must also s
 >
 > If $e<1/n^2$, there is one permutation $g$ from values to symbols. On **every** symbol pair $(g(a),g(b))$ the reader gives the transcript for $(a,b)$. Some sites may still be written incorrectly.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-activations-and-readers)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-activations-and-readers)
 
 <details>
 <summary><strong>Why the middle switch must mean the same thing twice</strong></summary>
@@ -1153,7 +1153,7 @@ Let $B_0$ be the row space available to an unrestricted final reader. Let $B_1$ 
 > \quad (1\le j\le L).
 > $$
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-coordinates-and-memory)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-coordinates-and-memory)
 
 **Proof.** Project away $B_{j-1}$. Only later banks in this list can contribute, each channel adding rank at most one. Conversely, let $W$ be the row space of $T$. Extend a basis of $W\cap B_0$ through the nested intersections $W\cap B_j$. Exactly $d_j$ basis vectors first become available at or after level $j$. Start with the most restricted vectors and give each one any unused channel at an eligible level. The displayed inequalities guarantee enough places. Expanding $T$ in this basis gives the output weights. The columns of weights are centered when $T$ is centered, by independence of the basis rows. $\square$
 
@@ -1182,7 +1182,7 @@ In these coordinates the energy is $\|F\|_F^2=\operatorname{tr}(F^\top F)$. The 
 > F^\top F=B+(A-B)_+.
 > $$
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-coordinates-and-memory)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-coordinates-and-memory)
 
 The trace minimum is the binary state-discrimination dual behind the [Holevo–Helstrom theorem](https://cs.uwaterloo.ca/~watrous/TQI/TQI.3.pdf). For $\operatorname{tr}(A+B)>0$, divide both matrices by that trace to get two weighted states, then rescale the optimum. A zero matrix can be given weight zero. If both vanish the answer is zero. We use this value to construct a bank at the minimum width and lift it to the available features.
 
@@ -1330,7 +1330,7 @@ Each span uses every allowed setting of the displayed variables. Take a directio
 >
 > Allowing any fixed linear map of rank at most $r$ gives the same minimum. In particular, exact replacement is possible precisely when $M(U\cap V)=0$ and $r\ge u$.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-coordinates-and-memory)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-coordinates-and-memory)
 
 <details>
 <summary><strong>The obstruction and the editor that attains it</strong></summary>
@@ -1416,7 +1416,7 @@ Only $00$ and $11$ occur. The same is true of the pair $2,3$. Applying the same 
 >
 > is the number of finest simultaneous orthogonal blocks. Even a path of pairs suffices.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-coordinates-and-memory)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-coordinates-and-memory)
 
 <details>
 <summary><strong>How pairs detect a global block</strong></summary>
@@ -1473,7 +1473,7 @@ The first three outputs determine the affine rule $1/2-(x_1+x_2)/10$. It predict
 
 > **Theorem 15.6 · The cost of a linear answer.** Suppose the stored features may be arbitrary real functions of all $n\ge1$ bits. Require each specified write to act by one fixed matrix, exactly, on the stored vector. With one division at readout, $n+1$ features suffice and even an arbitrary readout cannot do better. With a linear readout the exact minimum is $2^n$. A constant feature counts toward the width.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-coordinates-and-memory)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-coordinates-and-memory)
 
 <details>
 <summary><strong>What the update matrices force us to keep</strong></summary>
@@ -1556,7 +1556,7 @@ If the output weights are $w_j$, errors of size $\delta$ at the head outputs can
 >
 > If each head can choose which bit value to favor at each position, this gain takes at least $2^{n-1}$ heads and that many suffice. With no constraint on gain, $n$ heads suffice and are necessary.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-coordinates-and-memory)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-coordinates-and-memory)
 
 <details>
 <summary><strong>How the best single head determines the best layer</strong></summary>
@@ -1662,7 +1662,7 @@ The last number is the effect of our change on the answer. If we want an effect 
 >
 > The first cost is forced by the strength of the signal at each stage. The second is the price of using a single final reader.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-noise-and-shared-computation)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-noise-and-shared-computation)
 
 <details>
 <summary><strong>Why the extra cost is a sum of squares</strong></summary>
@@ -1692,7 +1692,7 @@ The first network frequently reverses direction. The second makes long runs. An 
 > $$
 > where $t$ is any median of the partial sums $s_j$.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-noise-and-shared-computation)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-noise-and-shared-computation)
 
 <details>
 <summary><strong>How to force a collision and prove it is the first</strong></summary>
@@ -1747,7 +1747,7 @@ Now let every message have expected squared length at most one on clean inputs. 
 
 > **Theorem 15.11 · When to finish a pair.** Among all bilinear binary trees on these four inputs, finish both pairs separately when $0<z<(\sqrt{17}-1)/8$. Above this threshold, finish one pair and read the other two bits one at a time. Both arrangements are optimal at the threshold. Their difference in mean squared error, chain minus balanced, is $z(1-z-4z^2)$.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-noise-and-shared-computation)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-noise-and-shared-computation)
 
 <details>
 <summary><strong>How to compare every tree</strong></summary>
@@ -1782,7 +1782,7 @@ Consider two messages $(u,a)$ and $(v,b)$, with $a=b=0$ on every clean input. Th
 
 > **Theorem 15.12 · The sibling test.** In a bilinear tree computing a nonzero finite task exactly, assume independent, full-support inputs and independent centered isotropic disturbances of positive variance at every nonroot message. For each message, project its clean coordinate functions onto the required task functions using the input probabilities. Call the span of the resulting message vectors its active space. The excess noise cost from reading outside those spaces vanishes exactly when every sibling pair passes one test. Replacing the two messages by arbitrary vectors must give zero output whenever either replacement is perpendicular to its active space, for every clean outside setting.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-noise-and-shared-computation)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-noise-and-shared-computation)
 
 <details>
 <summary><strong>Why testing neighbors can detect distant interactions</strong></summary>
@@ -1809,7 +1809,7 @@ The matrix $M_h^\top M_h$ records how the different comparisons vary together ac
 
 > **Theorem 15.13 · Sharing keys without an extra noise cost.** Fix width $d$, positive head weights and the product grid just described, with common contrast probabilities. Allow arbitrary query and key tables that preserve the clean scores of these comparisons. Give the query and key difference independent centered isotropic noise with fixed positive variances, common across heads. A group can share keys exactly if its vertically stacked score table has rank at most $d$. Among feasible groups, the optimal average squared error in log attention odds equals the separate optimum exactly when all $M_h^\top M_h$ agree.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-noise-and-shared-computation)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-noise-and-shared-computation)
 
 <details>
 <summary><strong>What is forced on the key side</strong></summary>
@@ -1867,7 +1867,7 @@ Could a more ingenious shared calculation survive all three commands?
 >
 > with $H(0)=0$ and continuous $E_i$. Then $H(x)=x$. Each $E_i$ is an invertible recoding of the requested block alone, with the inverse defined on the code's image. The statement holds on the full real space or a product of open balls about zero.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-noise-and-shared-computation)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-noise-and-shared-computation)
 
 <details>
 <summary><strong>Why the third command removes every alternative</strong></summary>
@@ -1968,7 +1968,7 @@ Give the same block a register $x$ and a command $a$ at each step. The command s
 >
 > Both constants are sharp.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-noise-and-shared-computation)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-noise-and-shared-computation)
 
 <details>
 <summary><strong>Compare two windows sharing all their middle steps</strong></summary>
@@ -2012,6 +2012,8 @@ The [composition note](https://github.com/LocalSymmetry/hidden-information-book/
 
 #### Two heads and a requested address
 
+In Theorems 15.16–15.18, the packet and cell dimension satisfies $d\ge 1$.
+
 [Change the number of packets, the allowed weight ratio and the noise](../docs/labs/overlap.html#pool). Keep the old register intact. An **addressed read** must deliver a requested packet using only weighted averages of the original vectors. Each packet is free to range throughout the closed unit ball. Within each head the largest weight is at most $R$ times the smallest. Each reading can be disturbed separately by a vector of length at most $\eta$.
 
 <a id="theorem-15-16"></a>
@@ -2026,7 +2028,7 @@ The [composition note](https://github.com/LocalSymmetry/hidden-information-book/
 >
 > The decoder can know the address but receives no extra information about the packets.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-addresses-and-approximation)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-addresses-and-approximation)
 
 <details>
 <summary><strong>Why extra heads cannot beat this bound</strong></summary>
@@ -2133,7 +2135,7 @@ There is a different way to expose a hidden computation. Run a fixed sequence of
 >
 > At zero error $D$ is a homeomorphism and $F_a(s)=D^{-1}(D(s)+v(a))$.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-addresses-and-approximation)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-addresses-and-approximation)
 
 <details>
 <summary><strong>Why one extra step reaches the whole state space</strong></summary>
@@ -2308,7 +2310,7 @@ Which part of $D_q$ can improve the fit? [Frisch and Waugh](https://doi.org/10.2
 > $$L_{\rm tied}^\star(q)-L_{\rm paired}^\star(q)=\|P_{D_\perp}r\|^2.$$
 > Here $P_{D_\perp}$ projects onto the column space of $D_\perp$. The gain is positive precisely when $D_\perp^\top r\ne0$.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-repeated-computation)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-repeated-computation)
 
 **Proof.** For a fixed $v$, fitting $\mu$ removes the component of $y-D_qv$ in the column space of $Z_q$. We are left with $r-D_\perp v$. Fitting $v$ removes the projection of $r$ onto the remaining columns. Pythagoras gives the reduction in squared error. This is [partial regression](https://arxiv.org/pdf/2307.00369v1#page=8). Using column spaces lets us keep the formula even when two columns coincide. $\square$
 
@@ -2400,7 +2402,7 @@ $$
 >
 > where the left side ranges over orthogonal projectors.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-repeated-computation)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-repeated-computation)
 
 The same method for two traces appears in [equation (4.3) of the preprint by Shen, Davis, Lu and Bai](https://arxiv.org/pdf/2503.00299v1#page=8). They measure a loss relative to each group's own best projection. Here we measure the fraction of each map lost.
 
@@ -2460,7 +2462,7 @@ A team wants to store a single scalar for two old questions. Each question has i
 >
 > $$\theta\le \arccos q_1+\arccos q_2.$$
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-repeated-computation)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-repeated-computation)
 
 **Proof.** Use the full length $\sqrt P$ and shrink the weights to compensate for any increase in length. For a unit storage direction $u$, let $c_i=|u t_i^\top|/\|t_i\|$. Choosing the sign of each reader leaves a one-variable fit with optimal relative error
 
@@ -2708,7 +2710,7 @@ The first is the negative log probability of the right letter **given** that a l
 > W=C+\frac{1}{2G}\sum_{g=1}^G\left|\sum_j d_{jg}\right|.
 > $$
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-repeated-computation)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-repeated-computation)
 
 <details>
 <summary><strong>Why the absolute value comes last</strong></summary>
@@ -2849,7 +2851,7 @@ Aiming for an intermediate share, use $t=(q-q_0)/(q_1-q_0)$, then set $\lambda=t
 >
 > at every strength, then for each interior strength we can mix the two endpoints to keep the A/B odds and strictly increase both answer probabilities.
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-repeated-computation)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-repeated-computation)
 
 <details>
 <summary><strong>How the curvature depends on the other tokens</strong></summary>
@@ -2923,7 +2925,7 @@ Divide the geometric means by their sum and you get the familiar **logarithmic p
 > g_a-g_b<R.
 > $$
 >
-> [Lean · On paper](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-repeated-computation)
+> [Lean · Partly verified](BOOK_HIDDEN_INFORMATION_COMPLETE.md#section-repeated-computation)
 
 <details>
 <summary><strong>Where can the remaining probability go?</strong></summary>

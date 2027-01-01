@@ -15,7 +15,8 @@ A = "Vor.Gnomon.ActivationStructure."
 W = "Gnomon.BlockWidth."
 S = "Gnomon.Star."
 
-# Order matters. Start with the practitioner priorities and the short comparisons.
+# Only declarations compiled by check.py belong here. The index also records
+# checks made in separate runs. Start with the short practitioner comparisons.
 STEPS = {
     "15.1": [H + "balancing_bounds"],
     "U.5": [H + "cut_after_erasure"],
@@ -86,9 +87,21 @@ def write_review(out, report, version, sources):
     record = {n: (url, status, scope) for n, url, status, scope in rows}
     if set(printed) != set(record) or len(record) != len(rows) or not printed:
         raise ValueError("Printed statements and proof index disagree")
-    needed = {n for n, (_, status, _) in record.items() if status != "On paper"}
-    if needed != set(STEPS):
-        raise ValueError(f"Update the Lean names in review.py for {needed ^ set(STEPS)}")
+    # Only a direct proof link in the scope column promises a local replay.
+    sources = set(sources)
+    proof = re.compile(rf"\]\({re.escape(REPO)}/blob/main/((?:formal|labs)/[^)]+\.lean)\)")
+    linked = set()
+    for n, (_, status, scope) in record.items():
+        paths = {BOOK.parent / p for p in proof.findall(scope)}
+        if not paths:
+            continue
+        linked.add(n)
+        if status == "On paper":
+            raise ValueError(f"Public proof linked for an on-paper result: {n}")
+        if not paths <= sources:
+            raise ValueError(f"Proof link for {n} is outside this audit: {paths - sources}")
+    if linked != set(STEPS):
+        raise ValueError(f"Check public proof links and Lean names for {linked ^ set(STEPS)}")
 
     types = {}
     selected = {s for group in STEPS.values() for s in group}
@@ -111,14 +124,16 @@ def write_review(out, report, version, sources):
     except (OSError, subprocess.CalledProcessError):
         pass
 
-    draft = [n for n in record if n not in STEPS]
+    draft = [n for n, (_, status, _) in record.items() if status == "On paper"]
+    separate = [n for n in record if n not in STEPS and n not in draft]
     result = ["# Hidden Information · Statement review",
               "Compare each printed claim with the types Lean reports. Read the definitions "
               "and conventions at the chapter link first. Record any missing case, stronger "
               "assumption or weaker conclusion before approving a proof. This sheet records "
               "no approvals.",
-              f"**{len(STEPS) - 1} numbered statements with Lean work** · **{len(draft)} on paper**. "
-              "The Gaussian family rule U.5 has a separate review.",
+              f"This audit supplies types for **{len(STEPS) - 1} numbered statements and U.5**. "
+              f"**{len(separate)} other results** have checks from separate runs. "
+              "Scope notes summarize all runs. Only the types displayed below come from this audit.",
               f"`{version}`",
               f"[Source revision {revision[:12]}]({REPO}/tree/{revision})" if revision else
               "Working copy. Use the source hashes at the end to identify these files.",
@@ -130,9 +145,9 @@ def write_review(out, report, version, sources):
     for n, names in STEPS.items():
         url, status, scope = record[n]
         path, line, body = printed[n]
-        label = f"{path} line {line}"
+        label = f"{path.as_posix()} line {line}"
         if revision:
-            label = f"[{label}]({REPO}/blob/{revision}/{path}#L{line})"
+            label = f"[{label}]({REPO}/blob/{revision}/{path.as_posix()}#L{line})"
             scope = scope.replace(f"{REPO}/blob/main/", f"{REPO}/blob/{revision}/")
         result.append(f'<a id="review-{n.replace(".", "-").lower()}"></a>')
         result.extend([f"## Review {n}", f"**{status}** · [Read in context]({url}) · {label}",
@@ -148,12 +163,15 @@ def write_review(out, report, version, sources):
                        "- [ ] Compare hypotheses, conclusions, directions and equality cases.\n"
                        "- [ ] Check the proof dependencies and the outstanding steps above.",
                        "Reviewer, revision, decision and remaining obligations ___________________"])
-    result.append("## On paper")
-    result.append("\n".join(f"- [{n}]({record[n][0]}) · {record[n][2]}" for n in draft))
+    for title, group in (("Checked in separate runs", separate), ("On paper", draft)):
+        if group:
+            result.append(f"## {title}")
+            result.append("\n".join(f"- [{n}]({record[n][0]}) · {record[n][1]} · {record[n][2]}"
+                                    for n in group))
     result.append("## SHA-256 of the sources")
-    paths = set(sources) | {BOOK.parent / p for p, _, _ in printed.values()} | {index}
+    paths = sources | {BOOK.parent / p for p, _, _ in printed.values()} | {index}
     result.append("```text\n" + "\n".join(
-        f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(BOOK.parent)}"
+        f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(BOOK.parent).as_posix()}"
         for p in sorted(paths)) + "\n```")
     with out.open("x", encoding="utf-8") as f:
         f.write("\n\n".join(result) + "\n")

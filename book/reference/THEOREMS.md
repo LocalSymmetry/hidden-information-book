@@ -157,89 +157,91 @@ Each code names one step of an argument. The table gives the place where the boo
 
 ## What Lean checks
 
-The two volumes share 45 theorem numbers. The Gaussian family rule U.5 has a separate entry. Follow a number to its statement, or a proof link to the Lean source in this repository.
+Lean has checked mathematical steps for **all 45 numbered theorems** and for **the Gaussian family rule U.5**. The author is still comparing the formal statements with the book.
 
-**On paper** means the argument is in the text. **Partly verified** means Lean has checked a step, or that the formal statement still awaits comparison with the text. We reserve **Fully verified** for a complete formal proof after a human has compared every assumption and conclusion. These labels describe the book’s own Lean files.
+**Partly verified** covers both a checked step and a complete candidate proof awaiting comparison. **Fully verified** requires a complete proof and a human check of the definitions, assumptions and conclusions. **On paper** means we have no matching Lean check on record.
 
-[Appendix E](https://localsymmetry.github.io/hidden-information-book/appendix.html#appendix-e-what-the-lean-files-establish) lists related proofs elsewhere. The [audit script](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/check.py) checks which axioms each declaration uses. It cannot check an experimental result or establish priority.
+The tables describe the results of separate Lean runs. A proof link in the last column identifies a step you can [rerun from this repository](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/NEON.md#reproduce-the-local-checks). Those files cover parts of 15 numbered results and U.5. The wider checks used Lean 4.33.0. A [combined build with Lean 4.37.1](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/NEON.md#recorded-checks) is still pending.
+
+[Appendix E](https://localsymmetry.github.io/hidden-information-book/appendix.html#appendix-e-what-the-lean-files-establish) describes related proofs. The [axiom audit](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/check.py) checks dependencies. Experiments and questions of priority need separate evidence.
 
 ### Reports and measurements
 
 | Result | Lean status | Scope of the check |
 |---|---|---|
-| [1.1](https://localsymmetry.github.io/hidden-information-book/ch01.html#theorem-1-1) | Partly verified | [Decoder and pair bound](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Practitioner.lean) include readings outside the image and every uniform error bound. Awaiting statement review. |
-| [1.2](https://localsymmetry.github.io/hidden-information-book/ch01.html#theorem-1-2) | Partly verified | [First loss](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Practitioner.lean) gives the least failing prefix and a pair of reachable inputs. Awaiting statement review. |
-| [2.1](https://localsymmetry.github.io/hidden-information-book/ch02.html#theorem-2-1) | On paper | Integer cycle decomposition and minimum rank over real tables are separate claims. |
-| [3.1](https://localsymmetry.github.io/hidden-information-book/ch03.html#theorem-3-1) | On paper | Gaussian independence and the minimum risk both need probability theory. |
-| [3.2](https://localsymmetry.github.io/hidden-information-book/ch03.html#theorem-3-2) | Partly verified | [Nuisance and target](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Practitioner.lean) checks the two inclusions. The comparison of expected errors remains. |
-| [5.1](https://localsymmetry.github.io/hidden-information-book/ch05.html#theorem-5-1) | On paper | The general error and erasure criterion goes beyond a check of a specific code. |
-| [6.1](https://localsymmetry.github.io/hidden-information-book/ch06.html#theorem-6-1) | On paper | Both minimax cases require a proof with arbitrary decoders. |
-| [U.5](https://localsymmetry.github.io/hidden-information-book/study01.html#sensors-with-different-fields-of-view) | Partly verified | [One cut after erasures](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Practitioner.lean) covers row counts. The Gaussian tail and moment thresholds remain. |
+| [1.1](https://localsymmetry.github.io/hidden-information-book/ch01.html#theorem-1-1) | Partly verified | [Decoder and error bound](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Practitioner.lean) cover unused readings and the half-distance bound. The extended check also treats unbounded worst-case error. |
+| [1.2](https://localsymmetry.github.io/hidden-information-book/ch01.html#theorem-1-2) | Partly verified | [First loss](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Practitioner.lean) identifies the earliest failing stage and two reachable inputs that it merges. |
+| [2.1](https://localsymmetry.github.io/hidden-information-book/ch02.html#theorem-2-1) | Partly verified | Feasible cycles characterize the query on bounded integer tables. A separate rank calculation gives the minimum number of additional measurements on real tables. |
+| [3.1](https://localsymmetry.github.io/hidden-information-book/ch03.html#theorem-3-1) | Partly verified | For Gaussian rows and integrable, conditionally centered noise, the pooled mean leaves the conditional expectation unchanged given length. The minimum risk calculation allows random lengths. |
+| [3.2](https://localsymmetry.github.io/hidden-information-book/ch03.html#theorem-3-2) | Partly verified | The [two inclusions](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Practitioner.lean) characterize nuisance removal and recovery. The finite-risk calculation gives the exact condition for a shift to increase squared error. |
+| [5.1](https://localsymmetry.github.io/hidden-information-book/ch05.html#theorem-5-1) | Partly verified | The distance threshold works in both directions. Below it, two states with different targets can give the same damaged reading. |
+| [6.1](https://localsymmetry.github.io/hidden-information-book/ch06.html#theorem-6-1) | Partly verified | The lower bound allows nonlinear decoders. The pseudoinverse attains the finite optimum. Failure of the kernel condition gives unbounded error. |
+| [U.5](https://localsymmetry.github.io/hidden-information-book/study01.html#sensors-with-different-fields-of-view) | Partly verified | The [count for one cut](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Practitioner.lean) extends to the Gaussian moment criterion after erasures. The checks distinguish divergence at the threshold from almost sure recovery at order zero. |
 
 ### Activations and readers
 
 | Result | Lean status | Scope of the check |
 |---|---|---|
-| [8.1](https://localsymmetry.github.io/hidden-information-book/ch08.html#theorem-8-1) | Partly verified | [Parity and origin](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/ActivationStructure.lean) cover two reductions. The ridge argument and tensor conditions remain. |
-| [8.2](https://localsymmetry.github.io/hidden-information-book/ch08.html#theorem-8-2) | Partly verified | [Dilation lemmas](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/ActivationStructure.lean) cover the dominant scale and flat contraction. The expansion and global conclusion remain. |
-| [14.1](https://localsymmetry.github.io/hidden-information-book/study02.html#theorem-14-1) | Partly verified | [Multiplier](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/CorePool.lean) checks one inequality. Group selection and sharpness remain. |
-| [14.2](https://localsymmetry.github.io/hidden-information-book/ch14.html#theorem-14-2) | Partly verified | [Signed errors and row costs](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Practitioner.lean) give attainment for specified coefficients. Derive those coefficients from the cycle. |
-| [14.3](https://localsymmetry.github.io/hidden-information-book/study03.html#theorem-14-3) | On paper | The probability bounds, permutation and sharpness all remain. |
-| [14.4](https://localsymmetry.github.io/hidden-information-book/study03.html#theorem-14-4) | On paper | The overlap argument must force a common permutation at every site. |
+| [8.1](https://localsymmetry.github.io/hidden-information-book/ch08.html#theorem-8-1) | Partly verified | The [parity and origin checks](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/ActivationStructure.lean) extend to the line polynomials, tensor cancellations and converse for continuous activations. |
+| [8.2](https://localsymmetry.github.io/hidden-information-book/ch08.html#theorem-8-2) | Partly verified | The [dilation lemmas](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/ActivationStructure.lean) extend to the polynomial or dilation-independence alternative on the whole half-line, given the full expansion at zero. |
+| [14.1](https://localsymmetry.github.io/hidden-information-book/study02.html#theorem-14-1) | Partly verified | The [multiplier inequality](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/CorePool.lean) is one step. Separate checks cover the choice of rivals, the two pooling rules and both divergence minima. |
+| [14.2](https://localsymmetry.github.io/hidden-information-book/ch14.html#theorem-14-2) | Partly verified | The [signed errors and row costs](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Practitioner.lean) give the bound for specified coefficients. The cycle calculation derives the coefficients, reconstruction and sharp error for each chosen pair. |
+| [14.3](https://localsymmetry.github.io/hidden-information-book/study03.html#theorem-14-3) | Partly verified | The success bound, the permutation of symbols and the sharp encoder bound hold under the stated finite-message assumptions. |
+| [14.4](https://localsymmetry.github.io/hidden-information-book/study03.html#theorem-14-4) | Partly verified | Overlapping uniform triples force one permutation below the error threshold. A boundary example checks why the inequality is strict. |
 
 ### Coordinates and memory
 
 | Result | Lean status | Scope of the check |
 |---|---|---|
-| [15.1](https://localsymmetry.github.io/hidden-information-book/ch15.html#theorem-15-1) | Partly verified | [Balancing bounds](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Practitioner.lean) check two inequalities given the nuclear norm bound. Construction and truncation remain. |
-| [15.2](https://localsymmetry.github.io/hidden-information-book/study05.html#theorem-15-2) | On paper | Necessity and sufficiency of all suffix rank bounds remain. |
-| [15.3](https://localsymmetry.github.io/hidden-information-book/study05.html#theorem-15-3) | On paper | Prove the width, minimum energy and uniqueness of the optimal Gram matrix. |
-| [15.4](https://localsymmetry.github.io/hidden-information-book/study06.html#theorem-15-4) | On paper | Both the dimension obstruction and an attaining projection remain. |
-| [15.5](https://localsymmetry.github.io/hidden-information-book/study06.html#theorem-15-5) | On paper | The reduction to active axes and the loop argument remain. |
-| [15.6](https://localsymmetry.github.io/hidden-information-book/study07.html#theorem-15-6) | On paper | The dimension count must include every allowed write. |
-| [15.7](https://localsymmetry.github.io/hidden-information-book/study07.html#theorem-15-7) | Partly verified | [Down-set bound](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Width.lean) checks the finite cover count and balanced sizes. The reduction from writes and equality cases remain. |
-| [15.8](https://localsymmetry.github.io/hidden-information-book/study07.html#theorem-15-8) | On paper | The finite tests of parity gain leave the general optimum open to formalization. |
+| [15.1](https://localsymmetry.github.io/hidden-information-book/ch15.html#theorem-15-1) | Partly verified | The [cost bounds](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Practitioner.lean) extend to a single change of coordinates attaining both minima and to the expected error of deleting coordinates before mixing. |
+| [15.2](https://localsymmetry.github.io/hidden-information-book/study05.html#theorem-15-2) | Partly verified | The span condition and every suffix rank bound are necessary. A construction shows that together they suffice. |
+| [15.3](https://localsymmetry.github.io/hidden-information-book/study05.html#theorem-15-3) | Partly verified | The stacked rank gives the minimum width. At that width the checks give the least energy and the unique optimal Gram matrix. |
+| [15.4](https://localsymmetry.github.io/hidden-information-book/study06.html#theorem-15-4) | Partly verified | A dimension bound applies to any linear edit of the permitted rank. A projection attains it. |
+| [15.5](https://localsymmetry.github.io/hidden-information-book/study06.html#theorem-15-5) | Partly verified | After unused directions are removed, the pair equations on a connected graph count the finest simultaneous orthogonal blocks. |
+| [15.6](https://localsymmetry.github.io/hidden-information-book/study07.html#theorem-15-6) | Partly verified | The checks give both minimum widths under fixed linear writes. Even arbitrary readers need as many features as the construction with one division. |
+| [15.7](https://localsymmetry.github.io/hidden-information-book/study07.html#theorem-15-7) | Partly verified | The [finite cover count](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Width.lean) extends to the lower bound, construction and equality cases for linear writes. The checked result assumes at least one bit, as in 15.6. |
+| [15.8](https://localsymmetry.github.io/hidden-information-book/study07.html#theorem-15-8) | Partly verified | The checks give the minimum gain for exact parity and distinguish the head count at that gain from the count with unrestricted gain. |
 
 ### Noise and shared computation
 
 | Result | Lean status | Scope of the check |
 |---|---|---|
-| [15.9](https://localsymmetry.github.io/hidden-information-book/study08.html#theorem-15-9) | On paper | The stack requires a sharp bound with a common set of coordinates. |
-| [15.10](https://localsymmetry.github.io/hidden-information-book/study08.html#theorem-15-10) | On paper | The collision condition needs both directions for all admissible changes. |
-| [15.11](https://localsymmetry.github.io/hidden-information-book/study08.html#theorem-15-11) | On paper | Compare all tree shapes and treat the transition value. |
-| [15.12](https://localsymmetry.github.io/hidden-information-book/study08.html#theorem-15-12) | On paper | The sibling criterion concerns exact computation and random perturbations together. |
-| [15.13](https://localsymmetry.github.io/hidden-information-book/study08.html#theorem-15-13) | On paper | The shared-key optimum requires the product grid and common contrast probabilities. |
-| [15.14](https://localsymmetry.github.io/hidden-information-book/study09.html#theorem-15-14) | On paper | The finite example does not establish the continuous open-image step. |
-| [15.15](https://localsymmetry.github.io/hidden-information-book/study09.html#theorem-15-15) | On paper | The onto argument and both sharp constants remain. |
+| [15.9](https://localsymmetry.github.io/hidden-information-book/study08.html#theorem-15-9) | Partly verified | The stack bound allows nonlinear decoders. One linear reader attains the minimum and separates the signal cost from the extra cost of a common reader. |
+| [15.10](https://localsymmetry.github.io/hidden-information-book/study08.html#theorem-15-10) | Partly verified | The median formula gives the first collision. The checks exclude smaller budgets and construct a collision at equality. |
+| [15.11](https://localsymmetry.github.io/hidden-information-book/study08.html#theorem-15-11) | Partly verified | The comparison covers all 15 labeled trees, the error difference and the tie at the crossover. The check of the optimum leaves the exact cost of a mismatched pair for separate review. |
+| [15.12](https://localsymmetry.github.io/hidden-information-book/study08.html#theorem-15-12) | Partly verified | Under full support and positive variances, both directions of the sibling test hold. The checks connect independent disturbances on one space to the product integral. |
+| [15.13](https://localsymmetry.github.io/hidden-information-book/study08.html#theorem-15-13) | Partly verified | The stacked rank decides feasibility. Equality of the Gram matrices decides whether sharing is free. Noise laws may vary across the grid with the required moments fixed. |
+| [15.14](https://localsymmetry.github.io/hidden-information-book/study09.html#theorem-15-14) | Partly verified | The shared computation and the invertible recoding of each block follow on the full space and on products of open balls. |
+| [15.15](https://localsymmetry.github.io/hidden-information-book/study09.html#theorem-15-15) | Partly verified | The surjectivity argument gives the distinct bounds for length two and longer words. Examples attain both constants. |
 
 ### Addresses and approximation
 
 | Result | Lean status | Scope of the check |
 |---|---|---|
-| [15.16](https://localsymmetry.github.io/hidden-information-book/study10.html#theorem-15-16) | On paper | The softmax ratio bound must allow weights that depend on contents. |
-| [15.17](https://localsymmetry.github.io/hidden-information-book/study10.html#theorem-15-17) | Partly verified | [Star](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Star.lean) checks the graph count. Deriving graph hypotheses from continuous, adaptive reads remains. |
-| [15.18](https://localsymmetry.github.io/hidden-information-book/study10.html#theorem-15-18) | Partly verified | [Forest](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Star.lean) checks the graph implication for exact reads. The topology, approximate construction and gain bound remain. |
-| [15.19](https://localsymmetry.github.io/hidden-information-book/study10.html#theorem-15-19) | On paper | Prove surjectivity for finite uniform error and the exact homeomorphism separately. |
-| [16.1](https://localsymmetry.github.io/hidden-information-book/ch16.html#theorem-16-1) | Partly verified | [Nearest sets](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Rounding.lean) proves both directions for a transported cost, including ties. Check its identification with the printed quadratic form. |
-| [17.1](https://localsymmetry.github.io/hidden-information-book/ch17.html#theorem-17-1) | On paper | The weighted loss inequality and the unique allocation both remain. |
-| [17.2](https://localsymmetry.github.io/hidden-information-book/ch17.html#theorem-17-2) | On paper | Prove the optimal tie and the choice of competitor. |
-| [17.3](https://localsymmetry.github.io/hidden-information-book/ch17.html#theorem-17-3) | Partly verified | [Allocation regret](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Practitioner.lean) checks the bound on one feasible set using pointwise uniform error. Awaiting statement review. |
+| [15.16](https://localsymmetry.github.io/hidden-information-book/study10.html#theorem-15-16) | Partly verified | The one-head and multiple-head minimax bounds allow continuous weights that depend on packet contents. Two heads attain the multiple-head optimum. |
+| [15.17](https://localsymmetry.github.io/hidden-information-book/study10.html#theorem-15-17) | Partly verified | The [star count](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Star.lean) is the graph step. The continuity argument now covers adaptive readers allowed to stop after fewer than two reads and forces fixed pairs. |
+| [15.18](https://localsymmetry.github.io/hidden-information-book/study10.html#theorem-15-18) | Partly verified | The [forest count](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/boundary/Star.lean) extends to the approximation criterion, the exact star condition and the Lipschitz error bound. The checks also treat repeated pairs. |
+| [15.19](https://localsymmetry.github.io/hidden-information-book/study10.html#theorem-15-19) | Partly verified | Surjectivity gives the uniform bound for one more command. At zero error the reader is a homeomorphism. |
+| [16.1](https://localsymmetry.github.io/hidden-information-book/ch16.html#theorem-16-1) | Partly verified | The [nearest-set equivalence](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Rounding.lean) includes ties. The additional calculation identifies the transported quadratic cost. |
+| [17.1](https://localsymmetry.github.io/hidden-information-book/ch17.html#theorem-17-1) | Partly verified | The weighted loss bound and the unique minimizing allocation hold with the stated positivity conditions. Zero sensitivity is a separate boundary case. |
+| [17.2](https://localsymmetry.github.io/hidden-information-book/ch17.html#theorem-17-2) | Partly verified | The minimum forward divergence over the simplex occurs when the leader ties the runner-up. The checks include competitors on the boundary. |
+| [17.3](https://localsymmetry.github.io/hidden-information-book/ch17.html#theorem-17-3) | Partly verified | The [regret bound](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Practitioner.lean) uses one feasible set. The extended check relates pointwise error to the supremum and includes an example attaining the bound. |
 
 ### Repeated computation
 
 | Result | Lean status | Scope of the check |
 |---|---|---|
-| [18.1](https://localsymmetry.github.io/hidden-information-book/study11.html#theorem-18-1) | On paper | The [17-weight example](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/chapter18/Collision.lean) is a separate result. The projection formula and positivity test remain. |
-| [18.2](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-2) | Partly verified | [Stopping rule](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Practitioner.lean) checks the finite crossing, earliest minimum, tie and zero-drift limit from the risk formula. Derive that formula from the probability assumptions. |
-| [18.3](https://localsymmetry.github.io/hidden-information-book/study11.html#theorem-18-3) | On paper | Applying the two-group PCA result requires the normalized reader losses. |
-| [18.4](https://localsymmetry.github.io/hidden-information-book/study11.html#theorem-18-4) | On paper | Prove reach, both angular constraints and the feasibility criterion. |
-| [18.5](https://localsymmetry.github.io/hidden-information-book/study13.html#theorem-18-5) | On paper | The shared key, view weights and common decision rule all matter. |
-| [18.6](https://localsymmetry.github.io/hidden-information-book/study14.html#theorem-18-6) | On paper | Endpoint checks do not establish the curvature inequality over an interval. |
-| [18.7](https://localsymmetry.github.io/hidden-information-book/study14.html#theorem-18-7) | On paper | Prove the multiclass bound, including the worst competing answer. |
+| [18.1](https://localsymmetry.github.io/hidden-information-book/study11.html#theorem-18-1) | Partly verified | For fixed indices and unrestricted tables, projection gives the gain from alternating two tables and the exact test for positive gain. |
+| [18.2](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-2) | Partly verified | The [stopping rule](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/Practitioner.lean) starts from the risk formula. The probability calculation now derives that formula from the model and checks ties and zero drift. |
+| [18.3](https://localsymmetry.github.io/hidden-information-book/study11.html#theorem-18-3) | Partly verified | For two normalized reader losses, the top eigenvalue sum gives the optimum over orthogonal projectors of the required rank. |
+| [18.4](https://localsymmetry.github.io/hidden-information-book/study11.html#theorem-18-4) | Partly verified | The reach and angle constraints give a necessary and sufficient test for a single channel, including the boundary between the two reach formulas. |
+| [18.5](https://localsymmetry.github.io/hidden-information-book/study13.html#theorem-18-5) | Partly verified | Keeping one sign per group across all passes gives the largest loss change for both pair loss and full loss. |
+| [18.6](https://localsymmetry.github.io/hidden-information-book/study14.html#theorem-18-6) | Partly verified | The curvature condition implies an endpoint mixture that preserves the odds and strictly raises both probabilities. The check allows either sign of the margin derivative. |
+| [18.7](https://localsymmetry.github.io/hidden-information-book/study14.html#theorem-18-7) | Partly verified | With positive input probabilities, the checks cover zero proposed shares, the loss criterion and a strict change of winner. An example with a zero input lies outside this theorem. |
 
 ### Cache limits
 
 | Result | Lean status | Scope of the check |
 |---|---|---|
-| [19.1](https://localsymmetry.github.io/hidden-information-book/ch19.html#theorem-19-1) | On paper | Equality on an open slice requires independence of the projected exponentials. |
-| [21.1](https://localsymmetry.github.io/hidden-information-book/ch21.html#theorem-21-1) | Partly verified | [Calibration](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/ActivationStructure.lean) proves the two-point inequality. [Response gap](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/ResponseGap.lean) checks the lower bound and swap in the worked example, given the weights. Cover size, message count and rank remain. |
+| [19.1](https://localsymmetry.github.io/hidden-information-book/ch19.html#theorem-19-1) | Partly verified | Grouping equal projected sums gives both directions of the test and extends equality from a relatively open set to the whole subspace. |
+| [21.1](https://localsymmetry.github.io/hidden-information-book/ch21.html#theorem-21-1) | Partly verified | The checks treat external covers, independent symbols, shared value rank and the [calibration bound](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/ActivationStructure.lean) separately. The [response gap and swap](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/ResponseGap.lean) concern the worked example. |

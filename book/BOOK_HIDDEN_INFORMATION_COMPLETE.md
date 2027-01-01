@@ -4385,7 +4385,7 @@ Now ask the model to predict words. On `V_short` the mean KL divergence from the
 
 > **Badges:** `[EMPIRICAL]`
 
-We changed one family of tensors at a time. Key projections (`attn_k`) accounted for about 1.5% of the weights. Changing only those to `encE` increased `V_short` KL by 26.52%. In a separate test on the longer validation set `V`, we used `encE` everywhere except the keys. KL was 0.43787 against a baseline of 0.55493, a drop of 21.09%. The two tests point to the key projections. They use different evaluation sets, so their percentages cannot be subtracted to estimate the effect of a single change.
+We changed one family of tensors at a time. Key projections (`attn_k`) accounted for about 1.5% of the weights. Changing only those to `encE` increased `V_short` KL by 26.52%. In a separate test on the longer validation set `V`, we used `encE` everywhere except the keys. KL was 0.43787 against 0.55493 for the stock file, a drop of 21.09%. The two tests point to the key projections. `V_short` is only half of `V`, so their percentages cannot be subtracted to estimate the effect of a single change.
 
 <a id="section-the-weight-of-the-first-token"></a>
 
@@ -4447,34 +4447,40 @@ The choice that minimizes the first factor below has the same form as [Neyman al
 
 Minimizing the first factor need not minimize the whole bound. The theorem also needs the constants $L_g$, and we never measured them. In the experiment we chose the weights $(0.65,0.25,0.10)$ for body, start and early prefix **by hand**. They do not come from Theorem 17.1. The `Gnomon v2.1` encoder also shrank off-diagonal terms by 20%, using
 $$H_{\rm reg}=0.80H_\omega+0.20\operatorname{diag}(H_\omega),$$
-where $\operatorname{diag}$ keeps just the diagonal in a matrix of the same size.
+where $\operatorname{diag}$ keeps just the diagonal in a matrix of the same size. There was a third change. Encoders of this kind add a small constant to the diagonal to keep the calculation stable, which is called **damping**. The first encoder used a damping strength of 0.01. `Gnomon v2.1` used 0.05.
 
 > **Badges:** `[EMPIRICAL]`
 
-Next we replaced only the keys, encoded with both changes. Validation KL on `V` was 0.46670, which is 15.90% below the same baseline. WikiText-103 perplexity fell 6.46%. Applied across all 36 layers, the block and rank-32 Nyström approximation with Woodbury updates gave KL 0.35524. The full matrix gave 0.32951. Thus the smaller method recovered $(0.55493-0.35524)/(0.55493-0.32951)\approx88.59\%$ of the full matrix's improvement. The reported ratio of full to approximate metric memory ranged from 8.9 to 33.8.
+Next we took the stock file and replaced only its keys, encoded with all three changes. Validation KL on `V` was 0.46670, which is 15.90% below the stock file. WikiText-103 perplexity fell 6.46%. Applied across all 36 layers, the block and rank-32 Nyström approximation with Woodbury updates gave KL 0.35524. The full matrix gave 0.32951. Thus the smaller method recovered $(0.55493-0.35524)/(0.55493-0.32951)\approx88.59\%$ of the full matrix's improvement. The reported ratio of full to approximate metric memory ranged from 8.9 to 33.8.
 
-<a id="section-which-of-the-two-changes-helped"></a>
+<a id="section-which-change-helped"></a>
 
-#### Which of the two changes helped?
+#### Which change helped?
 
 > **Badges:** `[OPEN]`
 
-We don't know. The revised encoder gives sequence starts more weight **and** shrinks every off-diagonal term. We always ran the two together. Either might account for the gain.
+We don't know. The revised encoder differs from the first one in three ways. It gives sequence starts more weight, it shrinks every off-diagonal term and it uses more damping. We always ran the three together. Any of them might account for the gain.
 
-The first token is a reasonable suspect. The damage sits in the keys, and the keys got worse at sequence starts while they improved elsewhere. Yet shrinkage alone could also help. It is a common repair for a covariance estimated from too few examples, and 13 starting vectors are very few. So the story of the almost invisible token is a hypothesis that fits our measurements. We have not tested it as a cause.
+The first token is a reasonable suspect. The damage sits in the keys, and the keys got worse at sequence starts while they improved elsewhere. Yet the other two changes could also help. Both make the diagonal count for more. That is a common repair for a covariance estimated from too few examples, and 13 starting vectors are very few. So the story of the almost invisible token is a hypothesis that fits our measurements. We have not tested it as a cause.
 
-Four sets of keys would test it. Put each set into the same file, leave every other tensor alone and score all four on the same text. We have encoded two of the four.
+Five sets of keys would test it. Put each set into the stock file, leave every other tensor alone and score the results on the same text. We have encoded two of the five.
 
-| Keys encoded with | Original token weights | Sequence starts get 25% |
-|---|---|---|
-| No shrinkage | KL up 26.52% on `V_short` | Not encoded |
-| 20% shrinkage | Not encoded | KL down 15.90% on `V` |
+| Keys | Starts get 25% | Shrinkage | Damping | KL on `V_short` | KL on `V` |
+|---|---|---|---:|---:|---:|
+| Stock | | | | 0.572 | 0.555 |
+| First encoder | No | No | 0.01 | 0.724 | Not scored |
+| More damping | No | No | 0.05 | Not encoded | Not encoded |
+| Damping and weight | Yes | No | 0.05 | Not encoded | Not encoded |
+| Damping and shrinkage | No | 20% | 0.05 | Not encoded | Not encoded |
+| All three | Yes | 20% | 0.05 | 0.511 | 0.467 |
 
-Even the two results we have cannot be compared directly, because they come from different texts. The full test needs two new encodings, then all four scored on `V`. Leave the reserved text `T` out of it. This question is about the cause, and `T` has already judged the finished files.
+`V_short` is the short half of `V`, so the two sets we have can be compared there. The first encoder’s keys raised the stock KL by 26.52%. The revised keys lowered it by 10.69%. The three changes together clearly helped. That comparison cannot say which one did it.
 
-Record the key error at position zero in each run as well. If extra weight on the first token is the cause, the top right cell should show most of the gain and repair that error. If shrinkage is the cause, the bottom left cell should show the gain instead.
+The last four rows share one damping value. They separate the extra weight from the shrinkage and show whether one needs the other. Comparing the first encoder with the row below it gives the effect of damping, provided nothing else changed between the two encoders. The plan for the study gives 0.05 for the last row. [Check the saved settings](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/README.md) of that run before encoding the others, and copy whatever damping it used.
 
-One detail needs its original record. The project summary calls 0.55493 the baseline and does not name the file. We read it as the stock file. Cutting the stock perplexity of 20.82 by 6.46% gives 19.48, close to the 19.38 of the finished encoder. The same cut to the first `encE` file would leave about 30.4.
+Record the key error at position zero in each run as well. If extra weight on the first token is the cause, adding it should bring most of the gain and repair that error. If shrinkage or damping is the cause, the gain should appear without it.
+
+Keep the reserved text `T` out of this. The question is about the cause, and `T` has already judged the finished files. `V` has a limit too. It holds nine sequences, and a single long one supplies half the positions. Differences between the rows will be uncertain unless we add fresh validation texts.
 
 <a id="section-the-answers-we-gained-and-lost"></a>
 
@@ -4675,7 +4681,7 @@ assert unweighted[-1] < 0.001 and abs(rescued[-1] - y[-1]) < 0.005
 
 > **Badges:** `[NUMERICALLY CHECKED]`
 
-With the first codeword all 2,501 positions have the same normalized first coordinate. The first position gets exactly $1/2501$ of the last token’s attention. With the second codeword, its share is within 0.005 of the reference. Here the group matrices are diagonal, so the shrinkage step does nothing. In this toy example the change comes entirely from reweighting. The experiment changed both at once.
+With the first codeword all 2,501 positions have the same normalized first coordinate. The first position gets exactly $1/2501$ of the last token’s attention. With the second codeword, its share is within 0.005 of the reference. Here the group matrices are diagonal, so the shrinkage step does nothing. In this toy example the change comes entirely from reweighting. The experiment changed the weights, the shrinkage and the damping at once.
 
 In the original study, the revised encoder used the same calibration tokens and existing `llama.cpp` kernels. The reported `TG128` throughput ratios were close to one for the measured stock comparisons. Reusing this test set to choose another weighting would turn it into development data. A new comparison needs fresh texts and questions.
 
@@ -4685,7 +4691,7 @@ One key can affect many token predictions. A weight in a looped network can affe
 
 #### Sources and contributions for Chapter 17
 
-**What we contribute.** We traced one failure to the key projection and calibrated it separately on three groups of tokens, together with shrinkage of the off-diagonal terms. We have not separated the effects of those two changes. At the same byte count, average KL fell while the model lost 18 correct answers. Our separate attempt to allocate bits by layer raised KL and lowered perplexity.
+**What we contribute.** We traced one failure to the key projection and calibrated it separately on three groups of tokens, together with shrinkage of the off-diagonal terms and more damping. We have not separated the effects of those three changes. At the same byte count, average KL fell while the model lost 18 correct answers. Our separate attempt to allocate bits by layer raised KL and lowered perplexity.
 
 | Result | Earlier mathematics | What we work out here |
 |---|---|---|
@@ -6496,7 +6502,7 @@ The chapter uses a codebook transport test to diagnose why an exact real change 
 
 #### [17. The Token That Was Almost Invisible](#section-sources-and-contributions-for-chapter-17)
 
-The project isolates a key-projection failure and tests a three-stratum, trace-normalized calibration rule together with diagonal shrinkage. No run separates the two changes, and the three weights were chosen by hand. The chapter reports matched-byte comparisons alongside a decision guardrail that failed despite lower KL. In a separate allocation experiment KL rose while perplexity fell.
+The project isolates a key-projection failure and tests a three-stratum, trace-normalized calibration rule together with diagonal shrinkage and more damping. No run separates the three changes, and the three weights were chosen by hand. The chapter reports matched-byte comparisons alongside a decision guardrail that failed despite lower KL. In a separate allocation experiment KL rose while perplexity fell.
 
 **Assessment.** The allocation inequality is weighted Cauchy–Schwarz, the first tie is a known KL boundary, and the surrogate comparison is a standard uniform-error argument. Our contribution here is the calibration design and its paired evaluation, including the result that lost 18 correct answers on balance. The [saved results](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/README.md) hold the accuracies and the pass rule. We added the [sign tests and intervals](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount) afterward.
 

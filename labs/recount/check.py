@@ -1,19 +1,22 @@
 """Recount three published comparisons with NumPy and SciPy on CPU.
 
 Run python labs/recount/check.py. No model or download is needed. It
-1. recovers the sample size behind the register percentages in Chapter 18,
-2. adds sign tests and intervals to the MMLU-Pro counts in Chapter 17, and
+1. recovers the sample size behind the register percentages in Chapter 18 and
+   compares it with the saved totals,
+2. recounts the MMLU-Pro answers in Chapter 17, adds sign tests and intervals,
+   and recomputes each pass or fail, and
 3. puts intervals on the QuALITY differences in Chapter 20.
 It works from saved counts. It cannot check that the model runs were sound.
 """
 import json
-from math import comb, sqrt
+from math import comb, log, sqrt
 from pathlib import Path
 
 import numpy as np
 from scipy.stats import beta, binom
 
 HERE = Path(__file__).parent
+EVIDENCE = HERE.parent / "evidence" / "2026-12-31-ch17-ch18-review"
 
 
 def tail(wins, trials):
@@ -83,6 +86,25 @@ def registers():
               f"against 10%: B3 {binomial(c, n, .1):.2g}")
     assert found == [(54, 39, 36, 21), (60, 31, 43, 14), (54, 25, 39, 10)]
 
+    # The saved totals turned up after this calculation. They should agree.
+    saved = json.loads((EVIDENCE / "chapter18-extract.json").read_text())
+    models = saved["evals_summary"]
+    splits_ = ["confirm_id", "shifted_depth", "shifted_format"]
+    # Regenerated questions by number of candidates, from order-blind-baseline.md.
+    candidates = [(2, 10, 64, 180), (0, 2, 23, 231), (1, 8, 72, 175)]
+    assert saved["n_eval"] == n
+    for split, row, sizes_ in zip(splits_, found, candidates):
+        test = saved["paired_tests"][f"G3_vs_B3_{split}"]
+        g3, b3 = models["G3_T4"][split], models["B3"][split]
+        assert row == (g3["acc"] * n, b3["acc"] * n, test["wins_a"], test["wins_b"])
+        assert abs(test["p_one_sided"] - tail(*row[2:3], sum(row[2:]))) < 1e-12
+        assert sum(sizes_) == n and abs(b3["mean_nll"] - log(9)) < .02
+        blind = sum(c / k for k, c in enumerate(sizes_, 1)) / n
+        best = max(m[split]["acc"] for m in models.values() if split in m)
+        assert best < blind
+        print(f"  {split:17} saved totals agree | loss G3 {g3['mean_nll']:.3f} B3 {b3['mean_nll']:.3f} "
+              f"(ln 5 {log(5):.3f}, ln 9 {log(9):.3f}) | ignoring order {blind:.1%}, best model {best:.1%}")
+
 
 def answers():
     """The 500 MMLU-Pro questions in Chapter 17."""
@@ -95,6 +117,33 @@ def answers():
         assert (low > 0 or high < 0) == (sign_test(gains, losses) < .05)
         print(f"  {name:17} {gains}/{losses} | {d:+.1f} [{low:+.1f}, {high:+.1f}] | p={sign_test(gains, losses):.2g}")
     assert round(sign_test(30, 48), 4) == 0.0535
+
+    saved = json.loads((EVIDENCE / "chapter17-extract.json").read_text())
+    models = {m["tag"]: m for m in saved["external_records"]}
+    limits = {"wt103_ppl_rel_inc_pct": (-1, .30), "mmlu_pro_dacc_pp": (1, -.50),
+              "mmlu_pro_delta_margin_nats": (1, -.030), "tg128_ratio": (1, .97), "pp512_ratio": (1, .95)}
+    counted = set()
+    print("Saved answers: correct out of 500, perplexity change, decision, KL tests")
+    for item in saved["comparisons"]:
+        r = item["record"]
+        ours, theirs = models[r["cand"]], models[r["ref"]]
+        a, b = (np.array(m["mmlu_pro"]["ok"]) for m in (ours, theirs))
+        gains, losses = int((a & ~b).sum()), int((b & ~a).sum())
+        counted.add((gains, losses))
+        ppl = 100 * (ours["wt103_ppl"] / theirs["wt103_ppl"] - 1)
+        external = r["external"]
+        assert len(a) == len(b) == 500 and [gains, losses] == external["mmlu_pro_wins_losses"]
+        assert abs(ppl - external["wt103_ppl_rel_inc_pct"]) < .002
+        passed = r["worst_domain_regression_pct"] <= 5 and all(
+            sign * external[k] >= sign * limit for k, (sign, limit) in limits.items())
+        assert passed == external["guardrails_pass"]
+        # The original program left the next two tests out of its decision.
+        kl = min(r["I_mean_pct"], r["I_cvar95_pct"]) >= 5 and min(r["I_mean_ci95"][0], r["I_cvar95_ci95"][0]) > 0
+        assert kl or not passed
+        zero = int((np.array(theirs["mmlu_pro"]["margins"]) == 0).sum())
+        print(f"  {r['cand'][10:].split('_encE')[0]:15} {a.sum():3} | {r['ref'][:22]:22} {b.sum():3} ({zero} zero margins) | "
+              f"{ppl:+.2f}% | {'pass' if passed else 'fail'} | KL tests {'met' if kl else 'missed'}")
+    assert counted >= {(g, l) for _, g, l in rows}
 
 
 def quality():

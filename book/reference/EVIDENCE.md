@@ -42,35 +42,37 @@ Positive reductions mean lower KL. Brackets give the reported 95% intervals in p
 | 2 | 25.00% [23.4, 26.7] | 12.61% | −6.90% |
 | 3 | 21.47% [19.0, 23.9] | 18.32% | −4.00% |
 | 4 | 25.10% [23.6, 26.6] | 19.65% | −3.71% |
-| 5 | −9.16% [−10.7, −7.6] | −5.88% | −5.09% (sign unconfirmed) |
+| 5 | −9.16% [−10.7, −7.6] | −5.88% | −5.09% |
 | 6 | 40.11% [34.8, 45.3] | 29.78% | −25.92% |
 | 7 | 30.83% [29.5, 32.2] | 25.78% | −8.96% |
 | 8 | 16.01% [13.3, 18.7] | 15.54% | −1.83% |
 
-Row 5 is mixed. Token KL and its tail favor the uniform encoder. The recorded perplexity favors the allocator. We found no run log that confirms the sign of that perplexity figure. In the two KL columns a minus sign means worse, so the value may have been entered under the wrong convention.
+Row 5 is mixed. Token KL and its tail favor the uniform encoder. Perplexity favors the allocator, at 18.40 against 19.38. In the two KL columns a minus sign means worse. In the perplexity column it means better. The [saved results](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/README.md) confirm all three.
 
 Which two rows missed the study’s decision criteria? Check the changes in correct answers. One net answer on this test is 0.2 percentage points.
 
-| Row | Gains / losses | Accuracy, points | Two-sided $p$ | Mean margin change in nats | Recorded decision |
-|---:|---:|---:|---:|---:|---|
-| 1 | 43 / 21 | +4.4 [1.1, 7.3] | 0.0081 | +7.18 | Pass |
-| 2 | 49 / 16 | +6.6 [3.4, 9.2] | 0.00005 | +5.30 | Pass |
-| 3 | 25 / 6 | +3.8 [1.6, 5.3] | 0.0009 | +0.75 | Pass |
-| 4 | 30 / 48 | −3.6 [−7.0, 0.1] | 0.054 | −1.17 | Fail |
-| 5 | 41 / 47 | −1.2 [−5.0, 2.7] | 0.59 | −4.15 | Fail |
-| 6 | 55 / 39 | +3.2 [−0.8, 7.0] | 0.12 | +10.73 | Pass |
-| 7 | 29 / 23 | +1.2 [−1.8, 4.1] | 0.49 | +0.71 | Pass |
-| 8 | 18 / 13 | +1.0 [−1.4, 3.2] | 0.47 | +0.52 | Pass |
+| Row | Accuracy, ours and theirs | Gains / losses | Change, points | Two-sided $p$ | Mean margin change in nats | Recorded decision |
+|---:|---:|---:|---:|---:|---:|---|
+| 1 | 14.6%, 10.2% | 43 / 21 | +4.4 [1.1, 7.3] | 0.0081 | +7.18 | Pass |
+| 2 | 16.4%, 9.8% | 49 / 16 | +6.6 [3.4, 9.2] | 0.00005 | +5.30 | Pass |
+| 3 | 26.0%, 22.2% | 25 / 6 | +3.8 [1.6, 5.3] | 0.0009 | +0.75 | Pass |
+| 4 | 21.4%, 25.0% | 30 / 48 | −3.6 [−7.0, 0.1] | 0.054 | −1.17 | Fail |
+| 5 | 15.2%, 16.4% | 41 / 47 | −1.2 [−5.0, 2.7] | 0.59 | −4.15 | Fail |
+| 6 | 14.6%, 11.4% | 55 / 39 | +3.2 [−0.8, 7.0] | 0.12 | +10.73 | Pass |
+| 7 | 21.4%, 20.2% | 29 / 23 | +1.2 [−1.8, 4.1] | 0.49 | +0.71 | Pass |
+| 8 | 26.0%, 25.0% | 18 / 13 | +1.0 [−1.4, 3.2] | 0.47 | +0.52 | Pass |
 
-The intervals and $p$ values come from an exact sign test on the changed answers. We [added them](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount) after the study. Two things are missing from the public records. One is the absolute accuracy of each model. The other is the wording of the decision rule. Rows 6 to 8 passed that rule, and their intervals allow no change or a small loss.
+The intervals and $p$ values come from an exact sign test on the changed answers. We [added them](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount) after the study. The [saved results](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/README.md) give right or wrong for every question, and the rule behind each decision. [Chapter 17](https://localsymmetry.github.io/hidden-information-book/ch17.html#the-answers-we-gained-and-lost) lists its limits. The scoring program never tested peak memory. Rows 6 to 8 passed, and their intervals allow no change or a small loss.
+
+Guessing scores a little over 10% on this benchmark. The comparators in rows 1, 2 and 6 were no better than that. The scorer read answer letters from the 64 likeliest tokens and gave a missing letter −30 nats. Do not compare these accuracies with an ordinary MMLU-Pro leaderboard. The [scoring audit](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/mmlu-scoring-audit.md) explains why.
 
 [Compare rows 4 and 5](https://localsymmetry.github.io/hidden-information-book/negative-results.html#n1-a-lower-loss-and-fewer-correct-answers). Both lost answers. Only row 5 increased mean KL.
 
-## A control that scored below guessing
+## A control that guessed among nine digits
 
-[Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#a-test-on-five-registers) reports `LOOP-018A`. On the five-register task the recurrent model `G3` scored 21.1%, 23.4% and 21.1%. The control `B3` scored 15.2%, 12.1% and 9.8%. Guessing gives 20%. The reported $p$ values of 0.0314, $7.69\times10^{-5}$ and $1.92\times10^{-5}$ were one-sided.
+[Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#a-test-on-five-registers) reports `LOOP-018A`. On the five-register task the recurrent model `G3` scored 21.1%, 23.4% and 21.1%. The control `B3` scored 15.2%, 12.1% and 9.8%. Each split has 256 questions. The reported $p$ values of 0.0314, $7.69\times10^{-5}$ and $1.92\times10^{-5}$ were one-sided.
 
-The number of questions is missing from the record. [We recovered it](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount) from the percentages and $p$ values as 256 per split. At that size `B3` is below 20% with $p=0.0013$ on new depths and $p=0.000015$ on the new format. The comparison shows a poor control. It gives no evidence that `G3` follows the swaps. The answers and the loss for `B3` were not saved.
+The mean loss of `B3` was 2.185, 2.206 and 2.198 nats. An even guess among nine digits costs $\ln9\approx2.197$ and scores 11.1%. Guessing among the five digits in the question scores 20%. A guesser who sees which registers are swapped and ignores the order would expect [28.6%, 25.9% and 28.4%](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/order-blind-baseline.md). Neither model reached those levels. The comparison shows a weak control. It gives no evidence that `G3` follows the swaps. The [saved results](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/chapter18-extract.json) hold totals and paired counts. The individual answers were not saved.
 
 ## Two passes at the same file size
 

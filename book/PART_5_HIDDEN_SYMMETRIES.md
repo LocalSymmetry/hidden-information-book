@@ -327,7 +327,7 @@ Now ask the model to predict words. On `V_short` the mean KL divergence from the
 
 > **Badges:** `[EMPIRICAL]`
 
-We changed one family of tensors at a time. Key projections (`attn_k`) accounted for about 1.5% of the weights. Changing only those to `encE` increased `V_short` KL by 26.52%. In a separate test on the longer validation set `V`, using `encE` everywhere except the keys reduced KL by 21.09%, from 0.55493 to 0.43787. The two tests point to the key projections. They use different evaluation sets, so their percentages cannot be subtracted to estimate the effect of a single change.
+We changed one family of tensors at a time. Key projections (`attn_k`) accounted for about 1.5% of the weights. Changing only those to `encE` increased `V_short` KL by 26.52%. In a separate test on the longer validation set `V`, we used `encE` everywhere except the keys. KL was 0.43787 against a baseline of 0.55493, a drop of 21.09%. The two tests point to the key projections. They use different evaluation sets, so their percentages cannot be subtracted to estimate the effect of a single change.
 
 #### The weight of the first token
 
@@ -379,7 +379,7 @@ where $\operatorname{diag}$ keeps just the diagonal in a matrix of the same size
 
 > **Badges:** `[EMPIRICAL]`
 
-With both changes restricted to `attn_k`, validation KL on `V` was 0.46670, down 15.90% from 0.55493. WikiText-103 perplexity fell 6.46%. Leaving the keys to the stock encoder had given 0.43787, so this repair removed only part of the damage. Applied across all 36 layers, the block and rank-32 Nyström approximation with Woodbury updates gave KL 0.35524. The full matrix gave 0.32951. Thus the smaller method recovered $(0.55493-0.35524)/(0.55493-0.32951)\approx88.59\%$ of the full matrix's improvement. The reported ratio of full to approximate metric memory ranged from 8.9 to 33.8.
+Next we replaced only the keys, encoded with both changes. Validation KL on `V` was 0.46670, which is 15.90% below the same baseline. WikiText-103 perplexity fell 6.46%. Applied across all 36 layers, the block and rank-32 Nyström approximation with Woodbury updates gave KL 0.35524. The full matrix gave 0.32951. Thus the smaller method recovered $(0.55493-0.35524)/(0.55493-0.32951)\approx88.59\%$ of the full matrix's improvement. The reported ratio of full to approximate metric memory ranged from 8.9 to 33.8.
 
 #### Which of the two changes helped?
 
@@ -389,14 +389,18 @@ We don't know. The revised encoder gives sequence starts more weight **and** shr
 
 The first token is a reasonable suspect. The damage sits in the keys, and the keys got worse at sequence starts while they improved elsewhere. Yet shrinkage alone could also help. It is a common repair for a covariance estimated from too few examples, and 13 starting vectors are very few. So the story of the almost invisible token is a hypothesis that fits our measurements. We have not tested it as a cause.
 
-Four runs would test it. Change only `attn_k`, keep the byte count fixed and score every run on the same text. We have two of the four.
+Four sets of keys would test it. Put each set into the same file, leave every other tensor alone and score all four on the same text. We have encoded two of the four.
 
-| Validation KL on `V` | Original token weights | Sequence starts get 25% |
-|---|---:|---:|
-| No shrinkage | 0.55493 | Not run |
-| 20% shrinkage | Not run | 0.46670 |
+| Keys encoded with | Original token weights | Sequence starts get 25% |
+|---|---|---|
+| No shrinkage | KL up 26.52% on `V_short` | Not encoded |
+| 20% shrinkage | Not encoded | KL down 15.90% on `V` |
+
+Even the two results we have cannot be compared directly, because they come from different texts. The full test needs two new encodings, then all four scored on `V`. Leave the reserved text `T` out of it. This question is about the cause, and `T` has already judged the finished files.
 
 Record the key error at position zero in each run as well. If extra weight on the first token is the cause, the top right cell should show most of the gain and repair that error. If shrinkage is the cause, the bottom left cell should show the gain instead.
+
+One detail needs its original record. The project summary calls 0.55493 the baseline and does not name the file. We read it as the stock file. Cutting the stock perplexity of 20.82 by 6.46% gives 19.48, close to the 19.38 of the finished encoder. The same cut to the first `encE` file would leave about 30.4.
 
 #### The answers we gained and lost
 
@@ -418,23 +422,43 @@ Start with the token losses. A positive KL reduction favors the new encoder. Bra
 
 > **Badges:** `[EMPIRICAL]`
 
-All seven rows favor the new encoder. Now count the answers that changed. A gain is a question only the new encoder got right. A loss is a question only the comparator got right. The margin column gives the mean change in answer log-probability margin in nats.
+All seven rows favor the new encoder. Now count the answers that changed. A gain is a question only the new encoder got right. A loss is a question only the comparator got right. The margin is the log probability of the correct letter minus that of the best wrong letter. Its column gives the mean change in nats.
 
-| Row | Gains / losses | Change in accuracy, points | Two-sided $p$ | Margin | Recorded decision |
-|---:|---:|---:|---:|---:|---|
-| 1 | 43 / 21 | +4.4 [1.1, 7.3] | 0.0081 | +7.18 | Pass |
-| 2 | 49 / 16 | +6.6 [3.4, 9.2] | 0.00005 | +5.30 | Pass |
-| 3 | 25 / 6 | +3.8 [1.6, 5.3] | 0.0009 | +0.75 | Pass |
-| 4 | 30 / 48 | −3.6 [−7.0, 0.1] | 0.054 | −1.17 | **Fail** |
-| 5 | 55 / 39 | +3.2 [−0.8, 7.0] | 0.12 | +10.73 | Pass |
-| 6 | 29 / 23 | +1.2 [−1.8, 4.1] | 0.49 | +0.71 | Pass |
-| 7 | 18 / 13 | +1.0 [−1.4, 3.2] | 0.47 | +0.52 | Pass |
+| Row | Accuracy, ours and theirs | Gains / losses | Change, points | Two-sided $p$ | Margin | Recorded decision |
+|---:|---:|---:|---:|---:|---:|---|
+| 1 | 14.6%, 10.2% | 43 / 21 | +4.4 [1.1, 7.3] | 0.0081 | +7.18 | Pass |
+| 2 | 16.4%, 9.8% | 49 / 16 | +6.6 [3.4, 9.2] | 0.00005 | +5.30 | Pass |
+| 3 | 26.0%, 22.2% | 25 / 6 | +3.8 [1.6, 5.3] | 0.0009 | +0.75 | Pass |
+| 4 | 21.4%, 25.0% | 30 / 48 | −3.6 [−7.0, 0.1] | 0.054 | −1.17 | **Fail** |
+| 5 | 14.6%, 11.4% | 55 / 39 | +3.2 [−0.8, 7.0] | 0.12 | +10.73 | Pass |
+| 6 | 21.4%, 20.2% | 29 / 23 | +1.2 [−1.8, 4.1] | 0.49 | +0.71 | Pass |
+| 7 | 26.0%, 25.0% | 18 / 13 | +1.0 [−1.4, 3.2] | 0.47 | +0.52 | Pass |
 
-The $p$ values come from an exact sign test on the changed answers. The brackets are 95% intervals from the same test. We [added both](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount) after the study, with no adjustment for making seven comparisons.
+The $p$ values come from an exact sign test on the changed answers. The brackets are 95% intervals from the same test. We [added both](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount) after the study, with no adjustment for making seven comparisons. The [saved results](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/README.md) give right or wrong for every question and model.
 
-**What does “Pass” mean here?** We cannot tell you exactly. The project summary says that the criterion was set before scoring. The public records do not contain its wording. They also omit the two accuracies behind each change, so we cannot say whether a gain of 4.4 points started from 30% or 60%. Treat the last column as a record of what the study decided. You cannot check it from this page.
+**Look at the accuracies before the gains.** MMLU-Pro offers up to ten answers, so guessing scores a little over 10%. The comparators in rows 1, 2 and 5 scored 10.2%, 9.8% and 11.4%. At that size they were no better than guessing. Our encoder lifted them to about 15%, which is still a poor score. In row 3 the stock file could already answer some questions, and ours answered more.
 
-The gains and losses can be checked. Rows 1 to 3 show more correct answers against the stock files. Rows 5 to 7 do not. Their intervals include zero, and they allow losses of 0.8, 1.8 and 1.4 points. Against Unsloth we found lower token loss and **no clear change in accuracy**.
+The gains in rows 1 to 3 are larger than chance would explain. Those in rows 5 to 7 are not. Their intervals include zero, and they allow losses of 0.8, 1.8 and 1.4 points. Against Unsloth we found lower token loss and **no clear change in accuracy**.
+
+**How were the answers read?** The model returned its 64 likeliest next tokens, and the scorer looked for answer letters among them. A missing letter received −30 nats. Ties went to the earliest letter. In row 1 the stock file has a margin of exactly zero on 164 of the 500 questions. That is what we would see if none of its letters made the list, and its score on those questions is the score of always answering A. The other 336 questions still favor our encoder, by 24 gains to 9 losses. The floor also means that large margin changes depend partly on our choice of −30. The [scoring audit](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/mmlu-scoring-audit.md) has the details. These accuracies do not belong beside scores from an ordinary MMLU-Pro leaderboard.
+
+**What does “Pass” mean?** The plan was written before scoring. A file could not do worse than its comparator by more than these amounts.
+
+| Measure | Largest loss allowed |
+|---|---:|
+| WikiText-103 perplexity | 0.30% higher |
+| MMLU-Pro accuracy | 0.50 points lower |
+| Mean answer margin | 0.030 nats lower |
+| KL in the worst of five domains | 5.0% higher |
+| Generation speed | 3% slower |
+| Prompt speed | 5% slower |
+| Peak memory | 2% higher |
+
+For two files of equal size it also asked for mean KL and the worst 5% of positions to improve by at least 5%, with both intervals above zero. We recomputed the decisions from the saved results. Rows 1 to 3 meet every test that was measured. Row 4 fails on accuracy and on margin.
+
+The original scoring program left two things out. It did not test the KL improvements, which hold in all seven rows. It also never tested **peak memory**. The one reading we have was taken after the server started. It rose by less than 2% in every row, but it is not a peak.
+
+A pass is weaker than it sounds. The accuracy test looks only at the observed change. With 500 questions the intervals above reach two to four points on either side, so a pass does not show that accuracy held.
 
 #### When can a lower KL hide a wrong answer?
 
@@ -442,7 +466,7 @@ The gains and losses can be checked. Rows 1 to 3 show more correct answers again
 
 > **Badges:** `[EMPIRICAL]` · `[FAILED GATE]`
 
-For `IQ3_XXS` against stock `L`, mean KL fell 25.10% and perplexity fell 3.71%. Yet 30 answers became correct and 48 became incorrect. The accuracy change was $(30-48)/500=-0.036$, a loss of 3.6 percentage points. The study recorded this as a failure of the criterion it had set in advance. The two-sided sign test on the 78 changed answers gives $p=0.0535$. A study can reject a candidate for missing a performance target even when the test does not reach the 5% significance level.
+For `IQ3_XXS` against stock `L`, mean KL fell 25.10% and perplexity fell 3.71%. Yet 30 answers became correct and 48 became incorrect. The accuracy change was $(30-48)/500=-0.036$, a loss of 3.6 percentage points. The plan allowed a loss of at most 0.50 points, so the file failed. The two-sided sign test on the 78 changed answers gives $p=0.0535$. A study can reject a candidate for missing a performance target even when the test does not reach the 5% significance level.
 
 The tie distribution below appears in [Jain et al., Appendix D](https://proceedings.mlr.press/v151/anand-jain22a/anand-jain22a.pdf#page=25). We use it to check when a lower average KL can still hide a changed answer.
 
@@ -461,7 +485,7 @@ The right side decreases in $t$ up to $p_1/s$, which exceeds $1/2$. The cheapest
 
 [Theorem 14.1](https://localsymmetry.github.io/hidden-information-book/study02.html#theorem-14-1) in the companion prices the loss of several ranks at once, in either direction of KL.
 
-The **decision margin** is the winning score minus its nearest rival. For $p=(0.52,0.45,0.03)$ the distribution $(0.485,0.485,0.03)$ reaches the tie at just 0.00253 nats. If the logits change by $\delta$, any pairwise margin changes by at most $\max_j\delta_j-\min_j\delta_j\le2\|\delta\|_\infty$. These are tests for one distribution or one decision. The mean token KL in the table was measured on a separate set of texts.
+The **decision margin** is the winning score minus its nearest rival, whether or not the winner is correct. For $p=(0.52,0.45,0.03)$ the distribution $(0.485,0.485,0.03)$ reaches the tie at just 0.00253 nats. If the logits change by $\delta$, any pairwise margin changes by at most $\max_j\delta_j-\min_j\delta_j\le2\|\delta\|_\infty$. These are tests for one distribution or one decision. The mean token KL in the table was measured on a separate set of texts.
 
 #### A choice under a byte budget
 
@@ -472,14 +496,16 @@ The `Gnomon-RD` allocator used a mixed-integer linear program to distribute bits
 | Measure | Change with the allocator | Favors |
 |---|---:|---|
 | Mean KL on `T` | 0.45781 to 0.49972, up 9.16% [7.6, 10.7] | Uniform |
-| Mean KL over the worst 5% of positions | Up 5.88% | Uniform |
-| WikiText-103 perplexity | Down 5.09% | Allocator |
-| MMLU-Pro, 500 questions | 41 gains, 47 losses, −1.2 points [−5.0, 2.7] | Neither clearly |
+| Mean KL over the worst 5% of positions | 3.714 to 3.932, up 5.88% [4.1, 7.7] | Uniform |
+| WikiText-103 perplexity | 19.38 to 18.40, down 5.09% | Allocator |
+| MMLU-Pro, 500 questions | 16.4% to 15.2%, 41 gains, 47 losses, −1.2 points [−5.0, 2.7] | Neither clearly |
 | Mean answer margin | −4.15 nats | Uniform |
 
-The study recorded this as a failure of the allocator. The perplexity figure points the other way.
+The study recorded this as a failure of the allocator. The perplexity figure points the other way, and the saved results confirm it.
 
-Treat that one figure with care. No log of the original run survives in our public records, and the number appears there without a source. In the fields recorded beside it, a minus sign means that the allocator did *worse*. In the perplexity field a minus sign means it did better. A slip in the sign would bring this row into line with the others. We could not confirm or rule that out.
+How can both be right? KL compares every token probability with the original model. Perplexity looks only at the token that came next. The texts differ too. KL rose in all five domains of `T`, by 5.8% for multilingual text and by 13.4% for code. WikiText is one kind of prose. A file can predict that text better while drifting further from the original model.
+
+The allocator did beat the **stock** file of the same size. Mean KL fell 18.13% [16.4, 20.0]. Accuracy was 15.2% against 9.8%, with 57 gains and 30 losses. Giving every tensor the same format was simpler and did better still.
 
 On the 27B model, two three-tier reallocations also increased KL, by 12.9% and 16.9%. The extra true loss incurred by following an approximate objective is called **surrogate regret**. We can bound it when we know how far the approximation can err on every feasible allocation.
 
@@ -553,7 +579,7 @@ One key can affect many token predictions. A weight in a looped network can affe
 
 #### Sources and contributions for Chapter 17
 
-**What we contribute.** We traced one failure to the key projection and calibrated it separately on three groups of tokens, together with shrinkage of the off-diagonal terms. We have not separated the effects of those two changes. At the same byte count, average KL fell while the model lost 18 correct answers. Our separate attempt to allocate bits by layer raised KL, while its recorded perplexity improved.
+**What we contribute.** We traced one failure to the key projection and calibrated it separately on three groups of tokens, together with shrinkage of the off-diagonal terms. We have not separated the effects of those two changes. At the same byte count, average KL fell while the model lost 18 correct answers. Our separate attempt to allocate bits by layer raised KL and lowered perplexity.
 
 | Result | Earlier mathematics | What we work out here |
 |---|---|---|
@@ -573,11 +599,12 @@ One key can affect many token predictions. A weight in a looped network can affe
 - [Jerzy Neyman (1934), On the Two Different Aspects of the Representative Method: The Method of Stratified Sampling and the Method of Purposive Selection](https://doi.org/10.2307/2342192). The proportional allocation in Theorem 17.1 has the same optimization form as optimal allocation in stratified sampling. Here the coefficients bound downstream responses and the variables are metric weights.
 - [Shubham Anand Jain et al. (2022), PAC Mode Estimation using PPR Martingale Confidence Sequences](https://proceedings.mlr.press/v151/anand-jain22a/anand-jain22a.pdf#page=25). Appendix D opens with the exact alternative distribution for Theorem 17.2. Average the two leading masses and leave every other mass unchanged. The authors distinguish the tied boundary from a strict change of mode in the lower bound of Shah et al. (2020).
 - [Shai Shalev-Shwartz and Shai Ben-David (2014), Understanding Machine Learning: From Theory to Algorithms](https://doi.org/10.1017/CBO9781107298019). Lemma 4.2 gives the standard uniform-error argument for an empirical minimizer. Theorem 17.3 uses the same two error terms for a surrogate on a byte-constrained set.
-- [Yubo Wang et al. (2024), MMLU-Pro: A More Robust and Challenging Multi-Task Language Understanding Benchmark](https://arxiv.org/abs/2406.01574). This is the benchmark source. The sampled questions, win and loss counts, decision margins and pass criteria belong to our evaluation. The absolute accuracies and the wording of the criteria are missing from the public records.
+- [Yubo Wang et al. (2024), MMLU-Pro: A More Robust and Challenging Multi-Task Language Understanding Benchmark](https://arxiv.org/abs/2406.01574). This is the benchmark source. The sampled questions, win and loss counts, decision margins and pass criteria belong to our evaluation. The [saved results](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/README.md) hold the accuracies, the plan and the scoring program’s rule.
 
 ##### Project records
 
-- [LocalSymmetry / Gnomon Research Series (2026), Hidden Information, public evidence register](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/docs/evidence.json). Claims Q-SINK-IQ2XXS-001 through Q-SINK-IQ3XXS-004-FAIL document the four stock comparisons. Q-RD-MILP-005-FAIL records the 4B allocation test, including the perplexity figure we could not confirm. These entries are project summaries of the historical evaluation.
+- [LocalSymmetry / Gnomon Research Series (2026), Hidden Information, public evidence register](https://github.com/LocalSymmetry/hidden-information-book/blob/870efa9c80b694ef38335d9cb574a9194f291002/docs/evidence.json). Claims Q-SINK-IQ2XXS-001 through Q-SINK-IQ3XXS-004-FAIL document the four stock comparisons. Q-RD-MILP-005-FAIL records the 4B allocation test. These entries are project summaries of the historical evaluation.
+- [LocalSymmetry (2026), Review evidence for Chapters 17 and 18](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/README.md). Values copied from the original result files, each with its hash. They include right or wrong for 12 models on 500 questions. They are a record of the old runs. Nothing was run again.
 
 ---
 
@@ -680,9 +707,22 @@ In a real looped network the same activations carry both the estimate and its er
 
 Suppose a later pass can read a message written by an earlier one. If we erase the message, which answers get worse? We tried this with a task in which each instruction swaps two registers. The final answer depends on their order.
 
-> **Badges:** `[EMPIRICAL]`
+After the position shortcut in Chapter 13, we revised the task. Five registers hold five different digits. Each instruction swaps two registers. At the end the model names the digit in one of them. We compared two versions of layers `[15:17]` of `Qwen/Qwen3-4B` with almost the same number of parameters. `G3` had a recurrent path. `B3` was the control.
 
-After the position shortcut in Chapter 13, we revised the task. There are five possible registers. **Uniform guessing gives 20% accuracy.** We compared two versions of layers `[15:17]` of `Qwen/Qwen3-4B` with the same number of parameters. `G3` had a recurrent path. `B3` was the control. Before reading the last column, compare each model with 20%.
+**First work out what guessing scores.** The answer is chosen from nine digits. The questions never ask about a register that ended with its starting value. How well can you do without following a single swap in order?
+
+| What the guesser has noticed | Expected score |
+|---|---:|
+| The answer is one of nine digits | 11.1% |
+| It is one of the five digits in the question | 20% |
+| It is not the register’s starting value | 25% |
+| It started in a register linked to this one by swaps | 28.6%, 25.9%, 28.4% |
+
+The last row covers the three tests in the order used below. That guesser sees which registers are swapped and [ignores the order](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/order-blind-baseline.md). Following the order is the skill we wanted to test. We worked out these four scores after the study.
+
+> **Badges:** `[EMPIRICAL]` · `[FAILED GATE]`
+
+Now compare the models with those scores. Each test has 256 questions.
 
 | Register questions | `G3` | `B3` | Only `G3` right / only `B3` right | Two-sided $p$ |
 |---|---:|---:|---:|---:|
@@ -690,19 +730,15 @@ After the position shortcut in Chapter 13, we revised the task. There are five p
 | New depth (`ShiftDepth`) | 23.4% (60) | 12.1% (31) | 43 / 14 | 0.00015 |
 | New format (`ShiftFmt`) | 21.1% (54) | 9.8% (25) | 39 / 10 | 0.000038 |
 
-**How many questions were there?** The surviving summary gives percentages and $p$ values. It leaves out the number of questions. We worked backward. Only one size up to 1,000 reproduces every reported percentage and $p$ value. It is **256 questions per split**, and it allows just one division into wins and losses in each row. The counts in the table come from [that calculation](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount). They are inferred.
+The study reported one-sided values of 0.0314, $7.69\times10^{-5}$ and $1.92\times10^{-5}$. The table gives the [two-sided values](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount) used elsewhere in this book. The first comparison then misses the 5% level.
 
-The calculation also showed that the reported values, 0.0314, $7.69\times10^{-5}$ and $1.92\times10^{-5}$, came from one-sided tests. The table gives the two-sided values used elsewhere in this book. The first comparison now misses the 5% level.
+**The control behaved like a guess among all nine digits.** An even guess among nine costs $\ln9\approx2.197$ nats. The mean loss of `B3` was 2.185, 2.206 and 2.198. Its scores on the last two tests also fit 11.1%. It seems never to have learned to stay with the five digits on the page.
 
-**The control did worse than guessing.** `G3` is compatible with 20% on all three splits. An exact test gives $p=0.64$, $0.18$ and $0.64$. `B3` is not. On the new depths it gives $p=0.0013$ and on the new format $p=0.000015$, both on the low side. If the five registers are equally likely to hold the answer, picking one of them without reading the question gives 20% on average. So `B3` either named values outside the five or was wrong in a systematic way.
+**`G3` learned more than that, but we see no sign that it followed the swaps.** It stays below the order-blind guesser on all three tests. So does every other model in the [saved results](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/chapter18-extract.json). Its mean loss was 1.710, 1.658 and 1.676. An even guess among the five digits would cost $\ln5\approx1.609$. The small $p$ values show that `G3` beat a weak control. They are no evidence that it follows swaps.
 
-> **Badges:** `[OPEN]`
+The study also failed two of its own checks on the first test. Four passes should have beaten two. They scored 21.1% against 22.7%. The side channel should have helped. Turning it off at test time gave 23.4%. We could transmit a signal through this path, but found no evidence it improved the answers.
 
-Here is one guess. Suppose the registers hold digits, as they did in Chapter 13. `B3` may have spread its answers over all ten digits while `G3` had learned to name only the five in the question. Then `B3` would score about 10% and `G3` about 20%, with neither following a single swap. That fits the last two rows. In the first row `B3` falls between the two levels. The loss for `G3` stayed near $\ln5$, the cost of a uniform choice among five. We cannot confirm the guess, because the record lacks the answers and the loss for `B3`.
-
-The small $p$ values therefore show that the control did badly. They are no evidence that the recurrent path follows swaps. A repeat of this test should save every answer, count the ones outside the five registers, and report both losses beside $\ln5$ and $\ln10$. It should also include a third player that picks one of the five at random.
-
-Two other checks point the same way. Turning off the side channel at test time gave 23.4% against 21.1% with the channel. Two passes gave 22.7% against 21.1% with four. We could transmit a signal through this path, but found no evidence it improved the answers.
+**What would a better test look like?** Registers 0, 1 and 2 hold A, B and C. Swap 0 with 1, then 1 with 2. Register 0 ends with B. Now do the same two swaps in the other order. Register 0 ends with C. A model that ignores order gives both questions the same answer, so it must miss one. Ask the questions in such pairs and count a pair only when both answers are right. Save every answer too. The original run kept only totals.
 
 [Study 12](https://localsymmetry.github.io/hidden-information-book/study12.html) follows the signal in a calculation with a late plus or minus sign. We tried another way to test a loop. This time we gave the simplest comparison method every piece of information our intervention used.
 

@@ -13,7 +13,7 @@ python digits_readouts.py /path/to/digits.csv.gz --json results.json
 
 ## Two checks on the reported numbers
 
-[recount](recount/README.md) recomputes the intervals and $p$ values in Chapters 17, 18 and 20 from the recorded counts. It also shows how we recovered the number of register questions in Chapter 18. It runs in under a second.
+[recount](recount/README.md) recomputes the intervals and $p$ values in Chapters 17, 18 and 20 from the recorded counts. It also recomputes the pass and fail decisions in Chapter 17 from the [saved results](evidence/2026-12-31-ch17-ch18-review/README.md). It runs in under a second.
 
 [comparison](comparison/README.md) trains nine small models on pairs of handwritten digits. Four of them have a hidden layer that adds nothing. Chapter 9 explains why.
 

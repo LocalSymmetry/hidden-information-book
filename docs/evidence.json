@@ -35,9 +35,18 @@
         7.27
       ],
       "mmlu_pro_sign_test_two_sided_p": 0.008147,
-      "not_in_public_records": [
-        "absolute MMLU-Pro accuracies",
-        "wording of the decision rule"
+      "mmlu_pro_correct_of_500": [
+        73,
+        51
+      ],
+      "wt103_ppl": [
+        22.8899,
+        28.8091
+      ],
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter17-extract.json",
+      "decision_rule": "labs/evidence/2026-12-31-ch17-ch18-review/README.md",
+      "not_tested": [
+        "peak memory"
       ]
     },
     {
@@ -72,9 +81,18 @@
         9.16
       ],
       "mmlu_pro_sign_test_two_sided_p": 5.085e-05,
-      "not_in_public_records": [
-        "absolute MMLU-Pro accuracies",
-        "wording of the decision rule"
+      "mmlu_pro_correct_of_500": [
+        82,
+        49
+      ],
+      "wt103_ppl": [
+        19.3837,
+        20.8203
+      ],
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter17-extract.json",
+      "decision_rule": "labs/evidence/2026-12-31-ch17-ch18-review/README.md",
+      "not_tested": [
+        "peak memory"
       ]
     },
     {
@@ -109,9 +127,18 @@
         5.28
       ],
       "mmlu_pro_sign_test_two_sided_p": 0.0008779,
-      "not_in_public_records": [
-        "absolute MMLU-Pro accuracies",
-        "wording of the decision rule"
+      "mmlu_pro_correct_of_500": [
+        130,
+        111
+      ],
+      "wt103_ppl": [
+        14.2201,
+        14.8132
+      ],
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter17-extract.json",
+      "decision_rule": "labs/evidence/2026-12-31-ch17-ch18-review/README.md",
+      "not_tested": [
+        "peak memory"
       ]
     },
     {
@@ -145,9 +172,18 @@
         -6.97,
         0.05
       ],
-      "not_in_public_records": [
-        "absolute MMLU-Pro accuracies",
-        "wording of the decision rule"
+      "mmlu_pro_correct_of_500": [
+        107,
+        125
+      ],
+      "wt103_ppl": [
+        14.4938,
+        15.0522
+      ],
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter17-extract.json",
+      "decision_rule": "labs/evidence/2026-12-31-ch17-ch18-review/README.md",
+      "not_tested": [
+        "peak memory"
       ]
     },
     {
@@ -181,12 +217,21 @@
         2.65
       ],
       "mmlu_pro_sign_test_two_sided_p": 0.5943,
-      "not_in_public_records": [
-        "absolute MMLU-Pro accuracies",
-        "wording of the decision rule"
+      "wt103_ppl_sign": "Negative means lower perplexity. The saved runs confirm it.",
+      "reading": "Mixed. Mean and tail KL favor the uniform encoder. Perplexity favors MILP.",
+      "mmlu_pro_correct_of_500": [
+        76,
+        82
       ],
-      "wt103_ppl_sign": "Negative means lower perplexity. No run log found that confirms this sign.",
-      "reading": "Mixed. Mean and tail KL favor the uniform encoder. The recorded perplexity favors MILP."
+      "wt103_ppl": [
+        18.3968,
+        19.3837
+      ],
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter17-extract.json",
+      "decision_rule": "labs/evidence/2026-12-31-ch17-ch18-review/README.md",
+      "not_tested": [
+        "peak memory"
+      ]
     },
     {
       "claim_id": "KV-EB-VFREEZE-007",
@@ -386,9 +431,18 @@
         6.99
       ],
       "mmlu_pro_sign_test_two_sided_p": 0.1214,
-      "not_in_public_records": [
-        "absolute MMLU-Pro accuracies",
-        "wording of the decision rule"
+      "mmlu_pro_correct_of_500": [
+        73,
+        57
+      ],
+      "wt103_ppl": [
+        22.8899,
+        30.8995
+      ],
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter17-extract.json",
+      "decision_rule": "labs/evidence/2026-12-31-ch17-ch18-review/README.md",
+      "not_tested": [
+        "peak memory"
       ]
     },
     {
@@ -420,9 +474,18 @@
         4.06
       ],
       "mmlu_pro_sign_test_two_sided_p": 0.4885,
-      "not_in_public_records": [
-        "absolute MMLU-Pro accuracies",
-        "wording of the decision rule"
+      "mmlu_pro_correct_of_500": [
+        107,
+        101
+      ],
+      "wt103_ppl": [
+        14.4938,
+        15.9209
+      ],
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter17-extract.json",
+      "decision_rule": "labs/evidence/2026-12-31-ch17-ch18-review/README.md",
+      "not_tested": [
+        "peak memory"
       ]
     },
     {
@@ -454,9 +517,18 @@
         3.16
       ],
       "mmlu_pro_sign_test_two_sided_p": 0.4731,
-      "not_in_public_records": [
-        "absolute MMLU-Pro accuracies",
-        "wording of the decision rule"
+      "mmlu_pro_correct_of_500": [
+        130,
+        125
+      ],
+      "wt103_ppl": [
+        14.2201,
+        14.4856
+      ],
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter17-extract.json",
+      "decision_rule": "labs/evidence/2026-12-31-ch17-ch18-review/README.md",
+      "not_tested": [
+        "peak memory"
       ]
     },
     {
@@ -597,7 +669,6 @@
       "candidate": "G3 (recurrent path)",
       "comparator": "B3 (equal parameter count)",
       "split": "Five-register swaps: same distribution, new depth, new format",
-      "chance_pct": 20,
       "candidate_accuracy_pct": [
         21.1,
         23.4,
@@ -613,51 +684,65 @@
         7.69e-05,
         1.92e-05
       ],
-      "inferred": {
-        "questions_per_split": 256,
-        "candidate_correct": [
-          54,
-          60,
-          54
+      "status": "SAVED TOTALS / CONTROL NEAR A GUESS AMONG NINE DIGITS",
+      "source": "labs/recount/check.py",
+      "section": "ch18.html#a-test-on-five-registers",
+      "questions_per_split": 256,
+      "candidate_correct": [
+        54,
+        60,
+        54
+      ],
+      "comparator_correct": [
+        39,
+        31,
+        25
+      ],
+      "candidate_only_comparator_only": [
+        [
+          36,
+          21
         ],
-        "comparator_correct": [
+        [
+          43,
+          14
+        ],
+        [
           39,
-          31,
-          25
+          10
+        ]
+      ],
+      "two_sided_p": [
+        0.063,
+        0.00015,
+        3.8e-05
+      ],
+      "mean_loss_nats": {
+        "candidate": [
+          1.7096,
+          1.6584,
+          1.6763
         ],
-        "candidate_only_comparator_only": [
-          [
-            36,
-            21
-          ],
-          [
-            43,
-            14
-          ],
-          [
-            39,
-            10
-          ]
-        ],
-        "two_sided_p": [
-          0.063,
-          0.00015,
-          3.8e-05
-        ],
-        "comparator_against_chance_two_sided_p": [
-          0.06,
-          0.0013,
-          1.5e-05
+        "comparator": [
+          2.1853,
+          2.2057,
+          2.1976
         ]
       },
-      "not_in_public_records": [
-        "number of questions",
-        "answers",
-        "loss for B3"
-      ],
-      "status": "RECOUNTED FROM PERCENTAGES / CONTROL BELOW CHANCE",
-      "source": "labs/recount/check.py",
-      "section": "ch18.html#a-test-on-five-registers"
+      "guessing_pct": {
+        "nine_digits": 11.1,
+        "five_in_question": 20,
+        "not_the_starting_value": 25,
+        "ignoring_swap_order": [
+          28.6,
+          25.9,
+          28.4
+        ]
+      },
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter18-extract.json",
+      "not_saved": [
+        "individual answers"
+      ]
     },
     {
       "claim_id": "LOOP-018C",

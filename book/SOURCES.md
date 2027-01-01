@@ -140,9 +140,9 @@ The chapter uses a codebook transport test to diagnose why an exact real change 
 
 #### [17. The Token That Was Almost Invisible](https://localsymmetry.github.io/hidden-information-book/ch17.html#sources-and-contributions-for-chapter-17)
 
-The project isolates a key-projection failure and tests a three-stratum, trace-normalized calibration rule together with diagonal shrinkage. No run separates the two changes, and the three weights were chosen by hand. The chapter reports matched-byte comparisons alongside a decision guardrail that failed despite lower KL. In a separate allocation experiment KL rose while the recorded perplexity fell.
+The project isolates a key-projection failure and tests a three-stratum, trace-normalized calibration rule together with diagonal shrinkage. No run separates the two changes, and the three weights were chosen by hand. The chapter reports matched-byte comparisons alongside a decision guardrail that failed despite lower KL. In a separate allocation experiment KL rose while perplexity fell.
 
-**Assessment.** The allocation inequality is weighted Cauchy–Schwarz, the first tie is a known KL boundary, and the surrogate comparison is a standard uniform-error argument. Our contribution here is the calibration design and its paired evaluation, including the result that lost 18 correct answers on balance. The public records omit the absolute MMLU-Pro accuracies and the wording of the pass rule. We added the [sign tests and intervals](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount) afterward.
+**Assessment.** The allocation inequality is weighted Cauchy–Schwarz, the first tie is a known KL boundary, and the surrogate comparison is a standard uniform-error argument. Our contribution here is the calibration design and its paired evaluation, including the result that lost 18 correct answers on balance. The [saved results](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/README.md) hold the accuracies and the pass rule. We added the [sign tests and intervals](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount) afterward.
 
 #### [18. When a Transformer Thinks Twice](https://localsymmetry.github.io/hidden-information-book/ch18.html#sources-and-contributions-for-chapter-18)
 

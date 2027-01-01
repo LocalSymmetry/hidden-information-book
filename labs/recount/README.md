@@ -37,6 +37,6 @@ TopK-RMS was saved as totals. Its comparison treats the two scores as separate s
 ## What is still missing
 
 - The answers each model gave in the register test. Only totals were saved.
-- Three encodings of the keys in Chapter 17, all with the revised encoder’s damping. One adds reweighting, one adds shrinkage and one adds neither. The first encoder’s keys also need a score on all of `V`.
+- A test in Chapter 17 that changes the weight on sequence starts and the weight on the early prefix one at a time. The [key comparison](../evidence/2026-12-31-ch17-keys/README.md) changes them together.
 - A reading of peak memory for the files in Chapter 17.
 - The answers TopK-RMS gave to each QuALITY question.

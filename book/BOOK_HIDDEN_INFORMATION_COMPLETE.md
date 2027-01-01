@@ -4423,7 +4423,7 @@ For a shared linear layer the logit Jacobian satisfies $J_u e=\sum_t B_{ut}Ex_t$
 
 #### Giving sequence starts more weight
 
-Split the original calibration tokens into three groups. The body begins at position 4, the start is position 0, and the early prefix consists of positions 1 through 3. In group $g$, compute $H_g=N_g^{-1}\sum_{t\in g}x_t x_t^\top$. Assume each group has positive trace. Scale all three matrices to the body trace $\tau=\operatorname{tr}H_{\rm body}$, then choose positive weights $\omega_g$ summing to one.
+Collect three groups of input vectors from the calibration tokens. The first group is every position, as before. For the other two, cut the same tokens into 64 pieces of 512 and run each piece with no earlier context. Position 0 of every piece gives 64 starts. Positions 1 through 3 give 192 vectors from the early prefix. In group $g$, compute $H_g=N_g^{-1}\sum_{t\in g}x_t x_t^\top$. Assume each group has positive trace. Scale all three matrices to the trace $\tau$ of the first one, then choose positive weights $\omega_g$ summing to one.
 $$H_\omega=\sum_g\omega_g\,\frac{\tau}{\operatorname{tr}H_g}H_g.$$
 The mixture has trace $\tau$. Each group receives exactly its assigned share. In particular,
 $$\operatorname{tr}(E H_\omega E^\top)=\sum_g\omega_g h_g(e),\qquad h_g(e)=\tau\frac{\sum_{t\in g}\|Ex_t\|^2}{\sum_{t\in g}\|x_t\|^2}.$$
@@ -4445,42 +4445,46 @@ The choice that minimizes the first factor below has the same form as [Neyman al
 
 **Proof.** Bound $\|Ae\|$ by the sum of the group norms. Apply Cauchy–Schwarz to the vectors with entries $L_g/\sqrt{\omega_g}$ and $\sqrt{\omega_g h_g(e)}$. For the minimum, apply it again with second vector $\sqrt{\omega_g}$. Equality now requires $L_g/\omega_g$ to be constant. $\square$
 
-Minimizing the first factor need not minimize the whole bound. The theorem also needs the constants $L_g$, and we never measured them. In the experiment we chose the weights $(0.65,0.25,0.10)$ for body, start and early prefix **by hand**. They do not come from Theorem 17.1. The `Gnomon v2.1` encoder also shrank off-diagonal terms by 20%, using
+Minimizing the first factor need not minimize the whole bound. The theorem also needs the constants $L_g$, and we never measured them. In the experiment we chose the weights $(0.65,0.25,0.10)$ for all positions, starts and early prefix **by hand**. They do not come from Theorem 17.1. The `Gnomon v2.1` encoder also shrank off-diagonal terms by 20%, using
 $$H_{\rm reg}=0.80H_\omega+0.20\operatorname{diag}(H_\omega),$$
-where $\operatorname{diag}$ keeps just the diagonal in a matrix of the same size. There was a third change. Encoders of this kind add a small constant to the diagonal to keep the calculation stable, which is called **damping**. The first encoder used a damping strength of 0.01. `Gnomon v2.1` used 0.05.
+where $\operatorname{diag}$ keeps just the diagonal in a matrix of the same size. There was a third change. To keep the calculation stable, the encoder adds a fraction of the average diagonal entry to every diagonal entry. This is called **damping**. The fraction was 0.01 in the first encoder and 0.05 in `Gnomon v2.1`.
 
 > **Badges:** `[EMPIRICAL]`
 
-Next we took the stock file and replaced only its keys, encoded with all three changes. Validation KL on `V` was 0.46670, which is 15.90% below the stock file. WikiText-103 perplexity fell 6.46%. Applied across all 36 layers, the block and rank-32 Nyström approximation with Woodbury updates gave KL 0.35524. The full matrix gave 0.32951. Thus the smaller method recovered $(0.55493-0.35524)/(0.55493-0.32951)\approx88.59\%$ of the full matrix's improvement. The reported ratio of full to approximate metric memory ranged from 8.9 to 33.8.
+Next we took the stock file and replaced only its keys with keys from the revised encoder. Validation KL on `V` was 0.46996, which is 15.31% below the stock file. An earlier test of this kind had given 0.46670, with WikiText-103 perplexity down 6.46%. We could not recover the exact keys or the damping behind that one, so we use the later figure. Applied across all 36 layers, the block and rank-32 Nyström approximation with Woodbury updates gave KL 0.35524. The full matrix gave 0.32951. Thus the smaller method recovered $(0.55493-0.35524)/(0.55493-0.32951)\approx88.59\%$ of the full matrix's improvement. The reported ratio of full to approximate metric memory ranged from 8.9 to 33.8.
 
 <a id="section-which-change-helped"></a>
 
 #### Which change helped?
 
-> **Badges:** `[OPEN]`
+The revised encoder makes three changes. It uses the mixture of starts and early prefixes, it shrinks the off-diagonal terms and it adds damping. Any of them might account for the gain. Which would you bet on?
 
-We don't know. The revised encoder differs from the first one in three ways. It gives sequence starts more weight, it shrinks every off-diagonal term and it uses more damping. We always ran the three together. Any of them might account for the gain.
+> **Badges:** `[EMPIRICAL]`
 
-The first token is a reasonable suspect. The damage sits in the keys, and the keys got worse at sequence starts while they improved elsewhere. Yet the other two changes could also help. Both make the diagonal count for more. That is a common repair for a covariance estimated from too few examples, and 13 starting vectors are very few. So the story of the almost invisible token is a hypothesis that fits our measurements. We have not tested it as a cause.
+We tested them separately. Each row below puts one set of keys into the stock file and leaves every other tensor alone. All six files have the same size. We scored them on `V` and on 13 more texts, picked by a fixed rule before any of them was scored.
 
-Five sets of keys would test it. Put each set into the stock file, leave every other tensor alone and score the results on the same text. We have encoded two of the five.
+| Keys | Mixture | Shrinkage | Damping | KL on `V` | KL on 13 new texts | Key error at position zero |
+|---|---|---|---:|---:|---:|---:|
+| Stock | | | | 0.555 | 0.628 | 0.224 |
+| First encoder | No | No | 0.01 | 0.688 | 0.800 | 0.375 |
+| More damping | No | No | 0.05 | 0.664 | 0.786 | 0.370 |
+| Mixture | Yes | No | 0.05 | 0.472 | 0.522 | 0.022 |
+| Shrinkage | No | 20% | 0.05 | 0.544 | 0.622 | 0.281 |
+| Mixture and shrinkage | Yes | 20% | 0.05 | 0.470 | 0.521 | 0.023 |
 
-| Keys | Starts get 25% | Shrinkage | Damping | KL on `V_short` | KL on `V` |
-|---|---|---|---:|---:|---:|
-| Stock | | | | 0.572 | 0.555 |
-| First encoder | No | No | 0.01 | 0.724 | Not scored |
-| More damping | No | No | 0.05 | Not encoded | Not encoded |
-| Damping and weight | Yes | No | 0.05 | Not encoded | Not encoded |
-| Damping and shrinkage | No | 20% | 0.05 | Not encoded | Not encoded |
-| All three | Yes | 20% | 0.05 | 0.511 | 0.467 |
+**The mixture is enough.** Compare the last four rows, which share one damping value. The mixture alone lowered KL on all nine sequences of `V` and on all 13 new texts. It brought about 99% of the improvement that the two changes bring together. It also beat the stock file on every text.
 
-`V_short` is the short half of `V`, so the two sets we have can be compared there. The first encoder’s keys raised the stock KL by 26.52%. The revised keys lowered it by 10.69%. The three changes together clearly helped. That comparison cannot say which one did it.
+**Shrinkage repairs some of the same damage.** Alone it brought about 62% of that improvement. That left it roughly level with the stock file, which it beat on four of the nine sequences and eight of the 13 new texts. Once the mixture is in place, shrinkage adds almost nothing. The change in KL was −0.0025 [−0.0055, 0.0008] on `V` and −0.0012 [−0.0060, 0.0028] on the new texts. Both ranges include zero.
 
-The last four rows share one damping value. They separate the extra weight from the shrinkage and show whether one needs the other. Comparing the first encoder with the row below it gives the effect of damping, provided nothing else changed between the two encoders. The plan for the study gives 0.05 for the last row. [Check the saved settings](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/README.md) of that run before encoding the others, and copy whatever damping it used.
+More damping helped a little by itself. KL fell on eight of the nine sequences and 11 of the 13 new texts. We did not test it together with the mixture at the lower value.
 
-Record the key error at position zero in each run as well. If extra weight on the first token is the cause, adding it should bring most of the gain and repair that error. If shrinkage or damping is the cause, the gain should appear without it.
+**So was it the first token?** The test supports that story without proving it. The mixture cut the key error at position zero from 0.370 to 0.022, far below the stock file. But it does more than add weight there. It also gives 10% to positions 1 through 3, and it takes its starts from 64 fresh contexts instead of 13. To single out position zero, keep those 64 contexts and change the two weights one at a time.
 
-Keep the reserved text `T` out of this. The question is about the cause, and `T` has already judged the finished files. `V` has a limit too. It holds nine sequences, and a single long one supplies half the positions. Differences between the rows will be uncertain unless we add fresh validation texts.
+Position zero is also not the whole story. Shrinkage alone gave a lower overall KL than the stock file with a *larger* key error there.
+
+How far can you trust these numbers? The ranges come from resampling whole texts. One paper supplies half the positions in `V`, and three papers supply 71% of the new ones. The new texts come from the same collections as `V`. The position-zero probe covers nine sequences that begin with only six different tokens. In layers 32 through 35 it gives cosines of 0.970 for the stock file and 0.881 for the first encoder, where the earlier log had 0.982 and 0.849. The direction agrees. We did not use the reserved text `T` or ask any test questions, so this explains the token loss and says nothing about answers.
+
+[Recount the comparison](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/evidence/2026-12-31-ch17-keys) from the KL of every text. The folder also has the selection rule and the file hashes.
 
 <a id="section-the-answers-we-gained-and-lost"></a>
 
@@ -4681,7 +4685,7 @@ assert unweighted[-1] < 0.001 and abs(rescued[-1] - y[-1]) < 0.005
 
 > **Badges:** `[NUMERICALLY CHECKED]`
 
-With the first codeword all 2,501 positions have the same normalized first coordinate. The first position gets exactly $1/2501$ of the last token’s attention. With the second codeword, its share is within 0.005 of the reference. Here the group matrices are diagonal, so the shrinkage step does nothing. In this toy example the change comes entirely from reweighting. The experiment changed the weights, the shrinkage and the damping at once.
+With the first codeword all 2,501 positions have the same normalized first coordinate. The first position gets exactly $1/2501$ of the last token’s attention. With the second codeword, its share is within 0.005 of the reference. Here the group matrices are diagonal, so the shrinkage step does nothing. In this toy example the change comes entirely from reweighting. In the real model [the mixture also did most of the work](#section-which-change-helped).
 
 In the original study, the revised encoder used the same calibration tokens and existing `llama.cpp` kernels. The reported `TG128` throughput ratios were close to one for the measured stock comparisons. Reusing this test set to choose another weighting would turn it into development data. A new comparison needs fresh texts and questions.
 
@@ -4691,7 +4695,7 @@ One key can affect many token predictions. A weight in a looped network can affe
 
 #### Sources and contributions for Chapter 17
 
-**What we contribute.** We traced one failure to the key projection and calibrated it separately on three groups of tokens, together with shrinkage of the off-diagonal terms and more damping. We have not separated the effects of those three changes. At the same byte count, average KL fell while the model lost 18 correct answers. Our separate attempt to allocate bits by layer raised KL and lowered perplexity.
+**What we contribute.** We traced one failure to the key projection and calibrated it separately on three groups of tokens, together with shrinkage of the off-diagonal terms and more damping. Separate tests show that the mixture of groups brings nearly all of the improvement. They do not separate position zero from the early prefix. At the same byte count, average KL fell while the model lost 18 correct answers. Our separate attempt to allocate bits by layer raised KL and lowered perplexity.
 
 | Result | Earlier mathematics | What we work out here |
 |---|---|---|
@@ -6502,7 +6506,7 @@ The chapter uses a codebook transport test to diagnose why an exact real change 
 
 #### [17. The Token That Was Almost Invisible](#section-sources-and-contributions-for-chapter-17)
 
-The project isolates a key-projection failure and tests a three-stratum, trace-normalized calibration rule together with diagonal shrinkage and more damping. No run separates the three changes, and the three weights were chosen by hand. The chapter reports matched-byte comparisons alongside a decision guardrail that failed despite lower KL. In a separate allocation experiment KL rose while perplexity fell.
+The project isolates a key-projection failure and tests a three-stratum, trace-normalized calibration rule together with diagonal shrinkage and more damping. [Separate tests](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/evidence/2026-12-31-ch17-keys) show that the calibration rule brings nearly all of the improvement in token loss. They do not isolate position zero. The three weights were chosen by hand. The chapter reports matched-byte comparisons alongside a decision guardrail that failed despite lower KL. In a separate allocation experiment KL rose while perplexity fell.
 
 **Assessment.** The allocation inequality is weighted Cauchy–Schwarz, the first tie is a known KL boundary, and the surrogate comparison is a standard uniform-error argument. Our contribution here is the calibration design and its paired evaluation, including the result that lost 18 correct answers on balance. The [saved results](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/README.md) hold the accuracies and the pass rule. We added the [sign tests and intervals](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount) afterward.
 
@@ -7049,6 +7053,14 @@ The intervals and $p$ values come from an exact sign test on the changed answers
 Guessing scores a little over 10% on this benchmark. The comparators in rows 1, 2 and 6 were no better than that. The scorer read answer letters from the 64 likeliest tokens and gave a missing letter −30 nats. Do not compare these accuracies with an ordinary MMLU-Pro leaderboard. The [scoring audit](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/evidence/2026-12-31-ch17-ch18-review/mmlu-scoring-audit.md) explains why.
 
 [Compare rows 4 and 5](#section-n1-a-lower-loss-and-fewer-correct-answers). Both lost answers. Only row 5 increased mean KL.
+
+<a id="section-which-change-repaired-the-keys"></a>
+
+## Which change repaired the keys?
+
+[Chapter 17](#section-which-change-helped) reports `Q-SINK-KEYS-006`. Six files of equal size differed only in their 36 key projections. At a damping of 0.05, neither change gave a KL of 0.66402 on `V`. The start and prefix mixture alone gave 0.47247, shrinkage alone 0.54361 and both together 0.46996. The stock file gave 0.55493. On 13 further texts the same rows gave 0.78596, 0.52203, 0.62186, 0.52080 and 0.62780.
+
+The mixture helped on every text. Shrinkage added nothing we could measure once the mixture was in place. The mixture changes the weight on position zero, the weight on positions 1 through 3 and the number of fresh contexts together, so the test cannot credit position zero alone. It used no reserved text and no test questions. [Recount it from the KL of each text](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/evidence/2026-12-31-ch17-keys).
 
 <a id="section-a-control-that-guessed-among-nine-digits"></a>
 

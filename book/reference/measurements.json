@@ -234,6 +234,71 @@
       ]
     },
     {
+      "claim_id": "Q-SINK-KEYS-006",
+      "chapter": 17,
+      "model": "Qwen/Qwen3-4B",
+      "format": "IQ2_XS",
+      "bytes": 1348143104,
+      "changed": "36 attn_k tensors in the stock L_IQ2_XS file",
+      "rows": [
+        "stock",
+        "first encoder (damping 0.01)",
+        "neither change (damping 0.05)",
+        "mixture only",
+        "shrinkage only",
+        "mixture and shrinkage"
+      ],
+      "kl_V": [
+        0.554925,
+        0.688207,
+        0.664022,
+        0.472468,
+        0.543615,
+        0.469958
+      ],
+      "kl_new_texts": [
+        0.627799,
+        0.800473,
+        0.785959,
+        0.522027,
+        0.621859,
+        0.520804
+      ],
+      "key_error_position_zero": [
+        0.224,
+        0.374721,
+        0.370121,
+        0.022055,
+        0.280807,
+        0.022577
+      ],
+      "texts": {
+        "V": 9,
+        "new": 13
+      },
+      "mixture_lowers_kl": {
+        "V": "9/9",
+        "new": "13/13"
+      },
+      "shrinkage_after_mixture": {
+        "V": [
+          -0.00251,
+          -0.00545,
+          0.00081
+        ],
+        "new": [
+          -0.00122,
+          -0.00605,
+          0.00285
+        ]
+      },
+      "status": "MATCHED COMPARISON / MIXTURE BRINGS NEARLY ALL OF THE GAIN",
+      "limit": "The mixture changes the start weight, the early-prefix weight and the context resets together.",
+      "source": "labs/evidence/2026-12-31-ch17-keys/results.json",
+      "replay": "labs/evidence/2026-12-31-ch17-keys/check.py",
+      "section": "ch17.html#which-change-helped"
+    },
+    {
       "claim_id": "KV-EB-VFREEZE-007",
       "chapter": 20,
       "model": "Qwen/Qwen3-4B (32Q:8KV GQA + QK-Norm)",

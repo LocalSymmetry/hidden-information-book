@@ -114,10 +114,11 @@ python labs/verify_unified_theory_lab.py
 python labs/verify_edition2_labs.py
 python labs/verify_practice_problems.py
 python labs/recount/check.py
+python labs/evidence/2026-12-31-ch17-keys/check.py
 python scripts/check_activation_tables.py
 ```
 
-The [lab notes](labs/README.md) describe the separate training and replay scripts. The short checks above run the nine embedded examples and selected calculations. The activation checks compare the diagram entries at 1,024 choices of weights and recompute the ranks on seven points. The proofs in Chapters 7–9 explain which cancellations hold at every weight. The [recount](labs/recount/README.md) recomputes the intervals and $p$ values in Chapters 17, 18 and 20 from the recorded counts. The [digit comparison](labs/comparison/README.md) trains nine small networks and shows when a hidden layer adds nothing. Some historical model runs are available only as reports.
+The [lab notes](labs/README.md) describe the separate training and replay scripts. The short checks above run the nine embedded examples and selected calculations. The activation checks compare the diagram entries at 1,024 choices of weights and recompute the ranks on seven points. The proofs in Chapters 7–9 explain which cancellations hold at every weight. The [recount](labs/recount/README.md) recomputes the intervals and $p$ values in Chapters 17, 18 and 20 from the recorded counts. The [key comparison](labs/evidence/2026-12-31-ch17-keys/README.md) recounts which change repaired the keys in Chapter 17. The [digit comparison](labs/comparison/README.md) trains nine small networks and shows when a hidden layer adds nothing. Some historical model runs are available only as reports.
 
 ## Experiments in the book and companion
 

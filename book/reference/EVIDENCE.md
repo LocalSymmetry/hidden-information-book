@@ -68,6 +68,12 @@ Guessing scores a little over 10% on this benchmark. The comparators in rows 1, 
 
 [Compare rows 4 and 5](https://localsymmetry.github.io/hidden-information-book/negative-results.html#n1-a-lower-loss-and-fewer-correct-answers). Both lost answers. Only row 5 increased mean KL.
 
+## Which change repaired the keys?
+
+[Chapter 17](https://localsymmetry.github.io/hidden-information-book/ch17.html#which-change-helped) reports `Q-SINK-KEYS-006`. Six files of equal size differed only in their 36 key projections. At a damping of 0.05, neither change gave a KL of 0.66402 on `V`. The start and prefix mixture alone gave 0.47247, shrinkage alone 0.54361 and both together 0.46996. The stock file gave 0.55493. On 13 further texts the same rows gave 0.78596, 0.52203, 0.62186, 0.52080 and 0.62780.
+
+The mixture helped on every text. Shrinkage added nothing we could measure once the mixture was in place. The mixture changes the weight on position zero, the weight on positions 1 through 3 and the number of fresh contexts together, so the test cannot credit position zero alone. It used no reserved text and no test questions. [Recount it from the KL of each text](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/evidence/2026-12-31-ch17-keys).
+
 ## A control that guessed among nine digits
 
 [Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#a-test-on-five-registers) reports `LOOP-018A`. On the five-register task the recurrent model `G3` scored 21.1%, 23.4% and 21.1%. The control `B3` scored 15.2%, 12.1% and 9.8%. Each split has 256 questions. The reported $p$ values of 0.0314, $7.69\times10^{-5}$ and $1.92\times10^{-5}$ were one-sided.

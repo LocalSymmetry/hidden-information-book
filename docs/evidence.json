@@ -29,7 +29,25 @@
       "tg128_ratio": 1.0014,
       "guardrails_pass": true,
       "status": "PREREGISTERED / PASS",
-      "section": "ch17.html#the-answers-we-gained-and-lost"
+      "section": "ch17.html#the-answers-we-gained-and-lost",
+      "mmlu_pro_dacc_exact_ci95_pp": [
+        1.1,
+        7.27
+      ],
+      "mmlu_pro_sign_test_two_sided_p": 0.008147,
+      "mmlu_pro_correct_of_500": [
+        73,
+        51
+      ],
+      "wt103_ppl": [
+        22.8899,
+        28.8091
+      ],
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter17-extract.json",
+      "decision_rule": "labs/evidence/2026-12-31-ch17-ch18-review/README.md",
+      "not_tested": [
+        "peak memory"
+      ]
     },
     {
       "claim_id": "Q-SINK-IQ2XS-002",
@@ -57,7 +75,25 @@
       "tg128_ratio": 1.001,
       "guardrails_pass": true,
       "status": "PREREGISTERED / PASS",
-      "section": "ch17.html#the-answers-we-gained-and-lost"
+      "section": "ch17.html#the-answers-we-gained-and-lost",
+      "mmlu_pro_dacc_exact_ci95_pp": [
+        3.41,
+        9.16
+      ],
+      "mmlu_pro_sign_test_two_sided_p": 5.085e-05,
+      "mmlu_pro_correct_of_500": [
+        82,
+        49
+      ],
+      "wt103_ppl": [
+        19.3837,
+        20.8203
+      ],
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter17-extract.json",
+      "decision_rule": "labs/evidence/2026-12-31-ch17-ch18-review/README.md",
+      "not_tested": [
+        "peak memory"
+      ]
     },
     {
       "claim_id": "Q-SINK-Q4KM-003",
@@ -85,7 +121,25 @@
       "tg128_ratio": 0.9904,
       "guardrails_pass": true,
       "status": "PREREGISTERED / PASS",
-      "section": "ch17.html#the-answers-we-gained-and-lost"
+      "section": "ch17.html#the-answers-we-gained-and-lost",
+      "mmlu_pro_dacc_exact_ci95_pp": [
+        1.55,
+        5.28
+      ],
+      "mmlu_pro_sign_test_two_sided_p": 0.0008779,
+      "mmlu_pro_correct_of_500": [
+        130,
+        111
+      ],
+      "wt103_ppl": [
+        14.2201,
+        14.8132
+      ],
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter17-extract.json",
+      "decision_rule": "labs/evidence/2026-12-31-ch17-ch18-review/README.md",
+      "not_tested": [
+        "peak memory"
+      ]
     },
     {
       "claim_id": "Q-SINK-IQ3XXS-004-FAIL",
@@ -113,7 +167,24 @@
       "mmlu_pro_mean_margin_delta_nats": -1.16957,
       "guardrails_pass": false,
       "status": "PREREGISTERED / FAILED GATE (MMLU-Pro guardrail)",
-      "section": "ch17.html#the-answers-we-gained-and-lost"
+      "section": "ch17.html#the-answers-we-gained-and-lost",
+      "mmlu_pro_dacc_exact_ci95_pp": [
+        -6.97,
+        0.05
+      ],
+      "mmlu_pro_correct_of_500": [
+        107,
+        125
+      ],
+      "wt103_ppl": [
+        14.4938,
+        15.0522
+      ],
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter17-extract.json",
+      "decision_rule": "labs/evidence/2026-12-31-ch17-ch18-review/README.md",
+      "not_tested": [
+        "peak memory"
+      ]
     },
     {
       "claim_id": "Q-RD-MILP-005-FAIL",
@@ -140,7 +211,92 @@
         47
       ],
       "mmlu_pro_mean_margin_delta_nats": -4.15,
-      "section": "ch17.html#a-choice-under-a-byte-budget"
+      "section": "ch17.html#a-choice-under-a-byte-budget",
+      "mmlu_pro_dacc_exact_ci95_pp": [
+        -4.97,
+        2.65
+      ],
+      "mmlu_pro_sign_test_two_sided_p": 0.5943,
+      "wt103_ppl_sign": "Negative means lower perplexity. The saved runs confirm it.",
+      "reading": "Mixed. Mean and tail KL favor the uniform encoder. Perplexity favors MILP.",
+      "mmlu_pro_correct_of_500": [
+        76,
+        82
+      ],
+      "wt103_ppl": [
+        18.3968,
+        19.3837
+      ],
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter17-extract.json",
+      "decision_rule": "labs/evidence/2026-12-31-ch17-ch18-review/README.md",
+      "not_tested": [
+        "peak memory"
+      ]
+    },
+    {
+      "claim_id": "Q-SINK-KEYS-006",
+      "chapter": 17,
+      "model": "Qwen/Qwen3-4B",
+      "format": "IQ2_XS",
+      "bytes": 1348143104,
+      "changed": "36 attn_k tensors in the stock L_IQ2_XS file",
+      "rows": [
+        "stock",
+        "first encoder (damping 0.01)",
+        "neither change (damping 0.05)",
+        "mixture only",
+        "shrinkage only",
+        "mixture and shrinkage"
+      ],
+      "kl_V": [
+        0.554925,
+        0.688207,
+        0.664022,
+        0.472468,
+        0.543615,
+        0.469958
+      ],
+      "kl_new_texts": [
+        0.627799,
+        0.800473,
+        0.785959,
+        0.522027,
+        0.621859,
+        0.520804
+      ],
+      "key_error_position_zero": [
+        0.224,
+        0.374721,
+        0.370121,
+        0.022055,
+        0.280807,
+        0.022577
+      ],
+      "texts": {
+        "V": 9,
+        "new": 13
+      },
+      "mixture_lowers_kl": {
+        "V": "9/9",
+        "new": "13/13"
+      },
+      "shrinkage_after_mixture": {
+        "V": [
+          -0.00251,
+          -0.00545,
+          0.00081
+        ],
+        "new": [
+          -0.00122,
+          -0.00605,
+          0.00285
+        ]
+      },
+      "status": "MATCHED COMPARISON / MIXTURE BRINGS NEARLY ALL OF THE GAIN",
+      "limit": "The mixture changes the start weight, the early-prefix weight and the context resets together.",
+      "source": "labs/evidence/2026-12-31-ch17-keys/results.json",
+      "replay": "labs/evidence/2026-12-31-ch17-keys/check.py",
+      "section": "ch17.html#which-change-helped"
     },
     {
       "claim_id": "KV-EB-VFREEZE-007",
@@ -202,6 +358,37 @@
       "guardrails_pass": true,
       "status": "PREREGISTERED / PASS (Gate 3 FP32 max=0.0030)",
       "section": "ch20.html#what-a-recurrent-layer-kept"
+    },
+    {
+      "claim_id": "COMPARE-DIGITS-013",
+      "chapter": 9,
+      "model": "Nine small models on image differences",
+      "split": "Pairs from 1,200 training images and 597 test images, both orders, ten starts, 5,000 test pairs",
+      "median_test_log_loss": {
+        "Logistic regression": 0.4265,
+        "ReLU, no bias": 0.4292,
+        "ReLU, no bias, 256 units": 0.43,
+        "SiLU, no bias": 0.429,
+        "GELU, no bias": 0.429,
+        "ReLU with biases": 0.2272,
+        "ReLU, no bias, two layers": 0.1858,
+        "tanh, no bias": 0.1903,
+        "SwiGLU, no bias": 0.1824
+      },
+      "median_test_accuracy_pct": {
+        "Logistic regression": 80.4,
+        "ReLU, no bias": 80.22,
+        "ReLU, no bias, 256 units": 80.16,
+        "SiLU, no bias": 80.16,
+        "GELU, no bias": 80.17,
+        "ReLU with biases": 90.85,
+        "ReLU, no bias, two layers": 93.07,
+        "tanh, no bias": 92.78,
+        "SwiGLU, no bias": 93.65
+      },
+      "status": "NUMERICALLY CHECKED",
+      "source": "labs/comparison/results.json",
+      "section": "ch09.html#a-trained-network-with-a-blind-spot"
     },
     {
       "claim_id": "READ-DIGITS-009",
@@ -303,7 +490,25 @@
       "mmlu_pro_mean_margin_delta_nats": 10.73,
       "guardrails_pass": true,
       "status": "REPORTED / PASS",
-      "section": "ch17.html#the-answers-we-gained-and-lost"
+      "section": "ch17.html#the-answers-we-gained-and-lost",
+      "mmlu_pro_dacc_exact_ci95_pp": [
+        -0.8,
+        6.99
+      ],
+      "mmlu_pro_sign_test_two_sided_p": 0.1214,
+      "mmlu_pro_correct_of_500": [
+        73,
+        57
+      ],
+      "wt103_ppl": [
+        22.8899,
+        30.8995
+      ],
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter17-extract.json",
+      "decision_rule": "labs/evidence/2026-12-31-ch17-ch18-review/README.md",
+      "not_tested": [
+        "peak memory"
+      ]
     },
     {
       "claim_id": "Q-SINK-U-IQ3XXS",
@@ -328,7 +533,25 @@
       "mmlu_pro_mean_margin_delta_nats": 0.71,
       "guardrails_pass": true,
       "status": "REPORTED / PASS",
-      "section": "ch17.html#the-answers-we-gained-and-lost"
+      "section": "ch17.html#the-answers-we-gained-and-lost",
+      "mmlu_pro_dacc_exact_ci95_pp": [
+        -1.8,
+        4.06
+      ],
+      "mmlu_pro_sign_test_two_sided_p": 0.4885,
+      "mmlu_pro_correct_of_500": [
+        107,
+        101
+      ],
+      "wt103_ppl": [
+        14.4938,
+        15.9209
+      ],
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter17-extract.json",
+      "decision_rule": "labs/evidence/2026-12-31-ch17-ch18-review/README.md",
+      "not_tested": [
+        "peak memory"
+      ]
     },
     {
       "claim_id": "Q-SINK-U-Q4KM",
@@ -353,7 +576,25 @@
       "mmlu_pro_mean_margin_delta_nats": 0.52,
       "guardrails_pass": true,
       "status": "REPORTED / PASS",
-      "section": "ch17.html#the-answers-we-gained-and-lost"
+      "section": "ch17.html#the-answers-we-gained-and-lost",
+      "mmlu_pro_dacc_exact_ci95_pp": [
+        -1.35,
+        3.16
+      ],
+      "mmlu_pro_sign_test_two_sided_p": 0.4731,
+      "mmlu_pro_correct_of_500": [
+        130,
+        125
+      ],
+      "wt103_ppl": [
+        14.2201,
+        14.4856
+      ],
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter17-extract.json",
+      "decision_rule": "labs/evidence/2026-12-31-ch17-ch18-review/README.md",
+      "not_tested": [
+        "peak memory"
+      ]
     },
     {
       "claim_id": "KV-QUALITY-007b",
@@ -396,7 +637,69 @@
           81,
           84
         ]
-      }
+      },
+      "zero_centered_ridge_correct": [
+        95,
+        88,
+        75,
+        77
+      ],
+      "combined_minus_topk_rms": {
+        "difference": [
+          6,
+          6,
+          -3,
+          3
+        ],
+        "ci95": [
+          [
+            -12,
+            24
+          ],
+          [
+            -12,
+            24
+          ],
+          [
+            -22,
+            16
+          ],
+          [
+            -15,
+            21
+          ]
+        ],
+        "method": "Separate-samples interval. TopK-RMS was saved as totals only."
+      },
+      "combined_minus_frozen_rms": {
+        "difference": [
+          6,
+          0,
+          -1,
+          1
+        ],
+        "ci95": [
+          [
+            0,
+            12
+          ],
+          [
+            -11,
+            9
+          ],
+          [
+            -5,
+            2
+          ],
+          [
+            -4,
+            6
+          ]
+        ],
+        "method": "Bootstrap over 12 articles, 20,000 draws"
+      },
+      "pg2_reading": "Failed reproduction. On Pythia-160M at 4x it reached perplexity 228,942,631. Keeping recent slots gave 29.00.",
+      "source": "labs/recount/quality.json"
     },
     {
       "claim_id": "STABLE-CUT-04-C",
@@ -423,6 +726,88 @@
         "median_paired_ratio_38_to_35": 1.458,
         "ratios_above_one": 3
       }
+    },
+    {
+      "claim_id": "LOOP-018A",
+      "chapter": 18,
+      "model": "Qwen/Qwen3-4B, layers [15:17]",
+      "candidate": "G3 (recurrent path)",
+      "comparator": "B3 (equal parameter count)",
+      "split": "Five-register swaps: same distribution, new depth, new format",
+      "candidate_accuracy_pct": [
+        21.1,
+        23.4,
+        21.1
+      ],
+      "comparator_accuracy_pct": [
+        15.2,
+        12.1,
+        9.8
+      ],
+      "reported_one_sided_p": [
+        0.0314,
+        7.69e-05,
+        1.92e-05
+      ],
+      "status": "SAVED TOTALS / CONTROL NEAR A GUESS AMONG NINE DIGITS",
+      "source": "labs/recount/check.py",
+      "section": "ch18.html#a-test-on-five-registers",
+      "questions_per_split": 256,
+      "candidate_correct": [
+        54,
+        60,
+        54
+      ],
+      "comparator_correct": [
+        39,
+        31,
+        25
+      ],
+      "candidate_only_comparator_only": [
+        [
+          36,
+          21
+        ],
+        [
+          43,
+          14
+        ],
+        [
+          39,
+          10
+        ]
+      ],
+      "two_sided_p": [
+        0.063,
+        0.00015,
+        3.8e-05
+      ],
+      "mean_loss_nats": {
+        "candidate": [
+          1.7096,
+          1.6584,
+          1.6763
+        ],
+        "comparator": [
+          2.1853,
+          2.2057,
+          2.1976
+        ]
+      },
+      "guessing_pct": {
+        "nine_digits": 11.1,
+        "five_in_question": 20,
+        "not_the_starting_value": 25,
+        "ignoring_swap_order": [
+          28.6,
+          25.9,
+          28.4
+        ]
+      },
+      "saved_results": "labs/evidence/2026-12-31-ch17-ch18-review/chapter18-extract.json",
+      "not_saved": [
+        "individual answers"
+      ]
     },
     {
       "claim_id": "LOOP-018C",

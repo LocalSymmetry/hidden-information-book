@@ -11,6 +11,20 @@ python one_channel.py
 python digits_readouts.py /path/to/digits.csv.gz --json results.json
 ```
 
+## Three checks on the reported numbers
+
+[recount](recount/README.md) recomputes the intervals and $p$ values in Chapters 17, 18 and 20 from the recorded counts. It also recomputes the pass and fail decisions in Chapter 17 from the [saved results](evidence/2026-12-31-ch17-ch18-review/README.md). It runs in under a second.
+
+[comparison](comparison/README.md) trains nine small models on pairs of handwritten digits. Four of them have a hidden layer that adds nothing. Chapter 9 explains why.
+
+[keys](evidence/2026-12-31-ch17-keys/README.md) recounts the test in Chapter 17 that changes one set of keys at a time. It starts from the KL of each text and needs no model.
+
+```sh
+python recount/check.py
+python evidence/2026-12-31-ch17-keys/check.py
+python comparison/compare.py /path/to/digits.csv.gz --json comparison/results.json
+```
+
 ## The handwriting exercise
 
 Download [digits.csv.gz](https://github.com/scikit-learn/scikit-learn/raw/refs/heads/main/sklearn/datasets/data/digits.csv.gz) without unpacking it. The script checks the compressed SHA-256 hash. The expected Git blob is `e191a13019b607d4477d1031503ab46218e21040`. The measurements for ten seeds are in [digits_results.json](digits_results.json).

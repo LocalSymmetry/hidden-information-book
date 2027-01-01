@@ -210,7 +210,7 @@ def check():
     assert editions.COMPUTE_ACCESS in (BOOK / "RESEARCH_COMPANION.md").read_text(encoding="utf8")
     assert editions.COMPUTE_ACCESS in (ROOT / "README.md").read_text(encoding="utf8")
     claims = json.loads((SITE / "evidence.json").read_bytes())["claims"]
-    assert len(claims) == len({c["claim_id"] for c in claims}) == 22
+    assert len(claims) == len({c["claim_id"] for c in claims}) == 25
     for c in claims:
         assert c["claim_id"] in full and c["status"].strip(), c["claim_id"]
         locations = [f"ch{int(c['chapter']):02d}.html#"] + [

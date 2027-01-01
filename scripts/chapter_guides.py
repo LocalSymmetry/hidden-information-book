@@ -27,7 +27,7 @@ ALIASES = {
     "Projector": "projection|projectors", "Codebook": "codebooks",
     "Attention sink": "attention sinks", "Surrogate regret": "regret",
     "Krylov subspace": "Krylov plateau|Krylov", "Prefix code": "Kraft prefix code|Kraft|prefix codes",
-    "Proximity gap": "proximity-gap guarantee|proximity gaps",
+    "Erasure": "erasures", "Syndrome": "syndromes",
     "Ray": "rays|oriented ray", "Symmetric ring": "symmetric radial ring|ring",
     "Reduced Gram matrix": "reduced Gram matrices|Gram matrix",
     "Output gain": "minimum gain|gain", "Routed binary tree": "binary tree|pair tree",

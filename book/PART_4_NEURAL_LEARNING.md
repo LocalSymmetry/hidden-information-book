@@ -7,8 +7,6 @@ A reader gives two inputs the same answer. Are their features identical? Will mo
 ## Chapter 12 · What Neural Networks Learn First
 ### *Learning rates, a cubic target and the cost of an imperfect signal*
 
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[EMPIRICAL]`
-
 [Sources and contributions](#sources-and-contributions-for-chapter-12)
 
 #### Which errors will disappear if we wait?
@@ -46,6 +44,8 @@ $$w^+=w+\eta A^*r,\qquad r^+=(I-\eta K)r,\qquad K=AA^*.$$
 
 This fixed matrix is the simplest setting for the [least-squares dynamics of Jacot, Gabriel and Hongler](https://arxiv.org/pdf/1806.07572#page=6).
 
+> **Badges:** `[PROVED]`
+
 Choose an orthonormal eigenbasis of $K$. Each residual coefficient $r_j$ changes by a factor $1-\eta\lambda_j$. A positive eigenvalue gives decay when $0<\eta\lambda_j<2$. A zero eigenvalue leaves the initial error intact. In the limit of small steps with elapsed time $t$ equal to step count times $\eta$, we get **gradient flow**.
 
 $$\dot r=-Kr,\qquad r_j(t)=r_j(0)e^{-\lambda_j t}.$$
@@ -54,7 +54,7 @@ $$\dot r=-Kr,\qquad r_j(t)=r_j(0)e^{-\lambda_j t}.$$
 
 For a positive rate, reducing the residual amplitude to a fraction $0<\epsilon<1$ takes $\log(1/\epsilon)/\lambda_j$. To reach one tenth takes about $0.23$ time units for $x$ and $230$ for $y$. The contribution to squared loss has then fallen to one hundredth of its original size.
 
-This is the fixed-feature result `ACT.3b`. In Chapter 10 each normalized probe has unit mean square, and $C_\phi$ averages their outer products. Here the training operator **sums** the outer products of the scaled features. With probabilities $1000/1001$ and $1/1001$ for the unit probes $x$ and $y$, respectively, we have $K=10.01\,C_\phi$. A common scale changes the units of time. Scaling the two features differently changes which term we learn first.
+These rates belong to a reader with fixed features. In Chapter 10 each normalized probe has unit mean square, and $C_\phi$ averages their outer products. Here the training operator **sums** the outer products of the scaled features. With probabilities $1000/1001$ and $1/1001$ for the unit probes $x$ and $y$, respectively, we have $K=10.01\,C_\phi$. A common scale changes the units of time. Scaling the two features differently changes which term we learn first.
 
 **Try a change of units.** Replace $0.1y$ by $y$, reset both weights to zero and keep the step size. Which of the three errors changes its learning curve? What is the smallest attainable loss?
 
@@ -94,6 +94,8 @@ $$\partial_*^3 B_{u,v}=3\alpha z^2\sigma''(v^\top X)+(u^\top X)z^3\sigma'''(v^\t
 For the second term, integrate by parts once in the direction $u$. Differentiating $\sigma'''(v^\top X)$ contributes $h\sigma^{(4)}(v^\top X)$. Taking expectations gives the formula.
 <!-- PROOF_END -->
 
+> **Badges:** `[PROVED]`
+
 Start at a gate $v_0$ perpendicular to $w_*$. Turn it through a small angle $\theta$ along the unit sphere by taking $v(\theta)=v_0\cos\theta+w_*\sin\theta$. Then $z=\sin\theta$ and $h=h_0\cos\theta+\alpha\sin\theta$, where $h_0=u^\top v_0$. Substitution gives
 
 $$\mathcal J(v(\theta))=-3c_2\alpha\theta^2-D_\sigma h_0\theta^3+O(\theta^4).$$
@@ -121,6 +123,8 @@ Take $\alpha=0.7$. The curvature is about $-1.473551$. The linearized flow from 
 $$T_{\mathrm{lin}}=\frac{\log(z_1/z_0)}{6c_2\alpha}\approx3.125.$$
 
 For fixed positive $\alpha$ and a sufficiently small fixed $z_1$, the true time differs by $O(1)$ as $z_0\downarrow0$. Indeed, the reciprocal speed differs from $1/(6c_2\alpha z)$ by a bounded function over that interval.
+
+> **Badges:** `[NUMERICALLY CHECKED]`
 
 In `PARITY-DYN-02` we took 600 projected gradient steps of size 0.01 in dimension 64, renormalizing after each step. Every gate started at $z_0=0.001$. The experiment used the population formula above, so randomness came from the starting vectors. A separate finite difference check gave curvature $-1.47355086$, within $7.6\times10^{-9}$ of the formula.
 
@@ -176,8 +180,6 @@ In the sign example, learning $x$ quickly did nothing to slow down $y$. Their up
 ## Chapter 13 · When Learning One Pattern Prevents Learning Another
 ### *Delayed growth, regularization and shortcuts across environments*
 
-> **Badges:** `[PROVED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
-
 [Sources and contributions](#sources-and-contributions-for-chapter-13)
 
 #### Did the first feature hold the second one back?
@@ -193,6 +195,8 @@ Let $X_1,X_2$ be independent standard normal variables. The features $U_j=(X_j^2
 Measure loss by one quarter of the mean squared error. This choice fixes the unit of time. Independence removes the cross term, giving
 
 $$\mathcal L=\tfrac14\left[(w_1^2-\alpha_1)^2+(w_2^2-\alpha_2)^2\right].$$
+
+> **Badges:** `[PROVED]`
 
 Differentiating with respect to $w_j$ gives $\dot w_j=w_j(\alpha_j-w_j^2)$ under gradient flow. Applying the chain rule once more gives a scalar **Riccati equation** with a logistic solution. For $c_j(0)=c_0>0$ and $\alpha_j>0$,
 
@@ -219,6 +223,8 @@ If $C(0)=c_0I$, the flow stays diagonal in a fixed eigenbasis of $D$. Each diago
 Start both modes at $c_0=0.01$. For $c_0<\alpha_j/2$, setting $c_j=\alpha_j/2$ gives
 
 $$T_j=\frac{1}{2\alpha_j}\log\frac{\alpha_j-c_0}{c_0}.$$
+
+> **Badges:** `[COUNTEREXAMPLE]`
 
 The first mode gets halfway at $T_1=\log(99)/2\approx2.30$. At that time $c_2=0.02331$, only $11.66\%$ of $0.2$. The second mode reaches its own halfway point at $T_2=\log(19)/0.4\approx7.36$. A checkpoint between these times can make the learner look selective.
 
@@ -270,6 +276,8 @@ When $b$ is large, those slopes disagree. This form of [gradient alignment](http
 
 $$\mathcal J=\tfrac12\sum_e\omega_e\mathbb E_e[r^2]+\tfrac\lambda2\operatorname{Var}_\omega(g_e).$$
 
+> **Badges:** `[PROVED]`
+
 The common $a$ drops out of the variance, so the best $a$ is unchanged. The minimum over $a$ becomes $b^2 C_{\mathrm{env}}/2$, with
 
 $$C_{\mathrm{env}}=1-\bar\rho^2+\lambda\operatorname{Var}_\omega(\rho_e).$$
@@ -277,6 +285,8 @@ $$C_{\mathrm{env}}=1-\bar\rho^2+\lambda\operatorname{Var}_\omega(\rho_e).$$
 Here $\bar\rho=0.9225$ and the variance is $0.0725^2$. Choosing $\lambda=0.8/0.0725^2$ raises the coefficient from about $0.149$ to $0.949$. If all hospitals have the same correlation, the penalty adds nothing. With nearly equal correlations a large $\lambda$ can amplify estimation noise and require a smaller step size.
 
 For samples, divide $S_i$ by the positive sample second moment of $S$ in its own environment to obtain $P_i$. Then $g_e=n_e^{-1}\sum_{i\in e}P_i r_i$ has derivative one with respect to $a$ in every environment. The penalty cannot favor one value of $a$ merely because sample scales differ. The correlation formula holds exactly for samples centered and standardized within each environment.
+
+> **Badges:** `[EMPIRICAL]`
 
 **A synthetic test.** In `SHORTCUT-CAP-03B` the learner had to find an unknown unit vector $w_*$ in 24 dimensions, up to sign. Take $X\sim\mathcal N(0,I_{24})$. The clean target is $G=((w_*^\top X)^2-1)/\sqrt2$. We added an independent baseline term and noise to $G$. On each fold we subtracted a baseline prediction fitted on other folds. We fitted the following predictor to the resulting residuals.
 
@@ -293,6 +303,8 @@ We used 3,072 observations at each training correlation above. All three fits st
 The first two objectives coincide because the samples are already balanced. The agreement fit reached an absolute cosine of $0.99999$ with the true direction. Its error was about 28,500 times smaller in this run. The calculation of $C_{\mathrm{env}}$ explains the incentive in a scalar model. Predicting that error ratio would also require modeling the search for $w_*$ and the training budget.
 
 #### A test with the same shortcut
+
+> **Badges:** `[EMPIRICAL]`
 
 A register-tracking task asks a model to follow a sequence of assignments and report a final digit. In version 1 of our Qwen3-4B pilot the first printed digit predicted the answer on both the training examples and the reformatted test. We compared a looped model (`G3`) with a nonrecurrent model of equal parameter count (`B3`).
 
@@ -344,8 +356,6 @@ In the pilot the original score alone could have hidden a shortcut. A failed tes
 ## Chapter 14 · How to Know Whether a Hidden Signal Is Real
 ### *Reading, changing and testing a model's answers*
 
-> **Badges:** `[PROVED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]` · `[FAILED GATE]`
-
 [Sources and contributions](#sources-and-contributions-for-chapter-14)
 
 #### The answer disappeared. Did the distinction?
@@ -372,6 +382,8 @@ A relative penalty of $5\beta$ cuts one answer's odds against another by a facto
 
 Make the encoder emit $av$ and the reader multiply by $b$. The new log-odds are $1.2u+abv$. Start two copies at $a=b=1$. In one, train the encoder four times more slowly than the reader. In the other, exchange the rates. **At which update will the predictions first differ?**
 
+> **Badges:** `[PROVED]`
+
 For simultaneous gradient descent in exact arithmetic, they never do. Write $g=ab$ and let $L$ be either excess loss above, with $\beta=1$. A step of size $h$ gives
 
 $$a^+=a-h\eta_a bL'(g),\qquad b^+=b-h\eta_b aL'(g).$$
@@ -396,21 +408,29 @@ The intervals are $[-a-0.1,-a+0.1]$ and $[a-0.1,a+0.1]$. They are disjoint exact
 
 #### A handwriting experiment with a failed prediction
 
+> **Badges:** `[EMPIRICAL]`
+
 We trained a 64-input network with 32 tanh units and ten digit logits. Then we distributed 98% of each training target uniformly over the five digits of the correct parity and the rest over the other five. In the frozen condition we updated only the output layer. To ask what survived, we fitted a fresh linear reader with an intercept to reproduce the old training logits from the adapted hidden states. No test labels entered that fit.
 
 | Method | Parity accuracy | Parity log loss in nats | Raw digit accuracy | Digit accuracy after refit |
 |---|---:|---:|---:|---:|
 | Original model, group probabilities by parity | 98.91% | 0.030 | 97.82% | No refit |
 | Full SFT | 91.29% | 0.207 | 36.35% | 78.64% |
-| SFT with frozen hidden layer | 92.46% | 0.199 | 27.05% | 97.82% |
+| SFT with frozen hidden layer (sanity check) | 92.46% | 0.199 | 27.05% | 97.82% |
 
-We predicted at least $80\%$ median digit recovery after full tuning. Only two of ten seeds reached it. The old head itself scored $17.76\%$ on the changed hidden states. Refitting recovered much of the gap. The frozen model gave the worst raw digit answers and the best recovery among the adapted models. Ranking hidden damage by the visible answer would have reversed the conclusion.
+> **Badges:** `[EMPIRICAL]` · `[FAILED GATE]`
+
+**Did training damage the hidden states?** The full SFT row answers this. We predicted at least $80\%$ median digit recovery after full tuning. Only two of ten seeds reached it. The old head itself scored $17.76\%$ on the changed hidden states. Refitting recovered much of the gap, though not all of it. The drop from $97.82\%$ to $78.64\%$ measures what a linear reader can no longer find.
+
+**The last row is a sanity check.** Its hidden layer never changed. The old logits were a linear function of that layer, so a refit had to return the original $97.82\%$. The match shows that the refitting code works. It is no evidence about hidden damage. The row does carry one warning. An intact hidden layer sat behind the *worst* visible digit score in the table, $27.05\%$. A low visible score alone does not show that a distinction is gone.
 
 **What if we only need parity?** Add up the original probabilities of the odd digits. That costs no training. Even smoothing the grouped probabilities toward the prescribed target gave $98.91\%$ parity accuracy and $0.048$ nats. A requirement to hide within-parity preferences would call for a separate output rule, such as distributing each group mass uniformly.
 
 These are medians over ten starts on one shared image split, 1,200 training and 597 test examples. No exact image occurred on both sides. Writer independence was not established. The experiment re-splits [scikit-learn's copy](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html) of the [UCI handwritten digits](https://doi.org/10.24432/C50P49) by Alpaydin and Kaynak. It measures supervised adaptation in a small network. The RLHF discussion above is a mathematical comparison. [Run the experiment and inspect its controls](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs).
 
 #### A limit of linear readers
+
+> **Badges:** `[COUNTEREXAMPLE]`
 
 For $x\in\{-2,-1,1,2\}$, the state $(1,x^3)$ is invertible in $x$. Fit an affine function of $x^3$ to predict $x$ by least squares. Symmetry gives intercept zero. The slope is $\sum x^4/\sum x^6=34/130$. The minimum **total** squared error is $10-34^2/130=72/65$. A cube-root reader has zero error. Moving the linear reader to an earlier layer that stores $x$ would also solve the task.
 
@@ -427,6 +447,10 @@ Ask for $2+3$. The options are 4, 5 and 6. The first set of scores is $(6,-4,-2)
 Put the second scores back in the original **answer** order before comparing anything. We get $x=(6,-4,-2)$ and $y=(0,8,-8)$. Their average $(3,2,-5)$ still selects 4. We have a second measurement. What exactly did it reveal?
 
 The identification step is a [connected block design](https://webspace.maths.qmul.ac.uk/p.j.cameron/design/encyc/topics/bd.pdf#page=4). Remove the mean from each presentation and join every answer to each position it occupies. A cyclic shift makes one connected cycle. The question we pursue is how much error reaches a specified pair of answers.
+
+The two volumes share one set of theorem numbers. [Theorem 14.1](https://localsymmetry.github.io/hidden-information-book/study02.html#theorem-14-1) is in the research companion, so the next one here is 14.2.
+
+> **Badges:** `[PROVED]`
 
 > **Theorem 14.2 · Two orders and the price of noise.** Index $k\ge 2$ choices around a circle. Suppose the score is a content value $f_i$ plus a position effect $b_j$ plus a constant shared by that presentation. Score once in the original order and once with choice $i$ moved to position $i-1$ modulo $k$. Two such passes determine every difference $f_i-f_j$.
 >
@@ -462,11 +486,13 @@ In the $x$ row, the coefficient is $-1+h/k$ on the $h$ indices obtained by repla
 
 Suppose a prompt says that two boxes both contain A. A donor prompt puts B in both. We want the first box to report B and the second to keep A. If both changes took effect as intended, the answer to “Are the letters the same?” should become *no*.
 
+> **Badges:** `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
+
 We tried all 128 subsets of seven positions in this example. In 32 edits the model gave the desired individual letters. **In all 128 it still said the boxes matched.** Checking the two letters alone would have made a failed intervention look successful. [Try the edits](https://localsymmetry.github.io/hidden-information-book/labs/two-boxes.html) and compare the [full set of prompts](https://localsymmetry.github.io/hidden-information-book/study03.html#can-we-change-one-fact).
 
 #### A test for actual loss
 
-Return to the handwritten 7. A reader trained only to say *odd* can make a 1 and a 7 sound identical. In the frozen network we could recover the old digit accuracy by fitting a new reader. With full fine-tuning we could recover only part of it that way.
+Return to the handwritten 7. A reader trained only to say *odd* can make a 1 and a 7 sound identical. With full fine-tuning, a new linear reader recovered only part of the old digit accuracy. With the hidden layer frozen it recovered all of it, as it had to.
 
 Suppose one student says, “The missing digits are gone.” Another says, “A different reader might find them.” What observation would settle the argument for a particular pair of images?
 

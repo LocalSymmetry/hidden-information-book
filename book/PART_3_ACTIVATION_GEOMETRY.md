@@ -1,13 +1,11 @@
 # Part III · Why Neural Activations See Different Shapes
 
-Two samples can have the same mean before a neuron processes them and different means afterward. What can the new averages tell us about the original samples? We will return to the same few points as we change the activation, the architecture and the scale of the weights.
+Two samples can have the same mean before a neuron processes them and different means afterward. What can the new averages tell us about the original samples? We return to the same few points as we change the activation, the architecture and the scale of the weights. This part is mostly theory. Chapter 9 trains a network that runs into it.
 
 ---
 
 ## Chapter 7 · ReLU, Sigmoid, and the Shapes They Can Detect
 ### *Lines, rays and antipodal pairs*
-
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
 
 [Sources and contributions](#sources-and-contributions-for-chapter-7)
 
@@ -17,11 +15,17 @@ Try a ReLU with weight $w$ and no bias. Write $s_+=\max(0,s)$. Twice the differe
 
 $$(w)_+-2(2w)_++(3w)_+.$$
 
+> **Badges:** `[COUNTEREXAMPLE]`
+
 For $w>0$ this is $w-4w+3w=0$. For $w\le 0$ the neuron returns zero at all three points. Use a hundred different ReLU weights and the batches still agree, feature by feature. A single tanh neuron at $w=1$ gives
 
 $$\tanh(1)-2\tanh(2)+\tanh(3)\approx-0.1714.$$
 
 All three inputs lie on the same ray. ReLU is linear along that ray. The three tanh values lie on a curve that bends between 1 and 3.
+
+**Does this happen in a real network?** Sometimes. The blind spots in this part are exact, but most of them need every bias to be zero. Let the bias vary and they vanish on any finite set of points, as Chapter 9 shows. Most networks have biases, gates or several layers. Finding a blind spot here does not mean that your model has one.
+
+One common design does have one. Subtract two items, drop the biases and ask one hidden layer which item is larger. [Chapter 9 trains that network](https://localsymmetry.github.io/hidden-information-book/ch09.html#a-trained-network-with-a-blind-spot) on handwritten digits. Its hidden layer adds nothing to logistic regression. If you want the practical payoff first, start there.
 
 #### Comparing two signed populations
 
@@ -47,6 +51,8 @@ Then $\phi=c+f_++f_-$. The even part $f_+$ stays fixed under reflection. The odd
 
 <!-- FIG:fig04_activations -->
 
+> **Badges:** `[PROVED]`
+
 Write $M_0=\sum_v t_v$ and $M_1=\sum_v t_v v$. At $w=0$ the reading is $cM_0$. Subtract it from the readings at $w$ and $-w$. Their average now measures $f_+$ and half their difference measures $f_-$. Thus silence requires each of the three parts to vanish separately. The Lean declaration `silent_parity_decouple` verifies this step.
 
 An antipodal pair consists of a nonzero $v$ and its opposite $-v$. Count each pair once and assign zero mass to a missing point. Define
@@ -61,15 +67,19 @@ Place masses $(1,-2,2,-2,1)$ at $(-2,-1,0,1,2)$. This symmetric ring uses two ra
 
 <!-- EXPLORE:cancellation -->
 
+> **Badges:** `[COUNTEREXAMPLE]`
+
 Each antipodal difference is zero. That explains tanh. The logistic sigmoid $\sigma(s)=1/(1+e^{-s})$ satisfies $\sigma(s)+\sigma(-s)=1$, so its reading is $1-2+2(1/2)=0$. ReLU cancels for a different reason. On the positive side the mass at 2 contributes twice as much per unit as the mass at 1. The negative side has the same balance.
 
 For SiLU, $\phi(s)=s\sigma(s)$. The sum of its two values at $\pm s$ is $s\tanh(s/2)$. At $w=1$ the ring gives $2\tanh(1)-2\tanh(1/2)\approx0.598954$. SiLU also sees the opening batches. Its reading on the ray is about $0.06559$ at $w=1$ and is $w^2/2+O(w^4)$ near zero.
 
 #### From pairs to lines
 
-ReLU splits into $|s|/2+s/2$. The linear term contributes $w^\top M_1/2$ across the entire sample. On a line $L$ through zero choose either unit direction $u_L$. For $v\in L$, $|w^\top v|=\|v\|\,|w^\top u_L|$. All the radii on that line therefore enter through a single number, The linear-plus-even restriction also holds for the output of a whole bias-free hidden layer, as [Zhang, Saxe and Latham](https://arxiv.org/pdf/2406.12615#page=4) show.
+ReLU splits into $|s|/2+s/2$. The linear term contributes $w^\top M_1/2$ across the entire sample. On a line $L$ through zero choose either unit direction $u_L$. For $v\in L$, $|w^\top v|=\|v\|\,|w^\top u_L|$. All the radii on that line therefore enter through a single number $R_L$.
 
 $$R_L=\sum_{v\in L}\|v\|t_v,\qquad \mathcal O_{\rm ReLU}(t)(w)=\frac12\left(w^\top M_1+\sum_L R_L|w^\top u_L|\right).$$
+
+The reading is a linear function of $w$ plus an even one. The same restriction holds for the output of a whole bias-free hidden layer as a function of its input, as [Zhang, Saxe and Latham](https://arxiv.org/pdf/2406.12615#page=4) show. Chapter 9 trains networks that run into it.
 
 On one line let $A$ and $B$ be the sums of radius times mass on the two opposite rays. Then $R_L=A+B$ and $u_L^\top M_1=A-B$, so we can recover both. With several lines, first moments from different lines can cancel.
 
@@ -86,6 +96,8 @@ For tanh the result is $2\tanh(1)-4\tanh(1/2)\approx-0.32528$. For SiLU, every $
 Now square each ReLU output before adding. On the horizontal axis the two sums become $1^2=1$ and $(1/2)^2+(1/2)^2=1/2$. Can you turn the axis so that even this measurement fails?
 
 <!-- FIG:turn_triangles -->
+
+> **Badges:** `[COUNTEREXAMPLE]`
 
 At $30^\circ$ the three projections of each triangle are $0$ and $\pm\sqrt{3}/2$, in different orders. Once the lists agree, no function of a single projection can distinguish them by averaging. The angle that gives a nonzero reading matters just as much as the choice of activation.
 
@@ -116,9 +128,9 @@ The ring and the triangles reverse the roles of tanh and SiLU. Suppose one pair 
 ## Chapter 8 · A General Theory of What an Activation Can See
 ### *How an activation groups directions, radii and opposite points*
 
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
-
 [Sources and contributions](#sources-and-contributions-for-chapter-8)
+
+Every bias in this chapter is zero. Chapter 9 puts them back.
 
 Place four points on the unit circle, one at each compass point. Give the east and west points mass $+1$ each and the north and south points mass $-1$ each. The total at radius 1 is zero. Is that enough to make the contrast invisible?
 
@@ -132,7 +144,7 @@ Draw a line through a point and the origin. Choosing one side of zero picks out 
 
 <!-- FIG:geometry_key -->
 
-Try the [five patterns](#the-activation-table) or go straight to the [geometric table](#building-a-contrast-that-disappears). To derive the grouping from the curve, we will first compare lines, then compare radii on one line. These two steps form the geometric part of the General Activation Structure Theorem (`ACT.MASTER`).
+Try the [five patterns](#the-activation-table) or go straight to the [geometric table](#building-a-contrast-that-disappears). To derive the grouping from the curve, we will first compare lines, then compare radii on one line.
 
 #### Cancellation between lines
 
@@ -150,7 +162,9 @@ With three lines the answer changes. For instance, put unit masses at $(1,0),(0,
 
 The step from many lines to a degree bound is a [ridge-function uniqueness result](https://doi.org/10.1016/j.indag.2012.10.004). Our question is what can still cancel once each line has passed that test.
 
-> **Theorem 8.1 (Exact activation quotient, `ACT.1`).** For continuous $\phi$ and all weights $w\in\mathbb R^d$, a contrast is silent precisely when these three tests hold.
+> **Badges:** `[PROVED]`
+
+> **Theorem 8.1 (Exact activation quotient).** For continuous $\phi$ and all weights $w\in\mathbb R^d$, a contrast is silent precisely when these three tests hold.
 > 1. The constant contribution $\phi(0)M_0$ is zero.
 > 2. Each $h_{\ell,\sigma}$, for $\sigma=+$ or $-$, is a polynomial on $\mathbb R$ of degree at most $q-2$. For one line it must vanish identically.
 > 3. For each parity and each degree $j\ge 1$, let $a_{\ell,\sigma,j}$ be the coefficient of $s^j$ in that polynomial. Then $\sum_\ell a_{\ell,\sigma,j} u_\ell^{\otimes j}=0$.
@@ -166,7 +180,7 @@ $$\Delta_{s_1}\cdots\Delta_{s_{q-1}}h_i(x)=0,\qquad \Delta_s h(x)=h(x+s)-h(x),$$
 
 where we have renumbered the $q-1$ arbitrary steps. Set all steps equal to $1/n$ for a positive integer $n$. On the grid $n^{-1}\mathbb Z$ the values must agree with a polynomial of degree at most $q-2$. Indeed, interpolate through the first $q-1$ grid points starting at zero. The vanishing difference determines each subsequent and preceding value, and the interpolating polynomial obeys the same recurrence.
 
-Every such grid contains $0,1,\ldots,q-2$, so all these polynomials agree at $q-1$ distinct points. They are one polynomial. The grids cover the rationals, and continuity extends the equality to the real line. This proves the bound (`ACT.1a`). Now substitute the polynomials into $H$. Collecting each degree gives the last test. Conversely, those tests cancel every term in the original reading.
+Every such grid contains $0,1,\ldots,q-2$, so all these polynomials agree at $q-1$ distinct points. They are one polynomial. The grids cover the rationals, and continuity extends the equality to the real line. This proves the bound. Now substitute the polynomials into $H$. Collecting each degree gives the last test. Conversely, those tests cancel every term in the original reading.
 <!-- PROOF_END -->
 
 #### Can two radii cancel?
@@ -187,7 +201,9 @@ Smoothness up to zero from the right suffices. The series need never converge to
 
 For an analytic activation, infinitely many nonzero coefficients can certify independence. [Zhang, Zhang and Luo](https://arxiv.org/pdf/2309.00508#page=13) use this kind of test. The flat example above has no such coefficients. We will need a second argument.
 
-> **Theorem 8.2 (One-sided dilation rigidity, `ACT.1g+`, `ACT.1g++`, `ACT.ORDINARY`).** Let $f$ be continuous on $[0,\infty)$ and have a complete integer-power expansion at $0^+$. Either one polynomial agrees with $f$ on the entire half-line, or $f$ is DIP there.
+> **Badges:** `[PROVED]`
+
+> **Theorem 8.2 (One-sided dilation rigidity).** Let $f$ be continuous on $[0,\infty)$ and have a complete integer-power expansion at $0^+$. Either one polynomial agrees with $f$ on the entire half-line, or $f$ is DIP there.
 
 The odd part of tanh is tanh itself. It is smooth, bounded and nonconstant, so it cannot be a polynomial on the half-line. As a result, all antipodal differences must vanish in a silent contrast. The same argument works for the centered sigmoid. For SiLU, the even part is $s\tanh(s/2)/2$. It approaches $s/2$ with an error tending to zero as $s\to\infty$. A polynomial doing this would have to equal $s/2$ everywhere. It differs already at 1, so all antipodal sums must vanish.
 
@@ -316,11 +332,13 @@ If all the sums $P_v$ vanish, the total mass reduces to $t_0$. This explains the
 
 The curve $s^2\log s$ extends continuously to zero with value zero, but the logarithm prevents an expansion through order two. The curves $s^2$ and $s^2\log s$ for $s>0$ span a two-dimensional space closed under dilation. For example, changing $s$ to $2s$ gives $4s^2\log s+4(\log 2)s^2$ for the second curve. This is an Euler–Cauchy module.
 
-Even a curve with infinitely many linearly independent stretches can have two particular stretches that are proportional. Take the log-periodic example (`ACT.1d`)
+> **Badges:** `[COUNTEREXAMPLE]`
+
+Even a curve with infinitely many linearly independent stretches can have two particular stretches that are proportional. Take the log-periodic example
 
 $$f(s)=|s|^{1.3}\exp\bigl(\cos(2\pi\log_2|s|)\bigr)\quad(s\ne0),\qquad f(0)=0.$$
 
-Doubling $s$ adds one full turn to the cosine, so $f(2s)=2^{1.3}f(s)$. Masses $2^{1.3}$ and $-1$ at 1 and 2 cancel for every weight. The modulation repeats on a logarithmic axis. In Problem 3.1 you can see how its infinitely many Fourier modes yield infinitely many independent stretches. For any fixed $K$, replacing 1.3 by a noninteger $p>K$ makes the curve $C^K$ at zero while keeping this kind of collision (`ACT.1l`). Each derivative of order $j\le K$ away from zero is bounded near zero by a constant times $|s|^{p-j}$.
+Doubling $s$ adds one full turn to the cosine, so $f(2s)=2^{1.3}f(s)$. Masses $2^{1.3}$ and $-1$ at 1 and 2 cancel for every weight. The modulation repeats on a logarithmic axis. In Problem 3.1 you can see how its infinitely many Fourier modes yield infinitely many independent stretches. For any fixed $K$, replacing 1.3 by a noninteger $p>K$ makes the curve $C^K$ at zero while keeping this kind of collision. Each derivative of order $j\le K$ away from zero is bounded near zero by a constant times $|s|^{p-j}$.
 
 These examples illustrate the four possibilities for a centered parity profile. The dimension counts independent stretches. The last column asks whether a nontrivial combination of stretches can be a polynomial, including the zero polynomial. Denote the log-periodic example above by $L$. Extend the second row by continuity at zero.
 
@@ -335,13 +353,13 @@ These examples illustrate the four possibilities for a centered parity profile. 
 For a centered continuous parity profile on the real line, consider the span of all $f(r\,\cdot)$ with $r>0$.
 
 1. A polynomial gives global moments for its nonzero powers.
-2. A nonpolynomial with finite-dimensional span gives finitely many power and logarithmic moments on each line (`ACT.1c`). On $s>0$ the profile is a finite sum of $s^\lambda P_\lambda(\log s)$ with polynomial $P_\lambda$ and $\operatorname{Re}\lambda>0$. Complex terms occur in conjugate pairs. The substitution $s=e^x$ turns dilation into translation, so the finite-dimensional translation theorem of Anselone and Korevaar gives this form. The binomial expansion of $(\log r+\log s)^k$ yields the moments. Ordinary polynomial terms with matching parity still contribute globally.
+2. A nonpolynomial with finite-dimensional span gives finitely many power and logarithmic moments on each line. On $s>0$ the profile is a finite sum of $s^\lambda P_\lambda(\log s)$ with polynomial $P_\lambda$ and $\operatorname{Re}\lambda>0$. Complex terms occur in conjugate pairs. The substitution $s=e^x$ turns dilation into translation, so the finite-dimensional translation theorem of Anselone and Korevaar gives this form. The binomial expansion of $(\log r+\log s)^k$ yields the moments. Ordinary polynomial terms with matching parity still contribute globally.
 3. An infinite-dimensional span may admit a finite dilation relation, as in the example above. A polynomial right side can always be removed by taking dilation differences, as in Chapter 9.
 4. In the DIP case every finite set of distinct positive radii is separated in that parity.
 
-A nonzero continuous function with compact support is DIP (`ACT.1h`). A polynomial sum of its dilations would have compact support and hence vanish. Choose the smallest dilation factor with nonzero coefficient. Its support extends farthest from zero. At a nonzero value sufficiently near that outer edge, every other term vanishes, a contradiction.
+A nonzero continuous function with compact support is DIP. A polynomial sum of its dilations would have compact support and hence vanish. Choose the smallest dilation factor with nonzero coefficient. Its support extends farthest from zero. At a nonzero value sufficiently near that outer edge, every other term vanishes, a contradiction.
 
-A nonconstant continuous real-valued periodic function on $\mathbb R$ is also DIP (`ACT.1i`). A bounded polynomial must be constant. Take the smallest positive frequency with a nonzero Fourier coefficient in the original real curve. The smallest dilation factor with a nonzero coefficient produces a frequency below the lowest frequency of every other term. Averaging against that frequency over longer and longer intervals isolates its nonzero coefficient. The constant has zero average against that frequency.
+A nonconstant continuous real-valued periodic function on $\mathbb R$ is also DIP. A bounded polynomial must be constant. Take the smallest positive frequency with a nonzero Fourier coefficient in the original real curve. The smallest dilation factor with a nonzero coefficient produces a frequency below the lowest frequency of every other term. Averaging against that frequency over longer and longer intervals isolates its nonzero coefficient. The constant has zero average against that frequency.
 <!-- PROOF_END -->
 
 <!-- PROOF_START: A collision at four radii with no proportional pair -->
@@ -349,7 +367,9 @@ For $a=2,3$ use the example above with logarithm base $a$, taking exponent $p=1.
 
 $$F(6s)-3^q F(2s)-2^p F(3s)+2^p3^q F(s)=0.$$
 
-Could $F(as)=cF(s)$ for some $a>1$? Iterating toward infinity gives $c=a^q$, since the cosine factors in the exponent are bounded and the larger power dominates. Iterating toward zero gives $c=a^p$. These disagree. Taking reciprocals rules out $0<a<1$ as well. Thus checking pairs of radii would miss this collision (`ACT.1e`).
+Could $F(as)=cF(s)$ for some $a>1$? Iterating toward infinity gives $c=a^q$, since the cosine factors in the exponent are bounded and the larger power dominates. Iterating toward zero gives $c=a^p$. These disagree. Taking reciprocals rules out $0<a<1$ as well. Thus checking pairs of radii would miss this collision.
+
+> **Badges:** `[NUMERICALLY CHECKED]`
 
 The first experiment in `labs/verify_unified_theory_lab.py` tests the two-radius and four-radius identities at 1,200 positive inputs. For each, it divides the residual norm by the norm of the largest-radius column. Both relative errors are below $5\times10^{-13}$ in double precision.
 <!-- PROOF_END -->
@@ -384,8 +404,6 @@ The weights matter too. Restrict a sine probe on the integers to weights in $\pi
 ## Chapter 9 · What Biases and Gates Change
 ### *Moving the hinge, multiplying features and adding a layer*
 
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
-
 [Sources and contributions](#sources-and-contributions-for-chapter-9)
 
 Return to the two batches $(1,3)$ and $(2,2)$. A ReLU at zero gives the same average for both. Move the hinge to 2. Now $(x-2)_+$ returns $(0,1)$ on the first batch and $(0,0)$ on the second. The averages differ by $1/2$.
@@ -398,7 +416,9 @@ Appending one coordinate lets us write the affine input as a dot product,
 
 $$w^\top v+b=(w,b)^\top(v,1).$$
 
-This is **affine lifting** (`ACT.2a`). The points 1 and 2 on the same ray become $(1,1)$ and $(2,1)$ on different lines through zero. In general, $(v_2,1)=\lambda(v_1,1)$ forces $\lambda=1$ and $v_2=v_1$. Even the old origin moves to a nonzero point.
+This is **affine lifting**. The points 1 and 2 on the same ray become $(1,1)$ and $(2,1)$ on different lines through zero. In general, $(v_2,1)=\lambda(v_1,1)$ forces $\lambda=1$ and $v_2=v_1$. Even the old origin moves to a nonzero point.
+
+> **Badges:** `[PROVED]`
 
 Each lifted line now contains just one data point. A continuous nonpolynomial activation must have at least one nonpolynomial centered parity part on $\mathbb R$. On any line with nonzero mass, a single rescaled copy of that part would have to be a polynomial by Theorem 8.1. This is impossible. Thus on every finite set,
 
@@ -423,7 +443,7 @@ On $V_7=\{-3,-2,-1,0,1,2,3\}$ the even part supplies a constant and three pair s
 For a ReLU with $b>0$, both centered parity parts are linear or constant near zero and change formula at $s=b$ on the positive half-line. Both pass the DIP test. The value at zero is $b$, so this one fixed bias works on every finite set with unrestricted weights. For $b<0$ both parts still change formula, but the origin gives zero. Only its mass is invisible.
 
 <!-- PROOF_START: When a fixed shift works on every finite set -->
-For a continuous activation the condition (`ACT.2b`) is $\phi(b)\ne0$ together with DIP on $\mathbb R$ for both centered parity profiles of $\psi_b$. Sufficiency follows from Theorem 8.1. Necessity of $\phi(b)\ne0$ follows by testing the origin.
+For a continuous activation the condition is $\phi(b)\ne0$ together with DIP on $\mathbb R$ for both centered parity profiles of $\psi_b$. Sufficiency follows from Theorem 8.1. Necessity of $\phi(b)\ne0$ follows by testing the origin.
 
 Suppose one profile $f$ fails DIP. There are distinct positive $r_i$ and a nontrivial relation $\sum_i a_i f(r_i s)=P(s)$ with $P$ a polynomial of degree at most $m$, where we can take $m=0$ if $P=0$. Apply $\prod_{j=0}^{m}(D_2-2^j I)$ to both sides, with $D_2 h(s)=h(2s)$. Each factor removes a power of $s$. The resulting left side is a sum of dilations equal to zero. The largest radius with nonzero coefficient contributes a unique largest new dilation, so the relation remains nontrivial.
 
@@ -438,7 +458,9 @@ For a general gate $g$, the same calculation works by moving the factor onto the
 
 $$\sum_v t_v\,g(v)\phi(w^\top v)=\sum_v (g(v)t_v)\phi(w^\top v).$$
 
-The gating pullback (`ACT.2c`, `silent_gate_iff` in Lean) lets us use the old activation test with new masses. Write $g_u(v)=u^\top v$ and $(g_u\odot t)_v=g_u(v)t_v$. The gate changes sign at the opposite point, so
+> **Badges:** `[PROVED]`
+
+The gating pullback (`silent_gate_iff` in Lean) lets us use the old activation test with new masses. Write $g_u(v)=u^\top v$ and $(g_u\odot t)_v=g_u(v)t_v$. The gate changes sign at the opposite point, so
 
 $$P_v(g_u\odot t)=(u^\top v)D_v(t),\qquad D_v(g_u\odot t)=(u^\top v)P_v(t).$$
 
@@ -451,7 +473,7 @@ What if the network keeps both the ungated and gated features? Suppose an antipo
 <!-- PROOF_START: Solve the two equations for one pair -->
 The equations are $t_v+t_{-v}=0$ and $g(v)t_v+g(-v)t_{-v}=0$. Substitution gives $(g(v)-g(-v))t_v=0$. If the gate takes different values at the two ends, both masses vanish. If it takes equal values, the second equation adds no restriction on this pair.
 
-On a finite set we can choose $u$ outside the finitely many hyperplanes $u^\top v=0$ for nonzero $v$. The ungated SiLU family together with this one fixed gate applied to the same family then tests every nonzero mass (`ACT.2d`, `antipodal_complement_sum`). The analogous calculation for pair differences is `antipodal_complement_diff`. At the origin SiLU still returns zero.
+On a finite set we can choose $u$ outside the finitely many hyperplanes $u^\top v=0$ for nonzero $v$. The ungated SiLU family together with this one fixed gate applied to the same family then tests every nonzero mass (`antipodal_complement_sum` in Lean). The analogous calculation for pair differences is `antipodal_complement_diff`. At the origin SiLU still returns zero.
 <!-- PROOF_END -->
 
 #### Can the SwiGLU and ELU rows disagree?
@@ -465,6 +487,8 @@ Use the same five positions as the ring in Chapter 7. Keep opposite masses equal
 | Mass | $1$ | $a$ | $c$ | $a$ | $1$ |
 
 <!-- PROOF_START: Fill in the three missing masses -->
+> **Badges:** `[COUNTEREXAMPLE]`
+
 The second moment is $8+2a$, so $a=-4$. The total is $2+2a+c$, giving $c=6$. Every antipodal difference already vanishes. Thus the weights $(1,-4,6,-4,1)$ are silent for every SwiGLU.
 
 An ELU with parameter 1 and unit weight reads
@@ -488,9 +512,11 @@ One ReLU layer missed the two triangles in [Figure 7.3](https://localsymmetry.gi
 
 <!-- FIG:ray_wall -->
 
-Every linear layer and every ReLU satisfies $F(rx)=rF(x)$ for $r\ge0$. This positive homogeneity survives composition (`ACT.2f`, `pos_homog_comp`). On a ray with unit direction $u$ the total response is therefore
+Every linear layer and every ReLU satisfies $F(rx)=rF(x)$ for $r\ge0$. This positive homogeneity survives composition (`pos_homog_comp` in Lean). On a ray with unit direction $u$ the total response is therefore
 
 $$\sum_{r>0} t_{ru}F(ru)=F(u)\sum_{r>0} r\,t_{ru}.$$
+
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]`
 
 If each weighted ray sum vanishes, every bias-free ReLU network built from these layers is silent (`pos_homog_ray_blind`). In particular the two opening batches remain indistinguishable by their mean outputs at any depth. The five-layer calculation in `labs/verify_unified_theory_lab.py` checks the doubling identity on two opposite rays.
 
@@ -504,7 +530,7 @@ On $u$ the answer is 1 and on $-u$ it is zero. Every other represented unit dire
 The first hidden layer computes positive and negative parts of each projection, using both signs of each weight vector. Their sums give absolute values and their differences give signed projections. The second layer computes the displayed ReLU. Thus two hidden layers of sufficient width can test each ray sum separately, even when different lines' first moments cancel.
 <!-- PROOF_END -->
 
-For SiLU or GELU two hidden layers suffice to test every nonzero point (`ACT.2g`). Choose $w$ so that the projections $p_v=w^\top v$ are distinct and nonzero on the nonzero inputs. Again we need only avoid finitely many hyperplanes. The first layer returns
+For SiLU or GELU two hidden layers suffice to test every nonzero point. Choose $w$ so that the projections $p_v=w^\top v$ are distinct and nonzero on the nonzero inputs. Again we need only avoid finitely many hyperplanes. The first layer returns
 
 $$\bigl(\phi(p_v),\phi(-p_v)\bigr).$$
 
@@ -512,9 +538,47 @@ The difference of the coordinates equals $p_v$, so these vectors are distinct. T
 
 These are existence results. A very small positive bias suffices for the ReLU argument with unrestricted weights. If we sample the weights on a grid, we may miss every weight that separates the opening batches. Chapter 10 computes the width of that interval.
 
+#### A trained network with a blind spot
+
+So far we have chosen the points and the weights. Now let a network choose its own weights on real images. Does a blind spot ever limit what it can learn?
+
+Show a network images of two different handwritten digits, A and B. Ask whether A shows the larger digit. A natural design subtracts the images and scores $x=A-B$. A positive score means yes. Swapping the images turns $x$ into $-x$ and must reverse the answer. Since a zero input should give a zero score, it is tempting to drop the biases.
+
+Use one hidden layer of ReLU units with no bias. How much will it improve on logistic regression, which has no hidden layer at all? Guess before you read the table.
+
+Chapter 7 gives the answer. ReLU is $s/2$ plus an even function, so the whole network computes $f(x)=L(x)+E(x)$ with $L$ linear and $E(-x)=E(x)$. The answers we want are odd. The even part pushes both orders of a pair toward the *same* answer, so whatever it does for one order it undoes for the other. SiLU and GELU also have odd part $s/2$, so the same argument applies to them.
+
+<!-- PROOF_START: Why the even part cannot lower the loss -->
+Take one question $x$ with the correct sign $y=\pm1$. The swapped question is $-x$ with sign $-y$. Write $\ell(m)=\log(1+e^{-m})$ for the logistic loss at margin $m$. The two margins are $yL(x)+yE(x)$ and $yL(x)-yE(x)$. Since $\ell$ is convex, their average loss is at least the loss at the average margin,
+$$\frac{\ell(yL+yE)+\ell(yL-yE)}2\ge\ell(yL).$$
+Delete the even part and the loss on the two orders cannot rise. What remains is a linear rule. So if every question appears in both orders, then for each network of this kind some linear rule has a training loss at least as low. The width of the hidden layer never enters.
+<!-- PROOF_END -->
+
+> **Badges:** `[EMPIRICAL]`
+
+We trained nine models, with ten random starts each. The pairs came from 1,200 images for training and 597 other images for testing. Every pair appeared in both orders. Lower loss is better. The table gives medians on 5,000 test pairs.
+
+| Model | Log loss | Right | Right in both orders |
+|---|---:|---:|---:|
+| Logistic regression, no hidden layer | 0.427 | 80.4% | 80.4% |
+| 64 ReLU units, no bias | 0.429 | 80.2% | 79.3% |
+| 256 ReLU units, no bias | 0.430 | 80.2% | 79.5% |
+| 64 SiLU units, no bias | 0.429 | 80.2% | 79.8% |
+| 64 GELU units, no bias | 0.429 | 80.2% | 79.7% |
+| 64 ReLU units with biases | 0.227 | 90.8% | 89.3% |
+| Two ReLU layers, no bias | 0.186 | 93.1% | 90.8% |
+| 64 tanh units, no bias | 0.190 | 92.8% | 92.8% |
+| 32 SwiGLU units, no bias | 0.182 | 93.7% | 92.5% |
+
+**Four networks learned nothing from their hidden layer.** They match logistic regression, and four times as many units did not help. Each way out from this part worked. Adding biases, adding a layer, using a curve with a bent odd part or adding a gate cut the loss to about half. Those four networks have nearly the same number of weights as the 64-unit networks that failed.
+
+**When should you check for this?** Check whenever swapping two items negates the input and must reverse the answer. Comparing two items by the difference of their features is the usual case. If the network has one hidden layer with no biases and no gates, fit logistic regression to the same inputs. If it does as well, the hidden layer is not helping.
+
+This is one small dataset and a set of small networks. The argument in the box is general, but the sizes of the gains belong to this experiment. [Run it or inspect all ninety fits](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/comparison).
+
 #### Sources and contributions for Chapter 9
 
-**What we contribute.** We use signed masses to compare a fixed shift with variable bias and a fixed gate with an entire family of linear gates. Pairing a first-layer feature with its reflected feature also gives a short separation proof for two bias-free SiLU or GELU layers.
+**What we contribute.** We use signed masses to compare a fixed shift with variable bias and a fixed gate with an entire family of linear gates. Pairing a first-layer feature with its reflected feature also gives a short separation proof for two bias-free SiLU or GELU layers. A digit comparison shows the same restriction in nine trained models.
 
 | Result | Earlier mathematics | What we work out here |
 |---|---|---|
@@ -522,6 +586,7 @@ These are existence results. A very small positive bias suffices for the ReLU ar
 | Fixed shift | [Ridge uniqueness](https://doi.org/10.1016/j.indag.2012.10.004) | Test both parity profiles and the value at the origin |
 | Linear gate | [GLU](https://proceedings.mlr.press/v70/dauphin17a/dauphin17a.pdf) and [SwiGLU](https://arxiv.org/pdf/2002.05202#page=2) | Identify the antipodal sums and moments that change after gating |
 | Depth | [Positive homogeneity](https://arxiv.org/pdf/2308.02836#page=6) | Isolate a chosen ray with a finite two-layer network |
+| Training on swapped pairs | [Zhang, Saxe and Latham](https://arxiv.org/abs/2406.12615) | Extend the linear limit to SiLU and GELU and test four ways out on handwritten digits |
 
 [Derivations and checks for Chapter 9](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/09.md)
 
@@ -530,15 +595,15 @@ These are existence results. A very small positive bias suffices for the ReLU ar
 - [Moshe Leshno, Vladimir Ya. Lin, Allan Pinkus and Shimon Schocken (1993), Multilayer feedforward networks with a nonpolynomial activation function can approximate any function](https://doi.org/10.1016/S0893-6080%2805%2980131-5). The main density theorem with variable thresholds implies separation on any finite set for continuous nonpolynomial activations. With only finitely many points, a dense linear subspace of the response vectors already spans the whole space.
 - [Luís Carvalho, João L. Costa, José Mourão and Gonçalo Oliveira (2024), The Positivity of the Neural Tangent Kernel](https://arxiv.org/abs/2404.12928). The discussion after Theorem 2 explicitly appends a constant coordinate to make distinct inputs nonproportional. This is the lifting used in ACT.2a. A fixed offset gives a different family of probes.
 - [Yann N. Dauphin, Angela Fan, Michael Auli and David Grangier (2017), Language Modeling with Gated Convolutional Networks](https://proceedings.mlr.press/v70/dauphin17a.html). Section 2 introduces the gated linear unit as a product of two branches. The multiplication of the signed masses by a fixed gate is the dual description of that operation.
+- [Yedi Zhang, Andrew Saxe and Peter E. Latham (2025), When Are Bias-Free ReLU Networks Effectively Linear Networks?](https://arxiv.org/abs/2406.12615). The authors show that a bias-free ReLU network with one hidden layer can express no odd function except a linear one. They also study when such networks train like linear ones on symmetric data. The digit comparison is an example of that setting.
+- [Alpaydin and Kaynak (1998), Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49). The source of the images. We compare pairs of images from the copy in scikit-learn.
 - [Noam Shazeer (2020), GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202). The GLU variants include GEGLU and SwiGLU. The chapter analyzes their bias-free form with independently variable linear projections.
 - [Stefan Bamberger, Reinhard Heckel and Felix Krahmer (2023), Approximating Positive Homogeneous Functions with Scale Invariant Neural Networks](https://arxiv.org/abs/2308.02836). Theorem 2.5 covers the approximation of continuous positively homogeneous functions with at least two hidden layers, including bias-free ReLU. On a finite set this gives separation between distinct oriented rays subject to the homogeneity constraint.
 
 ---
 
-## Chapter 10 · Why a Tiny Direction Can Dominate a Network
+## Chapter 10 · Why a Weak Signal Is Easy to Miss
 ### *Probe gain, rare inputs, small biases and RMSNorm*
-
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
 
 [Sources and contributions](#sources-and-contributions-for-chapter-10)
 
@@ -560,6 +625,8 @@ As $u$ increases the three arguments cross zero at $1/3$, $1/2$ and 1. Checking 
 | $1/3<u\le1/2$ | $3u-1$ |
 | $1/2<u<1$ | $1-u$ |
 | $u\ge1$ | $0$ |
+
+> **Badges:** `[PROVED]`
 
 The reading is a triangle of height $b/2$ over $-b<w<-b/3$. For a uniform draw from $[-1,1]$ and $0<b\le1$, the chance of hitting it is $b/3$. At $b=0.01$ that is one draw in 300 on average. A grid can miss it indefinitely.
 
@@ -592,10 +659,10 @@ The average gain for probes drawn from a law $\mu$ is $\langle g,C_\phi g\rangle
 
 $$C_\phi g=\mathbb E_{\omega\sim\mu}\big[a_\omega\langle a_\omega,g\rangle\big].$$
 
-For a sample interpretation (`ACT.3a`), suppose $Y_i=\theta g_i+\varepsilon_i$. Given the design, take independent mean-zero errors of variance $\sigma^2>0$. Choose a probe independently of these errors and compute $\langle a_\omega,Y\rangle$. Conditional on the probe, its mean is $\theta\langle a_\omega,g\rangle$ and its variance is $\sigma^2\sum_i a_{\omega,i}^2/n^2=\sigma^2/n$. Thus its squared signal-to-noise ratio is $n\theta^2G_\omega(g)/\sigma^2$. If we select the probe by searching for a large correlation on these same noisy responses, that variance calculation no longer justifies the selection.
+For a sample interpretation, suppose $Y_i=\theta g_i+\varepsilon_i$. Given the design, take independent mean-zero errors of variance $\sigma^2>0$. Choose a probe independently of these errors and compute $\langle a_\omega,Y\rangle$. Conditional on the probe, its mean is $\theta\langle a_\omega,g\rangle$ and its variance is $\sigma^2\sum_i a_{\omega,i}^2/n^2=\sigma^2/n$. Thus its squared signal-to-noise ratio is $n\theta^2G_\omega(g)/\sigma^2$. If we select the probe by searching for a large correlation on these same noisy responses, that variance calculation no longer justifies the selection.
 
 <!-- PROOF_START: How a small bias affects the weakest contrast on seven points -->
-Give $V_7=\{-3,\ldots,3\}$ and $w\in[-1,1]$ their uniform laws. Write $A_bt(w)=\sum_{x\in V_7}t_x(wx+b)_+$, with Euclidean input norm and root mean square output norm. Let $C_b$ be the preceding operator for ReLU at fixed bias $b$, standardizing each feature over $V_7$ and ignoring $w=0$ of measure zero. As $b\downarrow0$ (`ACT.3h–3j`),
+Give $V_7=\{-3,\ldots,3\}$ and $w\in[-1,1]$ their uniform laws. Write $A_bt(w)=\sum_{x\in V_7}t_x(wx+b)_+$, with Euclidean input norm and root mean square output norm. Let $C_b$ be the preceding operator for ReLU at fixed bias $b$, standardizing each feature over $V_7$ and ignoring $w=0$ of measure zero. As $b\downarrow0$,
 
 $$s_{\min}(A_b)=\Theta(b^{3/2}),\qquad \lambda_{\min}(C_b|_{\mathbf 1^\perp})=\Theta(b).$$
 
@@ -618,7 +685,9 @@ On these points $h(X)=h(0)+AX+BX^2$. The centered directions $X$ and $X^2-2/3$ a
 
 $$\rho_{\rm odd}^2=\frac{3A^2}{D},\qquad \rho_{\rm even}^2=\frac{B^2}{D},\qquad \rho_{\rm right}^2=\frac{(3A+B)^2}{4D}.$$
 
-ReLU has $A=B=1/2$, so $D=1$. That gives $3/4$ for the slope, $1/4$ for the bend and 1 for the right endpoint. Lean checks the three identities in `three_point_identities` (`ACT.4a`).
+> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]`
+
+ReLU has $A=B=1/2$, so $D=1$. That gives $3/4$ for the slope, $1/4$ for the bend and 1 for the right endpoint. Lean checks the three identities in `three_point_identities`.
 
 | Probe at unit weight | Odd | Even | Right endpoint |
 |---|---:|---:|---:|
@@ -635,11 +704,13 @@ The odd and even scores add to one because they partition the variance of the ce
 
 Give $X$ a random sign independent of its magnitude. Use both signs equally often, and set $|X|=1$ with probability $1-\eta$ and $|X|=R$ with probability $\eta=0.01$. At $R=100$ the rare group contributes 100 to the second moment while the rest contributes $0.99$.
 
+> **Badges:** `[PROVED]`
+
 For the target $\operatorname{sign}(X)$, put $m_j=\mathbb E|X|^j$. ReLU has mean $m_1/2$, second moment $m_2/2$ and covariance $m_1/2$ with the sign. Therefore
 
 $$\rho_{\rm ReLU}^2=\frac{m_1^2}{2m_2-m_1^2}\longrightarrow\frac{\eta}{2-\eta}\quad(R\to\infty).$$
 
-The odd probe $\tanh(aX)$ has squared correlation $(\mathbb E\tanh(a|X|))^2/\mathbb E[\tanh^2(a|X|)]$. As $a$ and $R$ both tend to infinity this approaches 1. The ratio of squared correlations approaches $(2-\eta)/\eta=199$ (`ACT.4`).
+The odd probe $\tanh(aX)$ has squared correlation $(\mathbb E\tanh(a|X|))^2/\mathbb E[\tanh^2(a|X|)]$. As $a$ and $R$ both tend to infinity this approaches 1. The ratio of squared correlations approaches $(2-\eta)/\eta=199$.
 
 At slope one and $R=100$ the ratio is about 50. Change the target to centered magnitude and the same tanh probe has correlation zero by symmetry. ReLU still responds. [Problem 3.3](https://localsymmetry.github.io/hidden-information-book/part3-problems.html#problem-3-3) computes both comparisons.
 
@@ -684,8 +755,6 @@ A learned gain vector $\gamma$ changes the derivative to $\operatorname{diag}(\g
 ## Chapter 11 · Curvature, Frequencies, and Hidden Interactions
 ### *Hinge responses, Hermite polynomials and Walsh coefficients*
 
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]`
-
 [Sources and contributions](#sources-and-contributions-for-chapter-11)
 
 In Chapter 10 we varied the weight and held a tiny bias fixed. This time hold the weight at 1 and slide the hinge of $(x-s)_+$ to the right. Follow the difference between the two batches from Chapter 7 as each input crosses the hinge.
@@ -708,11 +777,13 @@ Take $a$ below all projected points. For a twice continuously differentiable act
 
 $$\phi(z)=\phi(a)+(z-a)\phi'(a)+\int_a^\infty (z-s)_+\phi''(s)\,ds.$$
 
+> **Badges:** `[PROVED]`
+
 The first two terms disappear in the signed sum. Interchanging the sum and the integral leaves the hinge response $H_w(s)=\int(z-s)_+\,d\nu_w(z)$ inside. Above the last point every hinge is zero. Below the first point every hinge is linear and the moment conditions make the sum zero. We may therefore extend the integral over the whole line,
 
 $$\int \phi(z)\,d\nu_w(z)=\int H_w(s)\phi''(s)\,ds.$$
 
-This is the order-two Peano kernel formula, applied here to each projection (`ACT.3d`, Radon curvature transfer). It holds for compactly supported finite signed measures. At a corner include the jump in slope as a point mass. More generally, for a continuous activation whose distributional second derivative is a locally finite signed measure, the right side is $\int H_w(s)\,d\phi'(s)$. In the same sense $H_w''=\nu_w$.
+This is the order-two Peano kernel formula, applied here to each projection (Radon curvature transfer). It holds for compactly supported finite signed measures. At a corner include the jump in slope as a point mass. More generally, for a continuous activation whose distributional second derivative is a locally finite signed measure, the right side is $\int H_w(s)\,d\phi'(s)$. In the same sense $H_w''=\nu_w$.
 
 | Activation | Curvature | Effect on a hinge sweep |
 |---|---|---|
@@ -721,6 +792,8 @@ This is the order-two Peano kernel formula, applied here to each projection (`AC
 | Sigmoid and tanh | Odd, negative for $s>0$ | Subtract opposite sides |
 | GELU | $(2-s^2)\varphi(s)$ | Adds the center and subtracts the tails |
 | Exponential | $e^s$ | Gives greater weight to larger projections |
+
+> **Badges:** `[NUMERICALLY CHECKED]`
 
 Here $\sigma$ is the logistic sigmoid and $\varphi$ the standard normal density. The third experiment in `labs/verify_unified_theory_lab.py` uses the [sixth pattern from Chapter 9](https://localsymmetry.github.io/hidden-information-book/ch09.html#can-the-swiglu-and-elu-rows-disagree). The masses $(1,-4,6,-4,1)$ give a piecewise linear sweep with heights $(0,1,-2,1,0)$ at $-2,-1,0,1,2$. The positive and negative areas cancel, so a constant curvature gives zero. Weight the sweep by the GELU curvature instead and the integral is about $-0.82176$. The script compares it with the direct signed sum.
 
@@ -744,7 +817,7 @@ In general $h_k=\operatorname{He}_k/\sqrt{k!}$ using the probabilists' Hermite p
 
 $$\mathbb E[g(X)\phi(Z)]=\sum_{k\ge0}c_k\,\mathbb E[g(X)h_k(Z)].$$
 
-For a smooth probe, Gaussian integration by parts gives $c_k=\mathbb E[\phi^{(k)}(Z)]/\sqrt{k!}$ when the integrals exist and the boundary terms vanish (`ACT.3e`). For ReLU, its linear odd part immediately gives $c_1=1/2$ and $c_3=c_5=\cdots=0$. Its even coefficients persist. For the sigmoid and tanh every positive even order vanishes and every odd order survives. The constant term is $1/2$ for the sigmoid and zero for tanh.
+For a smooth probe, Gaussian integration by parts gives $c_k=\mathbb E[\phi^{(k)}(Z)]/\sqrt{k!}$ when the integrals exist and the boundary terms vanish. For ReLU, its linear odd part immediately gives $c_1=1/2$ and $c_3=c_5=\cdots=0$. Its even coefficients persist. For the sigmoid and tanh every positive even order vanishes and every odd order survives. The constant term is $1/2$ for the sigmoid and zero for tanh.
 
 <!-- PROOF_START: Computing the ReLU coefficients -->
 The standard normal density satisfies $\operatorname{He}_k(z)\varphi(z)=(-1)^k\varphi^{(k)}(z)$. On the positive half-line ReLU equals $z$. For $k\ge2$, integrating by parts gives
@@ -780,7 +853,9 @@ On the uniform binary cube each $X_i$ is an independent random sign. The Walsh c
 
 $$\mathbb E_{X_i}[X_i\phi(z+w_i X_i)]=\frac{\phi(z+w_i)-\phi(z-w_i)}2=\delta_{w_i}\phi(z).$$
 
-Repeat for all signs in $S$, then average over those left over (`ACT.3f`),
+> **Badges:** `[PROVED]`
+
+Repeat for all signs in $S$, then average over those left over,
 
 $$\mathbb E[\chi_S(X)\phi(b+w^\top X)]
 =\mathbb E_{X_{S^c}}\left[\left(\prod_{i\in S}\delta_{w_i}\right)\phi(z)\right],$$
@@ -833,6 +908,8 @@ for a in (0.01, 0.005):
     assert abs(c_swig - a*np.tanh(a)/2) < 1e-15
 ```
 
+> **Badges:** `[NUMERICALLY CHECKED]`
+
 At $a=0.01$ the two nonzero coefficients are about $-2.00\times10^{-6}$ and $5.00\times10^{-5}$. At $a=0.005$ they are about $-2.50\times10^{-7}$ and $1.25\times10^{-5}$. The ReLU residual is within rounding error of zero.
 
 Only the SiLU argument was scaled. Multiplying the $X_1$ branch by $a$ as well would restore a cubic leading term. These raw coefficients describe a probe with access to a useful input. How does a network learn such a direction in the first place? Chapter 12 studies that process.
@@ -867,7 +944,7 @@ The exercises use the methods and sources in [Chapter 7](https://localsymmetry.g
 
 <!-- PROBLEM_START: 3.1 | ★ Computation | Which radii can cancel? -->
 
-For each activation find the even and odd parts and determine which signed masses $t$ give zero at every weight with no bias. Use Theorem 8.2 (`ACT.1g+`) where its hypotheses hold. For the first and fourth functions, exhibit a nonzero contrast on just two points of one ray.
+For each activation find the even and odd parts and determine which signed masses $t$ give zero at every weight with no bias. Use Theorem 8.2 where its hypotheses hold. For the first and fourth functions, exhibit a nonzero contrast on just two points of one ray.
 
 1. $\phi_1(s)=(s)_+^2$.
 2. $\phi_2(s)=\log(1+e^s)-\log 2$, centered Softplus.
@@ -905,13 +982,13 @@ Expanding the two exponentials gives a positive coefficient at every integer fre
 
 <!-- PROBLEM_START: 3.2 | ★★ Proof | Multiplying a feature and stacking layers -->
 
-**(a)** Let $g_u(x)=u^\top x$ and let $t$ assign signed masses on a finite set closed under negation. For $P_v(t)=t_v+t_{-v}$ and $D_v(t)=t_v-t_{-v}$, prove the gating identities (`ACT.2c–2d`)
+**(a)** Let $g_u(x)=u^\top x$ and let $t$ assign signed masses on a finite set closed under negation. For $P_v(t)=t_v+t_{-v}$ and $D_v(t)=t_v-t_{-v}$, prove the gating identities
 
 $$P_v(g_u\odot t)=(u^\top v)D_v(t),\qquad D_v(g_u\odot t)=(u^\top v)P_v(t).$$
 
 Which odd contrasts can SwiGLU detect that an ungated SiLU misses? What restriction arises for a fixed $u$?
 
-**(b)** Define $F_1(x)=W_1x$ and $F_j(x)=W_j\operatorname{ReLU}(F_{j-1}(x))$ for $2\le j\le L$. Allow arbitrary compatible widths and no biases. Prove by induction that $F_L(\lambda x)=\lambda F_L(x)$ for $\lambda\ge0$. Apply this to masses $+2$ at $v$ and $-1$ at $2v$ (`ACT.2f`).
+**(b)** Define $F_1(x)=W_1x$ and $F_j(x)=W_j\operatorname{ReLU}(F_{j-1}(x))$ for $2\le j\le L$. Allow arbitrary compatible widths and no biases. Prove by induction that $F_L(\lambda x)=\lambda F_L(x)$ for $\lambda\ge0$. Apply this to masses $+2$ at $v$ and $-1$ at $2v$.
 
 <!-- SOLUTION_START: Worked solution to Problem 3.2 -->
 **(a)** The gate has $g_u(-v)=-g_u(v)$. Substitution gives
@@ -936,7 +1013,7 @@ The signed reading is $2F_L(v)-F_L(2v)=0$. Neither the induction nor the conclus
 
 **(b)** Now give $X$ probabilities $0.495$ each at $\pm1$ and $0.005$ each at $\pm100$. Compute both squared correlations for the sign target $\operatorname{sign}(X)$ and then for the magnitude target $|X|-\mathbb E|X|$. Why does the first comparison differ from the limiting ratio 199 in Chapter 10?
 
-**(c)** On the seven points $\{0,\pm e_1,\pm e_2,\pm e_3\}\subset\mathbb R^3$, consider the family $\sin(w^\top x+b)$ for unrestricted $w$. Explain the change in rank as the fixed offset goes from $0.3$ to $\pi/2$ (`ACT.3g`).
+**(c)** On the seven points $\{0,\pm e_1,\pm e_2,\pm e_3\}\subset\mathbb R^3$, consider the family $\sin(w^\top x+b)$ for unrestricted $w$. Explain the change in rank as the fixed offset goes from $0.3$ to $\pi/2$.
 
 <!-- SOLUTION_START: Worked solution to Problem 3.3 -->
 **(a)** ReLU gives $(0,0,1)$, exactly $g+1/3$, so the squared correlation is 1. For tanh write $t=\tanh(1)$. Its values $(-t,0,t)$ have variance $2t^2/3$ and covariance $t/3$ with $g$. Since $\operatorname{Var}(g)=2/9$, we get
@@ -962,7 +1039,7 @@ For sign the ratio is about $49.96$ using unrounded values. Increasing the outli
 
 **(a)** In dimension four let $N(k)=k/r(k)$ with $r(k)=\sqrt{\|k\|_2^2/4+\epsilon}$ and $\epsilon=10^{-6}$. At $k=(0.1,0,0,0)^\top$, compute the Jacobian. Compare the local gains $\|DN(k)e_2\|$ and $\|DN(k)e_1\|$ for the unit tangent and radial directions. What else would you need to predict the downstream effect on the attention sink in Chapter 17?
 
-**(b)** For the hinge representation in Chapter 11 (`ACT.3d`), compute the curvature at zero of $\operatorname{SiLU}(s)=s\sigma(s)$ and $\operatorname{GELU}(s)=s\Phi(s)$. Here $\sigma$ is the logistic sigmoid and $\Phi$ the standard normal distribution function. What happens to a rapidly oscillating component of the hinge response when integrated against these curvatures? Compare ReLU.
+**(b)** For the hinge representation in Chapter 11, compute the curvature at zero of $\operatorname{SiLU}(s)=s\sigma(s)$ and $\operatorname{GELU}(s)=s\Phi(s)$. Here $\sigma$ is the logistic sigmoid and $\Phi$ the standard normal distribution function. What happens to a rapidly oscillating component of the hinge response when integrated against these curvatures? Compare ReLU.
 
 <!-- SOLUTION_START: Worked solution to Problem 3.4 -->
 **(a)** The denominator is $r=\sqrt{0.002501}\approx0.050010$. Only the first entry of $kk^\top$ on the diagonal is nonzero. Substituting into $DN(k)=I/r-kk^\top/(4r^3)$ gives

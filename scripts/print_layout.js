@@ -38,7 +38,8 @@ async input => {
   function add(el, options={}) {
     const leaf = make("div", "leaf");
     if (options.className) leaf.classList.add(options.className);
-    const heading = el.matches("h1,h2,h3,h4,h5,.folio-title,.proof-title,.problem-head,.gloss-title");
+    // An evidence label stays with the block it describes, as a heading does.
+    const heading = el.matches("h1,h2,h3,h4,h5,.folio-title,.proof-title,.problem-head,.gloss-title,.badge-bar");
     const display = el.matches(".math-block");
     const plate = el.matches("figure,.theorem-box,.table-wrap,.track-list,.code-wrap,.guide-check");
     const block = {

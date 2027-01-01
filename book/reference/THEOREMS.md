@@ -2,7 +2,7 @@
 
 [Lean coverage by theorem](https://localsymmetry.github.io/hidden-information-book/theorems.html#what-lean-checks) · [How to run the checks](https://github.com/LocalSymmetry/hidden-information-book/blob/main/formal/NEON.md#reproduce-the-local-checks)
 
-Select a theorem number to read the statement and its assumptions. The short identifiers also appear in the project notes. The evidence column distinguishes a proof on the page, a numerical check and a named Lean declaration. The formal check applies to the declaration itself.
+Select a theorem number to read the statement and its assumptions. The short identifiers, such as `ACT.1`, come from the project notes. The chapters leave them out. If a paper or a lab file sends you here with a code, [look it up below](https://localsymmetry.github.io/hidden-information-book/theorems.html#codes-in-the-project-notes). The evidence column distinguishes a proof on the page, a numerical check and a named Lean declaration. The formal check applies to the declaration itself.
 
 [Appendix E](https://localsymmetry.github.io/hidden-information-book/appendix.html#appendix-e-what-the-lean-files-establish) gives the scope of the files. The [chapter source notes](https://localsymmetry.github.io/hidden-information-book/sources.html) trace each result to its antecedents. The [comparison of guarantees](https://localsymmetry.github.io/hidden-information-book/appendix.html#which-guarantee-do-you-need) explains why noise bounds, error correction and random agreement tests call for different arguments.
 
@@ -22,7 +22,7 @@ Select a theorem number to read the statement and its assumptions. The short ide
 | [Chapter 4](https://localsymmetry.github.io/hidden-information-book/ch04.html#two-ways-to-count-a-loss) `U.2` | Conditional Shannon entropy gives a supermodular loss of information when coordinates are removed. A largest-fiber count can violate this inequality. |
 | [Theorem 5.1](https://localsymmetry.github.io/hidden-information-book/ch05.html#theorem-5-1) `CODE.U1` | With exact coordinate comparisons on any alphabet, $t$ substitutions and $s$ marked erasures require $d_T\ge2t+s+1$. Lab C tests two binary codes. `Signs.lean` and `Recovery.lean` concern related special cases. |
 | [Chapter 5](https://localsymmetry.github.io/hidden-information-book/ch05.html#the-records-that-pass-every-check) `CODE.U2-A` | The union bound limits the chance that any tested constraint fails. A proximity guarantee needs additional structure for the family and the distribution of tests. |
-| [Chapter 5](https://localsymmetry.github.io/hidden-information-book/ch05.html#polynomial-values-and-multiplicities) `CODE.U3-A` | The binomial expansion gives the Hasse coefficients without division by factorials. Over $\mathbb F_2$ the second coefficient of $X^2$ is one. |
+| [Study 1](https://localsymmetry.github.io/hidden-information-book/study01.html#polynomial-values-and-multiplicities) `CODE.U3-A` | The binomial expansion gives the Hasse coefficients without division by factorials. Over $\mathbb F_2$ the second coefficient of $X^2$ is one. |
 | [Theorem 6.1](https://localsymmetry.github.io/hidden-information-book/ch06.html#theorem-6-1) `U.2-L` | For unrestricted real inputs and Euclidean noise of radius $\delta$, the minimax error is $\delta\lVert BA^\dagger\rVert_2$ if $\ker A\subseteq\ker B$. Otherwise it is infinite. |
 | [Study 1](https://localsymmetry.github.io/hidden-information-book/study01.html#sensors-with-different-fields-of-view) `U.5` | The study derives the all-target and fixed-target moment thresholds for independent Gaussian rows with full support in their subspaces. Only positive private cuts need protection. The partition formula assumes every family has private directions. Lab D samples the one-family case. |
 
@@ -74,12 +74,12 @@ Select a theorem number to read the statement and its assumptions. The short ide
 | [Theorem 15.19](https://localsymmetry.github.io/hidden-information-book/study10.html#theorem-15-19) `CELL.3` | **One more command.** Full real domain, matching width, tied updates, common endpoints. Proof and one-length counterexample. |
 | [Theorem 16.1](https://localsymmetry.github.io/hidden-information-book/ch16.html#theorem-16-1) `Q.DISC-A` | Transform the metric and carry the codebook along with the coordinates for exact nearest-codeword projection. The native encoder comparisons in Chapter 16 also change grouping or weight tying. |
 | [Chapter 16](https://localsymmetry.github.io/hidden-information-book/ch16.html) `Q.2 / Q.2b / Q.8` | The Schur complement measures best linear residual variance. The compensation identity applies to the stated quadratic loss. The companion file checks the two-dimensional Kronecker loss and a two-dimensional geometric mean construction. |
-| [Theorem 17.1](https://localsymmetry.github.io/hidden-information-book/ch17.html#theorem-17-1) `Q.2-PULLBACK / SINK` | Weights proportional to the group bounds minimize the derived upper bound. The reported calibration weights are empirical. Lab F shows how changing a weight changes the codeword. |
+| [Theorem 17.1](https://localsymmetry.github.io/hidden-information-book/ch17.html#theorem-17-1) `Q.2-PULLBACK / SINK` | Weights proportional to the group bounds minimize the derived upper bound. The calibration weights in the experiment were chosen by hand, without measuring these bounds. Lab F shows how changing a weight changes the codeword. |
 | [Theorem 17.2](https://localsymmetry.github.io/hidden-information-book/ch17.html#theorem-17-2) `Q.MARGIN / Q.KL-FLIP` | Moving the winning probability to a tie with the closest rival has an exact KL cost. `verify_edition2_labs.py` checks the three-option example. |
 | [Theorem 17.3](https://localsymmetry.github.io/hidden-information-book/ch17.html#theorem-17-3) `Q.RD` | Uniform loss error at most $\epsilon$ over the same feasible set bounds allocation regret by $2\epsilon$. The observed regressions alone do not identify their cause. |
 | [Study 11](https://localsymmetry.github.io/hidden-information-book/study11.html) `L.1 / L.2 / L.4 / Q.10` | The study gives a spherical step, a rank obstruction and a coherence ratio between 0 and $T$ for nonzero total step energy. A ratio above one indicates positive net cross terms. |
 | [Theorem 18.1](https://localsymmetry.github.io/hidden-information-book/study11.html#theorem-18-1) `U.L3` | **Partial regression for alternating tables.** The Frisch–Waugh–Lovell calculation holds the index stream fixed. Lab G packs 17 indices in nine bytes. [Collision.lean](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/chapter18/Collision.lean) checks the example over all tied assignments. |
-| [Theorem 18.2](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-2) `U.L4` | **A stopping rule for the stated drift model.** Least-squares variance and compulsory drift have separate costs. Their sum gives the threshold. Lab H searches a finite grid. |
+| [Theorem 18.2](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-2) `U.L4` | **A stopping rule for a toy drift model.** Least-squares variance and compulsory drift are assumed independent, and their costs are added. The sum gives the threshold. This is not a rule for choosing the depth of a transformer. Lab H searches a finite grid. |
 | [Theorem 18.3](https://localsymmetry.github.io/hidden-information-book/study11.html#theorem-18-3) `READ.3` | **Two-group fair PCA.** Apply the published result of Tantipongpipat and colleagues to two normalized maps. The proof covers tied eigenvalues. No power cap is imposed. |
 | [Theorem 18.4](https://localsymmetry.github.io/hidden-information-book/study11.html#theorem-18-4) `READ.4` | **One channel under joint limits.** Convert each bounded fit to a required cosine, then use the two-signal geometry of multicast beamforming. The lab checks unequal gains and error budgets. |
 | [Theorem 18.5](https://localsymmetry.github.io/hidden-information-book/study13.html#theorem-18-5) `LOOP.5` | **One key across passes.** Use the logistic loss identity in Patrini and colleagues. Add the signed changes before maximizing over one fixed sign per group. Independent signs across groups make the bound exact. |
@@ -96,6 +96,64 @@ Select a theorem number to read the statement and its assumptions. The short ide
 | [Chapter 20](https://localsymmetry.github.io/hidden-information-book/ch20.html#fig-cache_swap) `PA-AM / GQA` | Prior-centered fitting depends on calibration queries. `coupled_eb_gqa_elimination` concerns one elimination step. The combined selector and frozen-value results are measurements. |
 | [Theorem 21.1](https://localsymmetry.github.io/hidden-information-book/ch21.html#theorem-21-1) `KV.U2 / KV.U2-R` | For $K$ orthonormal values and $1\le b\le K$ shared value rows, the RMS lower bound is $\lambda\sqrt{(K-b)/K}$ on the specified retrieval queries. Lab I attains it. The bit and covering bounds have different hypotheses. |
 | [Chapter 21](https://localsymmetry.github.io/hidden-information-book/ch21.html) `KV.U1 / KV.U2` | `four_axis_error_composition` joins four bounds by the triangle inequality. `calibration_nullspace_minimax` treats a target hidden from calibration. Neither determines the cost of natural contexts. |
+
+## Codes in the project notes
+
+Each code names one step of an argument. The table gives the place where the book explains it.
+
+| Code | Where | Section |
+|---|---|---|
+| `U.1-R`, `U.2-R` | Chapter 1 | [Theorem 1.1](https://localsymmetry.github.io/hidden-information-book/ch01.html#theorem-1-1) |
+| `CODE.U1` | Chapter 5 | [Theorem 5.1](https://localsymmetry.github.io/hidden-information-book/ch05.html#theorem-5-1) |
+| `CODE.U2-A` | Chapter 5 | [The records that pass every check](https://localsymmetry.github.io/hidden-information-book/ch05.html#the-records-that-pass-every-check) |
+| `U.2-L` | Chapter 6 | [Theorem 6.1](https://localsymmetry.github.io/hidden-information-book/ch06.html#theorem-6-1) |
+| `ACT.1`, `ACT.MASTER` | Chapter 8 | [Theorem 8.1](https://localsymmetry.github.io/hidden-information-book/ch08.html#theorem-8-1) |
+| `ACT.1a` | Chapter 8 | [Cancellation between lines](https://localsymmetry.github.io/hidden-information-book/ch08.html#cancellation-between-lines) |
+| `ACT.1g+`, `ACT.1g++`, `ACT.ORDINARY` | Chapter 8 | [Theorem 8.2](https://localsymmetry.github.io/hidden-information-book/ch08.html#theorem-8-2) |
+| `ACT.1d`, `ACT.1l`, `ACT.1c`, `ACT.1h`, `ACT.1i`, `ACT.1e` | Chapter 8 | [The smoothness assumption](https://localsymmetry.github.io/hidden-information-book/ch08.html#the-smoothness-assumption) |
+| `ACT.2a` | Chapter 9 | [Moving a threshold between two projections](https://localsymmetry.github.io/hidden-information-book/ch09.html#moving-a-threshold-between-two-projections) |
+| `ACT.2b`, `ACT.3g` | Chapter 9 | [Does a single fixed bias suffice?](https://localsymmetry.github.io/hidden-information-book/ch09.html#does-a-single-fixed-bias-suffice) |
+| `ACT.2c`, `ACT.2d` | Chapter 9 | [The extra measurement supplied by a gate](https://localsymmetry.github.io/hidden-information-book/ch09.html#the-extra-measurement-supplied-by-a-gate) |
+| `ACT.2f`, `ACT.2g` | Chapter 9 | [A second hidden layer](https://localsymmetry.github.io/hidden-information-book/ch09.html#a-second-hidden-layer) |
+| `ACT.3a`, `ACT.3h–3j` | Chapter 10 | [Best fit with one probe](https://localsymmetry.github.io/hidden-information-book/ch10.html#best-fit-with-one-probe) |
+| `ACT.4a` | Chapter 10 | [Three targets on the same three points](https://localsymmetry.github.io/hidden-information-book/ch10.html#three-targets-on-the-same-three-points) |
+| `ACT.4` | Chapter 10 | [What can one percent of the inputs change?](https://localsymmetry.github.io/hidden-information-book/ch10.html#what-can-one-percent-of-the-inputs-change) |
+| `ACT.3d` | Chapter 11 | [Area weighted by curvature](https://localsymmetry.github.io/hidden-information-book/ch11.html#area-weighted-by-curvature) |
+| `ACT.3e` | Chapter 11 | [Degrees under a Gaussian input](https://localsymmetry.github.io/hidden-information-book/ch11.html#degrees-under-a-gaussian-input) |
+| `ACT.3f` | Chapter 11 | [A gate and a three-way interaction](https://localsymmetry.github.io/hidden-information-book/ch11.html#a-gate-and-a-three-way-interaction) |
+| `ACT.3b` | Chapter 12 | [The time scale of one mode](https://localsymmetry.github.io/hidden-information-book/ch12.html#the-time-scale-of-one-mode) |
+| `Q.3`, `Q.3b` | Chapter 15 | [Theorem 15.1](https://localsymmetry.github.io/hidden-information-book/ch15.html#theorem-15-1) |
+| `Q.DISC-A` | Chapter 16 | [Theorem 16.1](https://localsymmetry.github.io/hidden-information-book/ch16.html#theorem-16-1) |
+| `Q.2` | Chapter 16 | [Compensation across a matrix](https://localsymmetry.github.io/hidden-information-book/ch16.html#compensation-across-a-matrix) |
+| `Q.2b` | Chapter 16 | [Which layer gets the extra bit?](https://localsymmetry.github.io/hidden-information-book/ch16.html#which-layer-gets-the-extra-bit) |
+| `Q.8` | Chapter 16 | [A rotation and a new pivot order](https://localsymmetry.github.io/hidden-information-book/ch16.html#a-rotation-and-a-new-pivot-order) |
+| `Q.2-PULLBACK` | Chapter 17 | [The weight of the first token](https://localsymmetry.github.io/hidden-information-book/ch17.html#the-weight-of-the-first-token) |
+| `Q.2-SINK-A` | Chapter 17 | [Giving sequence starts more weight](https://localsymmetry.github.io/hidden-information-book/ch17.html#giving-sequence-starts-more-weight) |
+| `Q.2-SINK-B` | Chapter 17 | [Theorem 17.1](https://localsymmetry.github.io/hidden-information-book/ch17.html#theorem-17-1) |
+| `Q.KL-FLIP` | Chapter 17 | [Theorem 17.2](https://localsymmetry.github.io/hidden-information-book/ch17.html#theorem-17-2) |
+| `Q.MARGIN` | Chapter 17 | [When can a lower KL hide a wrong answer?](https://localsymmetry.github.io/hidden-information-book/ch17.html#when-can-a-lower-kl-hide-a-wrong-answer) |
+| `Q.RD` | Chapter 17 | [Theorem 17.3](https://localsymmetry.github.io/hidden-information-book/ch17.html#theorem-17-3) |
+| `Q.JOINT` | Chapter 17 | [A choice under a byte budget](https://localsymmetry.github.io/hidden-information-book/ch17.html#a-choice-under-a-byte-budget) |
+| `L.4`, `Q.10` | Chapter 18 | [Errors from the same weights](https://localsymmetry.github.io/hidden-information-book/ch18.html#errors-from-the-same-weights) |
+| `U.L4-A` | Chapter 18 | [How many passes should we run?](https://localsymmetry.github.io/hidden-information-book/ch18.html#how-many-passes-should-we-run) |
+| `U.L4-B` | Chapter 18 | [Theorem 18.2](https://localsymmetry.github.io/hidden-information-book/ch18.html#theorem-18-2) |
+| `KV.U1-E` | Chapter 19 | [Theorem 19.1](https://localsymmetry.github.io/hidden-information-book/ch19.html#theorem-19-1) |
+| `MMA.2` | Chapter 19 | [Preserving the slope](https://localsymmetry.github.io/hidden-information-book/ch19.html#preserving-the-slope) |
+| `MOM.3`, `KV.U1b+`, `MMA.4b`, `MMA.2c` | Chapter 19 | [A second cache joins the first](https://localsymmetry.github.io/hidden-information-book/ch19.html#a-second-cache-joins-the-first) |
+| `KV.U1d`, `KV.U1a+` | Chapter 19 | [Deleting a row](https://localsymmetry.github.io/hidden-information-book/ch19.html#deleting-a-row) |
+| `KV.U1e` | Chapter 20 | [The part of a value that survives the fit](https://localsymmetry.github.io/hidden-information-book/ch20.html#the-part-of-a-value-that-survives-the-fit) |
+| `Q.5` | Chapter 20 | [A bias for each query head](https://localsymmetry.github.io/hidden-information-book/ch20.html#a-bias-for-each-query-head) |
+| `KV.U1f`, `Q.6` | Chapter 20 | [Shorter values](https://localsymmetry.github.io/hidden-information-book/ch20.html#shorter-values) |
+| `KV.U1g`, `KV.U1g++` | Chapter 20 | [Can a running sum replace a cache?](https://localsymmetry.github.io/hidden-information-book/ch20.html#can-a-running-sum-replace-a-cache) |
+| `EXT-13/14B`, `S.5` | Chapter 20 | [What a recurrent layer kept](https://localsymmetry.github.io/hidden-information-book/ch20.html#what-a-recurrent-layer-kept) |
+| `KV.U1` | Chapter 21 | [Errors that add](https://localsymmetry.github.io/hidden-information-book/ch21.html#errors-that-add) |
+| `KV.U2`, `KV.U2-R`, `KV.U2a`, `KV.U2b`, `KV.U2c`, `KV.U2d` | Chapter 21 | [Theorem 21.1](https://localsymmetry.github.io/hidden-information-book/ch21.html#theorem-21-1) |
+| `U.L2-A` | Chapter 21 | [Counting distinguishable answers](https://localsymmetry.github.io/hidden-information-book/ch21.html#counting-distinguishable-answers) |
+| `CODE.U3-A` | Study 1 | [Polynomial values and multiplicities](https://localsymmetry.github.io/hidden-information-book/study01.html#polynomial-values-and-multiplicities) |
+| `U.5` | Study 1 | [Sensors with different fields of view](https://localsymmetry.github.io/hidden-information-book/study01.html#sensors-with-different-fields-of-view) |
+| `U.L3-A` | Study 11 | [Theorem 18.1](https://localsymmetry.github.io/hidden-information-book/study11.html#theorem-18-1) |
+| `L.2` | Study 11 | [Equal angles and different work](https://localsymmetry.github.io/hidden-information-book/study11.html#equal-angles-and-different-work) |
+| `U.L3-B` | Part V problems | [Problem 5.4](https://localsymmetry.github.io/hidden-information-book/part5-problems.html#problem-5-4) |
 
 ## What Lean checks
 

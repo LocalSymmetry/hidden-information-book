@@ -8,7 +8,7 @@ Open a chapter below for definitions, examples, plots and credits. Each guide en
 | 2 | [Reading a table in two directions](02.md) | Margin, Transportation cycle, Join fanout, Double centering, Functional dependency |
 | 3 | [Where did the order go?](03.md) | Permutation, Pooling, Positional binding, Sufficient statistic |
 | 4 | [Counting possibilities and measuring surprise](04.md) | Hartley information, Surprisal, Shannon entropy, Private bits, XOR, Walsh basis |
-| 5 | [How far apart must answers be?](05.md) | Hamming distance, Codeword, Parity check, Proximity gap, Hasse derivative |
+| 5 | [How far apart must answers be?](05.md) | Hamming distance, Codeword, Parity check, Syndrome, Erasure |
 | 6 | [A thin ellipse and a noisy inverse](06.md) | Singular value decomposition, Nullspace, Pseudoinverse, Condition number, Minimax error, Saturated core |
 | 7 | [Read an activation curve](07.md) | ReLU, Sigmoid, tanh, SiLU, GELU, Ray, Antipodal pair, Symmetric ring, Even and odd parts |
 | 8 | [Which stretches of a curve look alike?](08.md) | Ridge function, Dilation, Polynomial moment, Euler–Cauchy module, DIP, Log-periodicity |

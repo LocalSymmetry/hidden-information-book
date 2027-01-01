@@ -7,8 +7,6 @@ A bank keeps the amount of each purchase and the risk rating of each merchant. I
 ## Chapter 1 · Where Information First Disappears
 ### *Fibers, exact recovery and the first-loss breakpoint*
 
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]`
-
 [Sources and contributions](#sources-and-contributions-for-chapter-1)
 
 A customer made two purchases this week, spent \$1,010 in all and paid a high-risk merchant once. The bank reviews any account with at least \$500 in high-risk spending. Should it review this one?
@@ -56,7 +54,9 @@ If purchases must be positive whole numbers of dollars, our fiber consists of 1,
 
 Write $E_M$ for the set of pairs $(x,x')$ with equal measurements and $E_T$ for the pairs with equal targets. Treating the members of each nonempty fiber as one object gives the **quotient** $\mathcal A/E_M$. There is one such object per report that can actually occur. The question of **determinacy** is whether each of these objects has a single answer. This is the question [Nash, Segoufin and Vianu](https://www.di.ens.fr/~segoufin/Papers/Mypapers/views.pdf#page=1) ask about a database view and a query. The second part below uses two possible answers to bound the [radius of information](https://arxiv.org/pdf/math/9201269v1#page=8).
 
-> **Theorem 1.1 (Exact recovery and an error bound, `U.1-R` and `U.2-R`).** Suppose $\mathcal Z$ is nonempty.
+> **Badges:** `[PROVED]`
+
+> **Theorem 1.1 (Exact recovery and an error bound).** Suppose $\mathcal Z$ is nonempty.
 >
 > **(1)** A decoder $D:\mathcal Y\to\mathcal Z$ with $D(M(x))=T(x)$ for all $x\in\mathcal A$ exists exactly when
 > $$M(x)=M(x')\ \Longrightarrow\ T(x)=T(x').$$
@@ -82,7 +82,7 @@ At least one squared distance is at least 1. Predicting the center makes all thr
 
 **What if two reports are merely close?** Suppose the reports are $\delta$ apart and the answers are $\Delta$ apart. If a decoder is $K$-Lipschitz, its two predictions are at most $K\delta$ apart. By the triangle inequality the errors at the two ends must cover the remaining distance. The larger error is at least
 $$\tfrac12\max\{0,\Delta-K\delta\}.$$
-With exact readings and no restriction on the decoder, even a tiny nonzero gap can be enough. [Theorem 6.1](https://localsymmetry.github.io/hidden-information-book/ch06.html#theorem-6-1) (`U.2-L`) works out the price of measurement error in a linear model.
+With exact readings and no restriction on the decoder, even a tiny nonzero gap can be enough. [Theorem 6.1](https://localsymmetry.github.io/hidden-information-book/ch06.html#theorem-6-1) works out the price of measurement error in a linear model.
 
 #### What should the river gauge keep?
 
@@ -138,6 +138,8 @@ A pipeline applies a sequence of operations $M_1,\ldots,M_L$. Let $F_i=M_i\circ\
 $$E_{F_0}\subseteq E_{F_1}\subseteq\cdots\subseteq E_{F_L}.$$
 Each inclusion follows by applying the same deterministic operation to equal inputs. The next result uses this elementary observation to locate the first damaging operation.
 
+> **Badges:** `[PROVED]`
+
 > **Theorem 1.2 (First-loss breakpoint).** If the raw data determine $T$ and the final report does not, there is a first stage
 > $$i_*=\min\{i:E_{F_i}\nsubseteq E_T\}.$$
 > At that stage, $M_{i_*}$ merges two reachable inputs $U,U'$ that previously determined different answers.
@@ -181,6 +183,8 @@ assert before == {(2, 1010, 1): [0, 1]}
 assert collisions(lambda rows: (sum(a * risk for a, risk in rows),)) == {}
 ```
 
+> **Badges:** `[NUMERICALLY CHECKED]`
+
 The program finds `{(2, 1010, 1): [0, 1]}` before the repair. The last assertion checks two histories. The SQL expression explains why the repair works for any number of purchases in a group. It computes exactly the quantity the bank compares with 500.
 
 Two cautions matter on a real dataset. Conflicting labels may reflect mistakes in the labels themselves. And a continuous feature vector may happen to be unique on every sampled row. In that case try constructing a pair by hand, as we did by exchanging the two merchant tiers. Chapter 2 shows how to make such swaps while preserving every total in a table.
@@ -214,8 +218,6 @@ Two cautions matter on a real dataset. Conflicting labels may reflect mistakes i
 
 ## Chapter 2 · When Tables Lie Without Containing a Single Wrong Number
 ### *Join fanout, missing values and transportation cycles*
-
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]`
 
 [Sources and contributions](#sources-and-contributions-for-chapter-2)
 
@@ -303,6 +305,8 @@ For counts we use the moves studied by [Diaconis and Sturmfels](https://www.math
 We will use a matrix that subtracts the mean of a vector from each of its entries. With $I_m$ the identity and $\mathbf1_m$ the vector of $m$ ones, this centering matrix is
 $$P_m=I_m-\tfrac1m\mathbf1_m\mathbf1_m^\top.$$
 
+> **Badges:** `[PROVED]`
+
 > **Theorem 2.1 (Transportation cycles and minimum binding rank).** Fix the margins of an integer table subject only to interval bounds on individual cells. Call an alternating cycle feasible if adding and subtracting one around it takes some allowed table to another allowed table. The margins determine $\langle C,X\rangle$ exactly when $\langle C,Z\rangle=0$ for every feasible cycle $Z$. If a switch on every rectangle is feasible, this is equivalent to $C_{ij}=\alpha_i+\beta_j$.
 >
 > On the separate domain of unrestricted real tables, suppose we retain the margins and may choose fixed additional measurements $a^\top Xb$. The minimum number needed to determine the same query is
@@ -360,6 +364,8 @@ for name, C, expected in [("Sum", C_add, 0), ("Product", C_prod, 1)]:
     assert rank == expected
 ```
 
+> **Badges:** `[NUMERICALLY CHECKED]`
+
 The sum gives rank 0. Its computed norm can be around $10^{-14}$ because one third rounds in binary arithmetic. The product gives rank 1 and a norm of about $5.89\times10^3$. The tolerance $10^{-10}$ separates roundoff from the interaction at this scale. Rescaling the entries may require a different tolerance. Problem 1.2 gives a calculation with fractions that avoids this choice.
 
 #### Can one bias per key work for every query?
@@ -412,8 +418,6 @@ Even a complete table of who bought what may omit *when* each purchase occurred.
 ## Chapter 3 · Why Timing Is Information
 ### *Order, pooling and prediction under a shift*
 
-> **Badges:** `[PROVED]` · `[EMPIRICAL]` · `[COUNTEREXAMPLE]`
-
 [Sources and contributions](#sources-and-contributions-for-chapter-3)
 
 An account starts at zero. A customer deposits \$5,000 on Monday and withdraws \$4,500 on Tuesday. Reverse the dates and the customer overdraws the account. Reverse the order of the rows in the file, leaving the dates attached, and nothing changes.
@@ -422,6 +426,8 @@ Which changes should a model notice? On a bank statement the date can decide the
 
 #### How much does one extra word matter?
 
+> **Badges:** `[EMPIRICAL]`
+
 We compared two classifiers trained on the same 2,048 examples from [Li and Roth’s TREC question classification task](https://aclanthology.org/C02-1150/). One used a *bag of words*, counting occurrences of each known word. The other kept separate counts for the first, second and third positions, then pooled all later positions in a fourth bin. We divided the counts by the square root of the question length and fitted a ridge classifier in each case. Adding “please” shifts the positions and changes the length. It can also add a word to the counts.
 
 On the 500 original questions, the position model alone was right 23 times and the bag of words alone was right 20 times. That gives the position model three extra correct answers, 424 against 421. What would you expect if we added “please” to every test question and kept both classifiers fixed?
@@ -429,6 +435,8 @@ On the 500 original questions, the position model alone was right 23 times and t
 <!-- FIG:fig02_sandwich -->
 
 The position model’s accuracy fell from 84.8% to 44.4%. The bag of words fell from 84.2% to 83.8%. Even the smaller change rules out exact invariance. The experiment measures the effect of the entire edit. It cannot tell us how much of the loss came from the change of position alone.
+
+> **Badges:** `[EMPIRICAL]`
 
 We tried related comparisons on two other datasets. For each choice of features, the table counts correct predictions on the same examples before and after the edit.
 
@@ -469,6 +477,8 @@ This is the difference of two [second-order signature coordinates](https://www.w
 **Does the area settle the overdraft question?** Use unit deposits `D` and unit withdrawals `W` on five distinct dates, starting at zero. Compare `D W D W D` with `W D D D W`. Compute the ending balance, $R_{\mathrm{ord}}$ and the lowest balance for each before reading on.
 
 <!-- PROOF_START: Compare the two paths -->
+> **Badges:** `[COUNTEREXAMPLE]`
+
 Each history ends at $(3,2)$ and leaves a balance of 1. Both read the same backward as forward, so each statistic must equal its own negative. Hence both have $R_{\mathrm{ord}}=0$. The balances after each event are $(1,0,1,0,1)$ and $(-1,0,1,2,1)$. Only the second account was overdrawn. To recover that answer for every history, keep the smallest balance reached so far as you process the timestamps.
 <!-- PROOF_END -->
 
@@ -484,6 +494,8 @@ A summary can discard order without losing evidence about a particular parameter
 
 Consider measurements such as the spread of the readings within an account or the correlation between successive deviations from the mean. How well can a nonlinear predictor estimate a target built from these deviations if we give it only the mean and the number of readings? The same [rotation that separates a normal sample mean from its sample variance](https://ocw.mit.edu/courses/18-443-statistics-for-applications-fall-2006/feeae6a2dbc7f6b055f4ff2216f7f96c_lecture5.pdf#page=3) gives the answer for every square-integrable function of the centered rows.
 
+> **Badges:** `[PROVED]`
+
 > **Theorem 3.1 (Prediction after mean pooling).** Given the length $L\ge1$, suppose the rows of $Z$ are independent $\mathcal N(0,I_d)$ vectors. Write $\bar z$ for the row mean and $H_L=I_L-\mathbf1\mathbf1^\top/L$, so $H_LZ$ subtracts the mean from each row. Let $Y=g(H_L Z)+\varepsilon$ be square-integrable with $\mathbb E[\varepsilon\mid Z,L]=0$. Then
 > $$\mathbb E[Y\mid L,\bar z]=\mathbb E[Y\mid L].$$
 > The smallest mean squared error achievable from $(L,\bar z)$ is $\mathbb E[\operatorname{Var}(Y\mid L)]$. For fixed length, or when the conditional mean is constant across lengths, this equals $\operatorname{Var}(Y)$.
@@ -497,6 +509,8 @@ $$\begin{aligned}\mathbb E[(Y-f)^2]&=\mathbb E[(Y-m)^2]\\&\quad+\mathbb E[(m-f)^
 The cross term vanishes because $Y-m$ has conditional mean zero given $(L,\bar z)$. The first term is $\mathbb E[\operatorname{Var}(Y\mid L)]$. Take $f=m$ to make the second term zero. $\square$
 
 For example, take $Y=z_1-z_2$ in the two-reading case. The best predictor from the mean returns zero, with mean squared error $1+1=2$. Computing the difference before pooling makes zero error possible.
+
+> **Badges:** `[EMPIRICAL]`
 
 In our `REL-NEURAL-05` experiment the distribution of sequence lengths changed between training and testing. The model fitted after pooling reported mean squared error 2.04254 against the noisy response, near the recorded theoretical minimum of 2.01. The model operating before pooling reported 0.000192 against the clean signal. Both optimizers reached their iteration limits. A direct comparison of the two errors would require the same target.
 
@@ -515,6 +529,8 @@ Recall that $E_M$ means equal measurements and $E_T$ means equal targets. For th
 A pair in $\mathcal B(M,T)=E_M\setminus E_T$ witnesses **blindness**. A pair in $\mathcal L(M,\mathcal N)=E_N\setminus E_M$ witnesses **nuisance leakage**, where $\mathcal N$ denotes the allowed nuisance changes. If $E_N$ itself contains a pair with distinct targets, we must reconsider which transformations we permit.
 
 A [maximal invariant](https://arxiv.org/pdf/2106.10800#page=3) distinguishes every pair of nuisance classes. We can afford to merge some classes. The bank needs just one answer.
+
+> **Badges:** `[PROVED]`
 
 > **Theorem 3.2 (Two fiber inclusions and the cost of a shift).** A representation ignores every designated nuisance and permits exact recovery of the target precisely when
 > $$E_N\subseteq E_M\subseteq E_T.$$

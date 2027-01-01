@@ -9,8 +9,6 @@ In our QuALITY test, full attention answered **121 of 179** questions correctly.
 ## Chapter 19 · Attention Is a Reverse Measurement System
 ### *Exact merges, local approximations and the cost of deleting a slot*
 
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]`
-
 [Sources and contributions](#sources-and-contributions-for-chapter-19)
 
 #### What can a future query see?
@@ -52,7 +50,9 @@ For whole caches, even the denominators can differ. Shifting every key by the sa
 
 [Usami and colleagues](https://arxiv.org/pdf/2611.02943#page=1) study how many entries are needed to fuse separately normalized heads. We can use the same exponential algebra to test two given caches for equality on a prescribed set of queries.
 
-> **Theorem 19.1 (Equality of attention responses, `KV.U1-E`).** Let two finite, nonempty caches have positive masses. Their responses agree on a nonempty relatively open subset of $S$ if and only if, for every distinct projected sum $b$,
+> **Badges:** `[PROVED]`
+
+> **Theorem 19.1 (Equality of attention responses).** Let two finite, nonempty caches have positive masses. Their responses agree on a nonempty relatively open subset of $S$ if and only if, for every distinct projected sum $b$,
 > $$\sum_{i,j:\,P_S(k_i+\widehat k_j)=b}a_i\widehat a_j(v_i-\widehat v_j)=0.$$
 > In that case they agree throughout $S$.
 
@@ -72,6 +72,8 @@ Changes of $(100,100,100)$ leave the within-group weights alone but increase the
 $$\nabla A_g=\mu_k,\qquad \nabla^2 A_g=H=\operatorname{Cov}(k,k),$$
 $$DF_g=C_g=\operatorname{Cov}(v,k)=\sum_i p_i(v_i-\mu_v)(k_i-\mu_k)^\top.$$
 
+> **Badges:** `[PROVED]`
+
 In the two-slot example at zero, $\mu_k=0$, $\mu_v=4$ and $C_g=2$. The linear prediction at $q=0.1$ is $4.2$. The exact answer is about $4.19934$. If $D_g=\max_{i,j\in g}\|v_i-v_j\|_2$, the following bound gives an error at most $4(0.2)^2/8=0.02$.
 
 $$\|F_g(q_0+\delta)-\mu_v-C_g\delta\|_2\le D_g R_g(\delta)^2/8.$$
@@ -84,11 +86,13 @@ Every $v_i$ is within $D_g$ of the convex combination $F$. The variance of $x$ i
 
 #### Preserving the slope
 
+> **Badges:** `[PROVED]`
+
 Suppose we want the same group mass $Z_g(q_0)$, means $\mu_k,\mu_v$ and full derivative $C_g$. With unrestricted virtual keys, values and positive masses, the smallest possible count is
 $$b=1+\operatorname{rank}(C_g).$$
 For the example $C_g=2$ is a one-by-one matrix of rank 1. The two slots are necessary even to match the slope at zero. With 120 slots in three key dimensions, the same test calls for at most four.
 
-<!-- PROOF_START: Construct the slots from a simplex (MMA.2) -->
+<!-- PROOF_START: Construct the slots from a simplex -->
 For $b$ slots the centered keys satisfy $\sum_j p_j(k_j-\mu_k)=0$ with every $p_j>0$. This linear dependence limits their span to at most $b-1$ dimensions. The cross-covariance can have no larger rank.
 
 Conversely, write $C_g=AB^\top$ with $r=\operatorname{rank}(C_g)$ columns in each factor, for example by splitting the singular values evenly between the two factors. Choose $b=r+1$ points $s_j$ in $\mathbb R^r$ with mean zero and $b^{-1}\sum_j s_js_j^\top=I_r$. Take the rows of a matrix whose columns form an orthonormal basis of $\mathbf1^\perp$ in $\mathbb R^b$ and multiply them by $\sqrt b$. These points form a regular simplex. For $r=1$ they are $-1$ and $1$.
@@ -104,10 +108,12 @@ When both groups agree to first order, subtract their linear predictions and app
 
 In the opening example replace the keys by $\pm 2$ and the corresponding values by $3,5$. The new response $4+\tanh(2q)$ has the same value and slope at zero as the original $4+2\tanh q$. At $q=\tfrac12\log 3$ it gives $4.8$ instead of $5$. The mass has also changed from $2\cosh q$ to $2\cosh(2q)$. That affects how much attention the other groups receive.
 
-To preserve the curvature of the log mass as well, match the key covariance $H$. The minimum count for all these targets is $1+\operatorname{rank}(H)$, which can exceed the count for $C_g$ alone. When the anchor mass, key mean and $H$ agree, the log masses satisfy the cubic bound (`MOM.3`, `KV.U1b+`)
+> **Badges:** `[PROVED]`
+
+To preserve the curvature of the log mass as well, match the key covariance $H$. The minimum count for all these targets is $1+\operatorname{rank}(H)$, which can exceed the count for $C_g$ alone. When the anchor mass, key mean and $H$ agree, the log masses satisfy the cubic bound
 $$|A_g(q)-\widehat A_g(q)|\le \frac{R_g(\delta)^3+\widehat R_g(\delta)^3}{36\sqrt3}.$$
 
-<!-- PROOF_START: Match the key covariance or fit one direction (MMA.4b and MMA.2c) -->
+<!-- PROOF_START: Match the key covariance or fit one direction -->
 As before, $b$ slots allow covariance rank at most $b-1$. If $Hz=0$, the projected keys $z^\top k_i$ have zero variance, so $C_gz=0$. In particular, if $H=0$, then $C_g=0$ and one slot suffices.
 
 Otherwise factor $H=BB^\top$ with $B$ of full column rank. Since $\ker B^\top=\ker H\subseteq\ker C_g$, each row of $C_g$ lies in the row space of $B^\top$. Thus $AB^\top=C_g$ has a solution, for example $A=C_g(B^\top)^\dagger$. Use these factors in the simplex construction. The new key covariance is $BB^\top=H$.
@@ -155,11 +161,13 @@ As the query moves up, the triangle puts more weight on its one upper key. Only 
 
 A large span can mean a single winning key. It can also mean a tie. In the **tropical limit**, scaling scores $(2,1,0)$ by a large positive number sends the first probability to 1. Scaling $(2,2,0)$ leaves the top two tied. Both spans grow at the same rate.
 
+> **Badges:** `[PROVED]`
+
 For a proposed nonempty retained set $S$, measure the missing mass $\tau=\sum_{i\notin S}p_i(q)$. If anything is deleted, the original response is $(1-\tau)F_S+\tau F_{S^c}$, where each term uses the conditional weights on its own set. With $D_V$ the diameter of all the values, the deletion error is
 $$\|F-F_S\|_2=\tau\|F_{S^c}-F_S\|_2\le D_V\tau.$$
-This is `KV.U1d`. The Lean declaration `support_deletion_bound` checks the norm step given the mixture and the diameter bound. At our three-to-one query, dropping the first slot loses mass $1/4$ and changes $5$ to $6$. The bound $4/4=1$ is attained.
+The Lean declaration `support_deletion_bound` checks the norm step given the mixture and the diameter bound. At our three-to-one query, dropping the first slot loses mass $1/4$ and changes $5$ to $6$. The bound $4/4=1$ is attained.
 
-For a change of logits $e_i$ on a fixed set of slots, let $R_e=\max_i e_i-\min_i e_i$. Cohen and Fausti's sharp total variation bound (`KV.U1a+`) gives
+For a change of logits $e_i$ on a fixed set of slots, let $R_e=\max_i e_i-\min_i e_i$. Cohen and Fausti's sharp total variation bound gives
 $$\operatorname{TV}(p,\widehat p)=\tfrac12\sum_i|p_i-\widehat p_i|\le\tanh(R_e/4).$$
 Multiply by $D_V$ to bound the change of answer at fixed values. The lost and gained probabilities each sum to TV, so the difference is TV times a difference of two value averages.
 
@@ -173,9 +181,13 @@ The second inequality follows by expanding $(m-ab)^2\ge0$, the step checked by `
 
 Gnomon's `LLM-GAUGE-12` study used the median span across prefix blocks and reference queries. Above 8, it kept selected tokens. At or below 8, it also used virtual slots to summarize the remainder. The cutoff was an experimental choice. For a single change of logits with span 8, TV can be as high as 0.964. A median over queries and blocks gives no error guarantee for a particular query.
 
+> **Badges:** `[PREREGISTERED]` · `[EMPIRICAL]`
+
 The study reports that all six preregistered checks passed on 18 validation articles. The span-based selection procedure was 6.81 times as fast as two-fold chronological validation on GPT-2 and 10.99 times as fast on Pythia-160M. These timings cover compaction. They do not give generation speed.
 
-A separate all-layer test compressed the middle 640 slots of a GPT-2 prefix to 40. Perplexity was 23.205 with the full cache, 29.739 when retaining the slots with the highest root mean square attention (`TopK-RMS`), and 27.706 for the method combining selection, virtual slots and the next chapter's calibration (`RG-PA-NBAC`). The reported 31.1% reduction compares **excess** perplexity, from 6.534 to 4.501. The same rule gave worse perplexity than TopK-RMS on Qwen3-4B at all three tested ratios. One difference between the models is that several Qwen readers share the same memory.
+> **Badges:** `[PREREGISTERED]` · `[EMPIRICAL]` · `[FAILED GATE]`
+
+A separate all-layer test compressed the middle 640 slots of a GPT-2 prefix to 40. Perplexity was 23.205 with the full cache, 29.739 when retaining the slots with the highest root mean square attention (`TopK-RMS`), and 27.706 for the method combining selection, virtual slots and the next chapter's calibration (`RG-PA-NBAC`). The reported 31.1% reduction compares **excess** perplexity, from 6.534 to 4.501. The same rule gave worse perplexity than TopK-RMS on Qwen3-4B at all three tested ratios. The study plan had predicted a win at 16×, so that prediction failed. One difference between the models is that several Qwen readers share the same memory.
 
 #### Sources and contributions for Chapter 19
 
@@ -212,8 +224,6 @@ A separate all-layer test compressed the middle 640 slots of a GPT-2 prefix to 4
 ## Chapter 20 · What a Transformer Actually Needs to Remember
 ### *Calibration, shared keys, shorter values and recurrent state*
 
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[PREREGISTERED]` · `[EMPIRICAL]`
-
 [Sources and contributions](#sources-and-contributions-for-chapter-20)
 
 #### Which query exposes a bad fit?
@@ -232,11 +242,13 @@ In **attention matching** we choose a smaller set of slots, then adjust them to 
 
 Let $X$ contain one row of attention weights per calibration query. With the weights fixed, fitting new values $\Theta$ to a matrix of target answers $Y$ is a linear least-squares problem. In our example $X=(1/2,1/2)$ and $Y=(4)$. Every pair with sum 8 fits exactly. The shortest pair is $(4,4)$, which loses the order.
 
+> **Badges:** `[PROVED]`
+
 To make small changes to an existing memory, measure the distance to its original values $\Theta_{\rm prior}$. With $\lambda>0$, minimize
 $$\|X\Theta-Y\|_F^2+\lambda\|\Theta-\Theta_{\rm prior}\|_F^2.$$
 The centered ridge solution in dual form is
 $$\widehat\Theta=\Theta_{\rm prior}+X^\top(XX^\top+\lambda I)^{-1}(Y-X\Theta_{\rm prior}).$$
-Every correction is in the row space of $X$. Its projection onto the **calibration nullspace** is zero, giving the identity (`KV.U1e`)
+Every correction is in the row space of $X$. Its projection onto the **calibration nullspace** is zero, giving the identity
 $$P_{\ker X}\widehat\Theta=P_{\ker X}\Theta_{\rm prior}.$$
 
 <!-- PROOF_START: Derive the update without inverting a large matrix -->
@@ -268,7 +280,7 @@ There is a useful check from [Chapter 2](https://localsymmetry.github.io/hidden-
 
 On Qwen3-4B, 32 query heads share 8 KV heads, four readers per bank. Storing a bias for each reader costs four 16-bit numbers per slot. Against 128 key and 128 value coordinates at the same precision, that adds $4/256=1.5625\%$. The fraction rises when the keys and values use fewer bits.
 
-Gnomon's coupled empirical Bayes fit (`Q.5`) estimates a shared center $B_0$ together with a vector $B_g$ for each reader. A reader with little evidence stays close to the group. For the combined experiment, the selected values stayed fixed. The experiment also changed the way the slots were selected.
+Gnomon's coupled empirical Bayes fit estimates a shared center $B_0$ together with a vector $B_g$ for each reader. A reader with little evidence stays close to the group. For the combined experiment, the selected values stayed fixed. The experiment also changed the way the slots were selected.
 
 <!-- PROOF_START: Fit the center and the readers together -->
 For the matrix $M_g$ of reader $g$, minimize
@@ -284,11 +296,30 @@ Even a slot with high weight can be cheap to remove if its value is close to the
 
 #### What we lost on the test questions
 
-**WikiText-103.** When we reproduced attention matching, our `PG2` run on Pythia-160M reached 228.9 million perplexity when 640 middle slots became 160. With 124 reference queries, a 160-column value fit has at least 36 unconstrained directions. This explains why many fits can agree on calibration. It cannot by itself explain the size of that perplexity.
+> **Badges:** `[EMPIRICAL]` · `[FAILED GATE]`
 
-Across GPT-2, Pythia-160M and Qwen3-4B at three compression ratios, PA-AM had lower aggregate perplexity than both PG2 and zero-centered ridge in all nine comparisons. Compaction was 2.48 to 3.89 times as fast as PG2. Averages hide variation. At 16× on GPT-2, PA-AM improved on PG2 on just 15 of 32 documents, below the planned 75% threshold.
+**WikiText-103.** Start with a run that went wrong. `PG2` is our attempt to reproduce published attention matching, using settings meant for Qwen3-4B. On Pythia-160M we reduced 640 middle slots to 160 and scored 32 documents. Lower perplexity is better.
 
-On Qwen3-4B, a simpler choice beat PA-AM at all three ratios. TopK-RMS kept the slots with the highest root mean square attention and left them unchanged. The table adds the later experiment with coupled biases, deletion scores and frozen values (`exp_b2_del_vfreeze`). The ratio applies to the middle of the prefix. The three methods are scored by perplexity, where lower is better. Full attention gave 10.9291.
+| Method at 4× on Pythia-160M | Perplexity |
+|---|---:|
+| Full cache | 24.18 |
+| TopK-RMS | 27.78 |
+| PA-AM | 27.91 |
+| Keep the most recent slots, fit nothing | 29.00 |
+| Zero-centered ridge | 29.01 |
+| `PG2`, our reproduction | 228.9 million |
+
+Keeping recent slots needs no fitting, and it beat `PG2` by a factor of about eight million. A published method should not do that badly. We read this row as **a failed reproduction**. It says little about attention matching, and beating it earns no credit.
+
+The row above it is a clue. Zero-centered ridge runs the same code with a small penalty on the size of the fitted values. That one change removes the blowup, so the trouble starts in the unpenalized value fit. With 124 reference queries, a 160-column value fit has at least 36 unconstrained directions. This explains why many fits can agree on calibration. It cannot by itself explain the size of that perplexity. We have not checked our code against the authors’ own results.
+
+> **Badges:** `[PREREGISTERED]` · `[EMPIRICAL]` · `[FAILED GATE]`
+
+So compare PA-AM with the methods that worked. Across GPT-2, Pythia-160M and Qwen3-4B at three compression ratios, it had lower aggregate perplexity than zero-centered ridge in all nine comparisons. It beat `PG2` in all nine as well. On GPT-2 at 16×, where `PG2` gave a reasonable 29.00, PA-AM reached 28.03 but won on just 15 of 32 documents. On Qwen3-4B at 16× it won on 16 of 24. The study plan had asked for at least 75% in every comparison with `PG2`, so two of the nine fell short.
+
+> **Badges:** `[PREREGISTERED]` · `[EMPIRICAL]` · `[FAILED GATE]`
+
+TopK-RMS is the harder test. It keeps the slots with the highest root mean square attention and leaves them unchanged. On the two small models the ranking depends on the ratio. On Qwen3-4B it beat PA-AM at all three ratios. The study plan had predicted the opposite at 8× and 16×, so that prediction failed. The table adds the later experiment with coupled biases, deletion scores and frozen values (`exp_b2_del_vfreeze`). The ratio applies to the middle of the prefix. The three methods are scored by perplexity, where lower is better. Full attention gave 10.9291.
 
 | Ratio | Slots | TopK-RMS | PA-AM | Combined |
 |---|---:|---:|---:|---:|
@@ -316,18 +347,37 @@ The study scored 127 next-token transitions in each 128-token continuation. A wi
 At 16× the combined method wins 21 times against PA-AM and 19 times against TopK-RMS. Change only the selection rule and the count drops to 13. This gives weaker evidence for the contribution of deletion scoring alone. These are unadjusted comparisons on previously inspected data.
 <!-- PROOF_END -->
 
+> **Badges:** `[EMPIRICAL]`
+
 **QuALITY.** Which queries are available when the cache is compressed? For context prefill, the fit can use queries sampled across the passage. For the recent condition, it uses queries near the end. The counts below are correct answers out of the same 179 multiple-choice questions. Full attention answered 121 correctly.
 
-| Queries and ratio | PG2 | TopK-RMS | PA-AM | Combined |
+| Queries and ratio | Ridge | TopK-RMS | PA-AM | Combined |
 |---|---:|---:|---:|---:|
-| Passage 10× | 63 | 100 | 103 | 106 |
-| Passage 20× | 76 | 95 | 93 | 101 |
+| Passage 10× | 95 | 100 | 103 | 106 |
+| Passage 20× | 88 | 95 | 93 | 101 |
 | Recent 10× | 75 | 94 | 96 | 91 |
-| Recent 20× | 57 | 81 | 81 | 84 |
+| Recent 20× | 77 | 81 | 81 | 84 |
 
-Our best compressed result in this table came from the combined method with passage queries at 10×. It answered **106 of 179** correctly (59.22%), against **121 of 179** with full attention (67.60%). We gave up 15 correct answers on balance, or 8.38 percentage points. With recent queries at the same ratio it trailed both TopK-RMS and PA-AM. PA-AM compacted 1.50 to 1.67 times as fast as PG2 on these four conditions. TopK-RMS compacted 2.34 times as fast as PA-AM in the first row.
+Ridge is the zero-centered fit from the first table. Our `PG2` run got 63, 76, 75 and 57 right. We leave it out of the comparison because we do not trust it.
 
-These are historical comparisons. The combined method was a follow-up on the same panels. The 20 QuALITY records draw from only 12 distinct articles. For uncertainty, resample whole articles with all their questions. A single row cannot settle the original four-condition prediction.
+Our best compressed result in this table came from the combined method with passage queries at 10×. It answered **106 of 179** correctly (59.22%), against **121 of 179** with full attention (67.60%). We gave up 15 correct answers on balance, or 8.38 percentage points. With recent queries at the same ratio it trailed both TopK-RMS and PA-AM. TopK-RMS compacted 2.34 times as fast as PA-AM in the first row.
+
+> **Badges:** `[OPEN]`
+
+**Is the combined method better than TopK-RMS?** These counts cannot tell us. The table below gives the difference in correct answers with a 95% interval.
+
+| Queries and ratio | Combined minus TopK-RMS | Combined minus frozen RMS |
+|---|---:|---:|
+| Passage 10× | +6 [−12, 24] | +6 [0, 12] |
+| Passage 20× | +6 [−12, 24] | 0 [−11, 9] |
+| Recent 10× | −3 [−22, 16] | −1 [−5, 2] |
+| Recent 20× | +3 [−15, 21] | +1 [−4, 6] |
+
+Every interval in the first column includes a sizable loss and a sizable gain. They are rough. The archive has only totals for TopK-RMS, so we had to treat the two scores as separate samples. A paired test would be sharper, but six answers would still be thin evidence. A net gain of six reaches the 5% level only if no question at all went the other way. One loss against seven gains already gives $p=0.070$. For PA-AM against TopK-RMS the archive does have gains and losses. They are 10/7, 9/11, 4/2 and 4/4. None comes close to the 5% level.
+
+The second column isolates the new selection rule. Frozen RMS shares the coupled biases and frozen values and chooses slots by attention. Here we have every answer, so we resampled the 12 articles with all their questions. If the rule helped anywhere, it was in the first row. [Recompute both columns](https://github.com/LocalSymmetry/hidden-information-book/tree/main/labs/recount).
+
+These are historical comparisons. The combined method was a follow-up on the same panels. The 20 QuALITY records draw from only 12 distinct articles. The study plan made one prediction about QuALITY, that PA-AM would do at least as well as `PG2` in all four rows. It did. We've seen why beating `PG2` says little.
 
 There is also a numerical control to repeat. Running the original Qwen baseline through the cache injection code without changing the cache shifted negative log likelihood by 0.002723 nats. This passed the runner's 0.01 check but missed the planned 0.001 tolerance. The follow-up reused baseline results and used a different injection path. Replay both paths at the same precision before attributing small differences to compression. Subtracting the control discrepancy from each comparison would assume the discrepancy is constant across methods.
 
@@ -336,7 +386,9 @@ There is also a numerical control to repeat. Running the original Qwen baseline 
 We have changed the number of rows. Now hold attention weights fixed and ask how many coordinates we need per row. Let $h=\sum_i p_i v_i$ and let $O$ map this head's answer to its contribution $Oh$. A rank-$r_v$ replacement $O'=LR$ lets us store only $Rv_i$ because
 $$O'h=L\sum_i p_i(Rv_i).$$
 
-The best such map in mean squared error depends on how the head is used. With $\Sigma_h=\mathbb E[hh^\top]$ the uncentered second moment, the value–output calculation (`KV.U1f`, `Q.3b`) gives
+> **Badges:** `[PROVED]`
+
+The best such map in mean squared error depends on how the head is used. With $\Sigma_h=\mathbb E[hh^\top]$ the uncentered second moment, the value–output calculation gives
 $$\min_{\operatorname{rank}(O')\le r_v}\mathbb E\|(O-O')h\|_2^2=\sum_{j>r_v}\sigma_j(O\Sigma_h^{1/2})^2.$$
 For example, if $O=\operatorname{diag}(3,1)$ and $\Sigma_h=\operatorname{diag}(1,16)$, the weighted gains are 3 and 4. Keeping only the second coordinate costs 9 in mean squared error. Keeping the first costs 16.
 
@@ -346,7 +398,7 @@ Expand the expectation as $\|(O-O')\Sigma_h^{1/2}\|_F^2$. The best unrestricted 
 
 Quantizing the keys can also change the weights. On a fixed set of slots let $e_i=q^\top\Delta k_i+\Delta\log a_i$. By inserting the intermediate answer $\sum_i\widehat p_i v_i$ and using Chapter 19's TV bound, we get
 $$\|F-\widehat F\|_2\le D_V\tanh\!\left(\frac{\max_i e_i-\min_i e_i}{4}\right)+\sum_i\widehat p_i\|\Delta v_i\|_2.$$
-A common score error vanishes here. A common value error shifts the entire answer. If quantization also changes which slots we keep, we must measure that change too (`Q.6`). Compare key and value precision at the same total bytes.
+A common score error vanishes here. A common value error shifts the entire answer. If quantization also changes which slots we keep, we must measure that change too. Compare key and value precision at the same total bytes.
 
 #### Can a running sum replace a cache?
 
@@ -356,7 +408,7 @@ At degree zero this is the mass-weighted average. At degree one we also keep how
 
 Try one slot with $qk=-1$. At degree one the polynomial $1+qk$ vanishes and the answer is undefined. We need a positive denominator. The following choice of degree keeps every approximate weight positive.
 
-<!-- PROOF_START: A sufficient degree for bounded logits (KV.U1g and KV.U1g++) -->
+<!-- PROOF_START: A sufficient degree for bounded logits -->
 Suppose $|q k_i|\le L$ for all slots and all permitted queries. Taylor's theorem bounds the absolute error by $e^L L^{m+1}/(m+1)!$. Divide by the smallest possible exponential $e^{-L}$ to get the relative bound $\eta=e^{2L}L^{m+1}/(m+1)!$.
 
 If $\eta<1$, every approximate weight before normalization is positive. Its ratio to the original lies between $1-\eta$ and $1+\eta$. Apply the chord bound in Chapter 19 to get
@@ -368,7 +420,9 @@ With $L=0.7$ and $m=6$, $\eta$ is about $0.0000663$. For scalar values the state
 
 A trained hybrid model poses a different question. In Qwen3.8-27B, each group of four layers has three GatedDeltaNet layers with recurrent state and one layer with full attention. At a cut in the sequence we varied which states could carry a change from the prefix to the suffix. [Study 2](https://localsymmetry.github.io/hidden-information-book/study02.html#counting-the-cases-the-software-checked) describes the precision control for this measurement, called `Gate 3`.
 
-The [experiment record](https://localsymmetry.github.io/hidden-information-book/evidence.html) (`KV-HYBRID-CUT-008`, `EXT-13/14B`, `S.5`) reports 24 WikiText-103 blocks, a cut at 24 and a measured core in FP32. On suffix positions 64 through 127 in a single pass, the recurrent matrices received 83.9% of the measured attribution in block `M_9` and 78.3% in `M_8`. The full-attention cache received 16.1% and 21.5%, respectively.
+> **Badges:** `[EMPIRICAL]`
+
+The [experiment record](https://localsymmetry.github.io/hidden-information-book/evidence.html) (`KV-HYBRID-CUT-008`) reports 24 WikiText-103 blocks, a cut at 24 and a measured core in FP32. On suffix positions 64 through 127 in a single pass, the recurrent matrices received 83.9% of the measured attribution in block `M_9` and 78.3% in `M_8`. The full-attention cache received 16.1% and 21.5%, respectively.
 
 With the full-attention cache frozen at pass 2 in `M_9`, the shares were 99.99% for the recurrent matrices, 0.00% for the KV path and 0.01% for the third component, labeled `C`. Over three passes, freezing the cache added 0.00247 nats to the loss, about 0.25% in perplexity. The [earlier account of the frozen run](https://github.com/LocalSymmetry/hidden-information-book/blob/d81928ffd05d4227e63eddef6238c370702af100/book/PART_6_KV_CACHE_REDUCTION.md#L131-L133) also reports a `Gate 3` maximum of 0.0027 and an interaction of $1.9\times10^{-5}$. The ledger gives only a summary of the run.
 
@@ -417,8 +471,6 @@ Those percentages describe the effect of one intervention on these blocks. A rea
 ## Chapter 21 · The Limit: What No Compression Method Can Remove
 ### *Memory in bytes, error in answers and lower bounds for retrieval*
 
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[OPEN]`
-
 [Sources and contributions](#sources-and-contributions-for-chapter-21)
 
 #### Accounting for an 85-fold reduction
@@ -460,7 +512,7 @@ For the second row, let $\Delta_g$ be the change of log mass in group $g$, $e_g$
 Write $R_\Delta=\max_g\Delta_g-\min_g\Delta_g$. The first two rows together cost at most
 $$E_{\rm groups}=D_V\tau+D_V\tanh(R_\Delta/4)+\sum_g\widehat\pi_g e_g.$$
 
-Apply the triangle inequality to include the four remaining changes (`KV.U1`),
+Apply the triangle inequality to include the four remaining changes,
 $$\|F_0(q)-F_6(q)\|_2\le E_{\rm groups}+E_{\rm fit}+E_{\rm channel}+E_{\rm quant}+E_{\rm arch}.$$
 Every term must bound a change at the **same input in the same output norm**. For a head, use a fixed query. For a whole model, compare the six changes at its output on the same prompt, or bound how downstream layers amplify each local change. Adding head errors to a change in perplexity would mix units. The Lean result `four_axis_error_composition` checks the four-step triangle inequality. The same argument gives six steps. The individual estimates require their own hypotheses.
 
@@ -475,20 +527,22 @@ A **cover** supplies a list of possible reconstructions. Every function must lie
 
 A bit limit constrains how many different functions a decoder can choose. A limit on shared value rows constrains the rank even if their entries have infinite precision. [Attention memory lower bounds](https://proceedings.mlr.press/v291/haris25a.html) also depend on the allowed queries and accuracy.
 
-> **Theorem 21.1 (Limits on cache compression, `KV.U2` and `KV.U2-R`).** The following limits concern different resources.
+> **Badges:** `[PROVED]`
+
+> **Theorem 21.1 (Limits on cache compression).** The following limits concern different resources.
 >
-> **Bits for a response family (`KV.U2a`).** For deterministic fixed-length codes with arbitrary reconstruction functions, the minimum number of bits for uniform error at most $\epsilon$ is
+> **Bits for a response family.** For deterministic fixed-length codes with arbitrary reconstruction functions, the minimum number of bits for uniform error at most $\epsilon$ is
 > $$\left\lceil\log_2 N_{\rm ext}(\epsilon,\mathcal F_Q)\right\rceil.$$
 > Here $N_{\rm ext}$ is the smallest cover size with centers allowed outside $\mathcal F_Q$. If there is no finite cover, no finite bit count suffices.
 >
-> **Independent symbols (`KV.U2b`).** Let $K$ unit-mass keys be $k_i=e_i$ with queries $q_i=s e_i$, $s>0$. At every key allow any of $A\ge2$ values with minimum separation $\Delta$ and diameter $D_V$. Put $\tau=(K-1)/(e^s+K-1)$. If $2\epsilon<\Delta-2D_V\tau$, a deterministic fixed-length code must retain at least $\lceil K\log_2 A\rceil$ bits for uniform error at most $\epsilon$. Count all input-dependent state.
+> **Independent symbols.** Let $K$ unit-mass keys be $k_i=e_i$ with queries $q_i=s e_i$, $s>0$. At every key allow any of $A\ge2$ values with minimum separation $\Delta$ and diameter $D_V$. Put $\tau=(K-1)/(e^s+K-1)$. If $2\epsilon<\Delta-2D_V\tau$, a deterministic fixed-length code must retain at least $\lceil K\log_2 A\rceil$ bits for uniform error at most $\epsilon$. Count all input-dependent state.
 >
-> **Shared value rows (`KV.U2c`, `KV.U2-R`).** Stack the answers at the test queries into the rows of $Y$. If $\widehat Y=\widehat A\widehat V$ uses the same $b$ value rows for every query, then
+> **Shared value rows.** Stack the answers at the test queries into the rows of $Y$. If $\widehat Y=\widehat A\widehat V$ uses the same $b$ value rows for every query, then
 > $$\|Y-\widehat Y\|_F^2\ge\sum_{j>b}\sigma_j(Y)^2.$$
 > For the keys and queries above with orthonormal value rows, put $\lambda=(e^s-1)/(e^s+K-1)$. For $1\le b\le K$ the root mean squared Euclidean error per query is at least
 > $$\lambda\sqrt{\frac{K-b}{K}}.$$
 >
-> **Queries missing from calibration (`KV.U2d`).** Suppose $XU=0$ and both $\Theta+U$ and $\Theta-U$ are admissible. Any estimator using only their common calibration data has worst-case error at least $\|x^\top U\|_2$ on a new row $x^\top$.
+> **Queries missing from calibration.** Suppose $XU=0$ and both $\Theta+U$ and $\Theta-U$ are admissible. Any estimator using only their common calibration data has worst-case error at least $\|x^\top U\|_2$ on a new row $x^\top$.
 
 **Proof.** Each codeword specifies a reconstruction function, so $B$ bits permit at most $2^B$ centers. Conversely, send the index of a covering center. This counts the message alone. It allows a fixed decoder of arbitrary complexity.
 
@@ -504,7 +558,7 @@ The rank statement concerns a single fixed bank of values. A decoder that genera
 
 For the [recurrent path in Chapter 18](https://localsymmetry.github.io/hidden-information-book/ch18.html#a-test-on-five-registers) we can ask how many independent changes can cross the cut. Hold the suffix fixed. Suppose *all* dependence on a continuous prefix input $x$ passes through a state $h(x)\in\mathbb R^r$ and the suffix response is $G(h(x))$. At points of differentiability the chain rule gives
 $$D_x(G\circ h)=DG(h(x))\,Dh(x).$$
-The product has rank at most $r$ (`U.L2-A`). A separate cache carrying information around that state would invalidate the factorization. Counting real coordinates alone does not specify their precision in bits.
+The product has rank at most $r$. A separate cache carrying information around that state would invalidate the factorization. Counting real coordinates alone does not specify their precision in bits.
 
 #### The closest pair of caches
 
@@ -520,6 +574,8 @@ Try swapping a plus and a minus. The total stays the same. Each query returns ni
 | 4 | $-1\to -1$ | $-11/13$ | $-11/13$ |
 
 The largest change is $18/13$. The triangle inequality in the proof guaranteed only $14/13$. Could a more elaborate change bring the two caches closer?
+
+> **Badges:** `[PROVED]`
 
 **The swap is best.** Keep exactly the $K\ge2$ queries in the independent-symbol example. Use the same finite alphabet of Euclidean vectors in every slot. The smallest possible distance between two different assignments is
 $$\lambda\Delta=\frac{e^s-1}{e^s+K-1}\,\Delta.$$
@@ -622,6 +678,8 @@ print(f"RMS error {rms:.4f}, lower bound {floor:.4f}")
 | 1/2 | 0.000442 | 0.00000732 |
 | 1/4 | 0.000111 | 0.00000091 |
 
+> **Badges:** `[NUMERICALLY CHECKED]`
+
 The output error drops by about four each time. The log-mass error drops by about eight. These are the quadratic and cubic orders we expected for this example. A bound alone would also allow faster decay. The second calculation gives RMS error 0.8648, equal to the lower bound to the displayed precision.
 
 #### A passage and a slot budget
@@ -630,7 +688,9 @@ One possible design keeps $K_{\rm needle}$ selected tokens and divides the remai
 $$K_{\rm needle}+G+\sum_{g=1}^G\operatorname{rank}(C_g)$$
 slots in all. The count can rise if we also preserve key covariance. A low rank at one anchor says little about distant queries.
 
-**[OPEN]** For which models, texts and error tolerances can we find such a partition with far fewer slots than tokens? Test the natural-context hypothesis by choosing the partition on the prefix alone. Hold out the questions. At the same packed memory, compare ordinary passages with passages containing many independent names and codes to retrieve. Record average loss, mean loss on the worst 5% of cases, retrieval accuracy and changes of answer at small decision margins. A model can predict most words well and still lose the one code the reader asks for.
+> **Badges:** `[OPEN]`
+
+For which models, texts and error tolerances can we find such a partition with far fewer slots than tokens? Test the natural-context hypothesis by choosing the partition on the prefix alone. Hold out the questions. At the same packed memory, compare ordinary passages with passages containing many independent names and codes to retrieve. Record average loss, mean loss on the worst 5% of cases, retrieval accuracy and changes of answer at small decision margins. A model can predict most words well and still lose the one code the reader asks for.
 
 #### The price of preserving order
 

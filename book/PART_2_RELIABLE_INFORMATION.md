@@ -7,8 +7,6 @@ A pair of readings can determine the answer exactly and still give a poor predic
 ## Chapter 4 · Bits, Surprise, and Invisible Interactions
 ### *What a regression misses and what a missing column costs*
 
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
-
 [Sources and contributions](#sources-and-contributions-for-chapter-4)
 
 Two switches independently take the values $-1$ and $+1$ with equal probability. A light comes on when the switches agree. Write $Y=+1$ for on and $Y=-1$ for off. Then $Y=X_1X_2$. In bit notation, XOR returns 1 for disagreement and 0 for agreement. Encoding each bit $b$ as $(-1)^b$ turns XOR into this product.
@@ -37,6 +35,8 @@ Write down a column for every product of distinct switches. Include the empty pr
 | 4 | $+1$ | $+1$ | $+1$ | $+1$ |
 
 Multiply any two **distinct** columns row by row. Two entries are positive and two negative, so the average is zero. Each product column has mean square 1. These four columns form the **Walsh basis** [on two signs](https://arxiv.org/pdf/2105.10386#page=23), with inner product $\langle f,g\rangle=\mathbb E[fg]$. The last column alone explains the entire response. Its product with $Y$ is 1 in every row.
+
+> **Badges:** `[PROVED]`
 
 For $d$ independent fair signs, put $\chi_S(X)=\prod_{i\in S}X_i$ for each subset of positions. In $\chi_S\chi_T$, the repeated factors square to 1. If $S\ne T$, at least one independent sign remains to make the expectation zero. There are $2^d$ orthonormal columns and $2^d$ possible inputs, so the columns span every real-valued response on the cube. Its coefficients and expansion are
 $$\widehat g(S)=\mathbb E[g(X)\chi_S(X)],\qquad g(X)=\sum_S\widehat g(S)\chi_S(X).$$
@@ -76,7 +76,12 @@ Both quantities measure **remaining uncertainty**. To measure just the increase 
 
 If losing one sensor leaves a second sensor as the only copy of some information, losing that second sensor now costs more. The inequality that expresses these increasing costs for all sets $A,C$ is called **supermodularity**. It requires
 $$c(A\cup C)+c(A\cap C)\ \ge\ c(A)+c(C).$$
+
+> **Badges:** `[COUNTEREXAMPLE]`
+
 For the three records above, losing either column alone costs one bit in the worst case. Losing both leaves just three records, so the left side for the two singleton sets is $\log_2 3+0<1+1$. The two worst cases cannot be multiplied together. Among the four pairs of bits, `11` never occurs.
+
+> **Badges:** `[PROVED]`
 
 The Shannon calculation gives $\log_2 3+0>2/3+2/3$. In fact $c_H$ is supermodular for every distribution on the records, even if every reader also has the same side information $B$. This follows from the [submodularity of joint entropy](https://doi.org/10.1016/s0019-9958%2878%2991063-x) applied to the surviving sensors.
 
@@ -88,11 +93,15 @@ $$H(U\mid W)+H(V\mid W)-H(U,V\mid W)=H(U\mid W)-H(U\mid V,W)\ge 0.$$
 Knowing $V$ reduces uncertainty on average. For each fixed $W$, the distribution before seeing $V$ is a mixture of the distributions after seeing it. Entropy is concave because $-p\log_2p$ is concave, so the entropy of this mixture is at least the average of the component entropies.
 <!-- PROOF_END -->
 
+> **Badges:** `[NUMERICALLY CHECKED]`
+
 Our `SCHEMA-CYCLE-01` experiment sampled 200 supports of size 3 through 15 from the 16 four-bit records. Every sample gave a violation for the largest-fiber count. None gave a violation beyond $10^{-10}$ for Shannon entropy. The argument using the chain rule applies to any distribution on a finite support.
 
 **What if we only want the light?** Return to the two fair switches and use $H_{\mathrm{Sh}}(Y\mid M_{-T})$ in place of $H_{\mathrm{Sh}}(X\mid M_{-T})$, with $M_i=X_i$. Does the inequality survive?
 
 <!-- PROOF_START: Count the missing bits of the light -->
+> **Badges:** `[COUNTEREXAMPLE]`
+
 With both switches visible the answer is fixed. Hide either one and the answer costs a full bit. Hide both and it still costs just one bit. The proposed inequality would require $1+0\ge 1+1$. The proof for the full record used the fact that the record determines every sensor. The state of the light leaves two switch settings possible.
 <!-- PROOF_END -->
 
@@ -129,8 +138,6 @@ When we care only about the light, a third sensor could report $X_1X_2$. That al
 ## Chapter 5 · Can You Trust Your Measurements?
 ### *Detecting faults, correcting them and checking agreement across sensors*
 
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]` · `[COUNTEREXAMPLE]`
-
 [Sources and contributions](#sources-and-contributions-for-chapter-5)
 
 The three sensors from Chapter 4 report the two switches and their product. They should always multiply to $+1$. One day they read $(+1,+1,-1)$. Exactly one sign is wrong.
@@ -151,7 +158,9 @@ Use $d_T=+\infty$ for a constant target. Distance zero means that two different 
 
 [Lenz and colleagues](https://arxiv.org/pdf/2102.03094#page=3) require separation only when the answers differ. To handle a marked erasure, cross out that position before measuring the distance.
 
-> **Theorem 5.1 (Recovering a target after errors and erasures, `CODE.U1`).**
+> **Badges:** `[PROVED]`
+
+> **Theorem 5.1 (Recovering a target after errors and erasures).**
 > Suppose at most $s$ readings are missing and their positions are known. Up to $t$ of the remaining readings may be changed arbitrarily, at unknown positions. A decoder can always recover $T(x)$ if and only if
 > $$d_T\ge 2t+s+1.$$
 
@@ -184,6 +193,8 @@ Tripling every bit of a 13-bit message would take 39 readings. A **parity check*
 Choose a matrix $P_{\mathrm{check}}$ whose 18 columns are the five-bit binary labels of positions 1 through 18, with the low bit first. Require every valid column vector $c$ to satisfy $P_{\mathrm{check}}c=0$. The columns numbered $1,2,4,8,16$ form the identity. Fill the other 13 positions with any message, then fill these five positions to make the checks pass.
 
 The list of check results for a received word $y$ is the **syndrome** $P_{\mathrm{check}}y$. A single flip at position $j$ adds precisely column $j$ to the zero syndrome. Every column is different and none is zero, so the syndrome identifies the position. For example, $(0,1,1,0,0)^\top$ means $2+4=6$.
+
+> **Badges:** `[PROVED]`
 
 No change in one or two positions can preserve all the checks. Changing positions 1, 2 and 3 together can, since their three labels sum to zero modulo two. Thus the minimum distance is exactly 3. The notation $[18,13,3]_2$ records length, number of message bits and minimum distance, with subscript 2 for the binary alphabet. This is a shortened Hamming code.
 
@@ -224,6 +235,8 @@ for A, t in [(P_check, 1), (P_check2, 2)]:
     print(f"n={n:2d} probes | corrects t={t} errors | exhaustively verified {len(E)} patterns")
 ```
 
+> **Badges:** `[NUMERICALLY CHECKED]`
+
 The program finds 19 distinct syndromes for zero or one error in 18 positions. For 36 positions it finds $1+36+\binom{36}{2}=667$ for zero, one or two errors. Outside the promised range, a syndrome can point to a valid but wrong word. Problem 2.3 gives an example.
 
 Our `Signs.lean` proves one-error recovery for a related 18-reading bank of signed queries. It uses the label 28 in place of 15, which makes the all-ones word valid. This distinction matters if you compare the query masks with the columns used here. `Recovery.lean` proves a deletion argument for full-state recovery. The proof of Theorem 5.1 also covers nonlinear banks, arbitrary alphabets and targets that can assign the same answer to several states.
@@ -237,31 +250,17 @@ Suppose two sensors each agree with a reference on nine of ten records. Their re
 | 10 | 10 | 9 |
 | 10 | 1 | 8 |
 
+> **Badges:** `[COUNTEREXAMPLE]`
+
 Knowing which records failed matters. Ten sensors that miss ten different records leave no record that passes all ten checks, although every sensor scores 90%.
 
-Let $S_i$ contain the records passed by sensor $i$ out of $n$ records. A record fails the joint test if it belongs to the union of the failure sets. Counting those failures separately gives the bound `CODE.U2-A`,
+> **Badges:** `[PROVED]`
+
+Let $S_i$ contain the records passed by sensor $i$ out of $n$ records. A record fails the joint test if it belongs to the union of the failure sets. Counting those failures separately gives the **joint pass bound**,
 $$\left|\bigcap_{i=1}^m S_i\right|\ge\max\left\{0,\ n-\sum_{i=1}^m(n-|S_i|)\right\}.$$
 It is sharp. Place failures on fresh records until all failures are assigned or every record has failed at least once. In the latter case, any remaining failures can overlap. No assumptions about independence are needed.
 
-Sometimes a test examines a random combination $u_0+\gamma u_1$ of two tables. For example, it might check the distance to a table of low-degree polynomial values, as in a Reed–Solomon code. A **proximity gap** bounds the chance of passing when the tables lack a common structured explanation on enough of the same positions. To interpret such a claim, we need the code, the distribution of $\gamma$, the acceptance rule and the probability bound. The intersection count above alone gives no such probability.
-
-#### Polynomial values and multiplicities
-
-Over the two-element field $\mathbb F_2$, the polynomials $X$ and $X^2$ give the same values at both available inputs, 0 and 1. To distinguish formal polynomials one can also record coefficients after a shift. The binomial theorem gives, for $f(X)=\sum_{i=0}^n a_i X^i$,
-$$f(X+T)=\sum_{j=0}^n D^{[j]}f(X)\,T^j,\qquad D^{[j]}f(X)=\sum_{i=j}^n\binom ij a_i X^{i-j}.$$
-The coefficient $D^{[j]}f$ is the order-$j$ [Hasse derivative](https://www.ias.edu/sites/default/files/math/csdm/10-11/skopparty_high_rate_codes_2ith_sublinear_time_decoding.pdf#page=5) (`CODE.U3-A`). Over the reals it equals $f^{(j)}/j!$. In arithmetic modulo two, division by $2!$ is impossible, but the binomial expansion still gives
-$$(X+T)^2=X^2+T^2\pmod 2.$$
-
-| Polynomial | Values at 0 and 1 | First derivative | Second ordinary derivative | Coefficient of $T^2$ |
-|---|---|---|---|---|
-| $X$ | 0, 1 | 1 | 0 | 0 |
-| $X^2$ | 0, 1 | 0 | 0 | 1 |
-
-The first derivative already distinguishes these two polynomials. The last column explains why a second derivative taken in the usual way loses the quadratic coefficient. Even the zero polynomial has the same ordinary derivatives of every positive order as $X^2$.
-
-<!-- PROOF_START: How a list of coefficients records multiplicity -->
-At a point $a$, expand $f(a+T)$. The first $r$ coefficients, starting at order zero, vanish exactly when $T^r$ divides $f(a+T)$. Replacing $T$ by $X-a$ shows that $(X-a)^r$ divides $f(X)$. This is what it means for $a$ to be a root of multiplicity at least $r$. The list of coefficients through order $r-1$ is sometimes called a jet. This calculation by itself gives no probability bound for a randomized test.
-<!-- PROOF_END -->
+Some tests check a random combination of tables, or compare polynomials whose values agree. Those need more algebra. [Study 1](https://localsymmetry.github.io/hidden-information-book/study01.html#checks-on-a-random-combination) in the companion works through both.
 
 Hamming distance charges the same amount for a reading off by a millionth and one off by a thousand. If a sensor specification instead gives the size of the possible error, we can ask how much the answer changes for each unit of that error.
 
@@ -273,7 +272,7 @@ Hamming distance charges the same amount for a reading off by a millionth and on
 |---|---|---|
 | [5.1](#theorem-5-1) | [Function-correcting distance](https://arxiv.org/pdf/2102.03094#page=3) and [Hamming separation](https://zoo.cs.yale.edu/classes/cs323/doc/Hamming.pdf#page=9) | Allow missing positions, an arbitrary alphabet and reports that omit the input |
 | Binary banks | [Parity checks](https://zoo.cs.yale.edu/classes/cs323/doc/Hamming.pdf#page=9) | Test all 19 and 667 allowed patterns and compare the signed-query variant |
-| Joint checks | [Fréchet bounds](https://www.impan.pl/en/publishing-house/journals-and-series/fundamenta-mathematicae/all/25/0/93246/generalisation-du-theoreme-des-probabilites-totales) and [Hasse derivatives](https://www.ias.edu/sites/default/files/math/csdm/10-11/skopparty_high_rate_codes_2ith_sublinear_time_decoding.pdf#page=5) | Count records that pass together and distinguish two binary polynomials |
+| Joint checks | [Fréchet bounds](https://www.impan.pl/en/publishing-house/journals-and-series/fundamenta-mathematicae/all/25/0/93246/generalisation-du-theoreme-des-probabilites-totales) | Count records that pass together |
 
 [Derivations and checks for Chapter 5](https://github.com/LocalSymmetry/hidden-information-book/blob/main/labs/attribution/05.md)
 
@@ -282,8 +281,6 @@ Hamming distance charges the same amount for a reading off by a millionth and on
 - [Richard W. Hamming (1950), Error Detecting and Error Correcting Codes](https://zoo.cs.yale.edu/classes/cs323/doc/Hamming.pdf). Minimum distance, parity checks and single-error correction. The lab selects 18 columns of a binary Hamming check matrix and repeats each codeword for its 36-symbol example.
 - [Andreas Lenz, Rawad Bitar, Antonia Wachter-Zeh and Eitan Yaakobi (2021 preprint, 2023 journal), Function-Correcting Codes](https://arxiv.org/abs/2102.03094). Definition 1 already requires distance at least 2t + 1 only between inputs with different function values in a systematic binary code. Theorem 5.1 allows a general measurement map and adds the usual erasure argument.
 - [Maurice Fréchet (1935), Généralisation du théorème des probabilités totales](https://www.impan.pl/en/publishing-house/journals-and-series/fundamenta-mathematicae/all/25/0/93246/generalisation-du-theoreme-des-probabilites-totales). Classical bounds on joint events given their marginals. CODE.U2-A follows immediately from Boole’s union bound on the complements and the trivial lower bound zero.
-- [Irving S. Reed and Gustave Solomon (1960), Polynomial Codes Over Certain Finite Fields](https://epubs.siam.org/doi/abs/10.1137/0108018). Source of the polynomial evaluation code in the example. A randomized test needs its own probability bound.
-- [Swastik Kopparty, Shubhangi Saraf and Sergey Yekhanin (2011), High-Rate Codes with Sublinear-Time Decoding](https://www.ias.edu/sites/default/files/math/csdm/10-11/skopparty_high_rate_codes_2ith_sublinear_time_decoding.pdf). Section 3, Definition 5 gives the Hasse derivative by coefficient extraction in a formal shift. Problem 2.2(c) uses the univariate version in characteristic two.
 
 ##### Project records
 
@@ -294,8 +291,6 @@ Hamming distance charges the same amount for a reading off by a millionth and on
 
 ## Chapter 6 · Why Some Recoverable Answers Are Practically Unrecoverable
 ### *Noise in a particular answer and the value of an extra measurement*
-
-> **Badges:** `[PROVED]` · `[NUMERICALLY CHECKED]`
 
 [Sources and contributions](#sources-and-contributions-for-chapter-6)
 
@@ -325,7 +320,9 @@ The largest difference $|\eta_2-\eta_1|$ is $0.01\sqrt{2}$, by Cauchy–Schwarz.
 Take $n$ readings of $m$ unknowns. The matrix $A$ has size $n\times m$ and the required answer is $Bx$. A decoder $D$ sees $z=Ax+\eta$. For each decoder, take the supremum of its error over all states and all errors of length at most $\delta$. The **minimax error** is the infimum of those worst cases over all decoders.
 $$R_\delta^\star=\inf_D\sup_{x\in\mathbb R^m,\,\|\eta\|_2\le\delta}\|D(Ax+\eta)-Bx\|_2.$$
 
-> **Theorem 6.1 (Linear target recovery, `U.2-L`).**
+> **Badges:** `[PROVED]`
+
+> **Theorem 6.1 (Linear target recovery).**
 > For a linear measurement and a linear target, the minimax error over all decoders, including nonlinear ones, is
 > $$R_\delta^\star=\begin{cases}\delta\|BA^\dagger\|_2,&\ker A\subseteq\ker B,\\+\infty,&\text{otherwise}.\end{cases}$$
 > Here $A^\dagger$ is the Moore–Penrose pseudoinverse and the matrix norm is the largest singular value.
@@ -359,6 +356,8 @@ Ridge regression replaces $1/\sigma_i$ by $\sigma_i/(\sigma_i^2+\lambda)$ for $\
 #### Two extra rows and a finite mean
 
 Suppose the rows themselves are random. Draw an $n\times m$ matrix $A$ with independent standard normal entries and set $r=n-m\ge0$. Choose a fixed unit target $\ell$ before seeing the matrix. Among linear unbiased estimates, the one with the smallest coefficient norm has conditional mean squared error $\kappa^2$ when reading errors are centered, independent of the design and have identity covariance.
+
+> **Badges:** `[PROVED]`
 
 To calculate this norm, rotate the coordinates so that $\ell=e_1$. Standard Gaussian rows have the same law after rotation. Write $a$ for the first column of $A$, and project it perpendicular to the other columns to get $a_\perp$. An exact linear estimate of $x_1$ needs weights orthogonal to every other column and must satisfy $u^\top a=1$. On that perpendicular space $u^\top a=u^\top a_\perp$, so the shortest choice is
 $$u=\frac{a_\perp}{\|a_\perp\|_2^2},\qquad \kappa^2=\frac1{\|a_\perp\|_2^2}.$$
@@ -402,6 +401,8 @@ for surplus in [0, 1, 2, 5, 10]:
     print(f"surplus r={surplus:2d} (n={n:2d}): median={np.median(arr):.3f} | "
           f"p99={np.percentile(arr, 99):.2f} | max={arr.max():.1f}")
 ```
+
+> **Badges:** `[NUMERICALLY CHECKED]`
 
 With this seed the largest $\kappa^2$ is about $2.27\times10^8$ at $r=0$ and $104.4$ at $r=2$. Even the second case has an infinite variance for $\kappa^2$, because a fourth moment of $\kappa$ would require $r+1>4$. A sample maximum alone cannot establish that a moment is finite.
 
@@ -466,25 +467,19 @@ Assume at most one bit changed. The received word is $y=(1,1,0,1,0,1,1)^\top$. C
 
 **(b)** A different bank has target distance $d_T=4$. Explain why it can correct one error together with one known erasure. Without erasures, can three changes turn a valid word into a valid word for a different target? Can the bank always correct two errors? Explain how your two answers fit together.
 
-**(c)** Over $\mathbb F_2$, take $f(X)=X^4+X^3+X^2+X$. Find $f'$ and $f''$, then the Hasse derivatives $D^{[1]}f$ through $D^{[4]}f$. Which term contributes to the fourth but to none of the first three?
-
 <!-- SOLUTION_START: Worked solution to Problem 2.2 -->
 **(a)** Add columns 1, 2, 4, 6 and 7 of $P_{\mathrm{check}}$. The row sums are $2,3,3$, so the syndrome is $(0,1,1)^\top$. This is column $0\cdot1+1\cdot2+1\cdot4=6$. Flip bit 6 to obtain $\widehat c=(1,1,0,1,0,0,1)^\top$. Its syndrome vanishes because the flip adds the original syndrome a second time.
 
-**(b)** One erasure leaves distance at least 3, enough to correct one error by Theorem 5.1 (`CODE.U1`). Three changes without erasures fall short of the distance 4 to any conflicting valid word.
+**(b)** One erasure leaves distance at least 3, enough to correct one error by Theorem 5.1. Three changes without erasures fall short of the distance 4 to any conflicting valid word.
 
 Now choose two words at distance 4 with different targets. On the four differing positions, take two readings from the first word and two from the second. The resulting word is two changes away from each. It must be invalid because any assigned target would conflict with at least one of the originals at distance 2. We can detect this fault but cannot correct it. Changes between valid words for the *same* target can still go undetected.
-
-**(c)** Ordinary differentiation gives $f'=X^2+1$ and $f''=0$. Collect the positive powers of $T$ in $f(X+T)-f(X)$, reducing the coefficients modulo two,
-$$f(X+T)-f(X)=(X^2+1)T+(X+1)T^2+T^3+T^4.$$
-The four Hasse derivatives are $X^2+1$, $X+1$, $1$ and $1$ in that order. The term $X^4$ contributes only to the last of these. Its three intermediate binomial coefficients are $4,6,4$, all even.
 <!-- SOLUTION_END -->
 <!-- PROBLEM_END -->
 
 <!-- PROBLEM_START: 2.3 | ★★★ Diagnosis | A repair that adds an error and four tests with no common pass -->
 **(a)** Use the code in Problem 2.2(a). Starting from the all-zero codeword, flip bits 1 and 2. Apply the decoder that assumes at most one error. How many positions are wrong after the repair? Why does a second check fail to detect the mistake?
 
-**(b)** Four sensors each pass three out of four records. Give explicit agreement sets $S_1,\ldots,S_4$ for which no record passes all four sensors. For ten sensors, how high must each pass rate be to guarantee that at least half the records pass all ten, using only `CODE.U2-A`? Give a bound that works for any number of records.
+**(b)** Four sensors each pass three out of four records. Give explicit agreement sets $S_1,\ldots,S_4$ for which no record passes all four sensors. For ten sensors, how high must each pass rate be to guarantee that at least half the records pass all ten, using only the joint pass bound from Chapter 5? Give a bound that works for any number of records.
 
 <!-- SOLUTION_START: Worked solution to Problem 2.3 -->
 **(a)** The syndrome is the sum of the first two columns, $(1,0,0)^\top+(0,1,0)^\top=(1,1,0)^\top$, which is column 3. The decoder flips bit 3 and returns `1110000`. Three bits are now wrong. The first three check columns sum to zero, so the returned word is valid.
@@ -509,7 +504,7 @@ Add a row $(0,1)$ measuring only $x_2$. Call the enlarged matrix $A_{\mathrm{new
 **(b)** Four families of independent Gaussian sensors must survive two arbitrary erasures. Each family has private dimension 3, meaning three independent directions that no other family can measure. Consider the largest amplification over all unit targets and all choices of two lost rows. Apply the rule at the end of Chapter 6 to one family at a time. How many rows are needed, at least, for almost-sure recovery, a finite mean and a finite mean square? What further check would establish that these bounds are attainable?
 
 <!-- SOLUTION_START: Worked solution to Problem 2.4 -->
-**(a)** The inverse transpose sends $e_1$ to $(1001,-1000)^\top$. For the second target divide the first reading by $\sqrt2$. By Theorem 6.1 (`U.2-L`), the two amplifications are
+**(a)** The inverse transpose sends $e_1$ to $(1001,-1000)^\top$. For the second target divide the first reading by $\sqrt2$. By Theorem 6.1, the two amplifications are
 $$\kappa(A,e_1)=\sqrt{1001^2+1000^2}\approx1414.92,\qquad \kappa(A,\ell_{\mathrm{sum}})=1/\sqrt2\approx0.7071.$$
 The condition number compares the longest and shortest axes of the image of the unit circle. The sum already has its own measurement, so it needs no subtraction of nearly equal readings.
 
@@ -529,6 +524,6 @@ One simple estimator already explains most of the gain. Use $y_1-y_3$ to cancel 
 | Finite first moment ($p=1$) | 6 | 24 |
 | Finite second moment ($p=2$) | 7 | 28 |
 
-Check the balanced allocations against every larger group of families with positive private dimension. [Study 1](https://localsymmetry.github.io/hidden-information-book/study01.html#sensors-with-different-fields-of-view) proves that passing every such check is enough (`U.5`). For example, with four mutually orthogonal three-dimensional subspaces spanning $\mathbb R^{12}$, a group of $h$ families has private dimension $3h$. Each balanced allocation supplies $h(3+2+\lfloor p\rfloor)\ge3h+2+\lfloor p\rfloor$, so all three bounds are attained.
+Check the balanced allocations against every larger group of families with positive private dimension. [Study 1](https://localsymmetry.github.io/hidden-information-book/study01.html#sensors-with-different-fields-of-view) proves that passing every such check is enough. For example, with four mutually orthogonal three-dimensional subspaces spanning $\mathbb R^{12}$, a group of $h$ families has private dimension $3h$. Each balanced allocation supplies $h(3+2+\lfloor p\rfloor)\ge3h+2+\lfloor p\rfloor$, so all three bounds are attained.
 <!-- SOLUTION_END -->
 <!-- PROBLEM_END -->

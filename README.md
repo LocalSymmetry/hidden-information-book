@@ -75,7 +75,7 @@ Each web chapter has an outline and an illustrated glossary. Select a dotted ter
 - [7. ReLU, Sigmoid, and the Shapes They Can Detect](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-7)
 - [8. A General Theory of What an Activation Can See](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-8)
 - [9. What Biases and Gates Change](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-9)
-- [10. Why a Tiny Direction Can Dominate a Network](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-10)
+- [10. Why a Weak Signal Is Easy to Miss](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-10)
 - [11. Curvature, Frequencies, and Hidden Interactions](book/BOOK_HIDDEN_INFORMATION_COMPLETE.md#chapter-11)
 
 **[Part IV · How Neural Networks Learn Hidden Information](book/PART_4_NEURAL_LEARNING.md)**
@@ -113,10 +113,12 @@ python labs/chapter18/check.py
 python labs/verify_unified_theory_lab.py
 python labs/verify_edition2_labs.py
 python labs/verify_practice_problems.py
+python labs/recount/check.py
+python labs/evidence/2026-12-31-ch17-keys/check.py
 python scripts/check_activation_tables.py
 ```
 
-The [lab notes](labs/README.md) describe the separate training and replay scripts. The short checks above run the nine embedded examples and selected calculations. The activation checks compare the diagram entries at 1,024 choices of weights and recompute the ranks on seven points. The proofs in Chapters 7–9 explain which cancellations hold at every weight. Some historical model runs are available only as reports.
+The [lab notes](labs/README.md) describe the separate training and replay scripts. The short checks above run the nine embedded examples and selected calculations. The activation checks compare the diagram entries at 1,024 choices of weights and recompute the ranks on seven points. The proofs in Chapters 7–9 explain which cancellations hold at every weight. The [recount](labs/recount/README.md) recomputes the intervals and $p$ values in Chapters 17, 18 and 20 from the recorded counts. The [key comparison](labs/evidence/2026-12-31-ch17-keys/README.md) recounts which change repaired the keys in Chapter 17. The [digit comparison](labs/comparison/README.md) trains nine small networks and shows when a hidden layer adds nothing. Some historical model runs are available only as reports.
 
 ## Experiments in the book and companion
 

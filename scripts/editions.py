@@ -170,6 +170,11 @@ In one world a point belongs to all three sets. In the other no point does.
 in 386 families across 17 subjects. For 803 manuscripts in 380 families, you can go straight
 to a selected passage in that manuscript’s TeX source. The remaining 18 titles in six families have
 bibliographic entries only. These links help you check the statements. A proof still needs its own review.</p>
+<p>What can two measurements tell us about a shared input?
+<a href="{ATLAS}#sac-intersection">Five readings on synthetic arithmetic intersection theory and cohomology</a>
+pair each discussion with a small experiment. Try the <a href="{ATLAS}#sac-IV">16-point grid</a>.
+Switch the second rule from <var>a + 2ξb</var> to <var>−a + 2ξb</var>, with <var>ξ = √2</var>.
+You still get seven classes. Which points stay in the same class as (1, 2)?</p>
 <p>The atlas also follows selected collaborations, including
 <a href="{ATLAS}#release-golden">David Jordan’s account of the Golden Library</a>
 and work with Anthropic engineers.

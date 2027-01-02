@@ -17,7 +17,7 @@ BOOK = ROOT / "book"
 
 def atlas_routes(source):
     """Resolve the atlas's generated links to concrete rows in its pinned data."""
-    assert sha256(source).hexdigest() == "84956f3d0bbca95bbcfaefff512859a648c7474d32d39f1fd19f73419db1c3b0"
+    assert sha256(source).hexdigest() == "061d601ac4f62784cd98acb4188fa0b664b91046878ca5bb1d48b037c7e9c3a1"
     assert (ROOT / "labs" / "atlas" / "index.html").read_bytes() == source
     payload = source.split(b'<script id="data" type="application/json">', 1)[1].split(b'</script>', 1)[0]
     data = json.loads(payload)
@@ -34,6 +34,26 @@ def atlas_routes(source):
     assert "invariant prime and radical ideals" in by_family["311"]["note"]
     assert "attain the same minimum" in by_family["354"]["clarification"]
     assert "tensor automorphisms" in by_family["208"]["clarification"]
+    readings = data["arithmetic"]
+    keys = ["intersection", "I", "II", "III", "IV"]
+    assert [r["key"] for r in readings] == keys
+    assert [r["family"] for r in readings] == ["386"] + ["387"] * 4
+    assert [len(r["labels"]) for r in readings] == [3, 2, 2, 2, 3]
+    assert [len(r["refs"]) for r in readings] == [5, 4, 3, 4, 4]
+    paths = {data["root"] + p["passage"].split("#")[0]
+             for k in ("386", "387") for p in by_family[k]["papers"]}
+    sources, selections = set(), set()
+    for reading in readings:
+        assert 0 <= reading["start"] < len(reading["labels"])
+        for label, href, marker, encoded in reading["refs"]:
+            path, fragment = href.split("#")
+            span = re.fullmatch(r"L(\d+)-L(\d+)", fragment)
+            assert label and marker and unquote(encoded) == marker
+            assert path in paths and span and 0 < int(span[1]) <= int(span[2])
+            sources.add(path)
+            selections.add(href)
+        yield "sac-" + reading["key"]
+    assert len(sources) == 6 and len(selections) == 20
     assert len(data["series"]) == 39
     assert sum(paper["pages"] for paper in data["series"]) == 19125
     leaves = [q["key"] for _, group in data["branches"] for q in group]
@@ -209,6 +229,7 @@ def check():
     pages = {p.resolve(): Links(p) for p in SITE.rglob("*.html")}
     atlas = SITE / editions.ATLAS
     pages[atlas].ids.extend(atlas_routes(atlas.read_bytes()))
+    assert editions.atlas_reading().strip() in (SITE / editions.CONTENTS).read_text(encoding="utf8")
     for start in ("index.html", "companion.html"):
         assert editions.ATLAS in pages[SITE / start].paths
     count = 0
